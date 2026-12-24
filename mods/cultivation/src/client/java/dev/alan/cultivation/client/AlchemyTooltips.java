@@ -1,0 +1,51 @@
+package dev.alan.cultivation.client;
+
+import dev.alan.cultivation.alchemy.AlchemyContent;
+import dev.alan.cultivation.alchemy.Elements;
+import dev.alan.cultivation.alchemy.ElementDingItem;
+import dev.alan.cultivation.alchemy.Grade;
+import dev.alan.cultivation.alchemy.Herb;
+import dev.alan.cultivation.alchemy.Pill;
+import dev.alan.cultivation.alchemy.PillEffects;
+import dev.alan.cultivation.alchemy.PillItem;
+import java.util.List;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+
+/** The lines under alchemy items. */
+final class AlchemyTooltips {
+    private AlchemyTooltips() {}
+
+    static void register() {
+        ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> add(stack, lines));
+    }
+
+    private static void add(ItemStack stack, List<Component> lines) {
+        if (stack.getItem() instanceof PillItem item) lines.add(effect(item.pill, PillItem.grade(stack)).withStyle(ChatFormatting.GRAY));
+        else if (stack.getItem() instanceof ElementDingItem) {
+            Elements inside = stack.getOrDefault(AlchemyContent.ELEMENTS, Elements.NONE);
+            lines.add(inside.isEmpty() ? Component.translatable("cultivation.tooltip.ding_empty").withStyle(ChatFormatting.GRAY) : AlchemyScreen.list(inside));
+            lines.add(Component.translatable("cultivation.tooltip.ding").withStyle(ChatFormatting.DARK_GRAY));
+        } else if (AlchemyContent.typeOf(stack) != null) {
+            var type = AlchemyContent.typeOf(stack);
+            lines.add(Component.translatable("cultivation.tooltip.cauldron", Grade.name(type.grade)).withStyle(ChatFormatting.GRAY));
+            if (type.bindable()) lines.add(Component.translatable("cultivation.tooltip.bindable").withStyle(ChatFormatting.GOLD));
+        } else for (Herb herb : Herb.values()) if (stack.is(AlchemyContent.HERBS.get(herb).asItem())) {
+            lines.add(Component.translatable("cultivation.tooltip.herb", Grade.name(herb.limit)).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("cultivation.tooltip." + herb.key()).withStyle(ChatFormatting.DARK_GRAY));
+        }
+    }
+
+    static net.minecraft.network.chat.MutableComponent effect(Pill pill, int grade) {
+        String key = pill.translationKey() + ".effect";
+        return switch (pill) {
+            case QI_GATHERING -> Component.translatable(key, PillEffects.cultivation(grade));
+            case REJUVENATION -> Component.translatable(key, PillEffects.healing(grade));
+            case VAJRA -> Component.translatable(key, Math.round(PillEffects.hardness(grade) * 100), PillEffects.seconds(grade));
+            case SWIFTNESS -> Component.translatable(key, Math.round(PillEffects.SPEED * grade * 100), Math.round(PillEffects.MINING * grade * 100), PillEffects.seconds(grade));
+            case TRIBULATION -> Component.translatable(key, Math.round(PillEffects.calming(grade) * 100));
+        };
+    }
+}

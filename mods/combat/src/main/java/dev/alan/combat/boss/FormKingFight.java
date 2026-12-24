@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -263,6 +264,7 @@ public final class FormKingFight {
                 if (player == null) continue;
                 give(player, new ItemStack(CombatMod.FORM_SHARD, SHARDS_MIN + level.getRandom().nextInt(SHARDS_MAX - SHARDS_MIN + 1)));
                 if (ascended) give(player, new ItemStack(CombatMod.FORM_CORE));
+                cauldron(player);
                 FormKingFights.award(player);
             }
             for (ServerPlayer player : nearby) player.sendSystemMessage(Component.translatable("combat.boss.victory"));
@@ -274,6 +276,15 @@ public final class FormKingFight {
             for (ServerPlayer player : nearby) player.sendSystemMessage(Component.translatable("combat.boss.failed"));
         }
         FormKingFights.finished(this, victory, now);
+    }
+
+    /** With the cultivation mod installed, one win in four (every second ascended one) also brings a grade 8 or 9 cauldron. */
+    private void cauldron(ServerPlayer player) {
+        var random = level.getRandom();
+        if (random.nextInt(ascended ? 2 : 4) != 0) return;
+        String[] kinds = ascended ? new String[] {"nine_dragons", "creation"} : new String[] {"void", "cosmos"};
+        BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("cultivation", kinds[random.nextInt(kinds.length)] + "_cauldron"))
+            .ifPresent(item -> give(player, new ItemStack(item)));
     }
 
     private void give(ServerPlayer player, ItemStack stack) {

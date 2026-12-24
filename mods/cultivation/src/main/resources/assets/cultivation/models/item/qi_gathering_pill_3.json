@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cultivation:item/qi_gathering_pill",
+    "layer1": "cultivation:item/grade_3"
+  }
+}

@@ -7,6 +7,12 @@ import dev.alan.cultivation.Path;
 import dev.alan.cultivation.PathProgress;
 import dev.alan.cultivation.Realm;
 import dev.alan.cultivation.Stage;
+import dev.alan.cultivation.alchemy.AlchemyContent;
+import dev.alan.cultivation.alchemy.ElementStore;
+import dev.alan.cultivation.alchemy.Grade;
+import dev.alan.cultivation.alchemy.Pill;
+import dev.alan.cultivation.alchemy.PillArts;
+import dev.alan.cultivation.alchemy.PillItem;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.Spell;
 import dev.alan.cultivation.spell.SpellArts;
@@ -26,7 +32,7 @@ public final class CultivationScreen extends Screen {
     private static final int WIDTH = 340, HEIGHT = 212, LIST = 100, ROW = 24;
     private static final int WHITE = 0xFFFFFFFF, GREY = 0xFFA0A0A0, BLUE = 0xFF7FD4FF, GOLD = 0xFFE6C66B, GREEN = 0xFF7CFFB2;
     private final Map<Path, Button> paths = new LinkedHashMap<>();
-    private Button tribulation;
+    private Button tribulation, store;
     private int left, top;
 
     public CultivationScreen() { super(Component.translatable("cultivation.screen.title")); }
@@ -48,6 +54,8 @@ public final class CultivationScreen extends Screen {
             ClientPlayNetworking.send(new CultivationPayloads.StartTribulation());
             onClose();
         }).bounds(left + LIST + 10, top + HEIGHT - 28, WIDTH - LIST - 20, 20).build());
+        store = addRenderableWidget(Button.builder(Component.translatable("cultivation.screen.store"), b -> ClientPlayNetworking.send(new CultivationPayloads.OpenStore()))
+            .bounds(left + WIDTH - 98, top + 3, 90, 16).build());
         tick();
     }
 
@@ -55,7 +63,9 @@ public final class CultivationScreen extends Screen {
     @Override public void tick() {
         Path current = Cultivations.path(minecraft.player);
         paths.forEach((path, button) -> button.active = path.open() && path != current);
+        store.visible = ElementStore.nativeCauldron(minecraft.player).bound();
         tribulation.visible = current != null && !Cultivations.progress(minecraft.player).atLastRealm(current.realms());
+        tribulation.active = tribulation.visible && Cultivations.nextRealm(minecraft.player) >= 0;
     }
 
     @Override public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
@@ -81,17 +91,23 @@ public final class CultivationScreen extends Screen {
         int inner = WIDTH - LIST - 20;
         g.text(font, Component.translatable("cultivation.hud.line", Component.translatable(path.translationKey()), Cultivations.title(minecraft.player)), x, y, WHITE, true);
         CultivationHud.bar(g, x, y + 12, inner, 4, progress.cultivation() / (float) realm.need(), BLUE);
-        g.text(font, Component.translatable("cultivation.screen.cultivation", progress.cultivation(), realm.need()), x, y + 20, GREY, false);
+        g.text(font, Component.translatable(realm.kinds() ? "cultivation.screen.kinds" : "cultivation.screen.cultivation", progress.cultivation(), realm.need()), x, y + 20, GREY, false);
         g.text(font, Component.translatable("cultivation.screen.bonus", (int) realm.health(), (int) realm.attack()), x, y + 31, GREY, false);
         y += 47;
         if (path == CultivationMod.SPELL) y = energy(g, x, y, progress.realm());
         if (path == CultivationMod.SWORD) y = intent(g, x, y, progress.mastery());
+        if (path == CultivationMod.PILL) y = alchemy(g, x, y, progress.realm());
         if (progress.atLastRealm(path.realms())) {
             g.text(font, Component.translatable("cultivation.message.last_realm"), x, top + HEIGHT - 40, GOLD, false);
             return;
         }
-        Realm next = path.realms().get(progress.realm() + 1);
+        int to = Cultivations.nextRealm(minecraft.player);
         y = top + HEIGHT - 51;
+        if (to < 0) {
+            g.text(font, Component.translatable("cultivation.screen.brew_better", Component.translatable(path.realms().get(progress.realm() + 1).translationKey())), x, y + 11, GREY, false);
+            return;
+        }
+        Realm next = path.realms().get(to);
         g.text(font, Component.translatable("cultivation.screen.next", Component.translatable(next.translationKey()), next.trial().strikes()), x, y, GOLD, false);
         g.text(font, Component.translatable("cultivation.screen.lightning", Math.round(stage.lightning * 100),
             String.format(java.util.Locale.ROOT, "%.1f", next.trial().damage() * stage.lightning)), x, y + 11, stage == Stage.PEAK ? GREEN : GREY, false);
@@ -116,6 +132,32 @@ public final class CultivationScreen extends Screen {
         y += 11;
         if (realm >= SpellArts.FLIGHT_REALM) g.text(font, Component.translatable("cultivation.screen.layer_key", Component.translatable(SwordIntent.SWORD_FLIGHT.translationKey()),
             CultivationClient.ARTS[SpellArts.FLIGHT].getTranslatedKeyMessage()), x, y, GREY, false);
+        return y + 11;
+    }
+
+    /** Which pills were brewed at the own grade, and what the keys do. */
+    private int alchemy(GuiGraphicsExtractor g, int x, int y, int realm) {
+        var record = AlchemyContent.record(minecraft.player);
+        g.text(font, Component.translatable("cultivation.screen.brewed", Grade.name(realm + 1)), x, y, WHITE, true);
+        int at = x;
+        for (Pill pill : Pill.values()) {
+            boolean brewed = record.hasBrewed(pill, realm + 1);
+            g.fakeItem(PillItem.stack(pill, realm + 1, 1), at, y + 11);
+            if (!brewed) g.fill(at, y + 11, at + 16, y + 27, 0xB0101820);
+            at += 22;
+        }
+        y += 32;
+        g.text(font, Component.translatable("cultivation.screen.wheel", CultivationClient.ARTS[PillArts.WHEEL].getTranslatedKeyMessage(),
+            CultivationClient.ARTS[PillArts.CAST].getTranslatedKeyMessage()), x, y, GREY, false);
+        y = art(g, x, y + 11, realm, PillArts.FUSE_REALM, PillArts.FUSE, "cultivation.art.fuse");
+        y = art(g, x, y, realm, PillArts.MIST_REALM, PillArts.MIST, "cultivation.art.mist");
+        return art(g, x, y, realm, PillArts.NATIVE_REALM, PillArts.OPEN, "cultivation.alchemy.native");
+    }
+
+    private int art(GuiGraphicsExtractor g, int x, int y, int realm, int needed, int slot, String name) {
+        boolean learned = realm >= needed;
+        g.text(font, learned ? Component.translatable("cultivation.screen.layer_key", Component.translatable(name), CultivationClient.ARTS[slot].getTranslatedKeyMessage())
+            : Component.translatable("cultivation.screen.art_locked", Component.translatable(name), Component.translatable(Realm.ALCHEMIST.get(needed).translationKey())), x, y, learned ? GREEN : GREY, false);
         return y + 11;
     }
 

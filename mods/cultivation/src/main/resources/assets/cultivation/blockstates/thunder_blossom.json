@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "cultivation:block/thunder_blossom_stage0"
+    },
+    "age=1": {
+      "model": "cultivation:block/thunder_blossom_stage1"
+    },
+    "age=2": {
+      "model": "cultivation:block/thunder_blossom_stage2"
+    },
+    "age=3": {
+      "model": "cultivation:block/thunder_blossom_stage3"
+    }
+  }
+}

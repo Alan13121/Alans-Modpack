@@ -29,7 +29,12 @@ public final class Tribulations {
             player.sendOverlayMessage(Component.translatable("cultivation.message.last_realm"));
             return false;
         }
-        var tribulation = new Tribulation(player, path.realms().get(progress.realm() + 1), progress.stage(path.realms()));
+        int next = Cultivations.nextRealm(player);
+        if (next < 0) {
+            player.sendOverlayMessage(Component.translatable("cultivation.message.not_qualified"));
+            return false;
+        }
+        var tribulation = new Tribulation(player, next, path.realms().get(next), progress.stage(path.realms()));
         for (var defense : TribulationDefense.all()) defense.onStart(tribulation);
         if (tribulation.cancelled()) return false;
         RUNNING.put(player.getUUID(), tribulation);

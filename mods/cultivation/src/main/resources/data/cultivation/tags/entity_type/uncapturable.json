@@ -1,0 +1,38 @@
+{
+  "values": [
+    "minecraft:armor_stand",
+    "minecraft:iron_golem",
+    "minecraft:snow_golem",
+    "minecraft:copper_golem",
+    "minecraft:ender_dragon",
+    "minecraft:wither",
+    "minecraft:warden",
+    "minecraft:elder_guardian",
+    "cultivation:tree_spirit",
+    "cultivation:cauldron_spirit",
+    {
+      "id": "mineworld:city_zombie",
+      "required": false
+    },
+    {
+      "id": "mineworld:city_skeleton",
+      "required": false
+    },
+    {
+      "id": "mineworld:city_piglin",
+      "required": false
+    },
+    {
+      "id": "mineworld:city_captain",
+      "required": false
+    },
+    {
+      "id": "mineworld:city_creeper",
+      "required": false
+    },
+    {
+      "id": "mineworld:city_enderman",
+      "required": false
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import java.util.Map;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -18,6 +19,10 @@ public record Path(Identifier id, List<Realm> realms, boolean open, Arts arts) {
     /** The moves of a path. Slots are the art keys, in the order they are listed in the controls. */
     public interface Arts {
         Arts NONE = new Arts() {};
+        /** Why the path cannot be walked yet, or null when it can. */
+        default @Nullable Component barred(ServerPlayer player) { return null; }
+        /** The realm the next tribulation leads to, or -1 when there is none to be had right now. Both sides ask. */
+        default int nextRealm(Player player, PathProgress progress, List<Realm> ladder) { return progress.atLastRealm(ladder) ? -1 : progress.realm() + 1; }
         /** An art key was pressed. */
         default void use(ServerPlayer player, int slot) {}
         /** The meditation key was pressed. */

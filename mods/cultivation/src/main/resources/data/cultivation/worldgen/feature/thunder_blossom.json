@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "id": "cultivation:thunder_blossom",
+    "properties": {
+      "age": "3"
+    }
+  }
+}

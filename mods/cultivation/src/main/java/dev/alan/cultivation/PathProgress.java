@@ -18,7 +18,7 @@ public record PathProgress(int realm, int cultivation, int mastery) {
     /** The current realm; saved numbers beyond the ladder count as its last step. */
     public Realm realm(List<Realm> ladder) { return ladder.get(Math.clamp(realm, 0, ladder.size() - 1)); }
 
-    public Stage stage(List<Realm> ladder) { return Stage.of(cultivation, realm(ladder).need()); }
+    public Stage stage(List<Realm> ladder) { return realm(ladder).stage(cultivation); }
 
     public boolean atLastRealm(List<Realm> ladder) { return realm >= ladder.size() - 1; }
 
@@ -28,8 +28,8 @@ public record PathProgress(int realm, int cultivation, int mastery) {
         return new PathProgress(realm, Math.max(cultivation, next), (int) Math.min(Integer.MAX_VALUE, (long) mastery + masteryGain));
     }
 
-    /** The next realm, from the start of its early stage. Mastery carries over. */
-    public PathProgress breakthrough(List<Realm> ladder) {
-        return atLastRealm(ladder) ? this : new PathProgress(realm + 1, 0, mastery);
+    /** A higher realm, from the start of its early stage. Mastery carries over. */
+    public PathProgress breakthrough(List<Realm> ladder, int to) {
+        return to <= realm || to >= ladder.size() ? this : new PathProgress(to, 0, mastery);
     }
 }

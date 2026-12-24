@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 41 tasks, seven tabs, and every reward table exists.
+            // 1. Everything the book promises loads: 52 tasks, seven tabs, and every reward table exists.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -54,8 +54,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         }
                     }
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 52 && roots == 7 && missingTables == 0;
-            }), "52 advancements (46 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 58 && roots == 7 && missingTables == 0;
+            }), "58 advancements (52 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -325,7 +325,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(5);
             check(done(server, "ch7/sword_qi"), "learning sword qi is noticed");
-            server.runOnServer(s -> dev.alan.cultivation.Cultivations.breakthrough(player(s)));
+            server.runOnServer(s -> dev.alan.cultivation.Cultivations.breakthrough(player(s), 1));
             context.waitTicks(2);
             check(done(server, "ch7/foundation") && !done(server, "ch7/golden_core"), "reaching a realm is noticed");
             server.runCommand("execute as @p run cultivation path cultivation:spell");
@@ -345,6 +345,60 @@ public final class GuideGameTest implements FabricClientGameTest {
             context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.ARTS[3]);
             context.waitTicks(5);
             check(done(server, "ch7/first_combo") && done(server, "ch7/giant"), "a combination and the giant form are noticed");
+            // Alchemy: dissolve, forge, brew, rise, bind.
+            server.runCommand("clear @p");
+            server.runCommand("give @p cultivation:five_element_ding");
+            server.runCommand("give @p minecraft:dirt 64");
+            server.runCommand("give @p minecraft:copper_ingot 8");
+            server.runCommand("give @p cultivation:spirit_grass 8");
+            server.runOnServer(s -> {
+                var player = player(s);
+                dev.alan.cultivation.alchemy.AlchemyMenu.open(player, null, p -> true);
+                for (var slot : player.containerMenu.slots) if (slot.getItem().is(net.minecraft.world.item.Items.DIRT)) player.containerMenu.quickMoveStack(player, slot.index);
+            });
+            context.waitTicks(2);
+            check(done(server, "ch7/five_element_ding") && !done(server, "ch7/first_cauldron"), "dissolving something is noticed");
+            server.runCommand("execute as @p run cultivation elements 200");
+            server.runOnServer(s -> player(s).containerMenu.clickMenuButton(player(s), dev.alan.cultivation.alchemy.AlchemyMenu.FORGE));
+            context.waitTicks(2);
+            check(done(server, "ch7/first_cauldron") && !done(server, "ch7/first_pill"), "forging a cauldron is noticed");
+            server.runOnServer(s -> {
+                var player = player(s);
+                dev.alan.cultivation.alchemy.AlchemyMenu.open(player, dev.alan.cultivation.alchemy.CauldronType.COPPER, p -> true);
+                player.containerMenu.clickMenuButton(player, new dev.alan.cultivation.alchemy.BrewOrder(dev.alan.cultivation.alchemy.Pill.VAJRA, dev.alan.cultivation.alchemy.Herb.SPIRIT_GRASS, 1, 1).encode());
+                player.closeContainer();
+            });
+            context.waitTicks(2);
+            check(done(server, "ch7/first_pill") && !done(server, "ch7/alchemist"), "the first pill is noticed");
+            server.runCommand("execute as @p run cultivation path cultivation:pill");
+            server.runCommand("execute as @p run cultivation realm 5");
+            server.runCommand("item replace entity @p weapon.mainhand with cultivation:dark_ice_cauldron");
+            context.waitTicks(5);
+            check(done(server, "ch7/alchemist") && !done(server, "ch7/native_cauldron"), "rising a grade is noticed");
+            context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.ARTS[4]);
+            context.waitTicks(5);
+            check(done(server, "ch7/native_cauldron") && !done(server, "ch7/ninth_grade"), "binding a cauldron is noticed");
+            server.runCommand("execute as @p run cultivation realm 8");
+            context.waitTicks(2);
+            check(done(server, "ch7/ninth_grade"), "the ninth grade is noticed");
+
+            // The monster city's barrels hold loot, and with cultivation installed sometimes a herb or a cauldron.
+            check(server.computeOnServer(s -> {
+                var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(s.overworld())
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, net.minecraft.world.phys.Vec3.ZERO)
+                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+                var table = s.reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("mineworld", "chests/city_house")));
+                int plain = 0, herbs = 0, cauldrons = 0;
+                for (int i = 0; i < 400; i++) for (var stack : table.getRandomItems(params)) {
+                    if (dev.alan.cultivation.alchemy.AlchemyContent.typeOf(stack) != null) cauldrons++;
+                    else if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals("cultivation")) herbs++;
+                    else plain++;
+                }
+                System.out.println("[guide-test] city barrels: " + plain + " plain, " + herbs + " herbs, " + cauldrons + " cauldrons");
+                return plain > 400 && herbs > 100 && cauldrons > 10;
+            }), "city barrels hold loot, herbs and cauldrons");
+            check(server.computeOnServer(s -> java.util.stream.Stream.of("void", "cosmos", "nine_dragons", "creation").allMatch(kind ->
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(Identifier.fromNamespaceAndPath("cultivation", kind + "_cauldron")))), "the cauldrons the Form King drops exist");
             server.runCommand("execute as @p run cultivation path cultivation:sword");
             check(server.computeOnServer(s -> dev.alan.mineworld.city.City.PIGLIN.builtInRegistryHolder().is(net.minecraft.tags.TagKey.create(
                 Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("cultivation", "spared")))), "flying swords spare city residents");

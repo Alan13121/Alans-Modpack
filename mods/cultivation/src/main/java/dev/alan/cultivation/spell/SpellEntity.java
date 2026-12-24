@@ -37,7 +37,8 @@ public final class SpellEntity extends Entity {
      */
     public enum Kind {
         NEEDLE(2.2, 12, 0.35), FIREBALL(1.3, 45, 0.5), ICE_LANCE(2, 25, 0.4), MOLTEN(1.1, 60, 0.4), PHOENIX(0.9, 55, 1.6), METEOR(1.4, 60, 1),
-        VINE(0, 80, 0), SPIKE(0, 26, 0), LEAF(0, 160, 0), MUD(0, 160, 0);
+        CAULDRON(1.5, 40, 1), DRAGON(0.9, 90, 0.8),
+        VINE(0, 80, 0), SPIKE(0, 26, 0), LEAF(0, 160, 0), MUD(0, 160, 0), WARD(0, 200, 0);
 
         public final double speed, reach;
         public final int life;
@@ -56,6 +57,9 @@ public final class SpellEntity extends Entity {
     private static final EntityDataAccessor<Integer> INDEX = SynchedEntityData.defineId(SpellEntity.class, EntityDataSerializers.INT);
 
     private Spells.@Nullable Cast cast;
+    private static final int RESTING_TICKS = 12;
+    /** Ticks a landed cauldron has left. */
+    private int resting;
     /** What was hit already, and when. */
     private final Map<Integer, Integer> hits = new HashMap<>();
 
@@ -65,7 +69,7 @@ public final class SpellEntity extends Entity {
         setNoGravity(true);
     }
 
-    static SpellEntity spawn(Spells.Cast cast, Kind kind, Vec3 at, Vec3 direction, float size, int index) {
+    public static SpellEntity spawn(Spells.Cast cast, Kind kind, Vec3 at, Vec3 direction, float size, int index) {
         var spell = new SpellEntity(CultivationMod.SPELL_ENTITY, cast.level());
         spell.cast = cast;
         spell.entityData.set(KIND, kind.ordinal());
@@ -92,9 +96,13 @@ public final class SpellEntity extends Entity {
             discard();
             return;
         }
-        if (kind == Kind.LEAF) setPos(cast.player().position());
+        if (resting > 0) {
+            if (--resting == 0) discard();
+            return;
+        }
+        if (kind == Kind.LEAF || kind == Kind.WARD) setPos(cast.player().position());
         if (kind.speed == 0) return;
-        if (kind == Kind.PHOENIX) seek(level);
+        if (kind == Kind.PHOENIX || kind == Kind.DRAGON && tickCount > 6) seek(level, kind);
 
         Vec3 from = position(), to = from.add(getDeltaMovement());
         var wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
@@ -103,7 +111,7 @@ public final class SpellEntity extends Entity {
         double reach = kind.reach * size();
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(reach), e -> Targets.canHit(cast.player(), e))) {
             // Falling things only burst on what they were called down upon, never on a cow that happens to walk below.
-            if ((kind == Kind.MOLTEN || kind == Kind.METEOR) && !cast.harms(target)) continue;
+            if ((kind == Kind.MOLTEN || kind == Kind.METEOR || kind == Kind.CAULDRON) && !cast.harms(target)) continue;
             Integer last = hits.get(target.getId());
             if (last != null && (kind != Kind.PHOENIX || tickCount - last < 10)) continue;
             hits.put(target.getId(), tickCount);
@@ -117,8 +125,16 @@ public final class SpellEntity extends Entity {
         trail(level, kind);
         if (blocked) {
             burst(level, kind);
-            discard();
+            if (kind == Kind.CAULDRON) land();
+            else discard();
         }
+    }
+
+    /** The cauldron stays over its victims for a moment; it comes down too fast to be seen otherwise. */
+    private void land() {
+        resting = RESTING_TICKS;
+        setDeltaMovement(Vec3.ZERO);
+        setPos(Spells.floor(cast, position()));
     }
 
     /** @return whether the spell ends here */
@@ -161,6 +177,18 @@ public final class SpellEntity extends Entity {
                 puff(level, ParticleTypes.LAVA, 5, 0.2);
                 level.playSound(null, x, y, z, SoundEvents.LAVA_EXTINGUISH, SoundSource.PLAYERS, 0.3f, 1.2f);
             }
+            case CAULDRON -> {
+                cast.blast(position(), 4 * cast.size(), 2.5f, 0, hits.keySet());
+                puff(level, ParticleTypes.EXPLOSION, 4, 0.4);
+                puff(level, ParticleTypes.CLOUD, 40, 0.5);
+                level.playSound(null, x, y, z, SoundEvents.ANVIL_LAND, SoundSource.PLAYERS, 2f, 0.4f);
+            }
+            case DRAGON -> {
+                cast.blast(position(), 2 * cast.size(), 1.2f, 6, hits.keySet());
+                puff(level, ParticleTypes.EXPLOSION, 1, 0.2);
+                puff(level, ParticleTypes.FLAME, 25, 0.5);
+                level.playSound(null, x, y, z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.6f, 1.5f);
+            }
             case ICE_LANCE -> {
                 puff(level, ParticleTypes.SNOWFLAKE, 40, 0.5);
                 level.playSound(null, x, y, z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 1f, 1.2f);
@@ -174,6 +202,7 @@ public final class SpellEntity extends Entity {
         switch (kind) {
             case FIREBALL -> puff(level, ParticleTypes.FLAME, 5, 0.25);
             case PHOENIX -> puff(level, ParticleTypes.FLAME, 8, 0.6);
+            case DRAGON -> puff(level, ParticleTypes.FLAME, 4, 0.2);
             case ICE_LANCE -> puff(level, ParticleTypes.SNOWFLAKE, 3, 0.1);
             case METEOR -> {
                 puff(level, ParticleTypes.FLAME, 14, 0.8);
@@ -188,15 +217,15 @@ public final class SpellEntity extends Entity {
         level.sendParticles(particle, getX(), getY(), getZ(), count, s, s, s, 0.05);
     }
 
-    /** The phoenix bends towards the nearest enemy it has not burned yet, but never turns sharply. */
-    private void seek(ServerLevel level) {
+    /** The phoenix, or a dragon, bends towards the nearest enemy it has not burned yet, but never turns sharply. */
+    private void seek(ServerLevel level, Kind kind) {
         LivingEntity nearest = null;
-        for (LivingEntity enemy : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(12), e -> Targets.isEnemy(cast.player(), e) && !hits.containsKey(e.getId())))
+        for (LivingEntity enemy : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(kind == Kind.DRAGON ? 24 : 12), e -> Targets.isEnemy(cast.player(), e) && !hits.containsKey(e.getId())))
             if (nearest == null || enemy.distanceToSqr(this) < nearest.distanceToSqr(this)) nearest = enemy;
         if (nearest == null) return;
         Vec3 wish = nearest.getBoundingBox().getCenter().subtract(position()).normalize();
         Vec3 heading = getDeltaMovement().normalize().scale(0.75).add(wish.scale(0.25)).normalize();
-        setDeltaMovement(heading.scale(Kind.PHOENIX.speed));
+        setDeltaMovement(heading.scale(kind.speed));
         setYRot((float) Math.toDegrees(Math.atan2(-heading.x, heading.z)));
         setXRot((float) Math.toDegrees(Math.atan2(-heading.y, heading.horizontalDistance())));
     }

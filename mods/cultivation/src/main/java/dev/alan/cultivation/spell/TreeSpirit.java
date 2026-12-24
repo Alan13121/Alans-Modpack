@@ -2,6 +2,7 @@ package dev.alan.cultivation.spell;
 
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
+import dev.alan.cultivation.Path;
 import dev.alan.cultivation.Targets;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -19,11 +20,16 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** A walking tree that fights for its caster for a minute. Built on the golem for its body and its swing. */
-public final class TreeSpirit extends IronGolem {
-    private static final int LIFE = 1200, MAX = 3;
-    private @Nullable ServerPlayer master;
+public class TreeSpirit extends IronGolem {
+    private static final int MAX = 3;
+    protected @Nullable ServerPlayer master;
 
     public TreeSpirit(EntityType<? extends IronGolem> type, Level level) { super(type, level); }
+
+    /** Ticks it stays. */
+    protected int life() { return 1200; }
+    /** It leaves when its master walks another path. */
+    protected Path path() { return CultivationMod.SPELL; }
 
     static void summon(ServerPlayer master, Vec3 at, float power) {
         var level = master.level();
@@ -51,7 +57,7 @@ public final class TreeSpirit extends IronGolem {
 
     @Override protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
-        if (master == null || master.isRemoved() || master.level() != level || tickCount > LIFE || Cultivations.path(master) != CultivationMod.SPELL) {
+        if (master == null || master.isRemoved() || master.level() != level || tickCount > life() || Cultivations.path(master) != path()) {
             leave();
             return;
         }
@@ -61,7 +67,7 @@ public final class TreeSpirit extends IronGolem {
 
     @Override public boolean canAttack(LivingEntity target) { return target != master && super.canAttack(target); }
 
-    void leave() {
+    public void leave() {
         if (level() instanceof ServerLevel level) level.sendParticles(ParticleTypes.POOF, getX(), getY() + 1.2, getZ(), 25, 0.6, 1, 0.6, 0.02);
         discard();
     }

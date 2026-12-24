@@ -38,6 +38,17 @@ public final class Cultivations {
 
     /** Starts walking a path, or switches to it. Free and allowed at any time except during a tribulation. */
     public static boolean select(ServerPlayer player, Identifier id) {
+        Path wanted = Path.get(id);
+        Component barred = wanted == null || !wanted.open() ? null : wanted.arts().barred(player);
+        if (barred != null) {
+            player.sendOverlayMessage(barred);
+            return false;
+        }
+        return walk(player, id);
+    }
+
+    /** {@link #select} without asking whether the path wants something first. */
+    static boolean walk(ServerPlayer player, Identifier id) {
         Path next = Path.get(id);
         if (next == null || !next.open() || next == path(player)) return false;
         if (Tribulations.active(player)) {
@@ -72,11 +83,11 @@ public final class Cultivations {
         }
     }
 
-    /** Moves up one realm and heals to full. */
-    public static void breakthrough(ServerPlayer player) {
+    /** Moves up to a realm and heals to full. */
+    public static void breakthrough(ServerPlayer player, int realm) {
         Path path = path(player);
         if (path == null) return;
-        update(player, p -> p.breakthrough(path.realms()));
+        update(player, p -> p.breakthrough(path.realms(), realm));
         applyRealm(player);
         player.setHealth(player.getMaxHealth());
         grantRealm(player);
@@ -84,12 +95,18 @@ public final class Cultivations {
     }
 
     /** Replaces the progress on the current path. */
-    static void update(ServerPlayer player, UnaryOperator<PathProgress> change) {
+    public static void update(ServerPlayer player, UnaryOperator<PathProgress> change) {
         var state = of(player);
         state.path().ifPresent(id -> {
             var next = change.apply(state.on(id));
             if (!next.equals(state.on(id))) player.setAttached(CultivationMod.CULTIVATION, state.with(id, next));
         });
+    }
+
+    /** The realm the next tribulation leads to, or -1. */
+    public static int nextRealm(Player player) {
+        Path path = path(player);
+        return path == null ? -1 : path.arts().nextRealm(player, progress(player), path.realms());
     }
 
     /** "Foundation, middle stage" for the current path. */

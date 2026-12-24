@@ -4,6 +4,8 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.alan.cultivation.alchemy.ElementStore;
+import dev.alan.cultivation.alchemy.Elements;
 import dev.alan.cultivation.spell.SpellArts;
 import dev.alan.cultivation.tribulation.Tribulations;
 import java.util.function.UnaryOperator;
@@ -23,7 +25,7 @@ final class CultivationCommand {
                     for (Path path : Path.all()) if (path.open()) builder.suggest(path.id().toString());
                     return builder.buildFuture();
                 })
-                .executes(c -> Cultivations.select(c.getSource().getPlayerOrException(), IdentifierArgument.getId(c, "path")) ? 1 : 0)))
+                .executes(c -> Cultivations.walk(c.getSource().getPlayerOrException(), IdentifierArgument.getId(c, "path")) ? 1 : 0)))
             .then(Commands.literal("realm").then(Commands.argument("value", IntegerArgumentType.integer(0, 100))
                 .executes(c -> set(c, p -> new PathProgress(value(c), 0, p.mastery())))))
             .then(Commands.literal("progress").then(Commands.argument("value", IntegerArgumentType.integer(0))
@@ -34,6 +36,14 @@ final class CultivationCommand {
                 var player = c.getSource().getPlayerOrException();
                 SpellArts.setEnergy(player, value(c));
                 c.getSource().sendSuccess(() -> Component.translatable("cultivation.message.energy_set", value(c)), false);
+                return 1;
+            })))
+            .then(Commands.literal("elements").then(Commands.argument("value", IntegerArgumentType.integer(1)).executes(c -> {
+                if (!ElementStore.add(c.getSource().getPlayerOrException(), Elements.each(value(c)))) {
+                    c.getSource().sendFailure(Component.translatable("cultivation.alchemy.no_store"));
+                    return 0;
+                }
+                c.getSource().sendSuccess(() -> Component.translatable("cultivation.message.elements_added", value(c)), false);
                 return 1;
             })))
             .then(Commands.literal("tribulation").executes(c -> Tribulations.start(c.getSource().getPlayerOrException()) ? 1 : 0)));

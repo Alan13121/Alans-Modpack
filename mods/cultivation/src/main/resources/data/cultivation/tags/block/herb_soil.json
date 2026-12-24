@@ -1,0 +1,17 @@
+{
+  "values": [
+    "#minecraft:supports_vegetation",
+    "#minecraft:supports_crops",
+    "minecraft:netherrack",
+    "minecraft:crimson_nylium",
+    "minecraft:warped_nylium",
+    "minecraft:soul_sand",
+    "minecraft:soul_soil",
+    "minecraft:snow_block",
+    "minecraft:stone",
+    "minecraft:gravel",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:end_stone"
+  ]
+}

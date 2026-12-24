@@ -1,0 +1,56 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cultivation:thunder_blossom",
+          "weight": 5,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 5
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cultivation:void_cauldron",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cultivation:cosmos_cauldron",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cultivation:nine_dragons_cauldron",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cultivation:creation_cauldron",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 32
+        }
+      ]
+    }
+  ]
+}

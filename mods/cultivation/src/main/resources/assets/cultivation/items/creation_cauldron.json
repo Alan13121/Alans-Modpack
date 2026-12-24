@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "cultivation:block/creation_cauldron"
+  }
+}
