@@ -2,6 +2,8 @@ package dev.alan.cultivation.spell;
 
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
+import dev.alan.cultivation.array.ArrayState;
+import dev.alan.cultivation.array.Arrays;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
@@ -47,10 +49,32 @@ public final class Meditation {
         if (player.tickCount % 20 != 0) return;
         boolean vein = Element.onVein(player);
         int factor = vein ? 2 : 1;
-        Cultivations.practise(player, gain(Cultivations.progress(player).realm()) * factor, 0);
-        absorb(player, element, factor);
+        double gathered = Arrays.meditation(player);
+        int realm = Cultivations.progress(player).realm();
+        Cultivations.practise(player, (int) Math.round(gain(realm) * factor * gathered), 0);
+        absorb(player, element, (int) Math.max(1, Math.round(factor * gathered)));
+        boolean drawn = drawStone(player);
+        // An array next to the sitter drinks along; that takes nothing away from them.
+        var array = Arrays.feed(player, realm + 1);
+        if (drawn) return;
+        if (array != null) {
+            var state = array.state();
+            player.sendOverlayMessage(Component.translatable("cultivation.array.feeding", ArrayState.percent(state.riseStar() > 0 ? state.rise() : state.qi())));
+            return;
+        }
         player.sendOverlayMessage(Component.translatable(vein ? "cultivation.message.meditating_vein" : "cultivation.message.meditating",
             Component.translatable(element.translationKey()), SpellArts.book(player).energy(element)));
+    }
+
+    /** A stone in hand turns into cultivation, unless the realm is full already. */
+    private static boolean drawStone(ServerPlayer player) {
+        var stack = StoneMeditation.ready(player);
+        var before = Cultivations.progress(player);
+        if (stack.isEmpty() || before.cultivation() >= before.realm(CultivationMod.SPELL.realms()).need()) return false;
+        Cultivations.practise(player, StoneMeditation.worth(stack), 0);
+        int gained = Cultivations.progress(player).cultivation() - before.cultivation();
+        player.sendOverlayMessage(Component.translatable("cultivation.message.stone_drawn", StoneMeditation.consume(player, stack), gained));
+        return true;
     }
 
     private static void absorb(ServerPlayer player, Element element, int amount) {

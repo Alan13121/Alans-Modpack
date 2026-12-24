@@ -229,7 +229,8 @@ tex("entity", "cauldron_spirit", spirit())
 # --- data
 write(f"{DATA}/recipe/five_element_ding.json", {"type": "minecraft:crafting_shapeless", "category": "misc",
     "ingredients": ["minecraft:cauldron", "#minecraft:logs", "minecraft:coal", "minecraft:dirt", "minecraft:copper_ingot", "minecraft:water_bucket"], "result": {"id": "cultivation:five_element_ding"}})
-write(f"{MC_TAGS}/block/mineable/pickaxe.json", {"values": ["cultivation:conjured_stone", "cultivation:blood_altar"] + [f"cultivation:{c}_cauldron" for c in CAULDRONS]})
+write(f"{MC_TAGS}/block/mineable/pickaxe.json", {"values": ["cultivation:conjured_stone", "cultivation:blood_altar", "cultivation:array_plate"] + [f"cultivation:gathering_array_{i}" for i in range(1, 6)]
+    + [f"cultivation:{o}_spirit_stone_ore" for o in ("low_grade", "mid_grade", "high_grade", "nether_high_grade")] + [f"cultivation:{c}_cauldron" for c in CAULDRONS]})
 write(f"{DATA}/tags/block/herb_soil.json", {"values": ["#minecraft:supports_vegetation", "#minecraft:supports_crops", "minecraft:netherrack", "minecraft:crimson_nylium", "minecraft:warped_nylium", "minecraft:soul_sand",
     "minecraft:soul_soil", "minecraft:snow_block", "minecraft:stone", "minecraft:gravel", "minecraft:sand", "minecraft:red_sand", "minecraft:end_stone"]})
 write(f"{DATA}/tags/entity_type/uncapturable.json", {"values": ["minecraft:armor_stand", "minecraft:iron_golem", "minecraft:snow_golem", "minecraft:copper_golem", "minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", "minecraft:elder_guardian",
@@ -265,7 +266,7 @@ for name, pools in {
     "stronghold": [pool((4, "spirit_grass", 3, 8), (3, "blood_ginseng", 1, 4), (3, None, 0, 0)), pool(c(3, "iron"), c(3, "gold"), c(2, "obsidian"), (22, None, 0, 0))],
     "nether": [pool((5, "blood_ginseng", 2, 6), (5, None, 0, 0)), pool(c(3, "obsidian"), c(2, "diamond"), c(1, "heaven_burning"), (24, None, 0, 0))],
     "mine_city": [pool((4, "spirit_grass", 2, 6), (3, "blood_ginseng", 2, 4), (1, "thunder_blossom", 1, 2), (4, None, 0, 0)), pool(c(3, "diamond"), c(1, "dark_ice"), c(1, "heaven_burning"), (35, None, 0, 0))],
-    "ancient_city": [pool((4, "thunder_blossom", 1, 3), (3, "blood_ginseng", 2, 5), (3, None, 0, 0)), pool(c(2, "dark_ice"), c(2, "soul_shaking"), c(2, "spirit_raising"), (24, None, 0, 0))],
-    "end_city": [pool((5, "thunder_blossom", 2, 5), (5, None, 0, 0)), pool(c(3, "void"), c(3, "cosmos"), c(1, "nine_dragons"), c(1, "creation"), (32, None, 0, 0))],
+    "ancient_city": [pool((4, "thunder_blossom", 1, 3), (3, "blood_ginseng", 2, 5), (3, None, 0, 0)), pool(c(2, "dark_ice"), c(2, "soul_shaking"), c(2, "spirit_raising"), (24, None, 0, 0)), pool((3, "supreme_spirit_stone", 1, 2), (7, None, 0, 0))],
+    "end_city": [pool((5, "thunder_blossom", 2, 5), (5, None, 0, 0)), pool(c(3, "void"), c(3, "cosmos"), c(1, "nine_dragons"), c(1, "creation"), (32, None, 0, 0)), pool((3, "supreme_spirit_stone", 1, 2), (7, None, 0, 0))],
 }.items(): write(f"{DATA}/loot_table/inject/{name}.json", {"type": "minecraft:chest", "pools": pools})
 print("alchemy data written")

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "cultivation:block/gathering_array_2"
+    },
+    "active=true": {
+      "model": "cultivation:block/gathering_array_2_active"
+    }
+  }
+}

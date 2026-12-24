@@ -2,6 +2,6 @@
   "required": true,
   "package": "dev.alan.cultivation.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["LivingEntityMixin", "MannequinAccessor", "ServerGamePacketListenerImplMixin"],
+  "mixins": ["LivingEntityMixin", "MannequinAccessor", "MobMixin", "NaturalSpawnerMixin", "ServerExplosionMixin", "ServerGamePacketListenerImplMixin"],
   "injectors": {"defaultRequire": 1}
 }

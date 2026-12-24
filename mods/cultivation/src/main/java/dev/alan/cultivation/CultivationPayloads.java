@@ -2,6 +2,7 @@ package dev.alan.cultivation;
 
 import dev.alan.cultivation.alchemy.CauldronSkill;
 import dev.alan.cultivation.alchemy.PillArts;
+import dev.alan.cultivation.array.ArrayTravel;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonMove;
@@ -98,7 +99,16 @@ public final class CultivationPayloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Server to client: where a teleport array can lead, for the open array screen. */
+    public record ArrayPlaces(int menu, java.util.List<ArrayTravel.Place> places, int joined) implements CustomPacketPayload {
+        public static final Type<ArrayPlaces> TYPE = new Type<>(CultivationMod.id("array_places"));
+        static final StreamCodec<ByteBuf, ArrayPlaces> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, ArrayPlaces::menu,
+            ArrayTravel.Place.STREAM_CODEC.apply(ByteBufCodecs.list()), ArrayPlaces::places, ByteBufCodecs.VAR_INT, ArrayPlaces::joined, ArrayPlaces::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     static void register() {
+        PayloadTypeRegistry.clientboundPlay().register(ArrayPlaces.TYPE, ArrayPlaces.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Rite.TYPE, Rite.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SwapBody.TYPE, SwapBody.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SelectMove.TYPE, SelectMove.CODEC);

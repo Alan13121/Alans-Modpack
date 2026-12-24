@@ -35,7 +35,11 @@ public final class Targets {
     public static boolean isEnemy(ServerPlayer player, Entity entity) {
         if (!canHit(player, entity)) return false;
         if (entity instanceof Mob mob && mob.getTarget() == player) return true;
-        if (entity.is(SPARED) || entity instanceof NeutralMob) return false;
-        return entity instanceof Enemy;
+        return isMonster(entity);
     }
+
+    private static boolean isMonster(Entity entity) { return entity instanceof Enemy && !entity.is(SPARED) && !(entity instanceof NeutralMob); }
+
+    /** The same for things that serve everyone, like arrays: monsters, and whatever is after a player. */
+    public static boolean isHostile(Mob mob) { return isMonster(mob) || mob.getTargetUnchecked() instanceof net.minecraft.world.entity.player.Player; }
 }

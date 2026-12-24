@@ -14,7 +14,17 @@ import dev.alan.cultivation.alchemy.Herb;
 import dev.alan.cultivation.alchemy.Pill;
 import dev.alan.cultivation.alchemy.PillArts;
 import dev.alan.cultivation.alchemy.PillItem;
+import dev.alan.cultivation.array.ArrayBlock;
+import dev.alan.cultivation.array.ArrayBlockEntity;
+import dev.alan.cultivation.array.ArrayContent;
+import dev.alan.cultivation.array.ArrayEye;
+import dev.alan.cultivation.array.ArrayMenu;
+import dev.alan.cultivation.array.ArrayState;
+import dev.alan.cultivation.array.ArrayType;
+import dev.alan.cultivation.array.Arrays;
+import dev.alan.cultivation.array.SpiritStone;
 import dev.alan.cultivation.client.AlchemyScreen;
+import dev.alan.cultivation.client.ArrayScreen;
 import dev.alan.cultivation.client.BloodAltarScreen;
 import dev.alan.cultivation.client.CauldronWheelScreen;
 import dev.alan.cultivation.client.CultivationClient;
@@ -80,9 +90,9 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 "fill -24 119 -24 24 119 24 minecraft:grass_block", "fill -24 120 -24 24 135 24 minecraft:air", "give @p minecraft:diamond_sword",
             }) server.runCommand(command);
             place();
-            // CULTIVATION_PART=spell, =pill, =soul or =demon runs one path only while working on it.
+            // CULTIVATION_PART=sword, =spell, =pill, =soul, =demon or =array runs one path only while working on it.
             String part = System.getenv("CULTIVATION_PART");
-            if (part == null) {
+            if (part == null || part.equals("sword")) {
                 paths();
                 practice();
                 qi();
@@ -93,6 +103,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
             }
             if (part == null || part.equals("spell")) {
                 meditation();
+                stoneMeditation();
                 spells();
                 combinations();
                 soulWalk();
@@ -116,6 +127,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 clear();
                 gathering();
                 refining();
+                stoneRefining();
                 soulHost();
                 mainSouls();
                 possession();
@@ -127,6 +139,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 server.runCommand("clear @p");
                 clear();
                 falling();
+                demonStones();
                 plunder();
                 sacrifice();
                 borrowed();
@@ -135,6 +148,20 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 heavenlyDemon();
                 save = world.getWorldSave();
             }
+            if (part == null || part.equals("array")) {
+                server.runCommand("clear @p");
+                clear();
+                spiritStones();
+                forming();
+                gatheringArrays();
+                walls();
+                shelter();
+                killing();
+                minds();
+                growth();
+                travel();
+                seals();
+            }
         }
         // Out of the world and back in: both bodies have to be where they were.
         if (save != null) try (TestSingleplayerContext world = save.open()) {
@@ -142,6 +169,12 @@ public final class CultivationGameTest implements FabricClientGameTest {
             world.getConnection().waitForChunksRender();
             reopened();
             demonEnds();
+        }
+        // The test world is flat; ores need a real one.
+        String only = System.getenv("CULTIVATION_PART");
+        if (only == null || only.equals("array")) try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).create()) {
+            server = world.getServer();
+            naturalOres();
         }
         if (!FAILURES.isEmpty()) throw new AssertionError("Failed: " + String.join("; ", FAILURES));
     }
@@ -374,6 +407,78 @@ public final class CultivationGameTest implements FabricClientGameTest {
         server.runCommand("damage @p 10 minecraft:magic");
         context.waitTicks(2);
         check(near(server.computeOnServer(s -> player(s).getHealth()), 22), "the shield takes a fifth off (" + server.computeOnServer(s -> player(s).getHealth()) + ")");
+    }
+
+    private int stones(String grade) {
+        return server.computeOnServer(s -> {
+            var stack = player(s).getInventory().getItem(8);
+            return id(stack).equals("cultivation:" + grade + "_spirit_stone") ? stack.getCount() : 0;
+        });
+    }
+
+    private void giveStones(String grade, int count) {
+        server.runCommand("item replace entity @p hotbar.8 with cultivation:" + grade + "_spirit_stone " + count);
+        hold(8);
+    }
+
+    private void endStones() {
+        press(CultivationClient.MEDITATE);
+        server.runCommand("item replace entity @p hotbar.8 with minecraft:air");
+        hold(0);
+    }
+
+    /** Stones in hand turn into cultivation while meditating. */
+    private void stoneMeditation() {
+        place();
+        set("realm 1");
+        giveStones("mid_grade", 10);
+        context.waitTicks(60);
+        check(stones("mid_grade") == 10 && progress().cultivation() == 0, "a stone only held is kept");
+        press(CultivationClient.MEDITATE);
+        context.waitTicks(110);
+        int used = 10 - stones("mid_grade"), gained = progress().cultivation();
+        check(used == 2, "a stone lasts two seconds (" + used + ")");
+        check(gained >= used * 200 + 5 * 8 && gained <= used * 200 + 6 * 8, "each gives 200 on top of meditating (" + gained + ")");
+        context.takeScreenshot("cultivation-stone-meditation");
+        int need = server.computeOnServer(s -> Cultivations.progress(player(s)).realm(CultivationMod.SPELL.realms()).need());
+        set("progress " + need);
+        int left = stones("mid_grade");
+        context.waitTicks(90);
+        check(stones("mid_grade") == left, "at the peak the stones are kept");
+        set("progress 0");
+        giveStones("immortal", 3);
+        context.waitTicks(90);
+        check(stones("immortal") == 3, "immortal stones are never absorbed");
+        endStones();
+        set("realm 1");
+    }
+
+    private void stoneRefining() {
+        SoulStore saved = souls();
+        set("progress 0");
+        giveStones("low_grade", 10);
+        int before = souls().pending();
+        press(CultivationClient.MEDITATE);
+        context.waitTicks(60);
+        int used = 10 - stones("low_grade"), refined = before - souls().pending();
+        check(used == 1 && progress().cultivation() == refined, "a stone refines soul power and adds none (" + used + ", " + progress() + ", " + refined + ")");
+        check(refined == 50 + 2 * 25 || refined == 50 + 3 * 25, "it refines 50 more (" + refined + ")");
+        server.runOnServer(s -> player(s).setAttached(SoulContent.SOULS, SoulArts.store(player(s)).refine(1000000)));
+        int left = stones("low_grade");
+        context.waitTicks(90);
+        check(stones("low_grade") == left, "with nothing to refine the stones are kept");
+        endStones();
+        server.runOnServer(s -> player(s).setAttached(SoulContent.SOULS, saved));
+    }
+
+    private void demonStones() {
+        int before = progress().cultivation();
+        giveStones("low_grade", 5);
+        press(CultivationClient.MEDITATE);
+        context.waitTicks(90);
+        check(server.computeOnServer(s -> player(s).getVehicle() instanceof SeatEntity), "the demon sits");
+        check(stones("low_grade") == 5 && progress().cultivation() == before, "a demon cannot absorb stones");
+        endStones();
     }
 
     private double jump(boolean twice) {
@@ -1451,7 +1556,8 @@ public final class CultivationGameTest implements FabricClientGameTest {
         server.runCommand("effect give @p minecraft:speed 100 0");
         place();
         press(CultivationClient.MEDITATE);
-        context.waitTicks(45);
+        // Poison may bite twice before the first healing second; three of those make up for it.
+        context.waitTicks(65);
         check(server.computeOnServer(s -> player(s).getHealth()) >= 8 && !server.computeOnServer(s -> player(s).hasEffect(net.minecraft.world.effect.MobEffects.POISON)), "meditation heals and clears poison");
         check(server.computeOnServer(s -> player(s).hasEffect(net.minecraft.world.effect.MobEffects.SPEED)), "but keeps good effects");
         check(progress().cultivation() == before, "and gives no cultivation");
@@ -1733,6 +1839,507 @@ public final class CultivationGameTest implements FabricClientGameTest {
         check(server.computeOnServer(s -> player(s).getBbHeight()) < 2 && !server.computeOnServer(s -> player(s).hasAttached(DemonContent.FORM)), "half a minute later it is over");
     }
 
+    // --- arrays
+
+    private static final BlockPos PLATE = new BlockPos(0, 120, 0);
+
+    private static ArrayBlockEntity array(net.minecraft.server.MinecraftServer s, BlockPos pos) { return (ArrayBlockEntity) s.overworld().getBlockEntity(pos); }
+
+    private ArrayState energy() { return server.computeOnServer(s -> array(s, PLATE).state()); }
+
+    /** An array of the player's own, already running. */
+    private void array(BlockPos pos, ArrayType type, int star) {
+        server.runCommand("setblock " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " cultivation:array_plate");
+        server.runOnServer(s -> {
+            array(s, pos).setOwner(player(s).getUUID());
+            array(s, pos).setType(type);
+            array(s, pos).setState(new ArrayState(star, ArrayState.FULL, 0, 0));
+        });
+        context.waitTicks(3);
+    }
+
+    private void noArrays() {
+        server.runCommand("fill -24 119 -24 24 119 24 minecraft:grass_block");
+        server.runCommand("fill -24 120 -24 24 125 24 minecraft:air");
+        clear();
+    }
+
+    private void spiritStones() {
+        noArrays();
+        String[][] ores = {{"low_grade_spirit_stone_ore", "wooden", "stone", "low_grade_spirit_stone"}, {"mid_grade_spirit_stone_ore", "stone", "iron", "mid_grade_spirit_stone"},
+            {"high_grade_spirit_stone_ore", "iron", "diamond", "high_grade_spirit_stone"}, {"nether_high_grade_spirit_stone_ore", "iron", "diamond", "high_grade_spirit_stone"}};
+        for (int i = 0; i < ores.length; i++) {
+            String[] ore = ores[i];
+            var state = ArrayContent.ORES.get(i).defaultBlockState();
+            var weak = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(ore[1] + "_pickaxe")).getDefaultInstance();
+            var good = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(ore[2] + "_pickaxe")).getDefaultInstance();
+            check(!weak.isCorrectToolForDrops(state) && good.isCorrectToolForDrops(state), ore[0] + " needs a " + ore[2] + " pickaxe");
+            check(server.computeOnServer(s -> Block.getDrops(state, s.overworld(), PLATE, null, player(s), good).stream().allMatch(d -> id(d).equals("cultivation:" + ore[3]) && d.getCount() > 0)), ore[0] + " drops its stone");
+        }
+        String[] features = {"low_grade_spirit_stone_ore", "mid_grade_spirit_stone_ore", "nether_high_grade_spirit_stone_ore", "high_grade_spirit_stone_ore"};
+        String[] grounds = {"stone", "deepslate", "netherrack", "stone"}, blocks = {"low_grade_spirit_stone_ore", "mid_grade_spirit_stone_ore", "nether_high_grade_spirit_stone_ore", "high_grade_spirit_stone_ore"};
+        for (int i = 0; i < features.length; i++) {
+            server.runCommand("fill 4 121 4 14 131 14 minecraft:" + grounds[i]);
+            for (int n = 0; n < 6; n++) server.runCommand("place feature cultivation:" + features[i] + " 9 126 9");
+            var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(CultivationMod.id(blocks[i]));
+            int found = server.computeOnServer(s -> (int) BlockPos.betweenClosedStream(4, 121, 4, 14, 131, 14).filter(p -> s.overworld().getBlockState(p).is(block)).count());
+            check(found > 0, features[i] + " grows in " + grounds[i] + " (" + found + ")");
+        }
+        server.runCommand("fill 4 120 4 14 131 14 minecraft:air");
+        for (String table : new String[] {"chests/ancient_city", "chests/end_city_treasure"}) {
+            int found = server.computeOnServer(s -> {
+                var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(s.overworld())
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, Vec3.ZERO)
+                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+                var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, net.minecraft.resources.Identifier.withDefaultNamespace(table));
+                int chests = 0;
+                for (int i = 0; i < 300; i++) if (s.reloadableRegistries().getLootTable(key).getRandomItems(params).stream().anyMatch(d -> id(d).equals("cultivation:supreme_spirit_stone"))) chests++;
+                return chests;
+            });
+            check(found > 50 && found < 140, table + " holds supreme spirit stones in three of ten chests (" + found + " in 300)");
+        }
+        for (String recipe : new String[] {"array_plate", "gathering_array_1", "gathering_array_2", "gathering_array_3", "gathering_array_4", "gathering_array_5", "mid_grade_spirit_stone", "high_grade_spirit_stone", "supreme_spirit_stone", "immortal_spirit_stone"})
+            check(server.computeOnServer(s -> s.getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, CultivationMod.id(recipe))).isPresent()), "there is a recipe for " + recipe);
+        place();
+        server.runCommand("summon minecraft:wither 0 122 -6 {NoAI:1b,Health:1f}");
+        context.waitTicks(3);
+        server.runOnServer(s -> s.overworld().getEntities(EntityTypes.WITHER, LivingEntity::isAlive).forEach(w -> w.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 1000)));
+        context.waitTicks(60);
+        check(count("cultivation:immortal_spirit_stone") == 1, "the wither leaves one immortal spirit stone at the player's feet (" + count("cultivation:immortal_spirit_stone") + ")");
+        server.runCommand("clear @p");
+        // Everything side by side for a picture.
+        for (int i = 0; i < 4; i++) server.runCommand("setblock " + (i * 2 - 3) + " 120 -5 cultivation:" + blocks[i]);
+        for (int i = 1; i <= 5; i++) server.runCommand("setblock " + (i * 2 - 6) + " 120 -3 cultivation:gathering_array_" + i);
+        server.runCommand("tp @p 0 121 1 180 25");
+        context.waitTicks(20);
+        context.takeScreenshot("cultivation-array-blocks");
+        noArrays();
+    }
+
+    private void naturalOres() {
+        for (var dimension : List.of(net.minecraft.world.level.Level.OVERWORLD, net.minecraft.world.level.Level.NETHER)) {
+            var counts = server.computeOnServer(s -> {
+                var found = new java.util.TreeMap<String, Integer>();
+                var level = s.getLevel(dimension);
+                for (int cx = 0; cx < 8; cx++) for (int cz = 0; cz < 8; cz++) {
+                    var chunk = level.getChunk(cx, cz);
+                    for (BlockPos p : BlockPos.betweenClosed(cx * 16, level.getMinY(), cz * 16, cx * 16 + 15, 127, cz * 16 + 15)) {
+                        String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(chunk.getBlockState(p).getBlock()).getPath();
+                        if (name.contains("spirit_stone") || name.contains("iron_ore") || name.contains("diamond_ore") || name.equals("ancient_debris")) found.merge(name, 1, Integer::sum);
+                    }
+                }
+                return found;
+            });
+            System.out.println("[cultivation] ores in 64 chunks of " + dimension.identifier() + ": " + counts);
+            for (String ore : dimension == net.minecraft.world.level.Level.NETHER ? List.of("nether_high_grade_spirit_stone_ore") : List.of("low_grade_spirit_stone_ore", "mid_grade_spirit_stone_ore"))
+                check(counts.getOrDefault(ore, 0) > 20, ore + " lies in the ground of a new world");
+        }
+    }
+
+    private void openPlate() {
+        server.runCommand("tp @p 0 120 1.6 180 45");
+        context.waitTicks(5);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(5);
+        check(context.computeOnClient(mc -> mc.gui.screen() instanceof ArrayScreen), "using a plate opens it");
+    }
+
+    private void closeScreen() {
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.waitTicks(5);
+    }
+
+    private void forming() {
+        server.runCommand("setblock 0 120 0 cultivation:array_plate");
+        server.runOnServer(s -> array(s, PLATE).setOwner(player(s).getUUID()));
+        server.runCommand("give @p cultivation:low_grade_spirit_stone 3");
+        server.runCommand("give @p cultivation:high_grade_spirit_stone 1");
+        server.runCommand("give @p cultivation:gathering_array_1 1");
+        server.runCommand("give @p cultivation:gathering_array_3 1");
+        openPlate();
+        context.takeScreenshot("cultivation-array-screen-empty");
+        check(!energy().formed(), "a new plate is not an array yet");
+        context.clickScreenButton("cultivation.array.killing");
+        context.waitTicks(5);
+        check(server.computeOnServer(s -> array(s, PLATE).type()) == ArrayType.KILLING, "a button chooses the kind");
+        shiftClick("cultivation:low_grade_spirit_stone");
+        context.waitTicks(5);
+        check(energy().star() == 1 && energy().qi() > ArrayState.FULL - 40, "a stone forms the array at once (" + energy() + ")");
+        check(server.computeOnServer(s -> array(s, PLATE).items().getItem(ArrayBlockEntity.STONES).getCount()) == 2, "the other stones wait");
+        context.takeScreenshot("cultivation-array-screen-stone");
+        server.runOnServer(s -> array(s, PLATE).setState(new ArrayState(1, 1, 0, 0)));
+        context.waitTicks(5);
+        check(energy().qi() > ArrayState.FULL - 40 && server.computeOnServer(s -> array(s, PLATE).items().getItem(ArrayBlockEntity.STONES).getCount()) == 1, "the next stone goes in when there is room");
+        server.runOnServer(s -> array(s, PLATE).items().clearContent());
+        shiftClick("cultivation:high_grade_spirit_stone");
+        context.waitTicks(5);
+        check(energy().star() == 3, "a better stone lifts the array (" + energy() + ")");
+        shiftClick("cultivation:gathering_array_1");
+        check(count("cultivation:gathering_array_1") == 1, "a gathering array that is too weak is refused");
+        shiftClick("cultivation:gathering_array_3");
+        context.waitTicks(25);
+        check(server.computeOnServer(s -> array(s, PLATE).permanent()), "one of the same stars makes it permanent");
+        check(context.computeOnClient(mc -> mc.player.containerMenu instanceof ArrayMenu menu && menu.permanent() && menu.star() == 3 && menu.type() == ArrayType.KILLING), "and the screen knows");
+        context.takeScreenshot("cultivation-array-screen-permanent");
+        closeScreen();
+        // Empty means resting, not gone.
+        server.runOnServer(s -> { array(s, PLATE).items().clearContent(); array(s, PLATE).setState(new ArrayState(3, 0, 0, 0)); });
+        context.waitTicks(3);
+        check(energy().star() == 3 && server.computeOnServer(s -> !s.overworld().getBlockState(PLATE).getValue(ArrayBlock.ACTIVE)), "without energy the array rests and keeps its stars");
+        // A spell cultivator meditating next to it.
+        set("path cultivation:spell");
+        set("realm 1");
+        server.runOnServer(s -> array(s, PLATE).setState(ArrayState.EMPTY));
+        server.runCommand("tp @p 0 120 1.6 180 45");
+        context.waitTicks(3);
+        press(CultivationClient.MEDITATE);
+        context.waitTicks(120);
+        check(energy().star() == 0 && energy().riseStar() == 2 && energy().rise() > ArrayState.FULL / 3, "meditation works on an array of the realm's stars (" + energy() + ")");
+        context.takeScreenshot("cultivation-array-feeding");
+        context.waitTicks(140);
+        check(energy().star() == 2, "which forms after about ten seconds (" + energy() + ")");
+        press(CultivationClient.MEDITATE);
+        context.waitTicks(5);
+        // Broken: the plate and what is in it fall out.
+        server.runCommand("clear @p");
+        server.runOnServer(s -> array(s, PLATE).items().setItem(ArrayBlockEntity.STONES, new net.minecraft.world.item.ItemStack(ArrayContent.STONES.get(SpiritStone.LOW), 5)));
+        server.runOnServer(s -> s.overworld().destroyBlock(PLATE, true));
+        context.waitTicks(60);
+        check(count("cultivation:array_plate") == 1 && count("cultivation:low_grade_spirit_stone") == 5, "breaking the plate gives everything back");
+        server.runCommand("clear @p");
+        noArrays();
+    }
+
+    private void gatheringArrays() {
+        server.runCommand("give @p cultivation:gathering_array_1 1");
+        hold("cultivation:gathering_array_1");
+        server.runCommand("tp @p 0.5 120 2.5 180 45");
+        context.waitTicks(5);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(5);
+        BlockPos at = server.computeOnServer(s -> BlockPos.betweenClosedStream(-3, 120, -3, 3, 120, 3).filter(p -> s.overworld().getBlockState(p).getBlock() instanceof ArrayBlock).findFirst().map(BlockPos::immutable).orElse(null));
+        check(at != null, "a gathering array can be placed");
+        if (at == null) return;
+        check(server.computeOnServer(s -> player(s).getUUID().equals(array(s, at).owner())), "and belongs to whoever placed it");
+        // The unit test counts the whole minute. Here: is it working at that speed, and what happens at the end of it?
+        int start = server.computeOnServer(s -> array(s, at).state().rise());
+        context.waitTicks(100);
+        int per100 = server.computeOnServer(s -> array(s, at).state().rise()) - start;
+        check(Math.abs(per100 - ArrayState.FULL / 12) < ArrayState.FULL / 120 && server.computeOnServer(s -> !array(s, at).state().formed()), "it forms at the speed of one minute (" + per100 + " in 5 seconds)");
+        server.runOnServer(s -> array(s, at).setState(new ArrayState(0, 0, 1, ArrayState.FULL - 1000)));
+        context.waitTicks(25);
+        check(server.computeOnServer(s -> array(s, at).running(ArrayType.GATHERING) && array(s, at).permanent()), "then runs forever, all by itself");
+        // A plate that has nothing but a gathering array.
+        array(new BlockPos(6, 120, 6), ArrayType.DEFENSE, 1);
+        server.runOnServer(s -> {
+            array(s, new BlockPos(6, 120, 6)).setState(new ArrayState(0, 0, 1, ArrayState.FULL - 1000));
+            array(s, new BlockPos(6, 120, 6)).items().setItem(ArrayBlockEntity.GATHERING, new net.minecraft.world.item.ItemStack(ArrayContent.GATHERING.get(0)));
+        });
+        context.waitTicks(25);
+        check(server.computeOnServer(s -> array(s, new BlockPos(6, 120, 6)).permanent()), "inside a plate it forms the array and keeps it");
+        // Meditation goes faster.
+        set("path cultivation:spell");
+        server.runCommand("tp @p 0 120 4 180 0");
+        context.waitTicks(3);
+        int had = progress().cultivation();
+        press(CultivationClient.MEDITATE);
+        context.waitTicks(65);
+        int gained = progress().cultivation() - had;
+        press(CultivationClient.MEDITATE);
+        int each = (int) Math.round(dev.alan.cultivation.spell.Meditation.gain(progress().realm()) * 1.5);
+        check(gained == each * 3 || gained == each * 4, "meditation next to it goes 1.5 times as fast (" + gained + ", " + each + " a second)");
+        noArrays();
+    }
+
+    private Vec3 where(EntityType<?> type) { return server.computeOnServer(s -> s.overworld().getEntities(type, e -> !e.isRemoved()).stream().findFirst().map(net.minecraft.world.entity.Entity::position).orElse(null)); }
+
+    private void walls() {
+        place();
+        array(PLATE, ArrayType.DEFENSE, 1);
+        server.runCommand("summon minecraft:zombie 0 120 -12 {IsBaby:0b,equipment:{head:{id:\"minecraft:stone_button\"}}}");
+        context.waitTicks(160);
+        Vec3 zombie = where(EntityTypes.ZOMBIE);
+        check(zombie != null && zombie.horizontalDistance() > 7.3 && zombie.horizontalDistance() < 11, "a zombie comes as far as the wall (" + zombie + ")");
+        context.getInput().lookAt(180, 15);
+        context.waitTicks(3);
+        context.takeScreenshot("cultivation-array-defense");
+        clear();
+        Runnable arrow = () -> {
+            server.runCommand("summon minecraft:skeleton 0 120 -14 {NoAI:1b,equipment:{head:{id:\"minecraft:stone_button\"}}}");
+            context.waitTicks(3);
+            server.runOnServer(s -> {
+                var shooter = s.overworld().getEntities(EntityTypes.SKELETON, LivingEntity::isAlive).getFirst();
+                var shot = new net.minecraft.world.entity.projectile.arrow.Arrow(s.overworld(), shooter, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
+                shot.setPos(0, 121.2, -13);
+                shot.shoot(0, 0.05, 1, 2.5f, 0);
+                s.overworld().addFreshEntity(shot);
+            });
+            context.waitTicks(20);
+        };
+        server.runOnServer(s -> player(s).setHealth(20));
+        arrow.run();
+        float hit = server.computeOnServer(s -> player(s).getHealth());
+        clear();
+        array(PLATE, ArrayType.DEFENSE, 2);
+        server.runCommand("tp @p 0 120 0");
+        server.runOnServer(s -> player(s).setHealth(20));
+        // Two stars reach 16 blocks, further than the archer stands: bring the wall back in.
+        server.runCommand("setblock 0 120 0 minecraft:air");
+        array(new BlockPos(0, 120, 8), ArrayType.DEFENSE, 2);
+        arrow.run();
+        float safe = server.computeOnServer(s -> player(s).getHealth());
+        check(hit < 20 && safe == 20, "one star lets arrows through, two stop them (" + hit + ", " + safe + ")");
+        clear();
+        noArrays();
+        // Explosions: one that a monster sets off outside.
+        for (int star = 2; star <= 3; star++) {
+            array(PLATE, ArrayType.DEFENSE, star);
+            int r = ArrayType.radius(star);
+            server.runCommand("fill 0 120 " + -(r - 1) + " 0 121 " + -(r - 1) + " minecraft:dirt");
+            server.runOnServer(s -> s.overworld().explode(null, 0.5, 120.5, -r - 1.5, 4, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK));
+            context.waitTicks(3);
+            boolean stands = server.computeOnServer(s -> s.overworld().getBlockState(new BlockPos(0, 120, -(r - 1))).is(Blocks.DIRT));
+            check(stands == (star == 3), star + " stars " + (star == 3 ? "stop" : "do not stop") + " explosions");
+            noArrays();
+        }
+        // Trapped: with four stars nothing gets out.
+        server.runCommand("tp @p 0 120 0");
+        server.runCommand("gamemode spectator @p");
+        BlockPos far = new BlockPos(0, 120, 20);
+        array(far, ArrayType.TRAPPING, 4);
+        server.runCommand("summon minecraft:husk 0 120 -8");
+        double furthest = 0;
+        for (int i = 0; i < 150; i++) {
+            server.runOnServer(s -> s.overworld().getEntities(EntityTypes.HUSK, LivingEntity::isAlive).forEach(h -> h.getNavigation().moveTo(0, 120, -20, 1.5)));
+            context.waitTicks(1);
+            furthest = Math.max(furthest, 20.5 - where(EntityTypes.HUSK).z);
+        }
+        check(furthest > 30 && furthest < 32.8, "nothing walks out of a four-star trap (" + furthest + " of 32)");
+        server.runCommand("gamemode survival @p");
+        noArrays();
+    }
+
+    private void shelter() {
+        var strikes = Collections.synchronizedList(new ArrayList<Float>());
+        var id = CultivationMod.id("test_watch");
+        // Registered last, so it sees what the others have left of a strike, and takes the rest away.
+        server.runOnServer(s -> TribulationDefense.register(id, new TribulationDefense() {
+            @Override public void onStart(Tribulation t) { t.strikes = 1; }
+            @Override public float modifyDamage(Tribulation t, float damage) { strikes.add(damage); return 0; }
+            @Override public boolean judge(Tribulation t, boolean success) { return false; }
+        }));
+        set("path cultivation:sword");
+        server.runCommand("clear @p");
+        for (int star : new int[] {3, 4}) {
+            noArrays();
+            array(new BlockPos(3, 120, 0), ArrayType.DEFENSE, star);
+            place();
+            server.runOnServer(s -> check(Tribulations.start(player(s)), "a tribulation starts inside an array"));
+            waitForEnd();
+        }
+        server.runOnServer(s -> TribulationDefense.unregister(id));
+        check(strikes.size() == 2 && near(strikes.get(0), strikes.get(1) * 2), "four stars of defense halve heavenly lightning, three do not " + strikes);
+        check(server.computeOnServer(s -> {
+            var zombie = EntityTypes.ZOMBIE.create(s.overworld(), net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+            zombie.snapTo(8, 120, 8);
+            boolean inside = Arrays.barsSpawning(zombie);
+            zombie.snapTo(60, 120, 8);
+            return inside && !Arrays.barsSpawning(zombie);
+        }), "monsters appear only outside of a defensive array");
+        noArrays();
+    }
+
+    private void killing() {
+        server.runCommand("tp @p 0 120 6 180 15");
+        array(PLATE, ArrayType.KILLING, 1);
+        server.runCommand("summon minecraft:ravager 4 120 -3 {NoAI:1b}");
+        server.runCommand("summon minecraft:cow -3 120 -3 {NoAI:1b}");
+        context.waitTicks(2);
+        float before = health(EntityTypes.RAVAGER);
+        context.waitTicks(60);
+        float lost = before - health(EntityTypes.RAVAGER);
+        check(lost >= 8 && lost <= 16, "one star cuts for 4 a second (" + lost + " in three seconds)");
+        check(near(health(EntityTypes.COW), 10), "animals are left alone");
+        clear();
+        array(PLATE, ArrayType.KILLING, 5);
+        for (int i = 0; i < 5; i++) server.runCommand("summon minecraft:zombie " + (i * 2 - 4) + " 120 -4 {NoAI:1b,equipment:{head:{id:\"minecraft:stone_button\"}}}");
+        context.waitTicks(16);
+        context.takeScreenshot("cultivation-array-killing");
+        context.waitTicks(30);
+        check(server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.ZOMBIE, LivingEntity::isAlive).isEmpty()), "five stars finish a crowd in a second or two");
+        check(server.computeOnServer(s -> !s.overworld().getEntities(EntityTypes.EXPERIENCE_ORB, e -> true).isEmpty() || player(s).totalExperience > 0), "the kills count for the owner");
+        // A treasure in the eye adds to it.
+        clear();
+        ArrayEye eye = new ArrayEye() {
+            @Override public float modifyDamage(ArrayBlockEntity array, net.minecraft.world.item.ItemStack stack, LivingEntity victim, float damage) { return damage * 3; }
+        };
+        ArrayEye.register(net.minecraft.world.item.Items.HEART_OF_THE_SEA, eye);
+        array(PLATE, ArrayType.KILLING, 1);
+        server.runOnServer(s -> array(s, PLATE).items().setItem(ArrayBlockEntity.EYE, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.HEART_OF_THE_SEA)));
+        server.runCommand("summon minecraft:ravager 4 120 -3 {NoAI:1b}");
+        context.waitTicks(2);
+        float whole = health(EntityTypes.RAVAGER);
+        context.waitTicks(60);
+        float more = whole - health(EntityTypes.RAVAGER);
+        ArrayEye.unregister(net.minecraft.world.item.Items.HEART_OF_THE_SEA);
+        check(more >= 24 && more <= 48, "a treasure in the eye changes the array (" + more + ")");
+        noArrays();
+    }
+
+    private void minds() {
+        server.runCommand("tp @p 0 120 4 180 10");
+        server.runCommand("setblock 0 120 0 minecraft:air");
+        server.runCommand("summon minecraft:husk 0 120 -5");
+        server.waitFor(s -> s.overworld().getEntities(EntityTypes.HUSK, h -> h.getTarget() != null).size() == 1, 200);
+        array(PLATE, ArrayType.ILLUSION, 1);
+        server.runOnServer(s -> player(s).setHealth(20));
+        context.waitTicks(80);
+        check(server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.HUSK, h -> h.getTarget() == null).size() == 1 && player(s).getHealth() == 20), "an illusion makes a monster lose the player");
+        clear();
+        array(PLATE, ArrayType.ILLUSION, 4);
+        for (int i = 0; i < 4; i++) server.runCommand("summon minecraft:husk " + (i * 2 - 3) + " 120 -5");
+        context.waitTicks(200);
+        context.takeScreenshot("cultivation-array-illusion");
+        float left = server.computeOnServer(s -> (float) s.overworld().getEntities(EntityTypes.HUSK, LivingEntity::isAlive).stream().mapToDouble(LivingEntity::getHealth).sum());
+        check(left < 80 && server.computeOnServer(s -> player(s).getHealth() == 20), "at four stars they fight each other (" + left + " of 80 health left)");
+        noArrays();
+    }
+
+    private void growth() {
+        // Ten times the random ticks for a tenth of the time.
+        server.runCommand("gamerule random_tick_speed 30");
+        server.runCommand("fill -7 119 -7 7 119 7 minecraft:farmland[moisture=7]");
+        server.runCommand("fill -7 120 -7 7 120 7 minecraft:wheat[age=0]");
+        array(PLATE, ArrayType.GATHERING, 5);
+        server.runCommand("tp @p 0 124 10 180 30");
+        context.waitTicks(120);
+        int fast = ages();
+        noArrays();
+        server.runCommand("fill -7 119 -7 7 119 7 minecraft:farmland[moisture=7]");
+        server.runCommand("fill -7 120 -7 7 120 7 minecraft:wheat[age=0]");
+        server.runCommand("setblock 0 120 0 minecraft:air");
+        context.waitTicks(120);
+        int slow = ages();
+        check(fast > slow * 2.5 && fast < slow * 9, "wheat grows about five times as fast (" + fast + " against " + slow + ")");
+        server.runCommand("gamerule random_tick_speed 3");
+        noArrays();
+    }
+
+    private int ages() {
+        return server.computeOnServer(s -> BlockPos.betweenClosedStream(-7, 120, -7, 7, 120, 7).map(p -> s.overworld().getBlockState(p)).filter(b -> b.is(Blocks.WHEAT)).mapToInt(b -> b.getValue(net.minecraft.world.level.block.CropBlock.AGE)).sum());
+    }
+
+    private void travel() {
+        BlockPos other = new BlockPos(12, 120, -12);
+        server.runCommand("tp @p 0 120 4 180 45");
+        array(PLATE, ArrayType.TELEPORT, 1);
+        array(other, ArrayType.TELEPORT, 1);
+        context.waitTicks(25);
+        openPlate();
+        check(context.computeOnClient(mc -> mc.player.containerMenu instanceof ArrayMenu menu && menu.places().size() == 1 && menu.places().getFirst().pos().pos().equals(other)), "the plate lists the other array");
+        server.runOnServer(s -> player(s).containerMenu.clickMenuButton(player(s), ArrayMenu.PLACE));
+        context.waitTicks(5);
+        context.takeScreenshot("cultivation-array-screen-teleport");
+        closeScreen();
+        check(server.computeOnServer(s -> array(s, other).target() != null && array(s, other).target().pos().equals(PLATE)), "choosing joins both ends");
+        server.runCommand("tp @p 0.5 120.2 0.5");
+        context.waitTicks(10);
+        check(server.computeOnServer(s -> player(s).blockPosition().distManhattan(other) <= 1), "stepping on goes to the other side (" + server.computeOnServer(s -> player(s).position()) + ")");
+        context.waitTicks(20);
+        check(server.computeOnServer(s -> player(s).blockPosition().distManhattan(other) <= 1), "and does not send straight back");
+        server.runCommand("tp @p 12 120 -8");
+        context.waitTicks(10);
+        server.runCommand("tp @p 12.5 120.2 -11.5");
+        context.waitTicks(10);
+        check(server.computeOnServer(s -> player(s).blockPosition().distManhattan(PLATE) <= 1), "stepping on again goes back");
+        // Another dimension takes four stars at both ends.
+        server.runCommand("tp @p 0 120 4 180 45");
+        server.runCommand("execute in minecraft:the_nether run forceload add 0 0");
+        server.runCommand("execute in minecraft:the_nether run fill -2 99 -2 2 99 2 minecraft:stone");
+        server.runCommand("execute in minecraft:the_nether run fill -2 100 -2 2 103 2 minecraft:air");
+        server.runCommand("execute in minecraft:the_nether run setblock 0 100 0 cultivation:array_plate");
+        for (int star = 3; star <= 5; star++) {
+            int stars = star;
+            server.runOnServer(s -> {
+                array(s, PLATE).setState(new ArrayState(stars, ArrayState.FULL, 0, 0));
+                var nether = (ArrayBlockEntity) s.getLevel(net.minecraft.world.level.Level.NETHER).getBlockEntity(new BlockPos(0, 100, 0));
+                nether.setType(ArrayType.TELEPORT);
+                nether.setState(new ArrayState(stars, ArrayState.FULL, 0, 0));
+            });
+            context.waitTicks(25);
+            openPlate();
+            int places = context.computeOnClient(mc -> mc.player.containerMenu instanceof ArrayMenu menu ? menu.places().size() : -1);
+            check(places == (stars == 3 ? 1 : 2), stars + " stars see " + (stars == 3 ? "one dimension" : "all dimensions") + " (" + places + ")");
+            closeScreen();
+        }
+        server.runCommand("tp @p 0.5 120.2 0.5");
+        context.waitTicks(10);
+        check(context.computeOnClient(mc -> mc.gui.screen() instanceof ArrayScreen), "stepping on five stars asks where to go");
+        context.takeScreenshot("cultivation-array-screen-choose");
+        server.runOnServer(s -> player(s).containerMenu.clickMenuButton(player(s), ArrayMenu.PLACE + 1));
+        context.waitTicks(60);
+        check(server.computeOnServer(s -> player(s).level().dimension() == net.minecraft.world.level.Level.NETHER && Math.abs(player(s).getY() - 100) < 1), "and goes there, even to the nether");
+        server.runCommand("execute in minecraft:the_nether run setblock 0 100 0 minecraft:air");
+        server.runCommand("execute in minecraft:the_nether run forceload remove 0 0");
+        server.runCommand("execute in minecraft:overworld run tp @p 0 120 4 180 0");
+        context.waitTicks(60);
+        noArrays();
+    }
+
+    private void seals() {
+        server.runCommand("tp @p 0 120 4 180 10");
+        array(PLATE, ArrayType.SEALING, 1);
+        server.runCommand("summon minecraft:husk -2 120 -4");
+        server.runCommand("summon minecraft:husk 2 120 -4");
+        server.runOnServer(s -> player(s).setHealth(20));
+        context.waitTicks(30);
+        check(server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.HUSK, Arrays::sealed).size()) == 1, "one star holds one monster");
+        clear();
+        for (int star = 3; star <= 5; star++) {
+            array(PLATE, ArrayType.SEALING, star);
+            server.runCommand("summon minecraft:ravager 0 120 -6");
+            server.runCommand("summon minecraft:wither 6 121 -8 {Health:300f}");
+            context.waitTicks(5);
+            Vec3 stood = where(EntityTypes.WITHER);
+            boolean ravager = server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.RAVAGER, Arrays::sealed).size() == 1), wither = server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.WITHER, Arrays::sealed).size() == 1);
+            check(ravager == (star >= 4) && wither == (star == 5), star + " stars hold what they should (ravager " + ravager + ", wither " + wither + ")");
+            if (star == 5) {
+                context.waitTicks(60);
+                float health = server.computeOnServer(s -> player(s).getHealth());
+                check(where(EntityTypes.WITHER).distanceTo(stood) < 0.5 && health == 20, "a sealed wither neither moves nor hurts (from " + stood + " to " + where(EntityTypes.WITHER) + ", " + health + ")");
+                context.takeScreenshot("cultivation-array-sealing");
+            }
+            server.runCommand("kill @e[type=!minecraft:player]");
+            server.runOnServer(s -> player(s).setHealth(20));
+            context.waitTicks(25);
+        }
+        noArrays();
+        // Containers open for the owner only.
+        array(new BlockPos(5, 120, 5), ArrayType.SEALING, 1);
+        server.runCommand("setblock 0 120 0 minecraft:chest");
+        server.runCommand("tp @p 0.5 120 2.6 180 35");
+        context.waitTicks(5);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(5);
+        check(context.computeOnClient(mc -> mc.gui.screen()) != null, "the owner opens chests as always");
+        closeScreen();
+        server.runOnServer(s -> array(s, new BlockPos(5, 120, 5)).setOwner(new java.util.UUID(1, 2)));
+        context.waitTicks(5);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(5);
+        check(context.computeOnClient(mc -> mc.gui.screen()) == null, "a stranger's seal keeps them shut");
+        check(server.computeOnServer(s -> !player(s).gameMode.destroyBlock(PLATE)), "and unbroken");
+        noArrays();
+        // Five stars, for a picture of the pattern.
+        for (ArrayType type : new ArrayType[] {ArrayType.TELEPORT, ArrayType.DEFENSE}) {
+            array(PLATE, type, 5);
+            server.runCommand("tp @p 0 124 5 180 50");
+            context.waitTicks(25);
+            context.takeScreenshot("cultivation-array-pattern-" + type.key);
+        }
+        noArrays();
+    }
+
     private void reopened() {
         context.waitTicks(20);
         check(server.computeOnServer(s -> DemonArts.is(player(s)) && Avatar.made(player(s))) && progress().realm() == 4, "the demon and its avatar are saved (" + progress() + ")");
@@ -1754,7 +2361,8 @@ public final class CultivationGameTest implements FabricClientGameTest {
     /** One blow of the player's own that kills whatever is summoned. */
     private void slay(String kind) {
         place();
-        server.runCommand("summon " + kind + " 0 120 -2 {NoAI:1b,Health:1f}");
+        // Something on the head: at noon the sun could kill a bare zombie before the player does.
+        server.runCommand("summon " + kind + " 0 120 -2 {NoAI:1b,Health:1f,equipment:{head:{id:\"minecraft:stone_button\"}},drop_chances:{head:0f}}");
         context.waitTicks(3);
         server.runOnServer(s -> {
             for (var e : s.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player(s).getBoundingBox().inflate(4))) e.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 100);

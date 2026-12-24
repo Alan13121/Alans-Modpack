@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "cultivation:low_grade_spirit_stone",
+    "cultivation:low_grade_spirit_stone",
+    "cultivation:low_grade_spirit_stone",
+    "cultivation:low_grade_spirit_stone",
+    "minecraft:gold_ingot"
+  ],
+  "result": {
+    "id": "cultivation:mid_grade_spirit_stone"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/stone",
+    "side": "minecraft:block/stone",
+    "end": "minecraft:block/stone",
+    "veins": "cultivation:block/high_grade_spirit_stone_veins"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#side",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#side",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#side",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#end",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#end",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#veins",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#veins",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#veins",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#veins",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#veins",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#veins",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

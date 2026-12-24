@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "cultivation:block/array_plate"
+    },
+    "active=true": {
+      "model": "cultivation:block/array_plate_active"
+    }
+  }
+}
