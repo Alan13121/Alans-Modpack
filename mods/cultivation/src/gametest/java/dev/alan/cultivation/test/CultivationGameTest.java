@@ -18,7 +18,13 @@ import dev.alan.cultivation.client.AlchemyScreen;
 import dev.alan.cultivation.client.CauldronWheelScreen;
 import dev.alan.cultivation.client.CultivationClient;
 import dev.alan.cultivation.client.CultivationScreen;
+import dev.alan.cultivation.client.SoulBannerScreen;
 import dev.alan.cultivation.client.SpellWheelScreen;
+import dev.alan.cultivation.soul.SoulArts;
+import dev.alan.cultivation.soul.SoulBannerItem;
+import dev.alan.cultivation.soul.SoulContent;
+import dev.alan.cultivation.soul.SoulEntity;
+import dev.alan.cultivation.soul.SoulStore;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.SeatEntity;
 import dev.alan.cultivation.spell.Spell;
@@ -66,7 +72,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 "fill -24 119 -24 24 119 24 minecraft:grass_block", "fill -24 120 -24 24 135 24 minecraft:air", "give @p minecraft:diamond_sword",
             }) server.runCommand(command);
             place();
-            // CULTIVATION_PART=spell or =pill runs one path only while working on it.
+            // CULTIVATION_PART=spell, =pill or =soul runs one path only while working on it.
             String part = System.getenv("CULTIVATION_PART");
             if (part == null) {
                 paths();
@@ -97,6 +103,18 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 skills();
                 world();
             }
+            if (part == null || part.equals("soul")) {
+                server.runCommand("clear @p");
+                clear();
+                gathering();
+                refining();
+                soulHost();
+                mainSouls();
+                possession();
+                warSoul();
+                nightParade();
+                soulEnds();
+            }
             if (!FAILURES.isEmpty()) throw new AssertionError("Failed: " + String.join("; ", FAILURES));
         }
     }
@@ -106,7 +124,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
         press(CultivationClient.MENU);
         check(context.computeOnClient(mc -> mc.gui.screen() instanceof CultivationScreen), "the menu key opens the screen");
         context.takeScreenshot("cultivation-screen-mortal");
-        check(!server.computeOnServer(s -> Cultivations.select(player(s), CultivationMod.id("soul"))), "closed paths cannot be walked");
+        check(!server.computeOnServer(s -> Cultivations.select(player(s), CultivationMod.id("demon"))), "closed paths cannot be walked");
         context.clickScreenButton("cultivation.path.cultivation.sword");
         context.waitTicks(5);
         check(server.computeOnServer(s -> Cultivations.path(player(s)) == CultivationMod.SWORD), "the screen button starts the sword path");
@@ -1071,6 +1089,264 @@ public final class CultivationGameTest implements FabricClientGameTest {
         context.getInput().releaseKey(CultivationClient.ARTS[PillArts.WHEEL]);
         context.waitTicks(4);
     }
+
+    // --- the soul path
+
+    private void gathering() {
+        set("path cultivation:soul");
+        set("realm 0");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        // Without a banner the soul is lost.
+        server.runCommand("give @p minecraft:diamond_sword");
+        slay("minecraft:zombie");
+        check(souls().total() == 0, "without a banner no soul is gathered");
+        server.runCommand("give @p minecraft:white_banner");
+        server.runCommand("give @p minecraft:bone 4");
+        check(server.computeOnServer(s -> {
+            var recipe = s.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, net.minecraft.world.item.crafting.CraftingInput.of(3, 2,
+                List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE),
+                    player(s).getInventory().getItem(1).copy(), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE),
+                    new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE), net.minecraft.world.item.ItemStack.EMPTY)), s.overworld());
+            return recipe.isPresent() && id(recipe.get().value().assemble(null)).equals("cultivation:soul_banner");
+        }), "a banner and four bones make a soul banner");
+        server.runCommand("give @p cultivation:soul_banner");
+        slay("minecraft:zombie");
+        check(souls().count(net.minecraft.resources.Identifier.withDefaultNamespace("zombie")) == 1 && souls().pending() == 20, "a zombie gives 20 (" + souls() + ")");
+        slay("minecraft:cow");
+        check(souls().total() == 2 && souls().pending() == 25, "a cow gives half its health (" + souls().pending() + ")");
+        // Seen through a wall.
+        server.runCommand("fill -5 120 -6 5 125 -6 minecraft:stone");
+        server.runCommand("summon minecraft:zombie -2 120 -9 {NoAI:1b,equipment:{head:{id:\"minecraft:stone_button\"}}}");
+        server.runCommand("summon minecraft:cow 1 120 -9 {NoAI:1b}");
+        server.runCommand("summon minecraft:iron_golem 4 120 -10 {NoAI:1b}");
+        place();
+        context.waitTicks(10);
+        check(context.computeOnClient(mc -> {
+            int seen = 0;
+            for (var entity : mc.level.entitiesForRendering()) if (dev.alan.cultivation.client.SoulSight.color(entity) != 0) seen++;
+            return seen;
+        }) == 3, "three creatures behind the wall are outlined");
+        context.takeScreenshot("cultivation-soul-sight");
+        server.runCommand("fill -5 120 -6 5 125 -6 minecraft:air");
+        clear();
+    }
+
+    private void refining() {
+        set("souls minecraft:zombie 40");
+        int before = souls().pending();
+        press(CultivationClient.MEDITATE);
+        context.waitTicks(45);
+        check(progress().cultivation() >= 50 && progress().cultivation() + souls().pending() == before, "refining turns soul power into cultivation (" + progress() + ", " + souls().pending() + ")");
+        check(souls().total() == 42, "the souls stay (" + souls().total() + ")");
+        set("progress 490");
+        context.waitTicks(45);
+        check(progress().cultivation() == 500 && souls().pending() > 0, "at the peak the rest waits (" + progress() + ", " + souls().pending() + ")");
+        context.takeScreenshot("cultivation-soul-refining");
+        press(CultivationClient.MEDITATE);
+        press(CultivationClient.MENU);
+        context.takeScreenshot("cultivation-screen-soul");
+        context.setScreen(() -> null);
+    }
+
+    private void soulHost() {
+        press(CultivationClient.ARTS[SoulArts.WAVE]);
+        check(ghosts(SoulEntity.Role.SOUL) == 0, "qi condensation cannot call the host");
+        set("realm 1");
+        set("souls minecraft:blaze 5");
+        set("souls minecraft:spider 20");
+        set("souls minecraft:creeper 20");
+        context.waitTicks(3);
+        check(server.computeOnServer(s -> player(s).getInventory().getNonEquipmentItems().stream().anyMatch(i -> i.is(SoulContent.BANNER) && SoulBannerItem.rank(i) == 1)), "the banner rises with its owner");
+        place();
+        press(CultivationClient.ARTS[SoulArts.WAVE]);
+        context.waitTicks(20);
+        check(ghosts(SoulEntity.Role.SOUL) == 4, "a wave calls four souls (" + ghosts(SoulEntity.Role.SOUL) + ")");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        context.waitTicks(20);
+        context.takeScreenshot("cultivation-soul-host");
+        int before = souls().total();
+        server.runCommand("summon minecraft:husk 0 120 -10");
+        context.waitTicks(100);
+        check(health(EntityTypes.HUSK) == 0 && souls().total() == before + 1, "the host kills on its own, and its master gets the soul (" + health(EntityTypes.HUSK) + ")");
+        float full = server.computeOnServer(s -> player(s).getHealth());
+        server.runOnServer(s -> SoulArts.out(player(s)).getFirst().kill(s.overworld()));
+        context.waitTicks(12);
+        check(ghosts(SoulEntity.Role.SOUL) == 3, "a fallen soul is gone for a while");
+        context.waitTicks(70);
+        check(ghosts(SoulEntity.Role.SOUL) == 4, "and comes back");
+        check(near(full, server.computeOnServer(s -> player(s).getHealth())), "souls do not hurt their master");
+        press(CultivationClient.ARTS[SoulArts.WAVE]);
+        check(ghosts(SoulEntity.Role.SOUL) == 0, "another wave calls them back");
+    }
+
+    private void mainSouls() {
+        set("realm 2");
+        set("souls minecraft:warden 1");
+        set("souls minecraft:ghast 3");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        press(CultivationClient.ARTS[SoulArts.BANNER]);
+        check(context.computeOnClient(mc -> mc.gui.screen() instanceof SoulBannerScreen), "the banner key opens the banner");
+        context.waitTicks(3);
+        context.takeScreenshot("cultivation-soul-banner");
+        context.clickScreenButton("cultivation.banner.condense");
+        context.waitTicks(4);
+        check(souls().mains().size() == 1, "the button condenses a main soul (" + souls().mains() + ")");
+        order(SoulArts.Order.MAIN, "ghast");
+        check(souls().mains().size() == 1, "three ghasts are not enough");
+        order(SoulArts.Order.MAIN, "warden");
+        order(SoulArts.Order.MAIN, "spider");
+        order(SoulArts.Order.MAIN, "creeper");
+        check(souls().mains().size() == 3, "golden core keeps three main souls (" + souls().mains() + ")");
+        context.takeScreenshot("cultivation-soul-banner-mains");
+        context.setScreen(() -> null);
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        press(CultivationClient.ARTS[SoulArts.WAVE]);
+        context.waitTicks(40);
+        check(ghosts(SoulEntity.Role.MAIN) == 3 && ghosts(SoulEntity.Role.SOUL) == 6, "main souls come along (" + ghosts(SoulEntity.Role.MAIN) + ", " + ghosts(SoulEntity.Role.SOUL) + ")");
+        context.takeScreenshot("cultivation-soul-mains");
+    }
+
+    private void possession() {
+        server.runCommand("effect clear @p");
+        possess("blaze");
+        check(server.computeOnServer(s -> player(s).getAbilities().mayfly && player(s).hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE)), "a blaze lends flight and fireproof skin");
+        check(near(server.computeOnServer(s -> player(s).getMaxHealth()), 20 + 20 + 10), "and half its health (" + server.computeOnServer(s -> player(s).getMaxHealth()) + ")");
+        // The skill needs the banner in hand.
+        hold("cultivation:soul_banner");
+        place();
+        press(CultivationClient.ARTS[SoulArts.WAVE]);
+        server.runCommand("summon minecraft:ravager 0 120 -8 {NoAI:1b}");
+        context.getInput().lookAt(180, 3);
+        context.waitTicks(3);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(20);
+        check(health(EntityTypes.RAVAGER) < 100, "right-click throws its fireball (" + health(EntityTypes.RAVAGER) + ")");
+        clear();
+        possess("spider");
+        check(!server.computeOnServer(s -> player(s).getAbilities().mayfly || player(s).hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE)), "another soul takes the place of the first");
+        server.runCommand("fill -2 120 -3 2 128 -3 minecraft:stone");
+        place();
+        context.getInput().lookAt(180, 0);
+        context.getInput().holdKeyFor(options -> options.keyUp, 40);
+        check(server.computeOnServer(s -> player(s).getY()) > 122, "a spider climbs walls (" + server.computeOnServer(s -> player(s).getY()) + ")");
+        server.runCommand("fill -2 120 -3 2 128 -3 minecraft:air");
+        place();
+        possess("creeper");
+        server.runCommand("summon minecraft:ravager 0 120 -3 {NoAI:1b}");
+        float before = server.computeOnServer(s -> player(s).getHealth());
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(5);
+        check(health(EntityTypes.RAVAGER) < 100 && near(before, server.computeOnServer(s -> player(s).getHealth())), "the creeper's burst spares its host (" + health(EntityTypes.RAVAGER) + ")");
+        clear();
+        place();
+        possess("zombie");
+        server.runCommand("summon minecraft:ravager 0 120 -4 {NoAI:1b}");
+        context.getInput().lookAt(180, 0);
+        context.waitTicks(3);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(12);
+        check(health(EntityTypes.RAVAGER) < 100, "a soul without a gift of its own pounces (" + health(EntityTypes.RAVAGER) + ")");
+        clear();
+        place();
+        press(CultivationClient.ARTS[SoulArts.POSSESS]);
+        check(near(server.computeOnServer(s -> player(s).getMaxHealth()), 40), "letting go gives everything back (" + server.computeOnServer(s -> player(s).getMaxHealth()) + ")");
+        press(CultivationClient.ARTS[SoulArts.POSSESS]);
+        check(server.computeOnServer(s -> player(s).getMaxHealth()) > 40, "the key calls the same soul again");
+        press(CultivationClient.ARTS[SoulArts.POSSESS]);
+    }
+
+    private void warSoul() {
+        set("realm 3");
+        press(CultivationClient.ARTS[SoulArts.WAVE]);
+        context.waitTicks(20);
+        place();
+        press(CultivationClient.ARTS[SoulArts.WAR]);
+        context.waitTicks(20);
+        check(ghosts(SoulEntity.Role.WAR) == 1 && ghosts(SoulEntity.Role.MAIN) == 0, "the main souls fuse into one war soul");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        context.waitTicks(10);
+        context.takeScreenshot("cultivation-war-soul");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        for (int x = -2; x <= 2; x += 2) server.runCommand("summon minecraft:ravager " + x + " 120 -12 {NoAI:1b}");
+        context.getInput().lookAt(180, -5);
+        context.waitTicks(35);
+        context.takeScreenshot("cultivation-war-soul-fighting");
+        context.waitTicks(60);
+        check(server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.RAVAGER, LivingEntity::isAlive).isEmpty()), "the war soul crushes three ravagers");
+        press(CultivationClient.ARTS[SoulArts.WAR]);
+        context.waitTicks(10);
+        check(ghosts(SoulEntity.Role.WAR) == 0 && ghosts(SoulEntity.Role.MAIN) == 3, "and splits up again (" + ghosts(SoulEntity.Role.MAIN) + ")");
+        press(CultivationClient.ARTS[SoulArts.WAVE]);
+        clear();
+    }
+
+    private void nightParade() {
+        set("realm 4");
+        for (String kind : new String[] {"skeleton", "enderman", "pig", "slime", "phantom", "wither_skeleton", "villager", "ender_dragon", "wither", "bat", "horse"}) set("souls minecraft:" + kind + " 15");
+        place();
+        for (int[] at : new int[][] {{0, -10}, {9, 0}, {-9, 3}, {2, 10}}) server.runCommand("summon minecraft:ravager " + at[0] + " 120 " + at[1] + " {NoAI:1b}");
+        server.runCommand("summon minecraft:cow 5 120 -5 {NoAI:1b}");
+        press(CultivationClient.ARTS[SoulArts.PARADE]);
+        context.waitTicks(30);
+        context.getInput().lookAt(180, 5);
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        context.waitTicks(3);
+        int out = ghosts(SoulEntity.Role.PARADE);
+        context.takeScreenshot("cultivation-night-parade");
+        check(out > 40, "the parade pours out (" + out + ")");
+        context.waitTicks(140);
+        check(ghosts(SoulEntity.Role.PARADE) == 0, "and is over after a while");
+        check(server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.RAVAGER, LivingEntity::isAlive).isEmpty()), "nothing hostile is left around");
+        check(health(EntityTypes.COW) == 10, "the parade spares a cow");
+        press(CultivationClient.ARTS[SoulArts.BANNER]);
+        context.waitTicks(3);
+        context.takeScreenshot("cultivation-soul-banner-full");
+        context.setScreen(() -> null);
+        clear();
+    }
+
+    private void soulEnds() {
+        press(CultivationClient.ARTS[SoulArts.WAVE]);
+        possess("blaze");
+        context.waitTicks(10);
+        check(ghosts(SoulEntity.Role.SOUL) == 12, "a deity calls twelve souls (" + ghosts(SoulEntity.Role.SOUL) + ")");
+        // Dying ends everything, but loses no souls.
+        int total = souls().total();
+        server.runCommand("kill @p");
+        context.waitTicks(20);
+        check(ghosts(SoulEntity.Role.SOUL) == 0 && !server.computeOnServer(s -> player(s).getAbilities().mayfly), "death calls everyone back");
+        check(souls().total() == total, "but the souls stay");
+        possess("blaze");
+        press(CultivationClient.ARTS[SoulArts.WAVE]);
+        set("path cultivation:sword");
+        context.waitTicks(5);
+        check(ghosts(SoulEntity.Role.SOUL) == 0 && !server.computeOnServer(s -> player(s).getAbilities().mayfly), "so does another path");
+        slay("minecraft:zombie");
+        check(souls().total() == total, "other paths gather no souls");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+    }
+
+    /** One blow of the player's own that kills whatever is summoned. */
+    private void slay(String kind) {
+        place();
+        server.runCommand("summon " + kind + " 0 120 -2 {NoAI:1b,Health:1f}");
+        context.waitTicks(3);
+        server.runOnServer(s -> {
+            for (var e : s.overworld().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, player(s).getBoundingBox().inflate(4))) e.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 100);
+        });
+        context.waitTicks(25);
+    }
+
+    private SoulStore souls() { return server.computeOnServer(s -> SoulArts.store(player(s))); }
+
+    private int ghosts(SoulEntity.Role role) { return server.computeOnServer(s -> (int) SoulArts.out(player(s)).stream().filter(e -> e.role() == role).count()); }
+
+    private void order(SoulArts.Order order, String kind) {
+        server.runOnServer(s -> SoulArts.order(player(s), order, net.minecraft.resources.Identifier.withDefaultNamespace(kind)));
+        context.waitTicks(4);
+    }
+
+    private void possess(String kind) { order(SoulArts.Order.VESSEL, kind); }
 
     // --- helpers
 

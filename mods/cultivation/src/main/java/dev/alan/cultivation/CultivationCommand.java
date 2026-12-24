@@ -6,15 +6,20 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.alan.cultivation.alchemy.ElementStore;
 import dev.alan.cultivation.alchemy.Elements;
+import dev.alan.cultivation.soul.SoulArts;
+import dev.alan.cultivation.soul.SoulKind;
 import dev.alan.cultivation.spell.SpellArts;
 import dev.alan.cultivation.tribulation.Tribulations;
 import java.util.function.UnaryOperator;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 
-/** {@code /cultivation path|realm|progress|mastery|energy|tribulation}: set your own cultivation, for testing and fixing saves. */
+/** {@code /cultivation path|realm|progress|mastery|energy|elements|souls|tribulation}: set your own cultivation, for testing and fixing saves. */
 final class CultivationCommand {
     private CultivationCommand() {}
 
@@ -46,6 +51,18 @@ final class CultivationCommand {
                 c.getSource().sendSuccess(() -> Component.translatable("cultivation.message.elements_added", value(c)), false);
                 return 1;
             })))
+            .then(Commands.literal("souls").then(Commands.argument("kind", IdentifierArgument.id())
+                .suggests((context, builder) -> SharedSuggestionProvider.suggestResource(BuiltInRegistries.ENTITY_TYPE.stream().filter(DefaultAttributes::hasSupplier).map(SoulKind::id), builder))
+                .then(Commands.argument("value", IntegerArgumentType.integer(1)).executes(c -> {
+                    var type = SoulKind.type(IdentifierArgument.getId(c, "kind")).orElse(null);
+                    if (type == null) {
+                        c.getSource().sendFailure(Component.translatable("cultivation.message.no_such_soul"));
+                        return 0;
+                    }
+                    SoulArts.addUsual(c.getSource().getPlayerOrException(), type, value(c));
+                    c.getSource().sendSuccess(() -> Component.translatable("cultivation.message.souls_added", type.getDescription(), value(c)), false);
+                    return 1;
+                }))))
             .then(Commands.literal("tribulation").executes(c -> Tribulations.start(c.getSource().getPlayerOrException()) ? 1 : 0)));
     }
 

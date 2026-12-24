@@ -23,7 +23,10 @@ final class AlchemyTooltips {
     }
 
     private static void add(ItemStack stack, List<Component> lines) {
-        if (stack.getItem() instanceof PillItem item) lines.add(effect(item.pill, PillItem.grade(stack)).withStyle(ChatFormatting.GRAY));
+        if (stack.getItem() instanceof dev.alan.cultivation.soul.SoulBannerItem) {
+            lines.add(Component.translatable("cultivation.tooltip.soul_banner").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("cultivation.tooltip.soul_banner_use").withStyle(ChatFormatting.DARK_GRAY));
+        } else if (stack.getItem() instanceof PillItem item) lines.add(effect(item.pill, PillItem.grade(stack)).withStyle(ChatFormatting.GRAY));
         else if (stack.getItem() instanceof ElementDingItem) {
             Elements inside = stack.getOrDefault(AlchemyContent.ELEMENTS, Elements.NONE);
             lines.add(inside.isEmpty() ? Component.translatable("cultivation.tooltip.ding_empty").withStyle(ChatFormatting.GRAY) : AlchemyScreen.list(inside));

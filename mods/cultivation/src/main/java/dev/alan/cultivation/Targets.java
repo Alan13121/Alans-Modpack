@@ -27,7 +27,8 @@ public final class Targets {
 
     private static boolean isOwn(ServerPlayer player, LivingEntity living) {
         return living instanceof OwnableEntity pet && pet.getOwner() == player
-            || living instanceof dev.alan.cultivation.spell.TreeSpirit spirit && spirit.servesPlayer(player);
+            || living instanceof dev.alan.cultivation.spell.TreeSpirit spirit && spirit.servesPlayer(player)
+            || living instanceof dev.alan.cultivation.soul.SoulEntity soul && soul.servesPlayer(player);
     }
 
     /** What moves attack on their own: monsters, and whatever is fighting the player. */

@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 52 tasks, seven tabs, and every reward table exists.
+            // 1. Everything the book promises loads: 59 tasks, seven tabs, and every reward table exists.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -54,8 +54,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         }
                     }
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 58 && roots == 7 && missingTables == 0;
-            }), "58 advancements (52 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 65 && roots == 7 && missingTables == 0;
+            }), "65 advancements (59 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -381,6 +381,36 @@ public final class GuideGameTest implements FabricClientGameTest {
             server.runCommand("execute as @p run cultivation realm 8");
             context.waitTicks(2);
             check(done(server, "ch7/ninth_grade"), "the ninth grade is noticed");
+
+            // Souls: gather, refine, call, condense, possess, fuse, march.
+            server.runOnServer(s -> player(s).closeContainer());
+            server.runCommand("execute as @p run cultivation path cultivation:soul");
+            server.runCommand("clear @p");
+            server.runCommand("give @p cultivation:soul_banner");
+            server.runCommand("summon minecraft:zombie 3 120 -3 {NoAI:1b}");
+            context.waitTicks(3);
+            server.runOnServer(s -> {
+                for (var zombie : s.overworld().getEntities(net.minecraft.world.entity.EntityTypes.ZOMBIE, e -> true)) zombie.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 100f);
+            });
+            context.waitTicks(3);
+            check(done(server, "ch7/first_soul") && !done(server, "ch7/refining"), "the first soul is noticed");
+            context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.MEDITATE);
+            context.waitTicks(25);
+            context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.MEDITATE);
+            check(done(server, "ch7/refining") && !done(server, "ch7/soul_host"), "refining is noticed");
+            server.runCommand("execute as @p run cultivation realm 4");
+            server.runCommand("execute as @p run cultivation souls minecraft:zombie 20");
+            context.waitTicks(3);
+            context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.ARTS[1]);
+            context.waitTicks(3);
+            check(done(server, "ch7/soul_host") && !done(server, "ch7/main_soul"), "the soul host is noticed");
+            for (var order : new dev.alan.cultivation.soul.SoulArts.Order[] {dev.alan.cultivation.soul.SoulArts.Order.MAIN, dev.alan.cultivation.soul.SoulArts.Order.VESSEL})
+                server.runOnServer(s -> dev.alan.cultivation.soul.SoulArts.order(player(s), order, Identifier.withDefaultNamespace("zombie")));
+            check(done(server, "ch7/main_soul") && done(server, "ch7/possession") && !done(server, "ch7/war_soul"), "a main soul and possession are noticed");
+            context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.ARTS[3]);
+            context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.ARTS[4]);
+            context.waitTicks(3);
+            check(done(server, "ch7/war_soul") && done(server, "ch7/night_parade"), "the war soul and the night parade are noticed");
 
             // The monster city's barrels hold loot, and with cultivation installed sometimes a herb or a cauldron.
             check(server.computeOnServer(s -> {

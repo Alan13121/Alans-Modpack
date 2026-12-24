@@ -2,7 +2,6 @@ package dev.alan.cultivation.spell;
 
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
-import dev.alan.cultivation.Guide;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
@@ -20,7 +19,7 @@ public final class Meditation {
 
     public static int gain(int realm) { return GAIN[Math.clamp(realm, 0, GAIN.length - 1)]; }
 
-    static void toggle(ServerPlayer player) {
+    public static void toggle(ServerPlayer player) {
         if (active(player)) {
             player.stopRiding();
             return;
@@ -29,7 +28,7 @@ public final class Meditation {
             player.sendOverlayMessage(Component.translatable("cultivation.message.sit_ground"));
             return;
         }
-        if (SeatEntity.sit(player)) Guide.grant(player, "ch7/meditation");
+        SeatEntity.sit(player);
     }
 
     static void tick(ServerPlayer player) {

@@ -3,6 +3,9 @@ package dev.alan.cultivation;
 import dev.alan.cultivation.alchemy.AlchemyContent;
 import dev.alan.cultivation.alchemy.CauldronSkills;
 import dev.alan.cultivation.alchemy.PillArts;
+import dev.alan.cultivation.soul.Possession;
+import dev.alan.cultivation.soul.SoulArts;
+import dev.alan.cultivation.soul.SoulContent;
 import dev.alan.cultivation.spell.ConjuredStone;
 import dev.alan.cultivation.spell.SeatEntity;
 import dev.alan.cultivation.spell.SoulAnchor;
@@ -98,7 +101,7 @@ public final class CultivationMod implements ModInitializer {
     public static final Path SPELL = Path.register(new Path(id("spell"), Realm.COMMON, true, SpellArts.INSTANCE));
     public static final Path SWORD = Path.register(new Path(id("sword"), Realm.COMMON, true, SwordArts.INSTANCE));
     public static final Path PILL = Path.register(new Path(id("pill"), Realm.ALCHEMIST, true, PillArts.INSTANCE));
-    public static final Path SOUL = Path.register(new Path(id("soul"), Realm.COMMON, false, Path.Arts.NONE));
+    public static final Path SOUL = Path.register(new Path(id("soul"), Realm.COMMON, true, SoulArts.INSTANCE));
     public static final Path DEMON = Path.register(new Path(id("demon"), Realm.COMMON, false, Path.Arts.NONE));
 
     private static <T extends Entity> EntityType<T> entity(String name, EntityType.Builder<T> builder) {
@@ -113,6 +116,7 @@ public final class CultivationMod implements ModInitializer {
         TribulationDefense.register(id("cauldron_shelter"), new CauldronShelter());
         TribulationDefense.register(id("pill_shelter"), new PillShelter());
         AlchemyContent.register();
+        SoulContent.register();
         FabricDefaultAttributeRegistry.register(TREE_SPIRIT, IronGolem.createAttributes());
         SwordArts.register();
         SpellArts.register();
@@ -131,6 +135,7 @@ public final class CultivationMod implements ModInitializer {
             // Someone who left as a wandering soul wakes up in their body.
             SoulWalk.comeBack(handler.player);
             SwordFlight.clearSaved(handler.player);
+            Possession.clearSaved(handler.player);
             // Whoever left in mid-air, flying or as a soul, falls from there without harm.
             if (Cultivations.path(handler.player) != null) SafeFall.grant(handler.player);
             Cultivations.applyRealm(handler.player);
@@ -156,6 +161,7 @@ public final class CultivationMod implements ModInitializer {
             SwordArts.clear();
             SpellArts.clear();
             CauldronSkills.clear();
+            SoulArts.clear();
             SafeFall.clear();
             Tribulations.clear();
         });

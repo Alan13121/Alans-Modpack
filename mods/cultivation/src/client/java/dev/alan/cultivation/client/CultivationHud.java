@@ -3,6 +3,9 @@ package dev.alan.cultivation.client;
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.alchemy.PillArts;
+import dev.alan.cultivation.soul.SoulArts;
+import dev.alan.cultivation.soul.SoulKind;
+import dev.alan.cultivation.soul.SoulSkill;
 import dev.alan.cultivation.spell.SpellArts;
 import dev.alan.cultivation.sword.SwordIntent;
 import net.minecraft.client.DeltaTracker;
@@ -47,6 +50,19 @@ final class CultivationHud {
             if (realm >= PillArts.FUSE_REALM) plain(g, right, y -= 10, PillArts.FUSE, "cultivation.art.fuse");
             var skill = PillArts.selected(mc.player);
             right(g, key(PillArts.CAST).append(Component.translatable(skill.translationKey())), right, y - 10, 0xFF000000 | skill.color());
+            return;
+        }
+        if (path == CultivationMod.SOUL) {
+            int realm = progress.realm();
+            var store = SoulArts.store(mc.player);
+            if (realm >= SoulArts.PARADE_REALM) art(g, right, y -= 10, SoulArts.PARADE, Component.translatable("cultivation.art.parade"), active);
+            if (realm >= SoulArts.WAR_REALM) art(g, right, y -= 10, SoulArts.WAR, Component.translatable("cultivation.art.war_soul"), active);
+            var vessel = store.vessel().flatMap(SoulKind::type);
+            if (realm >= SoulArts.MAIN_REALM) art(g, right, y -= 10, SoulArts.POSSESS, vessel.isEmpty() ? Component.translatable("cultivation.art.possess")
+                : Component.translatable(SoulArts.on(mc.player, SoulArts.POSSESS) ? "cultivation.hud.possessed" : "cultivation.hud.vessel", vessel.get().getDescription(),
+                    Component.translatable(SoulSkill.of(vessel.get()).translationKey())), active);
+            if (realm >= SoulArts.WAVE_REALM) art(g, right, y -= 10, SoulArts.WAVE, Component.translatable("cultivation.art.wave"), active);
+            if (store.pending() > 0) right(g, Component.translatable("cultivation.hud.pending", store.pending(), CultivationClient.MEDITATE.getTranslatedKeyMessage()), right, y - 10, 0xFF7FE8F0);
             return;
         }
         if (path != CultivationMod.SWORD) return;

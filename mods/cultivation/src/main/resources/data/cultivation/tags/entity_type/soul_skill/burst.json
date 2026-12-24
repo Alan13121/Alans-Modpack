@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "minecraft:creeper",
+      "required": false
+    },
+    {
+      "id": "minecraft:breeze",
+      "required": false
+    },
+    {
+      "id": "mineworld:city_creeper",
+      "required": false
+    }
+  ]
+}

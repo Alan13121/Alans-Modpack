@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "minecraft:stray",
+      "required": false
+    },
+    {
+      "id": "minecraft:snow_golem",
+      "required": false
+    },
+    {
+      "id": "minecraft:polar_bear",
+      "required": false
+    }
+  ]
+}
