@@ -107,6 +107,7 @@ public final class SpellArts implements Path.Arts {
 
     @Override public void meditate(ServerPlayer player) {
         Meditation.toggle(player);
+        if (Meditation.active(player)) Guide.grant(player, "ch7/meditation");
         if (!Meditation.active(player) || !SwordFlight.active(player)) return;
         SwordFlight.end(player);
         sync(player);

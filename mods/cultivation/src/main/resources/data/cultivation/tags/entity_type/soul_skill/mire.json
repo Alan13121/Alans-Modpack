@@ -1,0 +1,24 @@
+{
+  "values": [
+    {
+      "id": "minecraft:slime",
+      "required": false
+    },
+    {
+      "id": "minecraft:witch",
+      "required": false
+    },
+    {
+      "id": "minecraft:frog",
+      "required": false
+    },
+    {
+      "id": "minecraft:sulfur_cube",
+      "required": false
+    },
+    {
+      "id": "mineworld:gem_slime",
+      "required": false
+    }
+  ]
+}

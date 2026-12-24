@@ -220,7 +220,7 @@ public final class CauldronSkills {
     }
 
     /** Goes through walls and hits everything on the line. */
-    private static void sonic(Cast cast) {
+    public static void sonic(Cast cast) {
         Vec3 from = cast.player().getEyePosition().add(0, -0.3, 0), to = from.add(cast.look().scale(28));
         for (int i = 1; i <= 28; i++) cast.particles(ParticleTypes.SONIC_BOOM, from.add(cast.look().scale(i)), 1, 0, 0, 0);
         for (LivingEntity victim : cast.level().getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(1.5), e -> Targets.canHit(cast.player(), e)))
@@ -232,7 +232,7 @@ public final class CauldronSkills {
         cast.sound(SoundEvents.WARDEN_SONIC_BOOM, 1.5f, 1f);
     }
 
-    private static void blink(Cast cast) {
+    public static void blink(Cast cast) {
         var player = cast.player();
         Vec3 eye = player.getEyePosition();
         var hit = cast.level().clip(new ClipContext(eye, eye.add(cast.look().scale(48)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));

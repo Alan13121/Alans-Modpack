@@ -10,6 +10,7 @@
     "minecraft:elder_guardian",
     "cultivation:tree_spirit",
     "cultivation:cauldron_spirit",
+    "cultivation:soul",
     {
       "id": "mineworld:city_zombie",
       "required": false

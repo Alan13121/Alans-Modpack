@@ -2,6 +2,7 @@ package dev.alan.cultivation;
 
 import dev.alan.cultivation.alchemy.CauldronSkill;
 import dev.alan.cultivation.alchemy.PillArts;
+import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.spell.SoulWalk;
 import dev.alan.cultivation.spell.Spell;
 import dev.alan.cultivation.spell.SpellArts;
@@ -67,7 +68,19 @@ public final class CultivationPayloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** An order from the banner screen about one kind of soul. */
+    public record SoulOrder(int order, Identifier kind) implements CustomPacketPayload {
+        public static final Type<SoulOrder> TYPE = new Type<>(CultivationMod.id("soul_order"));
+        static final StreamCodec<ByteBuf, SoulOrder> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, SoulOrder::order, Identifier.STREAM_CODEC, SoulOrder::kind, SoulOrder::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     static void register() {
+        PayloadTypeRegistry.serverboundPlay().register(SoulOrder.TYPE, SoulOrder.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(SoulOrder.TYPE, (payload, context) -> {
+            var orders = SoulArts.Order.values();
+            if (payload.order() >= 0 && payload.order() < orders.length) SoulArts.order(context.player(), orders[payload.order()], payload.kind());
+        });
         PayloadTypeRegistry.serverboundPlay().register(SelectSkill.TYPE, SelectSkill.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(OpenStore.TYPE, OpenStore.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SelectSkill.TYPE, (payload, context) -> PillArts.select(context.player(), payload.skill()));

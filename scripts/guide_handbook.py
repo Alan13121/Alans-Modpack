@@ -25,6 +25,7 @@ REWARD_NAMES = {
     "minecraft:obsidian": ("黑曜石", "obsidian"),
     "minecraft:diamond_block": ("鑽石方塊", "diamond blocks"),
     "minecraft:coal": ("煤炭", "coal"),
+    "minecraft:bone": ("骨頭", "bones"),
     "minecraft:copper_ingot": ("銅錠", "copper ingots"),
 }
 
@@ -40,11 +41,11 @@ BOOK = [
 - L：任務書（原版進度畫面）。
 - V：變身選單。R（在世界裡）：使用形態技能。
 - K：飾品欄。
-- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐。B：打坐（法修）。
+- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐；煉魂是查看魂幡、揮幡、附魂、戰魂、百鬼夜行。B：打坐（法修、煉魂）。
 - R／U（在背包、箱子等畫面裡指著物品）：看合成配方／用途。A：加入書籤。F9：作弊模式（有權限才能用）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 按 L 打開，有七個分頁、52 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
+- 按 L 打開，有七個分頁、59 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
 - 每個分頁內前一個任務完成，下一個才會出現；分頁之間互不影響，想先玩哪一塊都可以。
 - 完成任務會自動發經驗和物品，不用另外領。任務只是引導，不會鎖住任何內容。
 # 建議順序
@@ -69,11 +70,11 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - L: quest book (the vanilla advancements screen).
 - V: shapeshift menu. R (in the world): use your form's skill.
 - K: trinket slots.
-- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. B: meditate (Spell).
+- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. Soul: banner, wave, possession, war soul, night parade. B: meditate (Spell).
 - R / U (in an inventory or chest screen, pointing at an item): recipes / uses. A: bookmark. F9: cheat mode (if allowed).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Press L: seven tabs and 52 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
+- Press L: seven tabs and 59 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
 - Inside a tab the next quest shows once the one before it is done; tabs do not depend on each other, so start wherever you like.
 - Finishing a quest pays experience and items by itself. Quests only guide you and never lock anything.
 # Suggested order
@@ -880,7 +881,7 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
      """# 修仙是什麼
 變身是變成別的生物，修仙是讓自己變強：修煉、渡雷劫、突破境界，再學會新招式。
 # 開始
-- 按 H 打開修仙介面，左邊選一條路線。目前開放法修、劍修和丹修，隨時可以轉修；煉魂、魔修之後才會開放。法修和丹修的玩法見後面兩章。
+- 按 H 打開修仙介面，左邊選一條路線。目前開放法修、劍修、丹修和煉魂，隨時可以轉修；魔修之後才會開放。法修、丹修和煉魂的玩法見後面三章。
 - 每條路線的境界分開保存。
 - 畫面右下角會顯示目前的境界、修為條和已學會的招式。
 # 練劍
@@ -920,7 +921,7 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
      """# What it is
 Shapeshifting turns you into something else; cultivation makes you stronger yourself: train, survive a lightning tribulation, break through to the next realm and learn new moves.
 # Getting started
-- Press H to open the cultivation screen and pick a path on the left. Spell, Sword and Alchemy are open now and you can switch at any time; Soul and Demonic come later. The next two chapters cover the spell and alchemy paths.
+- Press H to open the cultivation screen and pick a path on the left. Spell, Sword, Alchemy and Soul are open now and you can switch at any time; Demonic comes later. The next three chapters cover the spell, alchemy and soul paths.
 - Every path keeps its own realm.
 - The bottom right of the screen shows your realm, a progress bar and the arts you have learned.
 # Training
@@ -1182,6 +1183,72 @@ Hold Z to pick, press X to use; no cost, no cooldown. Damage (grade 1 to 9) is 4
 - Nine Dragons (Nine Dragons): nine homing fire dragons, 120% each.
 - Creation (Creation): for 60 seconds brewing uses no herbs and no elements.""",
      ["ch7/five_element_ding", "ch7/first_cauldron", "ch7/first_pill", "ch7/alchemist", "ch7/native_cauldron", "ch7/ninth_grade"]),
+    ("cultivation:soul_banner", "煉魂", "Soul Path",
+     """# 煉魂是什麼
+收集靈魂、養出魂幡，讓你打敗過的生物為你而戰。靈魂只會越來越多，不會用掉。
+# 魂幡
+- 合成（不限擺法）：任何旗幟＋4 根骨頭。
+- 放在背包任何地方都有效。境界提升時，魂幡會自己升級：十魂幡、百魂幡、千魂幡、萬魂幡、尊魂幡。
+- 靈魂跟著你，不在魂幡裡。死亡或弄丟魂幡，再做一面就好。
+# 修煉
+- 帶著魂幡擊殺任何生物，靈魂就會飛進來，並帶來待煉化的魂力。召喚出去的靈魂殺的也算。
+- 魂力：怪物＝最大生命，溫和的生物＝一半，生命 80 以上的強敵 2 倍，Boss（終界龍、凋零怪、伏守者、遠古深海守衛）5 倍。
+- 按 B 打坐，把魂力煉成修為。每秒煉化（練氣到化神）25、50、100、200、400。
+- 到了大圓滿，剩下的魂力會留到下個境界。
+- 靈魂越多，魂幡威力越強，沒有上限：100 個 140%、625 個 200%、2500 個 300%。
+# 各境界的能力
+- 練氣・魂視：隔牆看見生物的輪廓，只有自己看得到。紅色是怪物、金色是強敵、藍色是其他。範圍（練氣到化神）16、24、32、48、64 格，可以在魂幡裡關掉。
+- 築基・揮幡：按 X 召喚靈魂助戰，再按一次收回。同時 4、6、8、12 個（築基到化神）。
+- 金丹・凝主魂與附魂，見下面。
+- 元嬰・戰魂：按 N，所有主魂融合成 7 格高的戰魂，持續 30 秒，每一擊都是範圍攻擊。再按一次提早解散。
+- 化神・百鬼夜行：按 M，5 秒內放出兩百個靈魂橫掃周圍，只打敵人。
+- 靈魂會飛、能穿牆。被打倒的普通靈魂 3 秒後回來，主魂 10 秒後回來。經驗和掉落物都算你的。
+# 主魂
+- 按 Z（或拿著魂幡按右鍵）打開魂幡，選一種靈魂，按「凝成主魂」。
+- 要 10 個同種靈魂；Boss 和生命 80 以上的強敵只要 1 個。靈魂不會被用掉。
+- 數量（金丹、元嬰、化神）：3、6、9 個，隨時可以散去再換。
+- 揮幡時主魂會一起出來，帶著金色輪廓。同種靈魂越多，牠越強。
+# 附魂
+- 在魂幡裡選一種靈魂，按「附魂」。之後按 C 隨時附身或離體，沒有時間限制。
+- 你會得到牠一半的生命，加上全部的攻擊和護甲。
+- 飛行：烈焰使者、夜魅、地獄幽靈、蝙蝠、鸚鵡、凋零怪、終界龍等，跳兩下起飛。
+- 爬牆：蜘蛛。跳得高又不怕摔：兔子、山羊、史萊姆、馬、貓等。移動 +50%：馬、狼、狐狸、終界使者等。
+- 水中呼吸與疾游：水中的生物。夜視：蝙蝠、貓、狼、蜘蛛、伏守者等。不怕火：地獄的生物。
+- 附魂時手持魂幡按右鍵，施放牠的招式，沒有冷卻。魂幡介面會寫是哪一招。
+- 終界使者瞬移、伏守者音波、終界龍隕石、烈焰使者火球、苦力怕自爆（自己沒事）、骷髏連射、流髑寒冰槍、鐵魔像地刺、蜘蛛纏縛、史萊姆泥沼、沉屍水浪、悅靈治療雨；其他生物都是猛撲。""",
+     """# What it is
+Gather souls, raise a banner and let everything you ever beat fight for you. Souls only ever grow in number; nothing uses them up.
+# The soul banner
+- Craft it (any layout) from any banner and 4 bones.
+- It works anywhere in your inventory. It rises with your realm: Ten-Soul, Hundred-Soul, Thousand-Soul, Myriad-Soul and Exalted Soul Banner.
+- The souls stay with you, not with the item. If you die or lose it, just craft another.
+# Training
+- Slay any creature while you carry the banner and its soul flies in, along with soul power to refine. Kills by your souls count too.
+- Soul power: monsters give their max health, harmless creatures half, mighty ones (80 health or more) double, bosses (dragon, wither, warden, elder guardian) five times.
+- Press B to meditate and refine it into cultivation. Per second (Qi Condensation to Deity): 25, 50, 100, 200, 400.
+- At the peak of a realm the rest waits for the next one.
+- The more souls, the stronger the banner, without end: 100 souls 140%, 625 souls 200%, 2500 souls 300%.
+# What each realm brings
+- Qi Condensation, soul sight: outlines of living things through walls, for your eyes only. Red for monsters, gold for mighty ones, blue for the rest. Range (Qi Condensation to Deity) 16, 24, 32, 48, 64 blocks; you can switch it off in the banner.
+- Foundation, wave the banner: press X to call souls to your side, again to call them back. 4, 6, 8, 12 at once (Foundation to Deity).
+- Golden Core: main souls and possession, see below.
+- Nascent Soul, war soul: press N to fuse all main souls into a giant 7 blocks tall for 30 seconds; every blow hits an area. Press again to end it early.
+- Deity, night parade: press M to let two hundred souls loose within 5 seconds. They only hit enemies.
+- Souls fly and pass through walls. A fallen soul is back after 3 seconds, a main soul after 10. Experience and drops are yours.
+# Main souls
+- Press Z (or right-click with the banner) to open it, pick a kind and press Condense Main Soul.
+- It takes 10 of a kind, but only 1 of a boss or of a creature with 80 health or more. The souls are not used up.
+- You can keep 3, 6 or 9 (Golden Core, Nascent Soul, Deity) and swap them freely.
+- They come along when you wave the banner, with a golden outline, and grow with every further soul of their kind.
+# Possession
+- Pick a kind in the banner and press Possess. From then on C lets it in or out, for as long as you like.
+- You gain half its health and all of its attack and armour.
+- Flight: blaze, phantom, ghast, bat, parrot, wither, dragon and others; double-tap jump.
+- Climbing: spiders. High jumps without fall damage: rabbit, goat, slime, horse, cat and others. +50% speed: horse, wolf, fox, enderman and others.
+- Water breathing and fast swimming: creatures of the water. Night vision: bat, cat, wolf, spider, warden and others. Fireproof: creatures of the Nether.
+- While possessed, right-click with the banner uses its move, without cooldown. The banner shows which one it is.
+- Enderman blinks, warden booms, dragon calls a meteor, blaze throws a fireball, creeper bursts (without harm to you), skeleton volleys, stray throws an ice lance, iron golem raises spikes, spider entangles, slime makes a mire, drowned a tide, allay a healing rain; everyone else pounces.""",
+     ["ch7/first_soul", "ch7/refining", "ch7/soul_host", "ch7/main_soul", "ch7/possession", "ch7/war_soul", "ch7/night_parade"]),
     ("minecraft:spyglass", "查詢", "Lookup",
      """# 物品清單
 - 打開背包、箱子或任何容器畫面時，右側會出現物品清單，列出遊戲裡所有物品。
@@ -1247,6 +1314,7 @@ Hold Z to pick, press X to use; no cost, no cooldown. Damage (grade 1 to 9) is 4
 - /cultivation path <路線>：踏上某條修煉路線。
 - /cultivation realm <0～4，丹修 0～8>、progress <數字>、mastery <數字>、energy <數字>：設定境界、修為、劍意、五行靈氣。
 - /cultivation elements <數字>：五行元素各加這麼多（要有五行鼎或本命丹爐）。
+- /cultivation souls <生物> <數量>：加入靈魂和對應的魂力。
 - /cultivation tribulation：開始渡劫。
 # 設定檔
 放在遊戲資料夾的 config/ 裡，改完要重新啟動遊戲。
@@ -1277,6 +1345,7 @@ These need operator rights (cheats on in single-player).
 - /cultivation path <path>: walk a cultivation path.
 - /cultivation realm <0-4, alchemy 0-8>, progress <number>, mastery <number>, energy <number>: set your realm, cultivation, sword intent or spirit energy.
 - /cultivation elements <number>: add this many of each element (needs a ding or a bound cauldron).
+- /cultivation souls <creature> <number>: add souls and their power.
 - /cultivation tribulation: start a tribulation.
 # Config files
 In the game folder's config/ directory; restart the game after editing.

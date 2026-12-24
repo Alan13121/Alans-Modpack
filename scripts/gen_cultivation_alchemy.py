@@ -233,7 +233,7 @@ write(f"{MC_TAGS}/block/mineable/pickaxe.json", {"values": ["cultivation:conjure
 write(f"{DATA}/tags/block/herb_soil.json", {"values": ["#minecraft:supports_vegetation", "#minecraft:supports_crops", "minecraft:netherrack", "minecraft:crimson_nylium", "minecraft:warped_nylium", "minecraft:soul_sand",
     "minecraft:soul_soil", "minecraft:snow_block", "minecraft:stone", "minecraft:gravel", "minecraft:sand", "minecraft:red_sand", "minecraft:end_stone"]})
 write(f"{DATA}/tags/entity_type/uncapturable.json", {"values": ["minecraft:armor_stand", "minecraft:iron_golem", "minecraft:snow_golem", "minecraft:copper_golem", "minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", "minecraft:elder_guardian",
-    "cultivation:tree_spirit", "cultivation:cauldron_spirit"] + [{"id": f"mineworld:city_{n}", "required": False} for n in ("zombie", "skeleton", "piglin", "captain", "creeper", "enderman")]})
+    "cultivation:tree_spirit", "cultivation:cauldron_spirit", "cultivation:soul"] + [{"id": f"mineworld:city_{n}", "required": False} for n in ("zombie", "skeleton", "piglin", "captain", "creeper", "enderman")]})
 write(f"{DATA}/tags/worldgen/biome/grows/spirit_grass.json", {"values": ["#minecraft:is_forest", "minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow"]})
 write(f"{DATA}/tags/worldgen/biome/grows/blood_ginseng.json", {"values": ["#minecraft:is_nether"]})
 write(f"{DATA}/tags/worldgen/biome/grows/thunder_blossom.json", {"values": ["#minecraft:is_mountain", "#minecraft:is_hill"]})

@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "minecraft:enderman",
+      "required": false
+    },
+    {
+      "id": "minecraft:endermite",
+      "required": false
+    },
+    {
+      "id": "minecraft:shulker",
+      "required": false
+    },
+    {
+      "id": "mineworld:city_enderman",
+      "required": false
+    }
+  ]
+}

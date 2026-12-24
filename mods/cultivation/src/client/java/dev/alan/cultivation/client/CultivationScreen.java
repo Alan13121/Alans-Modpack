@@ -13,6 +13,7 @@ import dev.alan.cultivation.alchemy.Grade;
 import dev.alan.cultivation.alchemy.Pill;
 import dev.alan.cultivation.alchemy.PillArts;
 import dev.alan.cultivation.alchemy.PillItem;
+import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.Spell;
 import dev.alan.cultivation.spell.SpellArts;
@@ -97,6 +98,7 @@ public final class CultivationScreen extends Screen {
         if (path == CultivationMod.SPELL) y = energy(g, x, y, progress.realm());
         if (path == CultivationMod.SWORD) y = intent(g, x, y, progress.mastery());
         if (path == CultivationMod.PILL) y = alchemy(g, x, y, progress.realm());
+        if (path == CultivationMod.SOUL) y = souls(g, x, y, progress.realm());
         if (progress.atLastRealm(path.realms())) {
             g.text(font, Component.translatable("cultivation.message.last_realm"), x, top + HEIGHT - 40, GOLD, false);
             return;
@@ -154,10 +156,22 @@ public final class CultivationScreen extends Screen {
         return art(g, x, y, realm, PillArts.NATIVE_REALM, PillArts.OPEN, "cultivation.alchemy.native");
     }
 
+    /** What the banner holds, and what the keys do. */
+    private int souls(GuiGraphicsExtractor g, int x, int y, int realm) {
+        var store = SoulArts.store(minecraft.player);
+        g.text(font, Component.translatable("cultivation.banner.total", store.total(), Math.round(store.strength() * 100)), x, y, WHITE, true);
+        g.text(font, Component.translatable("cultivation.screen.refine", store.pending(), CultivationClient.MEDITATE.getTranslatedKeyMessage()), x, y + 12, store.pending() > 0 ? GREEN : GREY, false);
+        y = art(g, x, y + 24, realm, 0, SoulArts.BANNER, "cultivation.art.banner");
+        y = art(g, x, y, realm, SoulArts.WAVE_REALM, SoulArts.WAVE, "cultivation.art.wave");
+        y = art(g, x, y, realm, SoulArts.MAIN_REALM, SoulArts.POSSESS, "cultivation.art.possess");
+        y = art(g, x, y, realm, SoulArts.WAR_REALM, SoulArts.WAR, "cultivation.art.war_soul");
+        return art(g, x, y, realm, SoulArts.PARADE_REALM, SoulArts.PARADE, "cultivation.art.parade");
+    }
+
     private int art(GuiGraphicsExtractor g, int x, int y, int realm, int needed, int slot, String name) {
         boolean learned = realm >= needed;
         g.text(font, learned ? Component.translatable("cultivation.screen.layer_key", Component.translatable(name), CultivationClient.ARTS[slot].getTranslatedKeyMessage())
-            : Component.translatable("cultivation.screen.art_locked", Component.translatable(name), Component.translatable(Realm.ALCHEMIST.get(needed).translationKey())), x, y, learned ? GREEN : GREY, false);
+            : Component.translatable("cultivation.screen.art_locked", Component.translatable(name), Component.translatable(Cultivations.path(minecraft.player).realms().get(needed).translationKey())), x, y, learned ? GREEN : GREY, false);
         return y + 11;
     }
 
