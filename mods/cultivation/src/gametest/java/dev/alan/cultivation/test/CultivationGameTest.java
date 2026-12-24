@@ -4,6 +4,18 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.PathProgress;
+import dev.alan.cultivation.alchemy.AlchemyContent;
+import dev.alan.cultivation.alchemy.AlchemyMenu;
+import dev.alan.cultivation.alchemy.BrewOrder;
+import dev.alan.cultivation.alchemy.CauldronSkill;
+import dev.alan.cultivation.alchemy.CauldronType;
+import dev.alan.cultivation.alchemy.ElementStore;
+import dev.alan.cultivation.alchemy.Herb;
+import dev.alan.cultivation.alchemy.Pill;
+import dev.alan.cultivation.alchemy.PillArts;
+import dev.alan.cultivation.alchemy.PillItem;
+import dev.alan.cultivation.client.AlchemyScreen;
+import dev.alan.cultivation.client.CauldronWheelScreen;
 import dev.alan.cultivation.client.CultivationClient;
 import dev.alan.cultivation.client.CultivationScreen;
 import dev.alan.cultivation.client.SpellWheelScreen;
@@ -54,8 +66,9 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 "fill -24 119 -24 24 119 24 minecraft:grass_block", "fill -24 120 -24 24 135 24 minecraft:air", "give @p minecraft:diamond_sword",
             }) server.runCommand(command);
             place();
-            // CULTIVATION_PART=spell skips the sword path while working on the other one.
-            if (!"spell".equals(System.getenv("CULTIVATION_PART"))) {
+            // CULTIVATION_PART=spell or =pill runs one path only while working on it.
+            String part = System.getenv("CULTIVATION_PART");
+            if (part == null) {
                 paths();
                 practice();
                 qi();
@@ -64,12 +77,26 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 domain();
                 tribulations();
             }
-            meditation();
-            spells();
-            combinations();
-            soulWalk();
-            spellFlight();
-            giant();
+            if (part == null || part.equals("spell")) {
+                meditation();
+                spells();
+                combinations();
+                soulWalk();
+                spellFlight();
+                giant();
+            }
+            if (part == null || part.equals("pill")) {
+                server.runCommand("clear @p");
+                clear();
+                forging();
+                brewing();
+                pills();
+                rising();
+                pillArts();
+                nativeCauldron();
+                skills();
+                world();
+            }
             if (!FAILURES.isEmpty()) throw new AssertionError("Failed: " + String.join("; ", FAILURES));
         }
     }
@@ -79,7 +106,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
         press(CultivationClient.MENU);
         check(context.computeOnClient(mc -> mc.gui.screen() instanceof CultivationScreen), "the menu key opens the screen");
         context.takeScreenshot("cultivation-screen-mortal");
-        check(!server.computeOnServer(s -> Cultivations.select(player(s), CultivationMod.id("pill"))), "closed paths cannot be walked");
+        check(!server.computeOnServer(s -> Cultivations.select(player(s), CultivationMod.id("soul"))), "closed paths cannot be walked");
         context.clickScreenButton("cultivation.path.cultivation.sword");
         context.waitTicks(5);
         check(server.computeOnServer(s -> Cultivations.path(player(s)) == CultivationMod.SWORD), "the screen button starts the sword path");
@@ -580,6 +607,469 @@ public final class CultivationGameTest implements FabricClientGameTest {
             for (BlockPos pos : BlockPos.betweenClosed(-24, 119, -24, 24, 130, 24)) if (s.overworld().getBlockState(pos).is(block)) count++;
             return count;
         });
+    }
+
+    // --- the pill path
+
+    private void forging() {
+        place();
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        check(!server.computeOnServer(s -> Cultivations.select(player(s), CultivationMod.id("pill"))), "the pill path needs a cauldron first");
+        server.runCommand("give @p cultivation:five_element_ding");
+        server.runCommand("give @p minecraft:copper_ingot 64");
+        server.runCommand("give @p minecraft:kelp 64");
+        server.runCommand("give @p minecraft:diamond_sword");
+        server.runCommand("give @p cultivation:copper_cauldron");
+        hold("cultivation:five_element_ding");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(5);
+        check(context.computeOnClient(mc -> mc.gui.screen() instanceof AlchemyScreen), "using the ding opens the alchemy screen");
+        shiftClick("minecraft:kelp");
+        check(elements(Element.WOOD) == 64 && elements(Element.WATER) == 64, "a stack of kelp becomes 64 wood and 64 water");
+        shiftClick("minecraft:diamond_sword");
+        shiftClick("cultivation:copper_cauldron");
+        check(count("minecraft:diamond_sword") == 1 && count("cultivation:copper_cauldron") == 1, "gear and cauldrons are not dissolved by a shift-click");
+        context.takeScreenshot("cultivation-alchemy-forge-poor");
+        server.runCommand("clear @p cultivation:copper_cauldron");
+        set("elements 100");
+        context.waitTicks(3);
+        long before = elements(Element.FIRE);
+        context.clickScreenButton("cultivation.alchemy.forge_now");
+        context.waitTicks(5);
+        context.takeScreenshot("cultivation-alchemy-forge");
+        check(count("cultivation:copper_cauldron") == 1 && count("minecraft:copper_ingot") == 56 && elements(Element.FIRE) == before - 16, "forging takes 8 copper and 16 of each element");
+        context.setScreen(() -> null);
+        context.waitTicks(3);
+        check(server.computeOnServer(s -> Cultivations.select(player(s), CultivationMod.id("pill"))), "a forged cauldron opens the pill path");
+        check(near(server.computeOnServer(s -> player(s).getMaxHealth()), 22), "a grade 1 alchemist has 2 more health");
+    }
+
+    private void brewing() {
+        server.runCommand("setblock 0 120 -2 cultivation:copper_cauldron");
+        server.runCommand("give @p cultivation:spirit_grass 64");
+        hold(8);
+        open();
+        context.takeScreenshot("cultivation-alchemy-brew");
+        long wood = elements(Element.WOOD);
+        click("cultivation.alchemy.start", 1);
+        context.waitTicks(5);
+        int brewed = pillCount(Pill.QI_GATHERING, 1);
+        check(brewed == 1 || brewed == 2, "a certain brew gives one pill, or two (" + brewed + ")");
+        check(count("cultivation:spirit_grass") == 63 && elements(Element.WOOD) == wood - 4, "it takes one herb and four of each element");
+        check(progress().cultivation() == 1, "the first kind counts for the grade (" + progress() + ")");
+        context.takeScreenshot("cultivation-alchemy-brewed");
+        order(Pill.QI_GATHERING, Herb.SPIRIT_GRASS, 1, 8);
+        check(progress().cultivation() == 1, "the same kind again does not count");
+        check(pillCount(Pill.QI_GATHERING, 1) >= brewed + 8, "eight at once gives at least eight");
+        check(!order(Pill.VAJRA, Herb.SPIRIT_GRASS, 4, 1), "the herb limits the grade");
+        order(Pill.VAJRA, Herb.SPIRIT_GRASS, 1, 1);
+        order(Pill.TRIBULATION, Herb.SPIRIT_GRASS, 1, 1);
+        check(progress().cultivation() == 3, "three kinds are the middle stage");
+        check(!server.computeOnServer(s -> Tribulations.start(player(s))), "no tribulation without a better pill");
+
+        order(Pill.SWIFTNESS, Herb.SPIRIT_GRASS, 2, 1);
+        context.waitTicks(12);
+        check(menu(m -> m.needleRuns() && m.zoneSize() == 500), "above the cauldron's grade the needle runs, with half the bar to hit");
+        context.takeScreenshot("cultivation-alchemy-needle");
+        stop(false);
+        check(pillCount(Pill.SWIFTNESS, 1) == 1 && pillCount(Pill.SWIFTNESS, 2) == 0, "a miss gives the cauldron's own grade");
+        context.waitTicks(3);
+        context.takeScreenshot("cultivation-alchemy-missed");
+        order(Pill.SWIFTNESS, Herb.SPIRIT_GRASS, 2, 1);
+        context.waitTicks(5);
+        context.getInput().pressKey(InputConstants.KEY_SPACE);
+        context.waitTicks(5);
+        check(menu(m -> !m.needleRuns()) && pillCount(Pill.SWIFTNESS, 1) + pillCount(Pill.SWIFTNESS, 2) == 2, "the space bar stops the needle");
+        int low = pillCount(Pill.SWIFTNESS, 1);
+        set("elements 100");
+        order(Pill.SWIFTNESS, Herb.SPIRIT_GRASS, 3, 1);
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.waitTicks(5);
+        check(pillCount(Pill.SWIFTNESS, 1) == low + 1, "closing the screen counts as a miss");
+        open();
+        order(Pill.SWIFTNESS, Herb.SPIRIT_GRASS, 3, 1);
+        stop(true);
+        check(pillCount(Pill.SWIFTNESS, 3) == 1, "a hit gives the better pill");
+        context.setScreen(() -> null);
+        check(server.computeOnServer(s -> Cultivations.nextRealm(player(s))) == 2, "two grades higher is one tribulation away");
+    }
+
+    private void pills() {
+        server.runCommand("clear @p");
+        givePill(Pill.REJUVENATION, 2);
+        server.runOnServer(s -> player(s).setHealth(5));
+        eat();
+        check(near(server.computeOnServer(s -> player(s).getHealth()), 15), "a grade 2 rejuvenation pill heals 10");
+        check(server.computeOnServer(s -> player(s).getMainHandItem().isEmpty()), "and is used up");
+        givePill(Pill.VAJRA, 5);
+        eat();
+        server.runOnServer(s -> {
+            player(s).setHealth(20);
+            player(s).hurtServer(s.overworld(), s.overworld().damageSources().magic(), 10);
+        });
+        check(near(server.computeOnServer(s -> player(s).getHealth()), 15), "a grade 5 vajra pill halves damage (" + server.computeOnServer(s -> player(s).getHealth()) + ")");
+        double speed = server.computeOnServer(s -> player(s).getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED));
+        givePill(Pill.SWIFTNESS, 4);
+        eat();
+        double fast = server.computeOnServer(s -> player(s).getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED));
+        check(Math.abs(fast / speed - 1.6) < 0.01, "a grade 4 swiftness pill adds 60% speed (" + fast / speed + ")");
+        context.takeScreenshot("cultivation-pill-effects");
+        server.runCommand("effect clear @p");
+        int before = progress().cultivation();
+        givePill(Pill.QI_GATHERING, 1);
+        eat();
+        check(progress().cultivation() == before + 1, "a qi gathering pill of the own grade counts as one more kind");
+        server.runCommand("give @p cultivation:five_element_ding");
+        for (Pill pill : Pill.values()) for (int grade = 1; grade <= 9; grade += 2) {
+            var stack = grade;
+            server.runOnServer(s -> player(s).getInventory().add(PillItem.stack(pill, stack, 3)));
+        }
+        context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+        context.waitTicks(3);
+        context.takeScreenshot("cultivation-pill-items");
+        context.setScreen(() -> null);
+        server.runCommand("clear @p");
+    }
+
+    private void rising() {
+        givePill(Pill.TRIBULATION, 5);
+        eat();
+        check(server.computeOnServer(s -> AlchemyContent.record(player(s)).warded()) == 5, "a tribulation pill waits for the tribulation");
+        place();
+        press(CultivationClient.MENU);
+        context.waitTicks(3);
+        context.takeScreenshot("cultivation-screen-pill");
+        context.setScreen(() -> null);
+        set("progress 5");
+        check(server.computeOnServer(s -> dev.alan.cultivation.tribulation.CauldronShelter.best(player(s))) == 1, "the cauldron nearby shelters");
+        server.runOnServer(s -> player(s).setHealth(player(s).getMaxHealth()));
+        float full = server.computeOnServer(s -> player(s).getHealth());
+        press(CultivationClient.TRIBULATION);
+        check(server.computeOnServer(s -> Tribulations.active(player(s))), "a better pill allows the tribulation");
+        waitForEnd();
+        check(progress().equals(new PathProgress(2, 1, progress().mastery())), "straight to grade 3, and the pill that led there counts (" + progress() + ")");
+        check(server.computeOnServer(s -> AlchemyContent.record(player(s)).warded()) == 0 && full > 20, "the tribulation pill is used up");
+    }
+
+    private void pillArts() {
+        server.runCommand("clear @p");
+        server.runOnServer(s -> player(s).getInventory().setItem(0, PillItem.stack(Pill.REJUVENATION, 3, 7)));
+        hold(0);
+        press(CultivationClient.ARTS[PillArts.FUSE]);
+        check(pillCount(Pill.REJUVENATION, 3) == 4 && pillCount(Pill.REJUVENATION, 4) == 1, "three pills become one of the next grade");
+        check(server.computeOnServer(s -> AlchemyContent.record(player(s)).best()) == 3, "fused pills do not count as brewed");
+        press(CultivationClient.ARTS[PillArts.MIST]);
+        check(pillCount(Pill.REJUVENATION, 3) == 4, "pill mist has to be learned first");
+        set("realm 3");
+        server.runCommand("summon minecraft:cow 2 120 -4 {NoAI:1b,Health:1f}");
+        server.runCommand("summon minecraft:ravager -3 120 -3 {NoAI:1b,Health:10f}");
+        context.waitTicks(5);
+        press(CultivationClient.ARTS[PillArts.MIST]);
+        context.takeScreenshot("cultivation-pill-mist");
+        check(health(EntityTypes.COW) == 10 && health(EntityTypes.RAVAGER) == 10, "the mist heals animals but not enemies");
+        check(pillCount(Pill.REJUVENATION, 3) == 3, "it takes one pill");
+        clear();
+
+        // Instant refining: with a ding in hand, one element a time.
+        server.runCommand("clear @p");
+        press(CultivationClient.ARTS[PillArts.CAST]);
+        server.runCommand("give @p cultivation:five_element_ding");
+        hold("cultivation:five_element_ding");
+        set("elements 10");
+        cauldronWheel(null, 0, -50);
+        check(skill() == CauldronSkill.REFINE_WOOD, "the wheel starts at the top");
+        cauldronWheel("cultivation-cauldron-wheel-small", 90, -15);
+        check(skill() == CauldronSkill.REFINE_FIRE, "to the right of it lies fire (" + skill() + ")");
+        server.runCommand("summon minecraft:ravager 0 120 -10 {NoAI:1b}");
+        place();
+        press(CultivationClient.ARTS[PillArts.CAST]);
+        context.waitTicks(20);
+        check(health(EntityTypes.RAVAGER) < 100 && elements(Element.FIRE) == 9, "a refined fireball hits and costs one fire (" + health(EntityTypes.RAVAGER) + ", " + elements(Element.FIRE) + ")");
+        clear();
+    }
+
+    private void nativeCauldron() {
+        server.runCommand("clear @p");
+        server.runCommand("give @p cultivation:five_element_ding");
+        set("elements 500");
+        server.runCommand("item replace entity @p weapon.offhand with cultivation:void_cauldron");
+        server.runCommand("item replace entity @p weapon.mainhand with cultivation:void_cauldron");
+        press(CultivationClient.ARTS[PillArts.OPEN]);
+        check(!server.computeOnServer(s -> ElementStore.nativeCauldron(player(s)).bound()), "binding needs a grade 6 alchemist");
+        set("realm 5");
+        // The replaced main hand held the ding: bring one back, with something inside.
+        server.runOnServer(s -> {
+            var ding = new net.minecraft.world.item.ItemStack(AlchemyContent.DING);
+            ding.set(AlchemyContent.ELEMENTS, dev.alan.cultivation.alchemy.Elements.each(500));
+            player(s).getInventory().setItem(5, ding);
+        });
+        press(CultivationClient.ARTS[PillArts.OPEN]);
+        check(server.computeOnServer(s -> ElementStore.nativeCauldron(player(s)).grade()) == 8, "the cauldron in hand is bound");
+        check(count("cultivation:five_element_ding") == 0 && elements(Element.WOOD) == 500, "the ding becomes part of it with everything inside");
+        press(CultivationClient.ARTS[PillArts.OPEN]);
+        context.waitTicks(3);
+        check(context.computeOnClient(mc -> mc.gui.screen() instanceof AlchemyScreen) && menu(m -> m.cauldron() == CauldronType.VOID), "the key opens it anywhere");
+        context.takeScreenshot("cultivation-alchemy-native");
+        context.setScreen(() -> null);
+        for (CauldronType type : CauldronType.values()) if (type.bindable() && type != CauldronType.VOID) {
+            server.runCommand("item replace entity @p weapon.mainhand with cultivation:" + type.key());
+            press(CultivationClient.ARTS[PillArts.OPEN]);
+        }
+        check(server.computeOnServer(s -> CauldronSkill.all(ElementStore.nativeCauldron(player(s))).size()) == 16, "devouring every kind collects every skill");
+        server.runCommand("kill @p");
+        context.waitTicks(20);
+        check(server.computeOnServer(s -> ElementStore.nativeCauldron(player(s)).grade()) == 9 && elements(Element.WOOD) == 500, "death takes nothing from it");
+        server.runCommand("clear @p");
+        cauldronWheel("cultivation-cauldron-wheel", -60, 80);
+        place();
+    }
+
+    private void skills() {
+        server.runCommand("setblock 0 120 -2 minecraft:air");
+        skill(CauldronSkill.SUPPRESS, "minecraft:ravager 0 120 -9 {NoAI:1b}", 15);
+        context.waitTicks(15);
+        check(health(EntityTypes.RAVAGER) == 0 || health(EntityTypes.RAVAGER) <= 100 - 35 + 0.5f, "suppress crushes (" + health(EntityTypes.RAVAGER) + ")");
+        check(server.computeOnServer(s -> player(s).level().getEntitiesOfClass(dev.alan.cultivation.spell.SpellEntity.class, player(s).getBoundingBox().inflate(40)).isEmpty()), "the landed cauldron vanishes");
+        clear();
+        long wood = elements(Element.WOOD);
+        skill(CauldronSkill.CAPTURE, "minecraft:cow 0 120 -5 {NoAI:1b}", 1);
+        context.waitTicks(3);
+        check(health(EntityTypes.COW) == 0 && elements(Element.WOOD) == wood + 10, "a cow becomes 10 wood (" + (elements(Element.WOOD) - wood) + ")");
+        skill(CauldronSkill.CAPTURE, "minecraft:villager 0 120 -5 {NoAI:1b}", 1);
+        check(health(EntityTypes.VILLAGER) == 20, "villagers stay out");
+        clear();
+        skill(CauldronSkill.CAPTURE, "minecraft:warden 0 120 -5 {NoAI:1b}", 1);
+        check(health(EntityTypes.WARDEN) == 500, "a warden stays out");
+        clear();
+        skill(CauldronSkill.WARD, null, 10);
+        server.runOnServer(s -> {
+            player(s).setHealth(20);
+            player(s).hurtServer(s.overworld(), s.overworld().damageSources().magic(), 10);
+        });
+        check(near(server.computeOnServer(s -> player(s).getHealth()), 18), "the ward keeps 80% off (" + server.computeOnServer(s -> player(s).getHealth()) + ")");
+        press(CultivationClient.ARTS[PillArts.CAST]);
+        clear();
+        skill(CauldronSkill.FLAMES, "minecraft:ravager 0 120 -6 {NoAI:1b}", 15);
+        context.waitTicks(40);
+        check(health(EntityTypes.RAVAGER) < 90, "flames burn (" + health(EntityTypes.RAVAGER) + ")");
+        clear();
+        skill(CauldronSkill.FROST, "minecraft:ravager 3 120 -5 {NoAI:1b}", 3);
+        check(health(EntityTypes.RAVAGER) < 100 && server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.RAVAGER, e -> e.getTicksFrozen() > 0)).size() == 1, "frost freezes");
+        clear();
+        server.runCommand("fill -2 120 -6 2 123 -6 minecraft:stone");
+        skill(CauldronSkill.SONIC, "minecraft:ravager 0 120 -12 {NoAI:1b}", 2);
+        check(health(EntityTypes.RAVAGER) < 100, "the sonic boom goes through a wall (" + health(EntityTypes.RAVAGER) + ")");
+        server.runCommand("fill -2 120 -6 2 123 -6 minecraft:air");
+        clear();
+        skill(CauldronSkill.SPIRIT, null, 10);
+        check(server.computeOnServer(s -> s.overworld().getEntities(AlchemyContent.CAULDRON_SPIRIT, e -> !e.isRemoved()).size()) == 1, "a cauldron spirit appears");
+        press(CultivationClient.ARTS[PillArts.CAST]);
+        check(server.computeOnServer(s -> s.overworld().getEntities(AlchemyContent.CAULDRON_SPIRIT, e -> !e.isRemoved()).size()) == 0, "and goes when called again");
+        skill(CauldronSkill.BLINK, null, 3);
+        check(server.computeOnServer(s -> player(s).getZ()) < -8, "blink goes where the player looks (" + server.computeOnServer(s -> player(s).position()) + ")");
+        place();
+        server.runCommand("summon minecraft:item 3 120 3 {Item:{id:\"minecraft:iron_ingot\",count:10},PickupDelay:200}");
+        server.runCommand("summon minecraft:item -3 120 3 {Item:{id:\"minecraft:diamond_sword\",count:1},PickupDelay:200}");
+        long metal = elements(Element.METAL);
+        skill(CauldronSkill.GATHER, null, 3);
+        check(elements(Element.METAL) == metal + 90 && server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.ITEM, e -> e.isAlive()).size()) == 1, "gather takes the iron and leaves the sword (" + (elements(Element.METAL) - metal) + ")");
+        clear();
+        skill(CauldronSkill.DRAGONS, "minecraft:ravager 0 120 -14 {NoAI:1b,Health:100f}", 14);
+        context.waitTicks(60);
+        check(health(EntityTypes.RAVAGER) < 85, "nine dragons hunt (" + health(EntityTypes.RAVAGER) + ")");
+        clear();
+        skill(CauldronSkill.CREATION, null, 5);
+        press(CultivationClient.ARTS[PillArts.OPEN]);
+        long before = elements(Element.WOOD);
+        check(order(Pill.QI_GATHERING, Herb.THUNDER_BLOSSOM, 6, 1) && elements(Element.WOOD) == before && pillCount(Pill.QI_GATHERING, 6) >= 1, "creation brews for free");
+        context.waitTicks(3);
+        context.takeScreenshot("cultivation-alchemy-free");
+        context.setScreen(() -> null);
+        set("realm 7");
+        press(CultivationClient.ARTS[PillArts.OPEN]);
+        order(Pill.VAJRA, Herb.THUNDER_BLOSSOM, 8, 1);
+        int nine = pillCount(Pill.VAJRA, 8);
+        check(nine == 9 || nine == 18, "from grade 8 one set makes nine pills (" + nine + ")");
+        context.setScreen(() -> null);
+
+        // Every path keeps the store.
+        set("path cultivation:spell");
+        press(CultivationClient.MENU);
+        context.clickScreenButton("cultivation.screen.store");
+        context.waitTicks(5);
+        check(context.computeOnClient(mc -> mc.gui.screen() instanceof AlchemyScreen) && menu(m -> m.cauldron() == null), "another path can still open the store");
+        context.setScreen(() -> null);
+        server.runCommand("clear @p");
+        server.runCommand("give @p cultivation:thunder_blossom 5");
+        check(server.computeOnServer(s -> dev.alan.cultivation.alchemy.Brewing.possible(player(s), Pill.VAJRA, Herb.THUNDER_BLOSSOM, 4, false) == 0
+            && dev.alan.cultivation.alchemy.Brewing.possible(player(s), Pill.VAJRA, Herb.THUNDER_BLOSSOM, 3, false) == 5), "other paths brew up to grade 3");
+    }
+
+    private void world() {
+        for (Herb herb : Herb.values()) {
+            server.runCommand("fill -8 120 -8 8 123 8 minecraft:air");
+            String ground = herb == Herb.BLOOD_GINSENG ? "netherrack" : herb == Herb.THUNDER_BLOSSOM ? "snow_block" : "grass_block";
+            server.runCommand("fill -8 119 -8 8 119 8 minecraft:" + ground);
+            server.runCommand("place feature cultivation:" + herb.key() + " 4 120 -4");
+            var block = AlchemyContent.HERBS.get(herb);
+            context.waitTicks(10);
+            check(blocks(block) == 1, herb.key() + " can grow on " + ground);
+            int drops = server.computeOnServer(s -> {
+                int least = 99;
+                var state = s.overworld().getBlockState(new BlockPos(4, 120, -4));
+                for (int i = 0; i < 20; i++) least = Math.min(least, Block.getDrops(state, s.overworld(), new BlockPos(4, 120, -4), null).stream().mapToInt(net.minecraft.world.item.ItemStack::getCount).sum());
+                return least;
+            });
+            check(drops == 2, "a ripe " + herb.key() + " drops at least two (" + drops + ")");
+        }
+        server.runCommand("fill -8 119 -8 8 119 8 minecraft:grass_block");
+        // Lay everything out for a picture: every cauldron, every stage of every herb.
+        for (CauldronType type : CauldronType.values()) server.runCommand("setblock " + (type.ordinal() % 7 * 2 - 6) + " 120 " + (type.ordinal() < 7 ? -5 : -7) + " cultivation:" + type.key());
+        for (Herb herb : Herb.values()) for (int age = 0; age < 4; age++)
+            server.runCommand("setblock " + (herb.ordinal() * 4 + age - 6 + herb.ordinal()) + " 120 -3 cultivation:" + herb.key() + "[age=" + age + "]");
+        server.runCommand("tp @p 0 121.5 0 180 25");
+        context.waitTicks(20);
+        context.takeScreenshot("cultivation-cauldron-blocks");
+        for (String table : new String[] {"chests/stronghold_corridor", "chests/nether_bridge", "chests/ancient_city", "chests/end_city_treasure"}) {
+            int found = server.computeOnServer(s -> {
+                var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(s.overworld())
+                    .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, Vec3.ZERO)
+                    .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.CHEST);
+                var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, net.minecraft.resources.Identifier.withDefaultNamespace(table));
+                int ours = 0;
+                for (int i = 0; i < 300; i++) for (var stack : s.reloadableRegistries().getLootTable(key).getRandomItems(params))
+                    if (AlchemyContent.typeOf(stack) != null) ours++;
+                return ours;
+            });
+            check(found > 10 && found < 150, table + " sometimes holds a cauldron (" + found + " in 300)");
+        }
+    }
+
+    /** Opens the copper cauldron in front of the player. */
+    private void open() {
+        server.runCommand("tp @p 0 120 0 180 30");
+        context.waitTicks(5);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(5);
+        check(context.computeOnClient(mc -> mc.gui.screen() instanceof AlchemyScreen), "using a cauldron opens it");
+    }
+
+    /** For buttons whose text has a number in it: a real click in the middle. */
+    private void click(String key, Object... args) {
+        double[] at = context.computeOnClient(mc -> {
+            String text = net.minecraft.network.chat.Component.translatable(key, args).getString();
+            for (var child : mc.gui.screen().children()) if (child instanceof net.minecraft.client.gui.components.Button button && button.visible && button.getMessage().getString().equals(text))
+                return new double[] {(button.getX() + button.getWidth() / 2.0) * mc.getWindow().getGuiScale(), (button.getY() + button.getHeight() / 2.0) * mc.getWindow().getGuiScale()};
+            throw new AssertionError("no button " + text);
+        });
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+    }
+
+    private boolean menu(java.util.function.Predicate<AlchemyMenu> test) {
+        return context.computeOnClient(mc -> mc.player.containerMenu instanceof AlchemyMenu menu && test.test(menu));
+    }
+
+    private boolean order(Pill pill, Herb herb, int grade, int count) {
+        boolean done = server.computeOnServer(s -> player(s).containerMenu.clickMenuButton(player(s), new BrewOrder(pill, herb, grade, count).encode()));
+        context.waitTicks(3);
+        return done;
+    }
+
+    private void stop(boolean hit) {
+        server.runOnServer(s -> {
+            var menu = (AlchemyMenu) player(s).containerMenu;
+            int middle = menu.zoneStart() + menu.zoneSize() / 2;
+            menu.clickMenuButton(player(s), AlchemyMenu.STOP + (hit ? middle : menu.zoneStart() > 0 ? menu.zoneStart() - 1 : menu.zoneSize() + 1));
+        });
+        context.waitTicks(3);
+    }
+
+    private void shiftClick(String item) {
+        server.runOnServer(s -> {
+            var menu = player(s).containerMenu;
+            for (var slot : menu.slots) if (id(slot.getItem()).equals(item)) {
+                menu.quickMoveStack(player(s), slot.index);
+                return;
+            }
+        });
+        context.waitTicks(3);
+    }
+
+    private static String id(net.minecraft.world.item.ItemStack stack) { return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(); }
+
+    private int count(String item) {
+        return server.computeOnServer(s -> {
+            int count = 0;
+            var inventory = player(s).getInventory();
+            for (int i = 0; i < inventory.getContainerSize(); i++) if (id(inventory.getItem(i)).equals(item)) count += inventory.getItem(i).getCount();
+            return count;
+        });
+    }
+
+    private int pillCount(Pill pill, int grade) {
+        return server.computeOnServer(s -> {
+            int count = 0;
+            var inventory = player(s).getInventory();
+            for (int i = 0; i < inventory.getContainerSize(); i++)
+                if (inventory.getItem(i).getItem() instanceof PillItem item && item.pill == pill && PillItem.grade(inventory.getItem(i)) == grade) count += inventory.getItem(i).getCount();
+            return count;
+        });
+    }
+
+    private long elements(Element element) { return server.computeOnServer(s -> ElementStore.total(player(s)).get(element)); }
+
+    private CauldronSkill skill() { return server.computeOnServer(s -> PillArts.selected(player(s))); }
+
+    private void hold(String item) {
+        int slot = server.computeOnServer(s -> {
+            for (int i = 0; i < 9; i++) if (id(player(s).getInventory().getItem(i)).equals(item)) return i;
+            return 0;
+        });
+        hold(slot);
+    }
+
+    private void hold(int slot) {
+        context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot));
+        context.waitTicks(3);
+    }
+
+    private void givePill(Pill pill, int grade) {
+        server.runOnServer(s -> player(s).getInventory().setItem(player(s).getInventory().getSelectedSlot(), PillItem.stack(pill, grade, 1)));
+        context.waitTicks(3);
+    }
+
+    private void eat() {
+        // Away from the cauldron block, which would open instead.
+        context.getInput().lookAt(0, -40);
+        context.getInput().holdMouseFor(InputConstants.MOUSE_BUTTON_RIGHT, 25);
+        context.waitTicks(3);
+    }
+
+    private void skill(CauldronSkill skill, String summon, int pictureAfter) {
+        place();
+        if (summon != null) server.runCommand("summon " + summon);
+        context.getInput().lookAt(180, 8);
+        boolean own = skill == CauldronSkill.WARD || skill == CauldronSkill.SPIRIT || skill == CauldronSkill.FROST || skill == CauldronSkill.DRAGONS;
+        context.runOnClient(mc -> mc.options.setCameraType(own ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON));
+        server.runOnServer(s -> PillArts.select(player(s), skill));
+        context.waitTicks(4);
+        context.getInput().pressKey(CultivationClient.ARTS[PillArts.CAST]);
+        context.waitTicks(pictureAfter);
+        context.takeScreenshot("cultivation-cauldron-" + skill.getSerializedName().replace('_', '-'));
+    }
+
+    private void cauldronWheel(String picture, int dx, int dy) {
+        context.getInput().holdKey(CultivationClient.ARTS[PillArts.WHEEL]);
+        context.waitTicks(3);
+        check(context.computeOnClient(mc -> mc.gui.screen() instanceof CauldronWheelScreen), "holding the key opens the cauldron wheel");
+        double[] at = context.computeOnClient(mc -> new double[] {(mc.getWindow().getGuiScaledWidth() / 2.0 + dx) * mc.getWindow().getGuiScale(),
+            (mc.getWindow().getGuiScaledHeight() / 2.0 + dy) * mc.getWindow().getGuiScale()});
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(2);
+        if (picture != null) context.takeScreenshot(picture);
+        context.getInput().releaseKey(CultivationClient.ARTS[PillArts.WHEEL]);
+        context.waitTicks(4);
     }
 
     // --- helpers

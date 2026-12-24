@@ -1,0 +1,64 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cultivation:spirit_grass",
+          "weight": 4,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 3,
+              "max": 8
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cultivation:blood_ginseng",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 4
+            }
+          }
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cultivation:iron_cauldron",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cultivation:gold_cauldron",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cultivation:obsidian_cauldron",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 22
+        }
+      ]
+    }
+  ]
+}

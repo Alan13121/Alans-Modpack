@@ -1,0 +1,77 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cultivation:spirit_grass",
+          "weight": 4,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 6
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cultivation:blood_ginseng",
+          "weight": 3,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 4
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cultivation:thunder_blossom",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 4
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "cultivation:diamond_cauldron",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cultivation:dark_ice_cauldron",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "cultivation:heaven_burning_cauldron",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 35
+        }
+      ]
+    }
+  ]
+}

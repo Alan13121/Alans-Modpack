@@ -31,6 +31,7 @@ public final class Tribulation {
 
     private final ServerPlayer player;
     private final ServerLevel level;
+    private final int targetIndex;
     private final Realm target;
     private final Realm.Trial trial;
     private final ServerBossEvent bar;
@@ -45,7 +46,8 @@ public final class Tribulation {
     private Vec3 lastPosition;
     private Vec3 movement = Vec3.ZERO;
 
-    Tribulation(ServerPlayer player, Realm target, Stage stage) {
+    Tribulation(ServerPlayer player, int targetIndex, Realm target, Stage stage) {
+        this.targetIndex = targetIndex;
         this.player = player;
         this.level = player.level();
         this.target = target;
@@ -180,7 +182,7 @@ public final class Tribulation {
     }
 
     void celebrate() {
-        Cultivations.breakthrough(player);
+        Cultivations.breakthrough(player, targetIndex);
         level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.getX(), player.getY() + 1, player.getZ(), 120, 0.6, 1, 0.6, 0.4);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1f, 1f);
     }

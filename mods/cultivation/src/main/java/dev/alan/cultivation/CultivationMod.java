@@ -1,5 +1,8 @@
 package dev.alan.cultivation;
 
+import dev.alan.cultivation.alchemy.AlchemyContent;
+import dev.alan.cultivation.alchemy.CauldronSkills;
+import dev.alan.cultivation.alchemy.PillArts;
 import dev.alan.cultivation.spell.ConjuredStone;
 import dev.alan.cultivation.spell.SeatEntity;
 import dev.alan.cultivation.spell.SoulAnchor;
@@ -12,6 +15,8 @@ import dev.alan.cultivation.sword.SwordArts;
 import dev.alan.cultivation.sword.SwordEntity;
 import dev.alan.cultivation.sword.SwordFlight;
 import dev.alan.cultivation.sword.SwordQi;
+import dev.alan.cultivation.tribulation.CauldronShelter;
+import dev.alan.cultivation.tribulation.PillShelter;
 import dev.alan.cultivation.tribulation.SwordParry;
 import dev.alan.cultivation.tribulation.TribulationDefense;
 import dev.alan.cultivation.tribulation.Tribulations;
@@ -92,7 +97,7 @@ public final class CultivationMod implements ModInitializer {
 
     public static final Path SPELL = Path.register(new Path(id("spell"), Realm.COMMON, true, SpellArts.INSTANCE));
     public static final Path SWORD = Path.register(new Path(id("sword"), Realm.COMMON, true, SwordArts.INSTANCE));
-    public static final Path PILL = Path.register(new Path(id("pill"), Realm.COMMON, false, Path.Arts.NONE));
+    public static final Path PILL = Path.register(new Path(id("pill"), Realm.ALCHEMIST, true, PillArts.INSTANCE));
     public static final Path SOUL = Path.register(new Path(id("soul"), Realm.COMMON, false, Path.Arts.NONE));
     public static final Path DEMON = Path.register(new Path(id("demon"), Realm.COMMON, false, Path.Arts.NONE));
 
@@ -105,6 +110,9 @@ public final class CultivationMod implements ModInitializer {
         CultivationPayloads.register();
         TribulationDefense.register(id("sword_parry"), new SwordParry());
         TribulationDefense.register(id("wall_shelter"), new WallShelter());
+        TribulationDefense.register(id("cauldron_shelter"), new CauldronShelter());
+        TribulationDefense.register(id("pill_shelter"), new PillShelter());
+        AlchemyContent.register();
         FabricDefaultAttributeRegistry.register(TREE_SPIRIT, IronGolem.createAttributes());
         SwordArts.register();
         SpellArts.register();
@@ -147,6 +155,7 @@ public final class CultivationMod implements ModInitializer {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             SwordArts.clear();
             SpellArts.clear();
+            CauldronSkills.clear();
             SafeFall.clear();
             Tribulations.clear();
         });

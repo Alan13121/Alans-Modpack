@@ -1,5 +1,18 @@
 {
   "values": [
-    "cultivation:conjured_stone"
+    "cultivation:conjured_stone",
+    "cultivation:copper_cauldron",
+    "cultivation:iron_cauldron",
+    "cultivation:gold_cauldron",
+    "cultivation:obsidian_cauldron",
+    "cultivation:diamond_cauldron",
+    "cultivation:heaven_burning_cauldron",
+    "cultivation:dark_ice_cauldron",
+    "cultivation:soul_shaking_cauldron",
+    "cultivation:spirit_raising_cauldron",
+    "cultivation:void_cauldron",
+    "cultivation:cosmos_cauldron",
+    "cultivation:nine_dragons_cauldron",
+    "cultivation:creation_cauldron"
   ]
 }

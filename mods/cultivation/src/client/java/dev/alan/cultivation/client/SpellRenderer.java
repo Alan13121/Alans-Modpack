@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.alan.cultivation.CultivationMod;
+import dev.alan.cultivation.alchemy.AlchemyContent;
+import dev.alan.cultivation.alchemy.CauldronType;
 import dev.alan.cultivation.spell.SpellEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
@@ -43,10 +45,11 @@ final class SpellRenderer extends EntityRenderer<SpellEntity, SpellRenderer.Stat
 
     private static net.minecraft.resources.Identifier texture(String name) { return CultivationMod.id("textures/entity/" + name + ".png"); }
 
-    private static Block block(SpellEntity.Kind kind) {
+    private static Block block(SpellEntity.Kind kind, int index) {
         return switch (kind) {
+            case CAULDRON, WARD -> AlchemyContent.CAULDRONS.get(CauldronType.values()[Math.clamp(index, 0, CauldronType.values().length - 1)]);
             case NEEDLE -> Blocks.GOLD_BLOCK;
-            case FIREBALL, METEOR, MOLTEN -> Blocks.MAGMA_BLOCK;
+            case FIREBALL, METEOR, MOLTEN, DRAGON -> Blocks.MAGMA_BLOCK;
             case ICE_LANCE -> Blocks.BLUE_ICE;
             case SPIKE -> Blocks.POINTED_DRIPSTONE;
             case VINE -> Blocks.CAVE_VINES_PLANT;
@@ -72,10 +75,10 @@ final class SpellRenderer extends EntityRenderer<SpellEntity, SpellRenderer.Stat
         state.age = spell.tickCount + partialTicks;
         state.yaw = spell.getYRot(partialTicks);
         state.pitch = spell.getXRot(partialTicks);
-        Block block = block(state.kind);
+        Block block = block(state.kind, state.index);
         if (block == null) state.block.clear();
         else blocks.update(state.block, block.defaultBlockState(), CONTEXT);
-        if (state.kind == SpellEntity.Kind.LEAF && spell.owner() != null) {
+        if ((state.kind == SpellEntity.Kind.LEAF || state.kind == SpellEntity.Kind.WARD) && spell.owner() != null) {
             Vec3 at = spell.owner().getPosition(partialTicks);
             state.x = at.x;
             state.y = at.y;
@@ -94,6 +97,14 @@ final class SpellRenderer extends EntityRenderer<SpellEntity, SpellRenderer.Stat
             case FIREBALL -> tumble(state, pose, collector, 0.8f * s);
             case MOLTEN -> tumble(state, pose, collector, 0.35f * s);
             case METEOR -> tumble(state, pose, collector, 1.7f * s);
+            // Upside down and huge on its way down, so its mouth swallows what is below.
+            case CAULDRON -> {
+                pose.rotateDegrees(Axis.XP, 180);
+                pose.translate(0, -2.5f * s, 0);
+                cube(state, pose, collector, 5 * s, 5 * s, 5 * s, 0.5f);
+            }
+            case WARD -> ward(state, pose, collector, s * rise);
+            case DRAGON -> dragon(state, pose, collector, s);
             case SPIKE -> {
                 pose.rotateDegrees(Axis.YP, state.index * 47);
                 pose.translate(0, (rise - 1) * s, 0);
@@ -139,6 +150,31 @@ final class SpellRenderer extends EntityRenderer<SpellEntity, SpellRenderer.Stat
         pose.translate(-0.5f, -sunk, -0.5f);
         state.block.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         pose.popPose();
+    }
+
+    /** Four small cauldrons circling whoever they guard: the owner has to see where they are going. */
+    private static void ward(State state, PoseStack pose, SubmitNodeCollector collector, float s) {
+        pose.rotateDegrees(Axis.YP, state.age * 6);
+        for (int i = 0; i < 4; i++) {
+            pose.rotateDegrees(Axis.YP, 90);
+            pose.pushPose();
+            pose.translate(1.5f, 0.7f + 0.15f * Mth.sin(state.age * 0.15f + i * 1.6f), 0);
+            cube(state, pose, collector, 0.6f * s, 0.6f * s, 0.6f * s, 0.5f);
+            pose.popPose();
+        }
+    }
+
+    /** A head and a tail of ever smaller pieces that swings from side to side. */
+    private static void dragon(State state, PoseStack pose, SubmitNodeCollector collector, float s) {
+        pose.rotateDegrees(Axis.YP, -state.yaw);
+        pose.rotateDegrees(Axis.XP, state.pitch);
+        for (int i = 0; i < 9; i++) {
+            float size = (i == 0 ? 0.55f : 0.42f - i * 0.035f) * s, swing = Math.min(1, i / 3f) * 0.35f;
+            pose.pushPose();
+            pose.translate(Mth.sin(state.age * 0.7f - i * 0.8f) * swing, Mth.cos(state.age * 0.5f - i * 0.7f) * swing * 0.6f, -i * 0.36f * s);
+            cube(state, pose, collector, size, size, size * 1.1f, 0.5f);
+            pose.popPose();
+        }
     }
 
     private static void leaf(State state, PoseStack pose, SubmitNodeCollector collector) {

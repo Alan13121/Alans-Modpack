@@ -47,9 +47,9 @@ class CultivationTest {
     }
 
     @Test void breakthroughKeepsMasteryAndStopsAtTheTop() {
-        assertEquals(new PathProgress(1, 0, 77), new PathProgress(0, 200, 77).breakthrough(LADDER));
+        assertEquals(new PathProgress(1, 0, 77), new PathProgress(0, 200, 77).breakthrough(LADDER, 1));
         var top = new PathProgress(4, 10, 5);
-        assertSame(top, top.breakthrough(LADDER));
+        assertSame(top, top.breakthrough(LADDER, 5));
         assertTrue(top.atLastRealm(LADDER));
     }
 
@@ -126,6 +126,9 @@ class CultivationTest {
 
     @Test void bothLanguagesHaveTheSameKeys() {
         assertEquals(lang("en_us"), lang("zh_tw"));
+        for (Realm realm : Realm.ALCHEMIST) assertTrue(lang("en_us").contains(realm.translationKey()));
+        for (var skill : dev.alan.cultivation.alchemy.CauldronSkill.values()) assertTrue(lang("en_us").containsAll(List.of(skill.translationKey(), skill.translationKey() + ".desc")));
+        for (var type : dev.alan.cultivation.alchemy.CauldronType.values()) assertTrue(lang("en_us").contains("block.cultivation." + type.key()));
         for (Realm realm : LADDER) assertTrue(lang("en_us").contains(realm.translationKey()));
         for (Stage stage : Stage.values()) assertTrue(lang("en_us").contains(stage.translationKey()));
         for (SwordIntent layer : SwordIntent.values()) assertTrue(lang("en_us").contains(layer.translationKey()));

@@ -182,6 +182,18 @@ TASKS = [
      "五行相生", "到了元嬰，在輪盤上滑過兩個屬性，放出一招組合技。", "In Combination", "At Nascent Soul, move over two elements on the wheel and cast their combination."),
     ("ch7/giant", "ch7/first_combo", "goal", mc("iron_block"), impossible(), 800, [(mc("diamond_block"), 1)], False,
      "法天象地", "到了化神，按 N 變成巨人。", "Heaven and Earth", "At Deity, press N to become a giant."),
+    ("ch7/five_element_ding", "ch7/first_path", "task", "cultivation:five_element_ding", impossible(), 50, [(mc("copper_ingot"), 16)], False,
+     "萬物皆五行", "做一個五行鼎，把任何東西轉換成元素。", "All Things Are Five", "Craft a Five-Element Ding and dissolve anything into elements."),
+    ("ch7/first_cauldron", "ch7/five_element_ding", "task", "cultivation:copper_cauldron", impossible(), 100, [(mc("coal"), 16)], False,
+     "開爐", "在五行鼎的「鑄爐」分頁鑄造一座丹爐，丹修之路就此打開。", "Light the Cauldron", "Forge a cauldron on the ding's Forge tab; that opens the alchemy path."),
+    ("ch7/first_pill", "ch7/first_cauldron", "task", "cultivation:rejuvenation_pill", impossible(), 100, [(mc("gold_ingot"), 8)], False,
+     "第一爐丹", "放下丹爐，用靈草和元素煉出一顆丹藥。", "First Batch", "Place the cauldron and brew a pill from a herb and elements."),
+    ("ch7/alchemist", "ch7/first_pill", "task", "cultivation:qi_gathering_pill", impossible(), 200, [(mc("lapis_lazuli"), 16)], False,
+     "升品", "走丹修之路，煉出更高品的丹藥，渡劫升品。", "Rising Grade", "On the alchemy path, brew a better pill and survive the tribulation to rise a grade."),
+    ("ch7/native_cauldron", "ch7/alchemist", "goal", "cultivation:heaven_burning_cauldron", impossible(), 600, [(mc("diamond"), 4)], False,
+     "本命丹爐", "成為六品煉丹師，手持六品以上的丹爐按 M，與它相連。", "Bound for Life", "As a Grade 6 Alchemist, hold a cauldron of Grade 6 or better and press M to bind it."),
+    ("ch7/ninth_grade", "ch7/native_cauldron", "challenge", "cultivation:nine_dragons_cauldron", impossible(), 1500, [(mc("diamond_block"), 2)], True,
+     "九品煉丹師", "撐過九道天雷，成為九品煉丹師。", "Grade 9 Alchemist", "Survive nine lightning strikes and become a Grade 9 Alchemist."),
     ("ch7/foundation", "ch7/first_path", "task", mc("lightning_rod"), impossible(), 150, [(mc("golden_apple"), 1)], False,
      "渡劫築基", "撐過三道天雷，突破到築基。", "Foundation", "Survive three lightning strikes and reach Foundation."),
     ("ch7/golden_core", "ch7/foundation", "task", mc("gold_block"), impossible(), 300, [(mc("golden_carrot"), 16)], False,
@@ -201,7 +213,7 @@ HEADERS = {
     "ch4": ("logistics:controller", "第四章：物流", "倉庫、終端與自動化。", "Chapter 4: Logistics", "Warehouses, terminals and automation."),
     "ch5": (mc("zombie_spawn_egg"), "第五章：變身", "收集形態並變身。", "Chapter 5: Shapeshift", "Collect forms and transform."),
     "ch6": ("combat:feather_charm", "第六章：終局", "飾品、鐵砧強化與 Boss。", "Chapter 6: Endgame", "Trinkets, anvil upgrades and bosses."),
-    "ch7": (mc("iron_sword"), "第七章：修仙", "修煉、渡劫、劍意與法術。", "Chapter 7: Cultivation", "Training, tribulations, sword intent and spells."),
+    "ch7": (mc("iron_sword"), "第七章：修仙", "修煉、渡劫、劍意、法術與煉丹。", "Chapter 7: Cultivation", "Training, tribulations, sword intent, spells and alchemy."),
 }
 HEADER_IDS = {c + "/intro" for c in HEADERS}
 TASKS = [t for c, h in sorted(HEADERS.items()) for t in [(c + "/intro", None, "goal", h[0], tick(), 0, [], False, h[1], h[2], h[3], h[4])]] + [

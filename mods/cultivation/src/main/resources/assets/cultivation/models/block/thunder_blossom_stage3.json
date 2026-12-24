@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "cultivation:block/thunder_blossom_stage3"
+  }
+}

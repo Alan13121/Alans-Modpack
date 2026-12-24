@@ -1,0 +1,7 @@
+{
+  "parent": "cultivation:block/cauldron",
+  "textures": {
+    "metal": "cultivation:block/heaven_burning_cauldron",
+    "glow": "cultivation:block/heaven_burning_cauldron_glow"
+  }
+}

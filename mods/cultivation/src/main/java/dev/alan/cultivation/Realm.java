@@ -1,5 +1,6 @@
 package dev.alan.cultivation;
 
+import java.util.ArrayList;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
 
@@ -10,8 +11,11 @@ import org.jspecify.annotations.Nullable;
  * @param health extra max health, in half hearts
  * @param attack extra attack damage
  * @param trial  the tribulation that leads INTO this realm; null for the first
+ * @param kinds  whether cultivation counts kinds of pills instead of practice; such realms are named by the grade of alchemist
  */
-public record Realm(String key, int need, double health, double attack, @Nullable Trial trial) {
+public record Realm(String key, int need, double health, double attack, @Nullable Trial trial, boolean kinds) {
+    public Realm(String key, int need, double health, double attack, @Nullable Trial trial) { this(key, need, health, attack, trial, false); }
+
     /**
      * @param strikes  number of lightning strikes
      * @param damage   damage of one strike at 100%
@@ -27,6 +31,19 @@ public record Realm(String key, int need, double health, double attack, @Nullabl
         new Realm("golden_core", 4000, 20, 6, new Trial(6, 10, 26, 12)),
         new Realm("nascent_soul", 10000, 40, 12, new Trial(9, 14, 22, 10)),
         new Realm("deity", 25000, 80, 24, new Trial(18, 20, 18, 8)));
+
+    /** The nine grades of alchemist. There are more tribulations than on other paths, but gentler ones. */
+    public static final List<Realm> ALCHEMIST = alchemist();
+
+    private static List<Realm> alchemist() {
+        double[] health = {2, 6, 10, 15, 20, 30, 40, 60, 80}, attack = {1, 2, 3, 4, 6, 9, 12, 18, 24};
+        float[] damage = {0, 4, 5, 6, 7, 8, 9, 11, 13};
+        var realms = new ArrayList<Realm>();
+        for (int i = 0; i < 9; i++) realms.add(new Realm("alchemist_" + (i + 1), 5, health[i], attack[i], i == 0 ? null : new Trial(i + 1, damage[i], 30 - i, 14 - i / 2), true));
+        return List.copyOf(realms);
+    }
+
+    public Stage stage(int cultivation) { return kinds ? Stage.ofKinds(cultivation) : Stage.of(cultivation, need); }
 
     public String translationKey() { return "cultivation.realm." + key; }
 }

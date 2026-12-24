@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "id": "cultivation:blood_ginseng",
+    "properties": {
+      "age": "3"
+    }
+  }
+}

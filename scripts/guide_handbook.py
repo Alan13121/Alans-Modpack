@@ -25,6 +25,7 @@ REWARD_NAMES = {
     "minecraft:obsidian": ("黑曜石", "obsidian"),
     "minecraft:diamond_block": ("鑽石方塊", "diamond blocks"),
     "minecraft:coal": ("煤炭", "coal"),
+    "minecraft:copper_ingot": ("銅錠", "copper ingots"),
 }
 
 BOOK = [
@@ -39,11 +40,11 @@ BOOK = [
 - L：任務書（原版進度畫面）。
 - V：變身選單。R（在世界裡）：使用形態技能。
 - K：飾品欄。
-- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍。B：打坐（法修）。
+- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐。B：打坐（法修）。
 - R／U（在背包、箱子等畫面裡指著物品）：看合成配方／用途。A：加入書籤。F9：作弊模式（有權限才能用）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 按 L 打開，有七個分頁、46 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
+- 按 L 打開，有七個分頁、52 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
 - 每個分頁內前一個任務完成，下一個才會出現；分頁之間互不影響，想先玩哪一塊都可以。
 - 完成任務會自動發經驗和物品，不用另外領。任務只是引導，不會鎖住任何內容。
 # 建議順序
@@ -68,11 +69,11 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - L: quest book (the vanilla advancements screen).
 - V: shapeshift menu. R (in the world): use your form's skill.
 - K: trinket slots.
-- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. B: meditate (Spell).
+- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. B: meditate (Spell).
 - R / U (in an inventory or chest screen, pointing at an item): recipes / uses. A: bookmark. F9: cheat mode (if allowed).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Press L: seven tabs and 46 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
+- Press L: seven tabs and 52 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
 - Inside a tab the next quest shows once the one before it is done; tabs do not depend on each other, so start wherever you like.
 - Finishing a quest pays experience and items by itself. Quests only guide you and never lock anything.
 # Suggested order
@@ -879,7 +880,7 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
      """# 修仙是什麼
 變身是變成別的生物，修仙是讓自己變強：修煉、渡雷劫、突破境界，再學會新招式。
 # 開始
-- 按 H 打開修仙介面，左邊選一條路線。目前開放法修和劍修，隨時可以轉修；丹修、煉魂、魔修之後才會開放。法修的玩法見下一章。
+- 按 H 打開修仙介面，左邊選一條路線。目前開放法修、劍修和丹修，隨時可以轉修；煉魂、魔修之後才會開放。法修和丹修的玩法見後面兩章。
 - 每條路線的境界分開保存。
 - 畫面右下角會顯示目前的境界、修為條和已學會的招式。
 # 練劍
@@ -902,6 +903,7 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
 - 突破到築基 3 道（每道 8 傷害）、金丹 6 道（10）、元嬰 9 道（14）、化神 18 道（20），越後面落得越快。
 - 揮劍劈雷：天雷落下前半秒內揮劍，就能把它劈開，完全不受傷。拿著劍就行，每條路線都能用。
 - 法修的石牆也能擋下一道天雷。
+- 丹爐幫你承受一部分：背包裡、4 格內放著的、或本命的都算，每一品 -10%。渡劫丹再讓每道雷減弱，每一品 -8%。每條路線都能用。
 - 盔甲、不死圖騰照樣有用。天雷不會破壞方塊，也不會點火。
 - 被劈死照一般死亡處理，境界和修為都不會退，可以再試。
 - 成功後突破到下一個境界，並補滿血。
@@ -918,7 +920,7 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
      """# What it is
 Shapeshifting turns you into something else; cultivation makes you stronger yourself: train, survive a lightning tribulation, break through to the next realm and learn new moves.
 # Getting started
-- Press H to open the cultivation screen and pick a path on the left. Spell and Sword are open now and you can switch at any time; Alchemy, Soul and Demonic come later. The next chapter covers the spell path.
+- Press H to open the cultivation screen and pick a path on the left. Spell, Sword and Alchemy are open now and you can switch at any time; Soul and Demonic come later. The next two chapters cover the spell and alchemy paths.
 - Every path keeps its own realm.
 - The bottom right of the screen shows your realm, a progress bar and the arts you have learned.
 # Training
@@ -941,6 +943,7 @@ Each realm's bonus (it replaces the one before) and the cultivation it takes:
 - Foundation takes 3 strikes (8 damage each), Golden Core 6 (10), Nascent Soul 9 (14) and Deity 18 (20); later ones come faster.
 - Cut the lightning: swing a sword within half a second before the strike and it does nothing at all. Any sword will do, on any path.
 - A stone wall from the spell path takes one strike as well.
+- A cauldron takes part of every strike: carried, standing within 4 blocks, or bound; -10% per grade. A tribulation pill swallowed beforehand takes off another 8% per grade. Both work on every path.
 - Armour and totems of undying work as usual. The lightning breaks no blocks and lights no fire.
 - Dying is an ordinary death; you keep your realm and cultivation and can try again.
 - Success takes you to the next realm and heals you fully.
@@ -1052,6 +1055,133 @@ Press N to grow four times as tall: faster, higher jumps, longer reach, spells t
 - Needles, ice lances and the phoenix hit every creature in their way.
 - No spells or second jumps while shapeshifted; the shield stays.""",
      ["ch7/meditation", "ch7/first_spell", "ch7/five_elements", "ch7/first_combo", "ch7/giant"]),
+
+    ("minecraft:cauldron", "丹修", "Alchemy Path",
+     """# 丹修是什麼
+把萬物化成五行元素，加上靈草煉成丹藥。煉得出幾品丹，就是幾品煉丹師，一品最低、九品最高。
+# 五行鼎
+- 合成（不限擺法）：鍋釜＋任何原木＋煤炭＋泥土＋銅錠＋水桶。每條路線都能用。
+- 右鍵打開。物品放進右邊的格子，或 Shift＋點擊整疊，就轉換成元素；滑鼠指著物品會顯示能換多少。
+- 金屬、寶石和礦給金；原木、樹苗、花給木；魚、冰、水桶給水；煤炭、烈焰粉、岩漿桶給火；沒特別列出的都算 1 土。
+- 工具、裝備、附魔和改過名字的東西不會被 Shift＋點擊吃掉，要自己放進格子。
+- 沒有容量上限。死亡時會掉落，元素留在鼎裡，撿回來就好。
+# 鑄造丹爐
+在五行鼎的「鑄爐」分頁鑄造，一定成功，也不需要前一品的丹爐。除了材料，每種元素都要（一到九品）：16、32、64、96、128、192、256、384、512。
+- 一品赤銅爐：銅錠 8。二品玄鐵爐：鐵錠 8。三品金紋爐：金錠 8。
+- 四品黑曜爐：黑曜石 8＋烈焰桿 4。五品金剛爐：鑽石 8。
+- 六品焚天爐：獄髓錠 2＋岩漿球 16。玄冰爐：獄髓錠 2＋藍冰 8。
+- 七品震魂爐：回聲碎片 8＋伏聆觸媒 2。養靈爐：回聲碎片 8＋靈魂砂 32。
+- 八品虛空爐：界伏殼 8＋終界珍珠 16。乾坤爐：界伏殼 8＋終界箱 1。
+- 九品九龍爐：地獄之星＋龍息 8＋龍首。造化爐：地獄之星＋龍息 8＋附魔金蘋果。
+- 要塞、地獄要塞與堡壘、古城、終界城、怪物城市的箱子裡偶爾有現成的丹爐和靈草，越深越高品；形態之王四次會掉一次八品爐，真・形態之王兩次會掉一次九品爐。
+# 靈草
+- 聚靈草：森林和平原，最高煉到三品。血參：地獄，最高六品。雷紋花：高山，稀有，最高九品。
+- 採下的靈草可以直接種回去，幾乎什麼地面都能種，不用光也不用水，骨粉有效。成熟時採收得 2～3 個以上，時運有效。
+# 煉丹
+把丹爐放在地上，右鍵打開，選丹藥、靈草和品級。一份用 1 個靈草，加上「配方 × 倍數」的元素，倍數（一到九品）是 4、8、16、24、36、50、70、95、128。
+- 聚氣丹：五行各 1。漲修為（一到九品）60、150、400、800、1500、2500、4000、7000、12000。
+- 回春丹：木 2 水 1。立刻回血 6、10、16、24、34、46、60、80、200。
+- 金剛丹：金 1 土 1。每一品減傷 10%，最高 90%。
+- 神行丹：金 1 水 1。每一品移動 +15%、挖掘 +25%。
+- 渡劫丹：金 1 火 1 土 1。下一次天劫的雷每一品 -8%。
+- 金剛丹和神行丹持續 60 秒，每高一品多 30 秒。
+- 不是丹修，最高只能煉到三品。
+# 火候
+- 丹藥不超過丹爐的品級：必定成功，可以一次煉很多，還有機會雙倍，每一品 11%。
+- 超過丹爐的品級：一次煉一顆，指針來回移動，按空白鍵或按鈕停在亮區就成功。每高一品，亮區縮小一半：50%、25%、12.5%。
+- 失手也不會賠掉材料，會得到丹爐同品級的丹。
+# 升品
+- 自己鑄造過丹爐，才能踏上丹修之路。
+- 煉出比自己更高品的丹，就能按 J 渡劫升品。可以跳階，只渡一次劫。
+- 天雷道數＝目標品級，每道傷害（二到九品）4、5、6、7、8、9、11、13。
+- 修煉程度看煉成幾種自己品級的丹藥：1 種前期、2 種中期、4 種後期、5 種大圓滿，越高天雷越弱。吃一顆自己品級以上的聚氣丹，算多煉成一種。
+- 每一品的加成（一到九品）：生命 +2、6、10、15、20、30、40、60、80；攻擊力 +1、2、3、4、6、9、12、18、24。
+# 各品級的能力
+- 一品・即時煉化：手上拿著丹爐或五行鼎，按住 Z 選一種屬性，按 X 用 1 個元素放出法術：金針、纏藤、水浪、火球或石牆。
+- 二品・淬丹：主手拿三顆同樣的丹藥按 C，合成一顆高一品的；蹲著按會把整疊都合成。淬出來的丹不能用來升品。
+- 四品・丹霧：主手拿丹藥按 N 捏碎，6 格內的隊友、動物和自己都得到完整的效果。
+- 六品・本命丹爐：主手拿六品以上的丹爐按 M，與它相連。
+- 八品：一份材料煉出九顆丹，還能再雙倍。
+# 本命丹爐
+- 不佔背包、不會掉落。五行鼎會融進去，元素都存在裡面。
+- 按 M 隨時開爐煉丹。拿著別種六品以上的丹爐按 M，會吞噬它：得到它的技能，品級也跟著最高的那座。
+- 轉修別條路線時，丹爐和元素都留著，從 H 介面右上角打開。
+# 丹爐技能
+按住 Z 選，按 X 施放，沒有消耗也沒有冷卻。傷害（一到九品）4、5、6、8、10、14、18、25、32，下面的百分比以這個為準。
+- 鎮壓：巨大丹爐砸在準星處，範圍 4 格，250%。
+- 收妖：把準星指著的生物吸進爐裡，變成等同最大生命的元素，有時還有靈草；生命 80 以上的怪物必定給雷紋花。太強的要先打到傷害的 10 倍以下。Boss、村民、玩家和寵物收不進去。
+- 爐護：10 秒內受到的傷害 -80%，再放一次收回。
+- 焚天（焚天爐）：噴火 2 秒，每四分之一秒 50% 並點燃。
+- 玄冰（玄冰爐）：凍住 8 格內的敵人 5 秒，100%。
+- 震魂（震魂爐）：28 格的穿牆音波，250%。
+- 養靈（養靈爐）：召喚爐靈助戰，再放一次收回。
+- 虛空（虛空爐）：瞬移到準星處，最遠 48 格。
+- 乾坤（乾坤爐）：把 16 格內的掉落物轉成元素，工具裝備不會被吸走。
+- 九龍（九龍爐）：九條火龍追擊敵人，每條 120%。
+- 造化（造化爐）：60 秒內煉丹不用靈草也不用元素。""",
+     """# What it is
+Dissolve anything into the five elements and brew pills from them with spirit herbs. The best pill you can brew is your grade as an alchemist, from 1 up to 9.
+# The Five-Element Ding
+- Craft it (any layout) from a cauldron, any log, coal, dirt, a copper ingot and a water bucket. Every path can use it.
+- Right-click to open. Put things into the slot on the right, or Shift-click a stack, to dissolve them; point at an item to see what it gives.
+- Metals, gems and ores give metal; logs, saplings and flowers wood; fish, ice and water buckets water; coal, blaze powder and lava buckets fire; anything not listed counts as 1 earth.
+- Tools, armour, enchanted and named things are never taken by a Shift-click; put them in by hand.
+- It holds any amount. It drops when you die, with everything still inside.
+# Forging cauldrons
+Use the Forge tab of the ding. It never fails, and you do not need the grade before. Besides the materials it takes some of each element (grade 1 to 9): 16, 32, 64, 96, 128, 192, 256, 384, 512.
+- Grade 1 Copper: 8 copper ingots. Grade 2 Iron: 8 iron ingots. Grade 3 Gilded: 8 gold ingots.
+- Grade 4 Obsidian: 8 obsidian + 4 blaze rods. Grade 5 Diamond: 8 diamonds.
+- Grade 6 Heaven-Burning: 2 netherite ingots + 16 magma cream. Dark Ice: 2 netherite ingots + 8 blue ice.
+- Grade 7 Soul-Shaking: 8 echo shards + 2 sculk catalysts. Spirit-Raising: 8 echo shards + 32 soul sand.
+- Grade 8 Void: 8 shulker shells + 16 ender pearls. Cosmos: 8 shulker shells + 1 ender chest.
+- Grade 9 Nine Dragons: nether star + 8 dragon's breath + dragon head. Creation: nether star + 8 dragon's breath + enchanted golden apple.
+- Chests in strongholds, nether fortresses, bastions, ancient cities, end cities and the monster city sometimes hold cauldrons and herbs, better ones the deeper you go. The Form King drops a grade 8 cauldron one time in four, the True Form King a grade 9 one every other time.
+# Herbs
+- Spirit Grass: forests and plains, up to grade 3. Blood Ginseng: the Nether, up to grade 6. Thunder Blossom: high mountains, rare, up to grade 9.
+- Plant the herb itself, on nearly any ground, without light or water; bone meal works. A ripe plant drops 2-3 or more, and Fortune helps.
+# Brewing
+Place a cauldron, right-click it and pick a pill, a herb and a grade. One brew takes 1 herb and the recipe times (grade 1 to 9) 4, 8, 16, 24, 36, 50, 70, 95, 128 in elements.
+- Qi Gathering: 1 of each element. Cultivation (grade 1 to 9) +60, 150, 400, 800, 1500, 2500, 4000, 7000, 12000.
+- Rejuvenation: 2 wood, 1 water. Heals 6, 10, 16, 24, 34, 46, 60, 80, 200 at once.
+- Vajra: 1 metal, 1 earth. Damage taken -10% per grade, at most 90%.
+- Swiftness: 1 metal, 1 water. Movement +15% and mining +25% per grade.
+- Tribulation: 1 metal, 1 fire, 1 earth. Lightning of your next tribulation -8% per grade.
+- Vajra and Swiftness last 60 seconds, plus 30 for every grade above the first.
+- Without the alchemy path you can brew up to grade 3.
+# The fire
+- Up to the cauldron's grade a brew never fails, you can make many at once, and there is an 11% chance per grade of double the pills.
+- Above it you make one at a time: a needle sweeps back and forth, and Space or the button has to stop it in the bright zone. Each grade above halves the zone: 50%, 25%, 12.5%.
+- A miss wastes nothing: you get a pill of the cauldron's grade.
+# Rising
+- You must have forged a cauldron yourself to walk this path.
+- Brew a pill of a higher grade than your own, then press J to face the tribulation. You can skip grades with a single one.
+- There are as many strikes as the grade you rise to, for 4, 5, 6, 7, 8, 9, 11, 13 damage each (grade 2 to 9).
+- Your stage is how many kinds of pills you have brewed at your own grade: 1 early, 2 middle, 4 late, 5 peak; the higher, the weaker the lightning. A Qi Gathering Pill of your grade or better counts as one more kind.
+- Bonus per grade (1 to 9): health +2, 6, 10, 15, 20, 30, 40, 60, 80; attack +1, 2, 3, 4, 6, 9, 12, 18, 24.
+# What each grade brings
+- Grade 1, instant refining: with a cauldron or ding in hand, hold Z to pick an element and press X to spend 1 of it on a spell: needles, vines, tide, fireball or stone wall.
+- Grade 2, Fuse Pills: hold three of the same pill and press C for one of the next grade; sneak to fuse the whole stack. Fused pills do not count for rising.
+- Grade 4, Pill Mist: press N with a pill in hand to crush it; you, friends and animals within 6 blocks all get its full effect.
+- Grade 6, Bound Cauldron: hold a cauldron of grade 6 or better and press M.
+- Grade 8: one set of ingredients makes nine pills, and they can still double.
+# The bound cauldron
+- It takes no slot and never drops. Your dings melt into it, and it stores all elements.
+- Press M to brew anywhere. Press M with another kind of grade 6 or better in hand to devour it: you gain its skill, and the best kind sets the grade.
+- On other paths the cauldron and its elements stay yours; open them from the top right of the H screen.
+# Cauldron skills
+Hold Z to pick, press X to use; no cost, no cooldown. Damage (grade 1 to 9) is 4, 5, 6, 8, 10, 14, 18, 25, 32; the percentages below refer to it.
+- Suppress: a giant cauldron drops where you look, radius 4, 250%.
+- Capture: pulls in the creature you look at and turns it into as many elements as its max health, sometimes with a herb; monsters with 80 health or more always give a Thunder Blossom. Weaken strong ones to 10 times your damage first. Bosses, villagers, players and pets stay out.
+- Ward: damage -80% for 10 seconds; use it again to end it.
+- Heaven Flames (Heaven-Burning): 2 seconds of fire, 50% every quarter second, and it ignites.
+- Dark Frost (Dark Ice): freezes enemies within 8 blocks for 5 seconds, 100%.
+- Soul Shock (Soul-Shaking): a 28-block sonic boom through walls, 250%.
+- Cauldron Spirit (Spirit-Raising): calls a spirit to fight for you; use it again to dismiss it.
+- Void Step (Void): teleports you where you look, up to 48 blocks.
+- Cosmos (Cosmos): dissolves dropped items within 16 blocks; gear is left alone.
+- Nine Dragons (Nine Dragons): nine homing fire dragons, 120% each.
+- Creation (Creation): for 60 seconds brewing uses no herbs and no elements.""",
+     ["ch7/five_element_ding", "ch7/first_cauldron", "ch7/first_pill", "ch7/alchemist", "ch7/native_cauldron", "ch7/ninth_grade"]),
     ("minecraft:spyglass", "查詢", "Lookup",
      """# 物品清單
 - 打開背包、箱子或任何容器畫面時，右側會出現物品清單，列出遊戲裡所有物品。
@@ -1115,7 +1245,8 @@ Press N to grow four times as tall: faster, higher jumps, longer reach, spells t
 - /formking summon_true：直接召喚真・形態之王。
 - /formking abort：中止進行中的戰鬥。
 - /cultivation path <路線>：踏上某條修煉路線。
-- /cultivation realm <0～4>、progress <數字>、mastery <數字>、energy <數字>：設定境界、修為、劍意、五行靈氣。
+- /cultivation realm <0～4，丹修 0～8>、progress <數字>、mastery <數字>、energy <數字>：設定境界、修為、劍意、五行靈氣。
+- /cultivation elements <數字>：五行元素各加這麼多（要有五行鼎或本命丹爐）。
 - /cultivation tribulation：開始渡劫。
 # 設定檔
 放在遊戲資料夾的 config/ 裡，改完要重新啟動遊戲。
@@ -1144,7 +1275,8 @@ These need operator rights (cheats on in single-player).
 - /formking summon_true: summon the True Form King right away.
 - /formking abort: stop a running fight.
 - /cultivation path <path>: walk a cultivation path.
-- /cultivation realm <0-4>, progress <number>, mastery <number>, energy <number>: set your realm, cultivation, sword intent or spirit energy.
+- /cultivation realm <0-4, alchemy 0-8>, progress <number>, mastery <number>, energy <number>: set your realm, cultivation, sword intent or spirit energy.
+- /cultivation elements <number>: add this many of each element (needs a ding or a bound cauldron).
 - /cultivation tribulation: start a tribulation.
 # Config files
 In the game folder's config/ directory; restart the game after editing.

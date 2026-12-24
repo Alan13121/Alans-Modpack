@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "cultivation:block/spirit_grass_stage0"
+    },
+    "age=1": {
+      "model": "cultivation:block/spirit_grass_stage1"
+    },
+    "age=2": {
+      "model": "cultivation:block/spirit_grass_stage2"
+    },
+    "age=3": {
+      "model": "cultivation:block/spirit_grass_stage3"
+    }
+  }
+}

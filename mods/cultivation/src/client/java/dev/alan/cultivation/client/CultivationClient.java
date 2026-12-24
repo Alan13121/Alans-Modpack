@@ -5,6 +5,7 @@ import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.CultivationPayloads;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.ShapeshiftLink;
+import dev.alan.cultivation.alchemy.AlchemyContent;
 import dev.alan.cultivation.spell.SpellArts;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -13,6 +14,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 
@@ -34,6 +36,9 @@ public final class CultivationClient implements ClientModInitializer {
         EntityRenderers.register(CultivationMod.SWORD_QI, SwordQiRenderer::new);
         EntityRenderers.register(CultivationMod.SPELL_ENTITY, SpellRenderer::new);
         EntityRenderers.register(CultivationMod.TREE_SPIRIT, TreeSpiritRenderer::new);
+        EntityRenderers.register(AlchemyContent.CAULDRON_SPIRIT, CauldronSpiritRenderer::new);
+        MenuScreens.register(AlchemyContent.MENU, AlchemyScreen::new);
+        AlchemyTooltips.register();
         EntityRenderers.register(CultivationMod.SEAT, NoopRenderer::new);
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, CultivationMod.id("realm"), CultivationHud::extract);
         HudElementRegistry.addLast(CultivationMod.id("soul"), CultivationHud::soul);
@@ -49,10 +54,11 @@ public final class CultivationClient implements ClientModInitializer {
             for (int slot = 0; slot < ARTS.length; slot++)
                 while (ARTS[slot].consumeClick()) {
                     if (client.player == null) continue;
-                    if (slot != SpellArts.WHEEL || Cultivations.path(client.player) != CultivationMod.SPELL) ClientPlayNetworking.send(new CultivationPayloads.UseArt(slot));
+                    var path = Cultivations.path(client.player);
+                    if (slot != SpellArts.WHEEL || path != CultivationMod.SPELL && path != CultivationMod.PILL) ClientPlayNetworking.send(new CultivationPayloads.UseArt(slot));
                     // The wheel is a client matter, and only stays while the key is held.
                     else if (ARTS[slot].isDown() && client.gui.screen() == null && !client.player.isSpectator() && !ShapeshiftLink.transformed(client.player))
-                        client.gui.setScreen(new SpellWheelScreen());
+                        client.gui.setScreen(path == CultivationMod.PILL ? new CauldronWheelScreen(client.player) : new SpellWheelScreen());
                 }
         });
     }

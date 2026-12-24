@@ -9,12 +9,12 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /** Creatures that vines, ice or mud hold in place. The modifiers are transient, so nothing stays stuck after a restart. */
-final class Binding {
+public final class Binding {
     private static final Identifier ID = CultivationMod.id("bound");
     private static final Map<LivingEntity, Long> HELD = new HashMap<>();
     private Binding() {}
 
-    static void hold(LivingEntity target, int ticks) {
+    public static void hold(LivingEntity target, int ticks) {
         long until = target.level().getGameTime() + ticks;
         HELD.merge(target, until, Math::max);
         var stop = new AttributeModifier(ID, -1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);

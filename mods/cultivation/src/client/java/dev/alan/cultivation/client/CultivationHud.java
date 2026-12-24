@@ -2,6 +2,7 @@ package dev.alan.cultivation.client;
 
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
+import dev.alan.cultivation.alchemy.PillArts;
 import dev.alan.cultivation.spell.SpellArts;
 import dev.alan.cultivation.sword.SwordIntent;
 import net.minecraft.client.DeltaTracker;
@@ -39,6 +40,15 @@ final class CultivationHud {
             if (spell.isPresent()) right(g, key(SpellArts.CAST).append(Component.translatable(spell.get().translationKey())), right, y - 10, 0xFF000000 | spell.get().first.color);
             return;
         }
+        if (path == CultivationMod.PILL) {
+            int realm = progress.realm();
+            if (realm >= PillArts.NATIVE_REALM) plain(g, right, y -= 10, PillArts.OPEN, "cultivation.alchemy.native");
+            if (realm >= PillArts.MIST_REALM) plain(g, right, y -= 10, PillArts.MIST, "cultivation.art.mist");
+            if (realm >= PillArts.FUSE_REALM) plain(g, right, y -= 10, PillArts.FUSE, "cultivation.art.fuse");
+            var skill = PillArts.selected(mc.player);
+            right(g, key(PillArts.CAST).append(Component.translatable(skill.translationKey())), right, y - 10, 0xFF000000 | skill.color());
+            return;
+        }
         if (path != CultivationMod.SWORD) return;
         for (SwordIntent layer : SwordIntent.values()) {
             if (layer.slot < 0 || !layer.learned(progress.mastery())) continue;
@@ -48,6 +58,11 @@ final class CultivationHud {
 
     private static MutableComponent key(int slot) {
         return Component.literal("[").append(CultivationClient.ARTS[slot].getTranslatedKeyMessage()).append("] ");
+    }
+
+    /** A move that is not switched on or off. */
+    private static void plain(GuiGraphicsExtractor g, int right, int y, int slot, String name) {
+        right(g, key(slot).append(Component.translatable(name)), right, y, 0xFFC8C8C8);
     }
 
     private static void art(GuiGraphicsExtractor g, int right, int y, int slot, Component name, int active) {

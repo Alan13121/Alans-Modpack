@@ -26,36 +26,36 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** What every spell does. Nothing here breaks or replaces a block, except that tides put out fire. */
-final class Spells {
+/** What every spell does, and the ground other paths build their own moves on. Nothing here breaks or replaces a block, except that tides put out fire. */
+public final class Spells {
     /** Damage of a spell at 100%, by realm. */
     private static final float[] POWER = {4, 6, 10, 18, 32};
-    static final double RANGE = 32;
+    public static final double RANGE = 32;
 
     /**
      * One use of a spell.
      * @param aim    where the player looks: a creature, a block, or the end of the range
      * @param target the creature under the crosshair; it is hit whatever it is
      */
-    record Cast(ServerPlayer player, ServerLevel level, float power, float size, Vec3 look, Vec3 aim, @Nullable LivingEntity target) {
+    public record Cast(ServerPlayer player, ServerLevel level, float power, float size, Vec3 look, Vec3 aim, @Nullable LivingEntity target) {
         /** Area effects spare bystanders: only enemies, and what was aimed at. */
-        boolean harms(Entity entity) { return entity == target && Targets.canHit(player, entity) || Targets.isEnemy(player, entity); }
+        public boolean harms(Entity entity) { return entity == target && Targets.canHit(player, entity) || Targets.isEnemy(player, entity); }
 
-        boolean over() { return player.isRemoved() || player.level() != level; }
+        public boolean over() { return player.isRemoved() || player.level() != level; }
 
-        void hurt(LivingEntity victim, float share) {
+        public void hurt(LivingEntity victim, float share) {
             // Many small hits may land in the same moment; none of them should be swallowed by the hurt cooldown.
             victim.damageCooldownTime = 0;
             victim.hurtServer(level, level.damageSources().indirectMagic(player, player), power * share);
         }
 
-        List<LivingEntity> around(Vec3 centre, double radius) {
+        public List<LivingEntity> around(Vec3 centre, double radius) {
             var box = new AABB(centre, centre).inflate(radius, radius + 1, radius);
             return level.getEntitiesOfClass(LivingEntity.class, box, e -> harms(e) && e.position().subtract(centre).horizontalDistance() <= radius + e.getBbWidth() / 2);
         }
 
         /** @param direct ids of creatures the projectile itself ran into; they are hit even if they are no enemies */
-        void blast(Vec3 centre, float radius, float share, int fire, Set<Integer> direct) {
+        public void blast(Vec3 centre, float radius, float share, int fire, Set<Integer> direct) {
             var box = new AABB(centre, centre).inflate(radius);
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box,
                 e -> harms(e) || direct.contains(e.getId()) && Targets.canHit(player, e))) {
@@ -64,17 +64,17 @@ final class Spells {
             }
         }
 
-        void sound(SoundEvent sound, float volume, float pitch) {
+        public void sound(SoundEvent sound, float volume, float pitch) {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, volume, pitch);
         }
 
-        void particles(ParticleOptions particle, Vec3 at, int count, double spread, double height, double speed) {
+        public void particles(ParticleOptions particle, Vec3 at, int count, double spread, double height, double speed) {
             level.sendParticles(particle, at.x, at.y, at.z, count, spread, height, spread, speed);
         }
     }
 
     /** Something that goes on for a while; called with 0, 1, 2... until it returns false. */
-    private record Running(Cast cast, Spell spell, IntPredicate step, int[] age) {}
+    private record Running(Cast cast, @Nullable Spell spell, IntPredicate step, int[] age) {}
 
     private static final List<Running> RUNNING = new ArrayList<>();
     private Spells() {}
@@ -92,48 +92,56 @@ final class Spells {
         Binding.tick();
     }
 
-    private static void run(Cast cast, Spell spell, IntPredicate step) { RUNNING.add(new Running(cast, spell, step, new int[1])); }
+    /** Lets something go on for a while; {@code step} is called with 0, 1, 2... until it returns false. */
+    public static void run(Cast cast, @Nullable Spell spell, IntPredicate step) { RUNNING.add(new Running(cast, spell, step, new int[1])); }
 
     static void cast(ServerPlayer player, Spell spell) {
         boolean giant = GiantForm.active(player);
-        float power = power(Cultivations.progress(player).realm()) * (giant ? GiantForm.POWER : 1), size = giant ? GiantForm.SIZE : 1;
-        Vec3 eye = player.getEyePosition(), look = player.getLookAngle(), end = eye.add(look.scale(RANGE * size));
+        cast(aim(player, power(Cultivations.progress(player).realm()) * (giant ? GiantForm.POWER : 1), giant ? GiantForm.SIZE : 1, RANGE), spell);
+    }
+
+    /** What the player looks at right now, as the start of a move. */
+    public static Cast aim(ServerPlayer player, float power, float size, double range) {
+        Vec3 eye = player.getEyePosition(), look = player.getLookAngle(), end = eye.add(look.scale(range * size));
         var wall = player.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         var seen = ProjectileUtil.getEntityHitResult(player, eye, wall.getLocation(), new AABB(eye, wall.getLocation()).inflate(1),
             e -> Targets.canHit(player, e), eye.distanceToSqr(wall.getLocation()));
         var target = seen != null && seen.getEntity() instanceof LivingEntity living ? living : null;
-        var cast = new Cast(player, player.level(), power, size, look, target == null ? wall.getLocation() : target.position(), target);
+        return new Cast(player, player.level(), power, size, look, target == null ? wall.getLocation() : target.position(), target);
+    }
+
+    public static void cast(Cast cast, Spell spell) {
         switch (spell) {
             case GOLDEN_NEEDLES -> needles(cast);
             case VINES -> vines(cast);
             case TIDE -> tide(cast);
             case FIREBALL -> {
-                shoot(cast, Kind.FIREBALL, size);
+                shoot(cast, Kind.FIREBALL, cast.size);
                 cast.sound(SoundEvents.FIRECHARGE_USE, 1f, 0.8f);
             }
             case STONE_WALL -> wall(cast);
             case LEAF_BLADES -> leaves(cast);
             case ICE_LANCE -> {
-                shoot(cast, Kind.ICE_LANCE, size);
+                shoot(cast, Kind.ICE_LANCE, cast.size);
                 cast.sound(SoundEvents.PLAYER_HURT_FREEZE, 1f, 1.4f);
             }
             case MOLTEN_RAIN -> moltenRain(cast);
             case EARTH_SPIKES -> spikes(cast);
             case HEALING_RAIN -> healingRain(cast);
             case FIRE_PHOENIX -> {
-                shoot(cast, Kind.PHOENIX, size);
+                shoot(cast, Kind.PHOENIX, cast.size);
                 cast.sound(SoundEvents.ENDER_DRAGON_FLAP, 1f, 1.5f);
                 cast.sound(SoundEvents.BLAZE_SHOOT, 0.8f, 0.7f);
             }
             case TREE_SPIRIT -> {
-                TreeSpirit.summon(player, floor(cast, player.position().add(flat(cast).scale(2 * size))), power);
+                TreeSpirit.summon(cast.player, floor(cast, cast.player.position().add(flat(cast).scale(2 * cast.size))), cast.power);
                 cast.sound(SoundEvents.GRASS_BREAK, 1.5f, 0.6f);
             }
             case STEAM_BURST -> steam(cast);
             case SWAMP -> swamp(cast);
             case METEOR -> {
                 Vec3 from = cast.aim.add(cast.look.x * -8, 26, cast.look.z * -8);
-                SpellEntity.spawn(cast, Kind.METEOR, from, cast.aim.subtract(from).normalize(), 1.6f * size, 0);
+                SpellEntity.spawn(cast, Kind.METEOR, from, cast.aim.subtract(from).normalize(), 1.6f * cast.size, 0);
                 cast.sound(SoundEvents.BLAZE_SHOOT, 1.5f, 0.4f);
             }
         }
@@ -144,10 +152,10 @@ final class Spells {
     }
 
     /** Where the player faces, along the ground. */
-    private static Vec3 flat(Cast cast) { return Vec3.directionFromRotation(0, cast.player.getYRot()); }
+    public static Vec3 flat(Cast cast) { return Vec3.directionFromRotation(0, cast.player.getYRot()); }
 
     /** The floor a few blocks up or down from a point; the point itself when there is none. */
-    private static Vec3 floor(Cast cast, Vec3 at) {
+    public static Vec3 floor(Cast cast, Vec3 at) {
         for (int dy = 3; dy >= -8; dy--) {
             var pos = BlockPos.containing(at.x, at.y + dy, at.z);
             var below = pos.below();

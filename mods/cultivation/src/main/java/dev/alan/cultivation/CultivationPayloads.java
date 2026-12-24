@@ -1,5 +1,7 @@
 package dev.alan.cultivation;
 
+import dev.alan.cultivation.alchemy.CauldronSkill;
+import dev.alan.cultivation.alchemy.PillArts;
 import dev.alan.cultivation.spell.SoulWalk;
 import dev.alan.cultivation.spell.Spell;
 import dev.alan.cultivation.spell.SpellArts;
@@ -53,7 +55,25 @@ public final class CultivationPayloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    public record SelectSkill(CauldronSkill skill) implements CustomPacketPayload {
+        public static final Type<SelectSkill> TYPE = new Type<>(CultivationMod.id("select_skill"));
+        static final StreamCodec<ByteBuf, SelectSkill> CODEC = ByteBufCodecs.fromCodec(CauldronSkill.CODEC).map(SelectSkill::new, SelectSkill::skill);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record OpenStore() implements CustomPacketPayload {
+        public static final Type<OpenStore> TYPE = new Type<>(CultivationMod.id("open_store"));
+        static final StreamCodec<ByteBuf, OpenStore> CODEC = StreamCodec.unit(new OpenStore());
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     static void register() {
+        PayloadTypeRegistry.serverboundPlay().register(SelectSkill.TYPE, SelectSkill.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(OpenStore.TYPE, OpenStore.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(SelectSkill.TYPE, (payload, context) -> PillArts.select(context.player(), payload.skill()));
+        ServerPlayNetworking.registerGlobalReceiver(OpenStore.TYPE, (payload, context) -> {
+            if (context.player().isAlive() && !context.player().isSpectator()) PillArts.openStore(context.player());
+        });
         PayloadTypeRegistry.serverboundPlay().register(Meditate.TYPE, Meditate.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SelectSpell.TYPE, SelectSpell.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(AirJump.TYPE, AirJump.CODEC);

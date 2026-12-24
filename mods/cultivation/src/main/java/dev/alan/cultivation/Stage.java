@@ -22,5 +22,8 @@ public enum Stage {
         return result;
     }
 
+    /** For alchemists: how many of the five kinds of pills they have brewed at their own grade. */
+    public static Stage ofKinds(int kinds) { return kinds >= 5 ? PEAK : kinds == 4 ? LATE : kinds >= 2 ? MIDDLE : EARLY; }
+
     public String translationKey() { return "cultivation.stage." + name().toLowerCase(Locale.ROOT); }
 }

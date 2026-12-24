@@ -1,0 +1,7 @@
+{
+  "parent": "cultivation:block/cauldron",
+  "textures": {
+    "metal": "cultivation:block/gold_cauldron",
+    "glow": "cultivation:block/gold_cauldron_glow"
+  }
+}

@@ -397,6 +397,10 @@ HOUSES = [  # (width, depth, height, wall, floor, roof, corner log)
 ]
 
 
+def barrel(t, x, y, z):
+    """A barrel with something in it."""
+    t.set(x, y, z, "barrel", nbt=C(id=S("minecraft:barrel"), LootTable=S("mineworld:chests/city_house")), facing="up")
+
 def house(variant):
     w, d, h, wall, floor, roof, corner = HOUSES[variant]
     t = Template()
@@ -410,7 +414,7 @@ def house(variant):
     t.set(x0 + 1, h, z0 + 1, "lantern", hanging="true")
     t.set(x1 - 1, h, z1 - 1, "lantern", hanging="true")
     bed(t, x1 - 1, z1 - 2, "south")
-    t.set(x0 + 1, 1, z1 - 1, "barrel", facing="up")
+    barrel(t, x0 + 1, 1, z1 - 1)
     t.set(x0 + 2, 1, z1 - 1, "crafting_table")
     t.set(x0 - 1 if x0 > 0 else 0, 1, z0 - 1, "lantern")
     t.marker(mid, 1, z0 + 2, "civilian")
@@ -470,7 +474,7 @@ def inn():
     # bar on the west side
     t.box(2, 1, 5, 9, 1, 5, "spruce_planks")
     t.box(2, 2, 5, 9, 2, 5, "spruce_slab", type="bottom")
-    t.set(3, 1, 2, "barrel", facing="up"); t.set(4, 1, 2, "barrel", facing="up"); t.set(6, 1, 2, "brewing_stand")
+    barrel(t, 3, 1, 2); barrel(t, 4, 1, 2); t.set(6, 1, 2, "brewing_stand")
     t.marker(6, 1, 3, "bartender")
     # tables
     for x in (12, 16, 20):
@@ -494,7 +498,7 @@ def guard_post():
     door(t, 7, 3, "north", "dark_oak"); door(t, 8, 3, "north", "dark_oak")
     t.box(7, 0, 0, 8, 0, 2, "polished_andesite")
     for x in (4, 6, 9, 11):
-        t.set(x, 1, 12, "barrel", facing="up")
+        barrel(t, x, 1, 12)
     t.set(4, 1, 5, "smithing_table"); t.set(11, 1, 5, "grindstone", face="floor", facing="north")
     t.set(5, 5, 8, "lantern", hanging="true"); t.set(10, 5, 8, "lantern", hanging="true")
     t.set(6, 1, 0, "lantern"); t.set(9, 1, 0, "lantern")
@@ -622,6 +626,11 @@ def mob_data():
     write(f"{loot}/ore_golem.json", {"type": "minecraft:entity", "pools": [{
         "rolls": {"type": "minecraft:uniform", "min": 8, "max": 16},
         "entries": [item(name, weight=w) for name, w in GOLEM_ORES]}], "random_sequence": "mineworld:entities/ore_golem"})
+    write(f"{DATA}/loot_table/chests/city_house.json", {"type": "minecraft:chest", "pools": [{
+        "rolls": {"type": "minecraft:uniform", "min": 2, "max": 5},
+        "entries": [item("bread", (1, 4), 10), item("iron_ingot", (1, 5), 8), item("coal", (2, 8), 8), item("gold_ingot", (1, 4), 5),
+                    item("redstone", (2, 8), 5), item("lapis_lazuli", (2, 6), 5), item("emerald", (1, 3), 3), item("diamond", (1, 2), 1)]}],
+        "random_sequence": "mineworld:chests/city_house"})
     for mob in MOBS:
         # Rare: not required by the Form King altar; only read when the shapeshift mod is installed.
         write(f"{DATA}/shapeshift/forms/{mob}.json", {**FORMS[mob], "rare": True})
