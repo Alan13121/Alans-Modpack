@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import dev.alan.cultivation.spell.Element;
+import dev.alan.cultivation.spell.Spell;
+import dev.alan.cultivation.spell.SpellBook;
 import dev.alan.cultivation.sword.Formation;
 import dev.alan.cultivation.sword.SwordIntent;
 import dev.alan.cultivation.tribulation.Tribulation;
@@ -91,11 +94,43 @@ class CultivationTest {
             assertEquals(Formation.DOMAIN_RADIUS, Formation.circling(Vec3.ZERO, i, 12, 5).horizontalDistance(), 1e-6);
     }
 
+    @Test void everyPairOfElementsHasOneSpell() {
+        var seen = new java.util.HashSet<Spell>();
+        for (Element a : Element.values()) for (Element b : Element.values()) {
+            assertEquals(Spell.of(a, b), Spell.of(b, a));
+            assertEquals(a != b, Spell.of(a, b).combo());
+            seen.add(Spell.of(a, b));
+        }
+        assertEquals(java.util.Set.of(Spell.values()), seen);
+        assertEquals(Spell.METEOR, Spell.of(Element.EARTH, Element.FIRE));
+        assertEquals(Spell.FIREBALL, Spell.of(Element.FIRE, null));
+    }
+
+    @Test void spellsNeedBothEnergyAndRealm() {
+        var book = SpellBook.EMPTY.gather(Element.FIRE, Element.LEARN - 1);
+        assertFalse(Spell.FIREBALL.learned(book, 4));
+        book = book.gather(Element.FIRE, 1);
+        assertFalse(Spell.FIREBALL.learned(book, 1));
+        assertTrue(Spell.FIREBALL.learned(book, 2));
+        assertFalse(Spell.METEOR.learned(book, 4));
+        book = book.gather(Element.EARTH, Element.LEARN);
+        assertFalse(Spell.METEOR.learned(book, 2));
+        assertTrue(Spell.METEOR.learned(book, 3));
+    }
+
+    @Test void spellBookSurvivesSaving() {
+        var book = SpellBook.EMPTY.gather(Element.WATER, 77).select(Spell.HEALING_RAIN);
+        assertEquals(book, SpellBook.CODEC.parse(JsonOps.INSTANCE, SpellBook.CODEC.encodeStart(JsonOps.INSTANCE, book).getOrThrow()).getOrThrow());
+        assertEquals(SpellBook.EMPTY, SpellBook.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{}")).getOrThrow());
+    }
+
     @Test void bothLanguagesHaveTheSameKeys() {
         assertEquals(lang("en_us"), lang("zh_tw"));
         for (Realm realm : LADDER) assertTrue(lang("en_us").contains(realm.translationKey()));
         for (Stage stage : Stage.values()) assertTrue(lang("en_us").contains(stage.translationKey()));
         for (SwordIntent layer : SwordIntent.values()) assertTrue(lang("en_us").contains(layer.translationKey()));
+        for (Element element : Element.values()) assertTrue(lang("en_us").contains(element.translationKey()));
+        for (Spell spell : Spell.values()) assertTrue(lang("en_us").containsAll(List.of(spell.translationKey(), spell.translationKey() + ".desc")));
     }
 
     private static java.util.Set<String> lang(String name) {

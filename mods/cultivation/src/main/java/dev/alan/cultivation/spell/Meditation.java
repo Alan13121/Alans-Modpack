@@ -1,0 +1,65 @@
+package dev.alan.cultivation.spell;
+
+import dev.alan.cultivation.CultivationMod;
+import dev.alan.cultivation.Cultivations;
+import dev.alan.cultivation.Guide;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+
+/** Sitting down to absorb the spirit energy of the surroundings. Sneaking or the same key stands up again. */
+public final class Meditation {
+    /** Cultivation per second, by realm. */
+    private static final int[] GAIN = {5, 8, 12, 20, 35};
+    private Meditation() {}
+
+    public static boolean active(ServerPlayer player) { return player.getVehicle() instanceof SeatEntity; }
+
+    public static int gain(int realm) { return GAIN[Math.clamp(realm, 0, GAIN.length - 1)]; }
+
+    static void toggle(ServerPlayer player) {
+        if (active(player)) {
+            player.stopRiding();
+            return;
+        }
+        if (player.isPassenger() || !player.onGround() && !player.isInWater()) {
+            player.sendOverlayMessage(Component.translatable("cultivation.message.sit_ground"));
+            return;
+        }
+        if (SeatEntity.sit(player)) Guide.grant(player, "ch7/meditation");
+    }
+
+    static void tick(ServerPlayer player) {
+        if (!active(player)) return;
+        Element element = Element.around(player);
+        var level = player.level();
+        if (player.tickCount % 3 == 0) {
+            // Motes of the element drift around the sitter.
+            double angle = player.tickCount * 0.35, radius = 1.6 - player.tickCount % 24 / 24.0;
+            for (int i = 0; i < 3; i++) {
+                double a = angle + i * Math.PI * 2 / 3;
+                level.sendParticles(new DustParticleOptions(element.color, 0.9f), player.getX() + Math.cos(a) * radius,
+                    player.getY() + 0.4 + player.tickCount % 24 / 20.0, player.getZ() + Math.sin(a) * radius, 1, 0, 0, 0, 0);
+            }
+        }
+        if (player.tickCount % 20 != 0) return;
+        boolean vein = Element.onVein(player);
+        int factor = vein ? 2 : 1;
+        Cultivations.practise(player, gain(Cultivations.progress(player).realm()) * factor, 0);
+        absorb(player, element, factor);
+        player.sendOverlayMessage(Component.translatable(vein ? "cultivation.message.meditating_vein" : "cultivation.message.meditating",
+            Component.translatable(element.translationKey()), SpellArts.book(player).energy(element)));
+    }
+
+    private static void absorb(ServerPlayer player, Element element, int amount) {
+        SpellBook before = SpellArts.book(player), after = before.gather(element, amount);
+        player.setAttached(CultivationMod.SPELL_BOOK, after);
+        if (before.gathered(element) || !after.gathered(element)) return;
+        player.sendSystemMessage(Component.translatable("cultivation.message.gathered", Component.translatable(element.translationKey())).withStyle(ChatFormatting.AQUA));
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.8f);
+        SpellArts.checkLearned(player);
+    }
+}

@@ -2,11 +2,13 @@ package dev.alan.cultivation.client;
 
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
+import dev.alan.cultivation.spell.SpellArts;
 import dev.alan.cultivation.sword.SwordIntent;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 /** Bottom-right: realm with its progress bar, and which arts are switched on. Shapeshift's form line owns the bottom-left. */
 final class CultivationHud {
@@ -15,9 +17,11 @@ final class CultivationHud {
 
     static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
         var mc = Minecraft.getInstance();
-        if (mc.player == null || mc.player.isSpectator()) return;
+        if (mc.player == null) return;
         var path = Cultivations.path(mc.player);
         if (path == null) return;
+        int active = mc.player.getAttachedOrElse(CultivationMod.ACTIVE_ARTS, 0);
+        if (mc.player.isSpectator()) return;
         var progress = Cultivations.progress(mc.player);
         var line = Component.translatable("cultivation.hud.line", Component.translatable(path.translationKey()), Cultivations.title(mc.player));
         int right = g.guiWidth() - 4, y = g.guiHeight() - 6;
@@ -27,15 +31,33 @@ final class CultivationHud {
         bar(g, right - BAR, y, BAR, 2, progress.cultivation() / (float) need, 0xFF7FD4FF);
         y -= 11;
         right(g, line, right, y, 0xFFFFFFFF);
+        if (path == CultivationMod.SPELL) {
+            var spell = SpellArts.book(mc.player).selected().filter(s -> SpellArts.learned(mc.player, s));
+            if (progress.realm() >= SpellArts.GIANT_REALM) art(g, right, y -= 10, SpellArts.GIANT, Component.translatable("cultivation.art.giant"), active);
+            if (progress.realm() >= SpellArts.SOUL_REALM) art(g, right, y -= 10, SpellArts.SOUL, Component.translatable("cultivation.art.soul_walk"), active);
+            if (spell.isPresent()) right(g, key(SpellArts.CAST).append(Component.translatable(spell.get().translationKey())), right, y - 10, 0xFF000000 | spell.get().first.color);
+            return;
+        }
         if (path != CultivationMod.SWORD) return;
-        int active = mc.player.getAttachedOrElse(CultivationMod.ACTIVE_ARTS, 0);
         for (SwordIntent layer : SwordIntent.values()) {
             if (layer.slot < 0 || !layer.learned(progress.mastery())) continue;
-            boolean on = (active >> layer.slot & 1) != 0;
-            y -= 10;
-            right(g, Component.literal("[").append(CultivationClient.ARTS[layer.slot].getTranslatedKeyMessage()).append("] ")
-                .append(Component.translatable(layer.translationKey())), right, y, on ? 0xFF7CFFB2 : 0xFF9A9A9A);
+            art(g, right, y -= 10, layer.slot, Component.translatable(layer.translationKey()), active);
         }
+    }
+
+    private static MutableComponent key(int slot) {
+        return Component.literal("[").append(CultivationClient.ARTS[slot].getTranslatedKeyMessage()).append("] ");
+    }
+
+    private static void art(GuiGraphicsExtractor g, int right, int y, int slot, Component name, int active) {
+        right(g, key(slot).append(name), right, y, (active >> slot & 1) != 0 ? 0xFF7CFFB2 : 0xFF9A9A9A);
+    }
+
+    /** How to get back into the body. A layer of its own: spectators have no hotbar for the other one to follow. */
+    static void soul(GuiGraphicsExtractor g, DeltaTracker delta) {
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || (mc.player.getAttachedOrElse(CultivationMod.ACTIVE_ARTS, 0) >> SpellArts.SOUL & 1) == 0) return;
+        g.centeredText(mc.font, Component.translatable("cultivation.hud.soul", CultivationClient.ARTS[SpellArts.SOUL].getTranslatedKeyMessage()), g.guiWidth() / 2, g.guiHeight() - 40, 0xFFB8E8FF);
     }
 
     static void bar(GuiGraphicsExtractor g, int x, int y, int width, int height, float share, int color) {

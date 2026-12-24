@@ -7,6 +7,9 @@ import dev.alan.cultivation.Path;
 import dev.alan.cultivation.PathProgress;
 import dev.alan.cultivation.Realm;
 import dev.alan.cultivation.Stage;
+import dev.alan.cultivation.spell.Element;
+import dev.alan.cultivation.spell.Spell;
+import dev.alan.cultivation.spell.SpellArts;
 import dev.alan.cultivation.sword.SwordIntent;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -81,6 +84,7 @@ public final class CultivationScreen extends Screen {
         g.text(font, Component.translatable("cultivation.screen.cultivation", progress.cultivation(), realm.need()), x, y + 20, GREY, false);
         g.text(font, Component.translatable("cultivation.screen.bonus", (int) realm.health(), (int) realm.attack()), x, y + 31, GREY, false);
         y += 47;
+        if (path == CultivationMod.SPELL) y = energy(g, x, y, progress.realm());
         if (path == CultivationMod.SWORD) y = intent(g, x, y, progress.mastery());
         if (progress.atLastRealm(path.realms())) {
             g.text(font, Component.translatable("cultivation.message.last_realm"), x, top + HEIGHT - 40, GOLD, false);
@@ -91,6 +95,25 @@ public final class CultivationScreen extends Screen {
         g.text(font, Component.translatable("cultivation.screen.next", Component.translatable(next.translationKey()), next.trial().strikes()), x, y, GOLD, false);
         g.text(font, Component.translatable("cultivation.screen.lightning", Math.round(stage.lightning * 100),
             String.format(java.util.Locale.ROOT, "%.1f", next.trial().damage() * stage.lightning)), x, y + 11, stage == Stage.PEAK ? GREEN : GREY, false);
+    }
+
+    /** Spirit energy per element, and the spell it teaches. */
+    private int energy(GuiGraphicsExtractor g, int x, int y, int realm) {
+        var book = SpellArts.book(minecraft.player);
+        g.text(font, Component.translatable("cultivation.screen.energy", CultivationClient.MEDITATE.getTranslatedKeyMessage()), x, y, WHITE, true);
+        y += 13;
+        for (Element element : Element.values()) {
+            Spell spell = Spell.of(element, null);
+            var name = Component.translatable(element.translationKey());
+            var line = SpellArts.learned(minecraft.player, spell) ? Component.translatable("cultivation.screen.element_learned", name, Component.translatable(spell.translationKey()))
+                : book.gathered(element) ? Component.translatable("cultivation.screen.element_ready", name)
+                : Component.translatable("cultivation.screen.element", name, book.energy(element), Element.LEARN);
+            g.text(font, line, x, y, book.gathered(element) ? 0xFF000000 | element.color : GREY, false);
+            y += 11;
+        }
+        if (realm >= Spell.SPELL_REALM) g.text(font, Component.translatable("cultivation.screen.wheel", CultivationClient.ARTS[SpellArts.WHEEL].getTranslatedKeyMessage(),
+            CultivationClient.ARTS[SpellArts.CAST].getTranslatedKeyMessage()), x, y, GREY, false);
+        return y + 11;
     }
 
     private int intent(GuiGraphicsExtractor g, int x, int y, int intent) {

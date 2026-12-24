@@ -1,0 +1,26 @@
+{
+  "values": [
+    "minecraft:dripstone_caves",
+    "minecraft:deep_dark",
+    {
+      "id": "mineworld:mine",
+      "required": false
+    },
+    {
+      "id": "mineworld:ore_nest",
+      "required": false
+    },
+    {
+      "id": "mineworld:crystal_cave",
+      "required": false
+    },
+    {
+      "id": "mineworld:dripstone_cave",
+      "required": false
+    },
+    {
+      "id": "mineworld:deep_dark",
+      "required": false
+    }
+  ]
+}

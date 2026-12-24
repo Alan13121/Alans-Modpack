@@ -54,8 +54,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         }
                     }
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 47 && roots == 7 && missingTables == 0;
-            }), "47 advancements (41 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 52 && roots == 7 && missingTables == 0;
+            }), "52 advancements (46 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -96,11 +96,14 @@ public final class GuideGameTest implements FabricClientGameTest {
             context.getInput().pressKey(InputConstants.KEY_RIGHT);
             context.waitTicks(2);
             context.takeScreenshot("guide-handbook-16-cultivation");
+            context.getInput().pressKey(InputConstants.KEY_RIGHT);
+            context.waitTicks(2);
+            context.takeScreenshot("guide-handbook-17-spell");
             for (int i = 0; i < 2; i++) context.getInput().pressKey(InputConstants.KEY_RIGHT);
             context.waitTicks(2);
-            context.takeScreenshot("guide-handbook-18-faq");
+            context.takeScreenshot("guide-handbook-19-faq");
             // Back to the first chapter: the selection is remembered between openings, and HandbookClickTest expects it.
-            for (int i = 0; i < 17; i++) context.getInput().pressKey(InputConstants.KEY_LEFT);
+            for (int i = 0; i < 18; i++) context.getInput().pressKey(InputConstants.KEY_LEFT);
             context.waitTicks(2);
             context.setScreen(() -> null);
 
@@ -325,6 +328,24 @@ public final class GuideGameTest implements FabricClientGameTest {
             server.runOnServer(s -> dev.alan.cultivation.Cultivations.breakthrough(player(s)));
             context.waitTicks(2);
             check(done(server, "ch7/foundation") && !done(server, "ch7/golden_core"), "reaching a realm is noticed");
+            server.runCommand("execute as @p run cultivation path cultivation:spell");
+            server.runCommand("execute as @p run cultivation energy 120");
+            server.runOnServer(s -> player(s).setHealth(player(s).getMaxHealth()));
+            context.waitTicks(20);
+            context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.MEDITATE);
+            context.waitTicks(5);
+            check(done(server, "ch7/meditation") && !done(server, "ch7/first_spell"), "meditation is noticed");
+            context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.MEDITATE);
+            server.runCommand("execute as @p run cultivation realm 4");
+            context.waitTicks(3);
+            check(done(server, "ch7/first_spell") && done(server, "ch7/five_elements") && !done(server, "ch7/first_combo"), "learning spells is noticed");
+            server.runOnServer(s -> dev.alan.cultivation.spell.SpellArts.select(player(s), dev.alan.cultivation.spell.Spell.HEALING_RAIN));
+            context.waitTicks(2);
+            context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.ARTS[1]);
+            context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.ARTS[3]);
+            context.waitTicks(5);
+            check(done(server, "ch7/first_combo") && done(server, "ch7/giant"), "a combination and the giant form are noticed");
+            server.runCommand("execute as @p run cultivation path cultivation:sword");
             check(server.computeOnServer(s -> dev.alan.mineworld.city.City.PIGLIN.builtInRegistryHolder().is(net.minecraft.tags.TagKey.create(
                 Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("cultivation", "spared")))), "flying swords spare city residents");
 

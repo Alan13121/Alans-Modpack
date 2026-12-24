@@ -172,6 +172,16 @@ TASKS = [
      "御劍", "累積 1000 劍意，學會踩著劍飛行。", "Sword Flight", "Reach 1000 sword intent and learn to fly on a sword."),
     ("ch7/sword_domain", "ch7/sword_flight", "goal", mc("netherite_sword"), impossible(), 800, [(mc("diamond"), 4)], False,
      "劍域", "累積 12000 劍意，領悟最後一層。", "Sword Domain", "Reach 12000 sword intent and learn the last layer."),
+    ("ch7/meditation", "ch7/first_path", "task", mc("lily_pad"), impossible(), 50, [(mc("glow_berries"), 8)], False,
+     "靜坐吐納", "走法修之路，按 B 打坐吸收靈氣。", "Breathe In", "Walk the spell path and press B to meditate."),
+    ("ch7/first_spell", "ch7/meditation", "task", mc("fire_charge"), impossible(), 200, [(mc("lapis_lazuli"), 16)], False,
+     "初窺法術", "金丹後，吸滿一種屬性的靈氣，學會第一個法術。", "First Spell", "At Golden Core, gather enough energy of one element to learn its spell."),
+    ("ch7/five_elements", "ch7/first_spell", "goal", mc("nether_star"), impossible(), 500, [(mc("diamond"), 4)], False,
+     "五行俱全", "學會金、木、水、火、土五種法術。", "Five Elements", "Learn the spells of all five elements."),
+    ("ch7/first_combo", "ch7/first_spell", "task", mc("blaze_powder"), impossible(), 400, [(mc("gold_ingot"), 16)], False,
+     "五行相生", "到了元嬰，在輪盤上滑過兩個屬性，放出一招組合技。", "In Combination", "At Nascent Soul, move over two elements on the wheel and cast their combination."),
+    ("ch7/giant", "ch7/first_combo", "goal", mc("iron_block"), impossible(), 800, [(mc("diamond_block"), 1)], False,
+     "法天象地", "到了化神，按 N 變成巨人。", "Heaven and Earth", "At Deity, press N to become a giant."),
     ("ch7/foundation", "ch7/first_path", "task", mc("lightning_rod"), impossible(), 150, [(mc("golden_apple"), 1)], False,
      "渡劫築基", "撐過三道天雷，突破到築基。", "Foundation", "Survive three lightning strikes and reach Foundation."),
     ("ch7/golden_core", "ch7/foundation", "task", mc("gold_block"), impossible(), 300, [(mc("golden_carrot"), 16)], False,
@@ -191,7 +201,7 @@ HEADERS = {
     "ch4": ("logistics:controller", "第四章：物流", "倉庫、終端與自動化。", "Chapter 4: Logistics", "Warehouses, terminals and automation."),
     "ch5": (mc("zombie_spawn_egg"), "第五章：變身", "收集形態並變身。", "Chapter 5: Shapeshift", "Collect forms and transform."),
     "ch6": ("combat:feather_charm", "第六章：終局", "飾品、鐵砧強化與 Boss。", "Chapter 6: Endgame", "Trinkets, anvil upgrades and bosses."),
-    "ch7": (mc("iron_sword"), "第七章：修仙", "修煉、渡劫與劍意。", "Chapter 7: Cultivation", "Training, tribulations and sword intent."),
+    "ch7": (mc("iron_sword"), "第七章：修仙", "修煉、渡劫、劍意與法術。", "Chapter 7: Cultivation", "Training, tribulations, sword intent and spells."),
 }
 HEADER_IDS = {c + "/intro" for c in HEADERS}
 TASKS = [t for c, h in sorted(HEADERS.items()) for t in [(c + "/intro", None, "goal", h[0], tick(), 0, [], False, h[1], h[2], h[3], h[4])]] + [

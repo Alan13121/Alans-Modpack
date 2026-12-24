@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.alan.cultivation.spell.SpellArts;
 import dev.alan.cultivation.tribulation.Tribulations;
 import java.util.function.UnaryOperator;
 import net.minecraft.commands.CommandSourceStack;
@@ -11,7 +12,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
 
-/** {@code /cultivation path|realm|progress|mastery|tribulation}: set your own cultivation, for testing and fixing saves. */
+/** {@code /cultivation path|realm|progress|mastery|energy|tribulation}: set your own cultivation, for testing and fixing saves. */
 final class CultivationCommand {
     private CultivationCommand() {}
 
@@ -29,6 +30,12 @@ final class CultivationCommand {
                 .executes(c -> set(c, p -> new PathProgress(p.realm(), value(c), p.mastery())))))
             .then(Commands.literal("mastery").then(Commands.argument("value", IntegerArgumentType.integer(0))
                 .executes(c -> set(c, p -> new PathProgress(p.realm(), p.cultivation(), value(c))))))
+            .then(Commands.literal("energy").then(Commands.argument("value", IntegerArgumentType.integer(0)).executes(c -> {
+                var player = c.getSource().getPlayerOrException();
+                SpellArts.setEnergy(player, value(c));
+                c.getSource().sendSuccess(() -> Component.translatable("cultivation.message.energy_set", value(c)), false);
+                return 1;
+            })))
             .then(Commands.literal("tribulation").executes(c -> Tribulations.start(c.getSource().getPlayerOrException()) ? 1 : 0)));
     }
 
@@ -48,6 +55,7 @@ final class CultivationCommand {
             return new PathProgress(realm, Math.min(next.cultivation(), path.realms().get(realm).need()), next.mastery());
         });
         Cultivations.applyRealm(player);
+        path.arts().brokeThrough(player);
         context.getSource().sendSuccess(() -> Cultivations.title(player), false);
         return 1;
     }

@@ -6,6 +6,11 @@ import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.PathProgress;
 import dev.alan.cultivation.client.CultivationClient;
 import dev.alan.cultivation.client.CultivationScreen;
+import dev.alan.cultivation.client.SpellWheelScreen;
+import dev.alan.cultivation.spell.Element;
+import dev.alan.cultivation.spell.SeatEntity;
+import dev.alan.cultivation.spell.Spell;
+import dev.alan.cultivation.spell.SpellArts;
 import dev.alan.cultivation.sword.SwordEntity;
 import dev.alan.cultivation.sword.SwordIntent;
 import dev.alan.cultivation.tribulation.Tribulation;
@@ -21,10 +26,14 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** The sword path from first swing to sword domain, driven with real key presses, and every way a tribulation can go. */
@@ -44,13 +53,21 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 "fill -24 119 -24 24 119 24 minecraft:grass_block", "fill -24 120 -24 24 135 24 minecraft:air", "give @p minecraft:diamond_sword",
             }) server.runCommand(command);
             place();
-            paths();
-            practice();
-            qi();
-            flight();
-            myriad();
-            domain();
-            tribulations();
+            // CULTIVATION_PART=spell skips the sword path while working on the other one.
+            if (!"spell".equals(System.getenv("CULTIVATION_PART"))) {
+                paths();
+                practice();
+                qi();
+                flight();
+                myriad();
+                domain();
+                tribulations();
+            }
+            meditation();
+            spells();
+            combinations();
+            soulWalk();
+            giant();
             if (!FAILURES.isEmpty()) throw new AssertionError("Failed: " + String.join("; ", FAILURES));
         }
     }
@@ -60,7 +77,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
         press(CultivationClient.MENU);
         check(context.computeOnClient(mc -> mc.gui.screen() instanceof CultivationScreen), "the menu key opens the screen");
         context.takeScreenshot("cultivation-screen-mortal");
-        check(!server.computeOnServer(s -> Cultivations.select(player(s), CultivationMod.id("spell"))), "closed paths cannot be walked");
+        check(!server.computeOnServer(s -> Cultivations.select(player(s), CultivationMod.id("pill"))), "closed paths cannot be walked");
         context.clickScreenButton("cultivation.path.cultivation.sword");
         context.waitTicks(5);
         check(server.computeOnServer(s -> Cultivations.path(player(s)) == CultivationMod.SWORD), "the screen button starts the sword path");
@@ -246,6 +263,239 @@ public final class CultivationGameTest implements FabricClientGameTest {
         // The top realm has nothing after it.
         set("realm 4");
         check(!server.computeOnServer(s -> Tribulations.start(player(s))), "the last realm has no tribulation");
+    }
+
+    // --- the spell path
+
+    private void meditation() {
+        clear();
+        press(CultivationClient.MENU);
+        context.clickScreenButton("cultivation.path.cultivation.spell");
+        context.waitTicks(5);
+        context.setScreen(() -> null);
+        check(server.computeOnServer(s -> Cultivations.path(player(s)) == CultivationMod.SPELL), "the spell path is open");
+        check(progress().equals(PathProgress.START), "a new path starts from nothing");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        place();
+        press(CultivationClient.MEDITATE);
+        context.waitTicks(65);
+        context.takeScreenshot("cultivation-meditation");
+        int earth = energy(Element.EARTH);
+        check(server.computeOnServer(s -> player(s).getVehicle() instanceof SeatEntity), "the key sits down");
+        check(earth >= 3 && earth <= 4 && progress().cultivation() == earth * 5, "a second gives 1 earth energy and 5 cultivation on the plains (" + earth + ", " + progress() + ")");
+        press(CultivationClient.MEDITATE);
+        context.waitTicks(3);
+        check(server.computeOnServer(s -> !player(s).isPassenger() && Math.abs(player(s).getY() - 120) < 0.1 && s.overworld().getEntities(CultivationMod.SEAT, e -> true).isEmpty()),
+            "the same key stands up on the same spot");
+
+        double single = jump(false), twice = jump(true);
+        check(single < 1.5 && twice > 2, "the second jump goes higher (" + single + ", " + twice + ")");
+
+        set("realm 1");
+        server.runOnServer(s -> player(s).setHealth(30));
+        server.runCommand("damage @p 10 minecraft:magic");
+        context.waitTicks(2);
+        check(near(server.computeOnServer(s -> player(s).getHealth()), 22), "the shield takes a fifth off (" + server.computeOnServer(s -> player(s).getHealth()) + ")");
+    }
+
+    private double jump(boolean twice) {
+        place();
+        context.getInput().holdKeyFor(o -> o.keyJump, 2);
+        double top = 0;
+        for (int i = 0; i < 30; i++) {
+            if (twice && i == 4) context.getInput().holdKeyFor(o -> o.keyJump, 2);
+            context.waitTick();
+            top = Math.max(top, context.computeOnClient(mc -> mc.player.getY()) - 120);
+        }
+        return top;
+    }
+
+    private void spells() {
+        set("energy 120");
+        check(server.computeOnServer(s -> SpellArts.book(player(s)).selected().isEmpty()), "no spells before golden core");
+        set("realm 2");
+        check(server.computeOnServer(s -> SpellArts.book(player(s)).selected().isPresent()), "golden core teaches them");
+        server.runOnServer(s -> player(s).setHealth(player(s).getMaxHealth()));
+
+        // Straight up is wood; the next one clockwise is fire.
+        wheel("cultivation-wheel", new int[] {0, -60});
+        check(selected() == Spell.VINES, "the wheel picks one element (" + selected() + ")");
+        wheel(null, new int[] {0, -60}, new int[] {80, -20});
+        check(selected() == Spell.FIREBALL, "without a nascent soul the last element counts (" + selected() + ")");
+
+        server.runOnServer(s -> player(s).setHealth(10));
+        cast(Spell.VINES, "minecraft:ravager 0 120 -8 {NoAI:1b}", 8);
+        check(health(EntityTypes.RAVAGER) == 94 && server.computeOnServer(s -> player(s).getHealth()) == 14, "vines hurt and heal (" + health(EntityTypes.RAVAGER) + ", "
+            + server.computeOnServer(s -> player(s).getHealth()) + ")");
+        clear();
+        cast(Spell.GOLDEN_NEEDLES, "minecraft:ravager 0 120 -8 {NoAI:1b}", 3);
+        context.waitTicks(10);
+        check(health(EntityTypes.RAVAGER) <= 90, "needles pierce (" + health(EntityTypes.RAVAGER) + ")");
+        clear();
+        server.runCommand("setblock 0 120 -4 minecraft:fire");
+        cast(Spell.TIDE, "minecraft:ravager 0 120 -7 {}", 6);
+        context.waitTicks(20);
+        check(server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.RAVAGER, e -> true).stream().allMatch(e -> e.getZ() < -8)), "the tide pushes");
+        check(server.computeOnServer(s -> s.overworld().getBlockState(new BlockPos(0, 120, -4)).isAir()), "and puts out fire");
+        clear();
+        server.runCommand("summon minecraft:cow 2 120 -9 {NoAI:1b}");
+        cast(Spell.FIREBALL, "minecraft:ravager 0 120 -9 {NoAI:1b}", 3);
+        context.waitTicks(15);
+        check(health(EntityTypes.RAVAGER) <= 85 && health(EntityTypes.COW) == 10, "the fireball burns enemies, not cattle (" + health(EntityTypes.RAVAGER) + ", " + health(EntityTypes.COW) + ")");
+        check(blocks(Blocks.GRASS_BLOCK) == 49 * 49, "the ground is untouched");
+        clear();
+        cast(Spell.STONE_WALL, null, 5);
+        int stones = blocks(CultivationMod.CONJURED_STONE);
+        check(stones == 15, "a wall of 5 by 3 (" + stones + ")");
+
+        // Behind the wall lightning does nothing, once.
+        set("progress 0");
+        server.runOnServer(s -> player(s).setHealth(player(s).getMaxHealth()));
+        press(CultivationClient.TRIBULATION);
+        context.waitTicks(95);
+        check(server.computeOnServer(s -> player(s).getHealth() == player(s).getMaxHealth()) && blocks(CultivationMod.CONJURED_STONE) == 0, "the wall takes one strike and shatters");
+        server.runOnServer(s -> Tribulations.onDeath(player(s)));
+        // Left standing at the edge; combinations() looks again when its time is up.
+        server.runCommand("tp @p 18 120 12 0 0");
+        context.waitTicks(5);
+        press(CultivationClient.ARTS[SpellArts.CAST]);
+        check(blocks(CultivationMod.CONJURED_STONE) == 15, "another wall stands");
+        place();
+    }
+
+    private void combinations() {
+        set("realm 3");
+        server.runOnServer(s -> player(s).setHealth(player(s).getMaxHealth()));
+        wheel("cultivation-wheel-combo", new int[] {0, -60}, new int[] {80, -20});
+        check(selected() == Spell.FIRE_PHOENIX, "two elements make a combination (" + selected() + ")");
+        String ravager = "minecraft:ravager 0 120 -9 {NoAI:1b}";
+        for (Spell spell : new Spell[] {Spell.ICE_LANCE, Spell.MOLTEN_RAIN, Spell.EARTH_SPIKES, Spell.FIRE_PHOENIX, Spell.METEOR, Spell.SWAMP}) {
+            cast(spell, ravager, spell == Spell.METEOR ? 17 : spell == Spell.MOLTEN_RAIN ? 25 : spell == Spell.ICE_LANCE ? 3 : 9);
+            context.waitTicks(45);
+            check(health(EntityTypes.RAVAGER) < 100, spell + " hurts (" + health(EntityTypes.RAVAGER) + ")");
+            clear();
+            if (spell == Spell.SWAMP) context.waitTicks(90);
+        }
+        check(blocks(CultivationMod.CONJURED_STONE) == 0, "walls crumble by themselves");
+        check(blocks(Blocks.GRASS_BLOCK) == 49 * 49, "no combination leaves a mark on the ground");
+        cast(Spell.SWAMP, "minecraft:ravager 0 120 -11 {}", 20);
+        double before = server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.RAVAGER, e -> true).getFirst().getZ());
+        context.waitTicks(40);
+        double after = server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.RAVAGER, e -> true).getFirst().getZ());
+        check(Math.abs(after - before) < 0.3, "mud holds a walking ravager (" + before + ", " + after + ")");
+        clear();
+        cast(Spell.LEAF_BLADES, "minecraft:ravager 2 120 0 {NoAI:1b}", 12);
+        context.waitTicks(20);
+        check(health(EntityTypes.RAVAGER) < 90, "leaves cut what stands close (" + health(EntityTypes.RAVAGER) + ")");
+        clear();
+        server.runOnServer(s -> player(s).setHealth(10));
+        cast(Spell.HEALING_RAIN, null, 20);
+        context.waitTicks(40);
+        check(server.computeOnServer(s -> player(s).getHealth()) > 16, "the rain heals");
+        cast(Spell.TREE_SPIRIT, null, 10);
+        server.runCommand("summon minecraft:ravager 0 120 -7 {NoAI:1b}");
+        context.waitTicks(100);
+        context.takeScreenshot("cultivation-tree-spirit-fighting");
+        check(health(EntityTypes.RAVAGER) < 100, "the tree spirit fights (" + health(EntityTypes.RAVAGER) + ")");
+        clear();
+        server.runOnServer(s -> player(s).setHealth(player(s).getMaxHealth()));
+        cast(Spell.STEAM_BURST, null, 8);
+        check(context.computeOnClient(mc -> mc.player.getY()) > 126, "steam throws the caster up (" + context.computeOnClient(mc -> mc.player.getY()) + ")");
+        context.waitTicks(70);
+        check(server.computeOnServer(s -> player(s).onGround() && player(s).getHealth() == player(s).getMaxHealth()), "and the landing is safe");
+        place();
+    }
+
+    private void soulWalk() {
+        press(CultivationClient.ARTS[SpellArts.SOUL]);
+        context.waitTicks(5);
+        check(server.computeOnServer(s -> player(s).isSpectator() && bodies(s) == 1), "the soul leaves a body behind");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        server.runCommand("tp @p 0 122 6 180 20");
+        context.waitTicks(5);
+        context.takeScreenshot("cultivation-soul-walk");
+        press(CultivationClient.ARTS[SpellArts.SOUL]);
+        context.waitTicks(5);
+        check(home(), "the same key returns to the body");
+        press(CultivationClient.ARTS[SpellArts.SOUL]);
+        server.runCommand("tp @p 10 125 10");
+        context.waitTicks(3);
+        float before = server.computeOnServer(s -> player(s).getHealth());
+        server.runCommand("damage @e[type=minecraft:mannequin,limit=1] 10 minecraft:magic");
+        context.waitTicks(5);
+        float after = server.computeOnServer(s -> player(s).getHealth());
+        check(home() && near(before - after, 6), "hurting the body calls the soul back and hurts (" + before + ", " + after + ")");
+    }
+
+    private boolean home() {
+        return server.computeOnServer(s -> player(s).gameMode() == GameType.SURVIVAL && bodies(s) == 0 && player(s).position().distanceTo(new Vec3(0.5, 120, 0.5)) < 0.5
+            && !player(s).hasAttached(CultivationMod.SOUL_ANCHOR));
+    }
+
+    private static int bodies(net.minecraft.server.MinecraftServer s) { return s.overworld().getEntities(EntityTypes.MANNEQUIN, e -> !e.isRemoved()).size(); }
+
+    private void giant() {
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        press(CultivationClient.ARTS[SpellArts.GIANT]);
+        check(near(server.computeOnServer(s -> player(s).getScale()), 1), "the giant form needs the last realm");
+        set("realm 4");
+        press(CultivationClient.ARTS[SpellArts.GIANT]);
+        server.runCommand("summon minecraft:zombie 0 120 -9 {NoAI:1b,equipment:{head:{id:\"minecraft:stone_button\"}}}");
+        context.waitTicks(20);
+        check(near(server.computeOnServer(s -> player(s).getScale()), 4), "four times as tall");
+        context.takeScreenshot("cultivation-giant");
+        cast(Spell.STONE_WALL, null, 5);
+        check(blocks(CultivationMod.CONJURED_STONE) >= 9 * 5, "its walls are bigger (" + blocks(CultivationMod.CONJURED_STONE) + ")");
+        press(CultivationClient.MENU);
+        context.takeScreenshot("cultivation-screen-spell");
+        context.setScreen(() -> null);
+        press(CultivationClient.ARTS[SpellArts.GIANT]);
+        check(near(server.computeOnServer(s -> player(s).getScale()), 1), "the same key shrinks back");
+    }
+
+    /** Casts at whatever is summoned in front, with the real cast key, and takes a picture after some ticks. */
+    private void cast(Spell spell, String summon, int pictureAfter) {
+        place();
+        if (summon != null) server.runCommand("summon " + summon);
+        context.getInput().lookAt(180, 8);
+        context.waitTicks(3);
+        server.runOnServer(s -> SpellArts.select(player(s), spell));
+        // Whatever flies away is seen best through the caster's eyes.
+        boolean own = spell == Spell.LEAF_BLADES || spell == Spell.HEALING_RAIN || spell == Spell.TREE_SPIRIT || spell == Spell.STEAM_BURST || spell == Spell.STONE_WALL;
+        context.runOnClient(mc -> mc.options.setCameraType(own ? CameraType.THIRD_PERSON_BACK : CameraType.FIRST_PERSON));
+        context.waitTicks(2);
+        context.getInput().pressKey(CultivationClient.ARTS[SpellArts.CAST]);
+        context.waitTicks(pictureAfter);
+        context.takeScreenshot("cultivation-spell-" + spell.getSerializedName().replace('_', '-'));
+    }
+
+    /** Holds the wheel key, moves the mouse through points given in gui pixels from the middle, and lets go. */
+    private void wheel(String picture, int[]... points) {
+        context.getInput().holdKey(CultivationClient.ARTS[SpellArts.WHEEL]);
+        context.waitTicks(3);
+        check(context.computeOnClient(mc -> mc.gui.screen() instanceof SpellWheelScreen), "holding the key opens the wheel");
+        for (int[] point : points) {
+            double[] at = context.computeOnClient(mc -> new double[] {(mc.getWindow().getGuiScaledWidth() / 2.0 + point[0]) * mc.getWindow().getGuiScale(),
+                (mc.getWindow().getGuiScaledHeight() / 2.0 + point[1]) * mc.getWindow().getGuiScale()});
+            context.getInput().setCursorPos(at[0], at[1]);
+            context.waitTicks(2);
+        }
+        if (picture != null) context.takeScreenshot(picture);
+        context.getInput().releaseKey(CultivationClient.ARTS[SpellArts.WHEEL]);
+        context.waitTicks(4);
+        check(context.computeOnClient(mc -> mc.gui.screen() == null), "letting go closes it");
+    }
+
+    private Spell selected() { return server.computeOnServer(s -> SpellArts.book(player(s)).selected().orElse(null)); }
+
+    private int energy(Element element) { return server.computeOnServer(s -> SpellArts.book(player(s)).energy(element)); }
+
+    private int blocks(Block block) {
+        return server.computeOnServer(s -> {
+            int count = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(-24, 119, -24, 24, 130, 24)) if (s.overworld().getBlockState(pos).is(block)) count++;
+            return count;
+        });
     }
 
     // --- helpers

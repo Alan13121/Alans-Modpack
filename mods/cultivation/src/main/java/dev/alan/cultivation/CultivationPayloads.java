@@ -1,5 +1,8 @@
 package dev.alan.cultivation;
 
+import dev.alan.cultivation.spell.SoulWalk;
+import dev.alan.cultivation.spell.Spell;
+import dev.alan.cultivation.spell.SpellArts;
 import dev.alan.cultivation.tribulation.Tribulations;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -32,7 +35,36 @@ public final class CultivationPayloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    public record Meditate() implements CustomPacketPayload {
+        public static final Type<Meditate> TYPE = new Type<>(CultivationMod.id("meditate"));
+        static final StreamCodec<ByteBuf, Meditate> CODEC = StreamCodec.unit(new Meditate());
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record SelectSpell(Spell spell) implements CustomPacketPayload {
+        public static final Type<SelectSpell> TYPE = new Type<>(CultivationMod.id("select_spell"));
+        static final StreamCodec<ByteBuf, SelectSpell> CODEC = ByteBufCodecs.fromCodec(Spell.CODEC).map(SelectSpell::new, SelectSpell::spell);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record AirJump() implements CustomPacketPayload {
+        public static final Type<AirJump> TYPE = new Type<>(CultivationMod.id("air_jump"));
+        static final StreamCodec<ByteBuf, AirJump> CODEC = StreamCodec.unit(new AirJump());
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     static void register() {
+        PayloadTypeRegistry.serverboundPlay().register(Meditate.TYPE, Meditate.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(SelectSpell.TYPE, SelectSpell.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(AirJump.TYPE, AirJump.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(SelectSpell.TYPE, (payload, context) -> SpellArts.select(context.player(), payload.spell()));
+        ServerPlayNetworking.registerGlobalReceiver(AirJump.TYPE, (payload, context) -> SpellArts.airJump(context.player()));
+        ServerPlayNetworking.registerGlobalReceiver(Meditate.TYPE, (payload, context) -> {
+            var player = context.player();
+            Path path = Cultivations.path(player);
+            if (path == null) player.sendOverlayMessage(Component.translatable("cultivation.message.no_path"));
+            else if (player.isAlive() && !player.isSpectator()) path.arts().meditate(player);
+        });
         PayloadTypeRegistry.serverboundPlay().register(SelectPath.TYPE, SelectPath.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(UseArt.TYPE, UseArt.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(StartTribulation.TYPE, StartTribulation.CODEC);
@@ -41,7 +73,7 @@ public final class CultivationPayloads {
         ServerPlayNetworking.registerGlobalReceiver(UseArt.TYPE, (payload, context) -> {
             var player = context.player();
             Path path = Cultivations.path(player);
-            if (path == null || !player.isAlive() || player.isSpectator()) return;
+            if (path == null || !player.isAlive() || player.isSpectator() && !SoulWalk.away(player)) return;
             if (ShapeshiftLink.transformed(player)) player.sendOverlayMessage(Component.translatable("cultivation.message.human_only"));
             else path.arts().use(player, payload.slot());
         });
