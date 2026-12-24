@@ -5,8 +5,9 @@ import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.Guide;
 import dev.alan.cultivation.Path;
 import dev.alan.cultivation.PathProgress;
-import dev.alan.cultivation.Realm;
 import dev.alan.cultivation.ShapeshiftLink;
+import dev.alan.cultivation.alchemy.CauldronSpirit;
+import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.spell.Meditation;
 import dev.alan.cultivation.spell.Spells;
 import dev.alan.cultivation.spell.TreeSpirit;
@@ -88,7 +89,7 @@ public final class SoulArts implements Path.Arts {
     public static int refining(int realm) { return REFINE[Math.clamp(realm, 0, REFINE.length - 1)]; }
 
     public static float power(Player player) {
-        return (float) (POWER[Math.clamp(Cultivations.progress(player).realm(), 0, POWER.length - 1)] * store(player).strength());
+        return (float) (POWER[Math.clamp(Cultivations.progress(player).realm(), 0, POWER.length - 1)] * store(player).strength()) * (player instanceof ServerPlayer server ? DemonArts.share(server) : 1);
     }
 
     public static double mainHealth(SoulStore store, EntityType<?> type, float power) { return Math.min(1024, (SoulKind.health(type) + power * 5) * store.growth(SoulKind.id(type))); }
@@ -102,10 +103,17 @@ public final class SoulArts implements Path.Arts {
 
     // --- gathering
 
+    /** Players keep theirs, and conjured or lifeless things have none. */
+    public static boolean hasSoul(LivingEntity entity) {
+        return !(entity instanceof Player || entity instanceof SoulEntity || entity instanceof TreeSpirit || entity instanceof CauldronSpirit || entity instanceof ArmorStand || entity instanceof Mannequin);
+    }
+
     /** Something died: when a soul cultivator with a banner did it, the soul flies into the banner. */
     static void gather(LivingEntity dead) {
-        if (dead instanceof Player || dead instanceof SoulEntity || dead instanceof TreeSpirit || dead instanceof ArmorStand || dead instanceof Mannequin) return;
-        if (!(dead.getKillCredit() instanceof ServerPlayer player) || Cultivations.path(player) != CultivationMod.SOUL) return;
+        if (!hasSoul(dead) || !(dead.getKillCredit() instanceof ServerPlayer player)) return;
+        // A demon eats what the soul is worth; the banner keeps the empty shape.
+        if (DemonArts.is(player) && hasBanner(player)) add(player, dead.getType(), 1, 0);
+        if (Cultivations.path(player) != CultivationMod.SOUL) return;
         if (!hasBanner(player)) {
             player.sendOverlayMessage(Component.translatable("cultivation.message.no_banner"));
             return;
@@ -182,7 +190,7 @@ public final class SoulArts implements Path.Arts {
     }
 
     private static boolean ready(ServerPlayer player, int realm, int needed, String art, SoulStore store) {
-        Component problem = realm < needed ? Component.translatable("cultivation.message.needs_realm", Component.translatable(art), Component.translatable(Realm.COMMON.get(needed).translationKey()))
+        Component problem = realm < needed ? Component.translatable("cultivation.message.needs_realm", Component.translatable(art), Component.translatable(Cultivations.path(player).realms().get(needed).translationKey()))
             : !hasBanner(player) ? Component.translatable("cultivation.message.no_banner")
             : store.souls().isEmpty() ? Component.translatable("cultivation.message.no_souls") : null;
         if (problem == null) return true;
@@ -234,7 +242,7 @@ public final class SoulArts implements Path.Arts {
             host.souls.put(i, SoulEntity.spawn(player, type, SoulEntity.Role.SOUL, i, chest, SoulKind.fit(type, 1.6), Math.min(40, SoulKind.health(type)) + power, power * 0.5f));
         }
         // While the giant walks, the main souls are inside it.
-        if (host.war != null || realm < MAIN_REALM) return;
+        if (host.war != null || realm < MAIN_REALM || DemonArts.is(player)) return;
         for (Identifier id : store.mains()) {
             if (host.mains.containsKey(id) || host.returns.getOrDefault(id, 0) > now) continue;
             SoulKind.type(id).ifPresent(type -> host.mains.put(id, SoulEntity.spawn(player, type, SoulEntity.Role.MAIN, store.mains().indexOf(id), chest,
@@ -397,7 +405,7 @@ public final class SoulArts implements Path.Arts {
     // --- running
 
     @Override public void tick(ServerPlayer player) {
-        refine(player);
+        if (Cultivations.path(player) == CultivationMod.SOUL) refine(player);
         if (ShapeshiftLink.transformed(player) && Possession.of(player).isPresent()) {
             Possession.end(player);
             sync(player);
@@ -442,7 +450,17 @@ public final class SoulArts implements Path.Arts {
         sync(player);
     }
 
+    /** Whether the ordinary souls are out. */
+    public static boolean waving(ServerPlayer player) {
+        Host host = HOSTS.get(player.getUUID());
+        return host != null && host.waving;
+    }
+
     private static void sync(ServerPlayer player) {
+        if (DemonArts.is(player)) {
+            DemonArts.sync(player);
+            return;
+        }
         Host host = HOSTS.get(player.getUUID());
         int bits = Possession.of(player).isPresent() ? 1 << POSSESS : 0;
         if (host != null) bits |= (host.waving ? 1 << WAVE : 0) | (host.war != null ? 1 << WAR : 0) | (host.parade > 0 ? 1 << PARADE : 0);

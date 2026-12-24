@@ -3,6 +3,9 @@ package dev.alan.cultivation;
 import dev.alan.cultivation.alchemy.AlchemyContent;
 import dev.alan.cultivation.alchemy.CauldronSkills;
 import dev.alan.cultivation.alchemy.PillArts;
+import dev.alan.cultivation.demon.Avatar;
+import dev.alan.cultivation.demon.DemonArts;
+import dev.alan.cultivation.demon.DemonContent;
 import dev.alan.cultivation.soul.Possession;
 import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.soul.SoulContent;
@@ -102,7 +105,7 @@ public final class CultivationMod implements ModInitializer {
     public static final Path SWORD = Path.register(new Path(id("sword"), Realm.COMMON, true, SwordArts.INSTANCE));
     public static final Path PILL = Path.register(new Path(id("pill"), Realm.ALCHEMIST, true, PillArts.INSTANCE));
     public static final Path SOUL = Path.register(new Path(id("soul"), Realm.COMMON, true, SoulArts.INSTANCE));
-    public static final Path DEMON = Path.register(new Path(id("demon"), Realm.COMMON, false, Path.Arts.NONE));
+    public static final Path DEMON = Path.register(new Path(id("demon"), Realm.DEMON, true, DemonArts.INSTANCE));
 
     private static <T extends Entity> EntityType<T> entity(String name, EntityType.Builder<T> builder) {
         ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, id(name));
@@ -117,6 +120,7 @@ public final class CultivationMod implements ModInitializer {
         TribulationDefense.register(id("pill_shelter"), new PillShelter());
         AlchemyContent.register();
         SoulContent.register();
+        DemonContent.register();
         FabricDefaultAttributeRegistry.register(TREE_SPIRIT, IronGolem.createAttributes());
         SwordArts.register();
         SpellArts.register();
@@ -129,6 +133,7 @@ public final class CultivationMod implements ModInitializer {
                 if (path != null) path.arts().tick(player);
             }
             SpellArts.tickWorld();
+            DemonArts.tickWorld(server);
             Tribulations.tick(server);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -142,6 +147,7 @@ public final class CultivationMod implements ModInitializer {
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             SoulWalk.discardBody(handler.player);
+            Avatar.discard(handler.player);
             Cultivations.stopArts(handler.player);
             Tribulations.abandon(handler.player);
         });
@@ -162,6 +168,7 @@ public final class CultivationMod implements ModInitializer {
             SpellArts.clear();
             CauldronSkills.clear();
             SoulArts.clear();
+            DemonArts.clear();
             SafeFall.clear();
             Tribulations.clear();
         });

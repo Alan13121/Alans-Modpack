@@ -2,6 +2,9 @@ package dev.alan.cultivation;
 
 import dev.alan.cultivation.alchemy.CauldronSkill;
 import dev.alan.cultivation.alchemy.PillArts;
+import dev.alan.cultivation.demon.Avatar;
+import dev.alan.cultivation.demon.DemonArts;
+import dev.alan.cultivation.demon.DemonMove;
 import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.spell.SoulWalk;
 import dev.alan.cultivation.spell.Spell;
@@ -10,6 +13,7 @@ import dev.alan.cultivation.tribulation.Tribulations;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -68,6 +72,25 @@ public final class CultivationPayloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** The button of the blood altar at this place. */
+    public record Rite(BlockPos altar) implements CustomPacketPayload {
+        public static final Type<Rite> TYPE = new Type<>(CultivationMod.id("rite"));
+        static final StreamCodec<ByteBuf, Rite> CODEC = BlockPos.STREAM_CODEC.map(Rite::new, Rite::altar);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record SwapBody() implements CustomPacketPayload {
+        public static final Type<SwapBody> TYPE = new Type<>(CultivationMod.id("swap_body"));
+        static final StreamCodec<ByteBuf, SwapBody> CODEC = StreamCodec.unit(new SwapBody());
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record SelectMove(DemonMove move) implements CustomPacketPayload {
+        public static final Type<SelectMove> TYPE = new Type<>(CultivationMod.id("select_move"));
+        static final StreamCodec<ByteBuf, SelectMove> CODEC = ByteBufCodecs.fromCodec(DemonMove.CODEC).map(SelectMove::new, SelectMove::move);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** An order from the banner screen about one kind of soul. */
     public record SoulOrder(int order, Identifier kind) implements CustomPacketPayload {
         public static final Type<SoulOrder> TYPE = new Type<>(CultivationMod.id("soul_order"));
@@ -76,6 +99,12 @@ public final class CultivationPayloads {
     }
 
     static void register() {
+        PayloadTypeRegistry.serverboundPlay().register(Rite.TYPE, Rite.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(SwapBody.TYPE, SwapBody.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(SelectMove.TYPE, SelectMove.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Rite.TYPE, (payload, context) -> DemonArts.rite(context.player(), payload.altar()));
+        ServerPlayNetworking.registerGlobalReceiver(SwapBody.TYPE, (payload, context) -> Avatar.swap(context.player()));
+        ServerPlayNetworking.registerGlobalReceiver(SelectMove.TYPE, (payload, context) -> DemonArts.select(context.player(), payload.move()));
         PayloadTypeRegistry.serverboundPlay().register(SoulOrder.TYPE, SoulOrder.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SoulOrder.TYPE, (payload, context) -> {
             var orders = SoulArts.Order.values();

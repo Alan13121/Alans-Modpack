@@ -79,7 +79,7 @@ public final class Spells {
     private static final List<Running> RUNNING = new ArrayList<>();
     private Spells() {}
 
-    static float power(int realm) { return POWER[Math.clamp(realm, 0, POWER.length - 1)]; }
+    public static float power(int realm) { return POWER[Math.clamp(realm, 0, POWER.length - 1)]; }
 
     static void clear() {
         RUNNING.clear();
@@ -96,8 +96,9 @@ public final class Spells {
     public static void run(Cast cast, @Nullable Spell spell, IntPredicate step) { RUNNING.add(new Running(cast, spell, step, new int[1])); }
 
     static void cast(ServerPlayer player, Spell spell) {
+        float share = dev.alan.cultivation.demon.DemonArts.share(player);
         boolean giant = GiantForm.active(player);
-        cast(aim(player, power(Cultivations.progress(player).realm()) * (giant ? GiantForm.POWER : 1), giant ? GiantForm.SIZE : 1, RANGE), spell);
+        cast(aim(player, power(Cultivations.progress(player).realm()) * share * (giant ? GiantForm.POWER : 1), giant ? GiantForm.SIZE : 1, RANGE), spell);
     }
 
     /** What the player looks at right now, as the start of a move. */

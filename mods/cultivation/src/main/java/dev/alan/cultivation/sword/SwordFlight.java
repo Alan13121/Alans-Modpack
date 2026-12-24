@@ -4,6 +4,7 @@ import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.SafeFall;
 import dev.alan.cultivation.ShapeshiftLink;
+import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.spell.SpellArts;
 import java.util.HashMap;
 import java.util.Map;
@@ -43,7 +44,7 @@ public final class SwordFlight {
     /** The same for the client, which only knows the switched-on arts of its own player. */
     public static boolean shown(Player player) {
         var path = Cultivations.path(player);
-        int slot = path == CultivationMod.SWORD ? SwordIntent.SWORD_FLIGHT.slot : path == CultivationMod.SPELL ? SpellArts.FLIGHT : -1;
+        int slot = path == CultivationMod.SWORD ? SwordIntent.SWORD_FLIGHT.slot : path == CultivationMod.SPELL ? SpellArts.FLIGHT : path == CultivationMod.DEMON ? DemonArts.FLIGHT_ON : -1;
         return slot >= 0 && (player.getAttachedOrElse(CultivationMod.ACTIVE_ARTS, 0) >> slot & 1) != 0;
     }
 

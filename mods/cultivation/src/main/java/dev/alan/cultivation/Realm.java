@@ -43,6 +43,14 @@ public record Realm(String key, int need, double health, double attack, @Nullabl
         return List.copyOf(realms);
     }
 
+    /** Demonic cultivators: a seed that ripens in three turns, then an infant and the heavenly demon, whose lightning strikes twice as often. The last realm counts in percent. */
+    public static final List<Realm> DEMON = List.of(
+        new Realm("demon_seed_1", 500, 2, 1, null),
+        new Realm("demon_seed_2", 1500, 10, 3, new Trial(3, 8, 30, 14)),
+        new Realm("demon_seed_3", 4000, 20, 6, new Trial(6, 10, 26, 12)),
+        new Realm("demon_infant", 10000, 40, 12, new Trial(18, 14, 22, 10)),
+        new Realm("heavenly_demon", 100, 80, 24, new Trial(36, 20, 18, 8)));
+
     public Stage stage(int cultivation) { return kinds ? Stage.ofKinds(cultivation) : Stage.of(cultivation, need); }
 
     public String translationKey() { return "cultivation.realm." + key; }

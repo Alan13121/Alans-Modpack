@@ -38,6 +38,9 @@ public final class PillArts implements Path.Arts {
         return best > progress.realm() && best < ladder.size() ? best : -1;
     }
 
+    /** The sixth grade. */
+    @Override public int nascentRealm() { return NATIVE_REALM; }
+
     /** What was brewed at the new grade before the tribulation counts right away. */
     @Override public void brokeThrough(ServerPlayer player) {
         int realm = Cultivations.progress(player).realm(), kinds = AlchemyContent.record(player).kinds(realm + 1);
@@ -66,10 +69,10 @@ public final class PillArts implements Path.Arts {
     }
 
     /** Three pills in hand become one of the next grade; sneaking does it with the whole stack. */
-    private static void fuse(ServerPlayer player) {
+    public static void fuse(ServerPlayer player) {
         ItemStack held = player.getMainHandItem();
         int grade = PillItem.grade(held);
-        if (!(held.getItem() instanceof PillItem item) || held.getCount() < 3 || grade >= Grade.MAX) {
+        if (!(held.getItem() instanceof PillItem item) || held.getCount() < 3 || grade >= Brewing.limit(player)) {
             player.sendOverlayMessage(Component.translatable("cultivation.message.fuse_hint"));
             return;
         }

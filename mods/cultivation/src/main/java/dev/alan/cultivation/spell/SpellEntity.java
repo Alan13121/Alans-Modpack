@@ -38,7 +38,7 @@ public final class SpellEntity extends Entity {
     public enum Kind {
         NEEDLE(2.2, 12, 0.35), FIREBALL(1.3, 45, 0.5), ICE_LANCE(2, 25, 0.4), MOLTEN(1.1, 60, 0.4), PHOENIX(0.9, 55, 1.6), METEOR(1.4, 60, 1),
         CAULDRON(1.5, 40, 1), DRAGON(0.9, 90, 0.8),
-        VINE(0, 80, 0), SPIKE(0, 26, 0), LEAF(0, 160, 0), MUD(0, 160, 0), WARD(0, 200, 0);
+        VINE(0, 80, 0), SPIKE(0, 26, 0), LEAF(0, 160, 0), MUD(0, 160, 0), WARD(0, 200, 0), HAND(0, 60, 0);
 
         public final double speed, reach;
         public final int life;

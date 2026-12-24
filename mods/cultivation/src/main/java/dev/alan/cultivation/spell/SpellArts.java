@@ -100,6 +100,9 @@ public final class SpellArts implements Path.Arts {
         sync(player);
     }
 
+    /** For paths that borrow a spell; they decide themselves who has learned it. */
+    public static void cast(ServerPlayer player, Spell spell) { Spells.cast(player, spell); }
+
     private static void needs(ServerPlayer player, String art, int realm) {
         player.sendOverlayMessage(Component.translatable("cultivation.message.needs_realm", Component.translatable(art),
             Component.translatable(CultivationMod.SPELL.realms().get(realm).translationKey())));

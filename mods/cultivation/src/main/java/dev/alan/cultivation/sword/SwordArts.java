@@ -6,6 +6,7 @@ import dev.alan.cultivation.Guide;
 import dev.alan.cultivation.Path;
 import dev.alan.cultivation.ShapeshiftLink;
 import dev.alan.cultivation.Targets;
+import dev.alan.cultivation.demon.DemonArts;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -89,24 +90,34 @@ public final class SwordArts implements Path.Arts {
         ServerLivingEntityEvents.AFTER_DEATH.register(SwordArts::practise);
     }
 
+    /** Demonic cultivators practise the first three layers as well. */
+    private static boolean swordsman(ServerPlayer player) { return Cultivations.path(player) == CultivationMod.SWORD || DemonArts.is(player); }
+
+    /** Whether a move that is switched on and off is on. */
+    public static boolean running(ServerPlayer player, SwordIntent layer) {
+        State state = STATES.get(player.getUUID());
+        return state != null && on(player, state, layer);
+    }
+
     // --- practice
 
     private static void practise(LivingEntity victim, DamageSource source) {
         if (!(source.getEntity() instanceof ServerPlayer player) || victim == player || victim instanceof ArmorStand) return;
-        if (Cultivations.path(player) != CultivationMod.SWORD) return;
+        if (!swordsman(player)) return;
         if (!artHit && (source.getDirectEntity() != player || !isSword(player.getMainHandItem()))) return;
         gain(player, SwordIntent.gain(victim.getMaxHealth(), artHit ? practice : 1));
     }
 
     private static void gain(ServerPlayer player, int amount) {
         int before = Cultivations.progress(player).mastery();
-        Cultivations.practise(player, amount, amount);
+        // A demon only learns the moves this way; its cultivation has to be taken from others.
+        Cultivations.practise(player, DemonArts.is(player) ? 0 : amount, amount);
         announce(player, before, Cultivations.progress(player).mastery());
     }
 
     private static void announce(ServerPlayer player, int before, int after) {
         for (SwordIntent layer : SwordIntent.values()) {
-            if (layer.learned(before) || !layer.learned(after)) continue;
+            if (layer.learned(before) || !layer.learned(after) || layer == SwordIntent.SWORD_DOMAIN && DemonArts.is(player)) continue;
             player.sendSystemMessage(Component.translatable("cultivation.message.layer", Component.translatable(layer.translationKey())).withStyle(ChatFormatting.GOLD));
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.7f, 1.3f);
             if (layer != SwordIntent.MYRIAD_SWORDS) Guide.grant(player, "ch7/" + layer.name().toLowerCase(java.util.Locale.ROOT));
@@ -125,7 +136,7 @@ public final class SwordArts implements Path.Arts {
         boolean hit = now - state.chargedHit <= 1;
         // Only full swings count, like the vanilla sweep; digging with a sword is not practice.
         if (!hit && player.getAttackStrengthScale(0.5f) <= 0.9f) return;
-        if (Cultivations.path(player) != CultivationMod.SWORD) return;
+        if (!swordsman(player)) return;
         if (!hit) gain(player, SwordIntent.AIR_GAIN);
         if (learned(player, SwordIntent.SWORD_QI) && !ShapeshiftLink.transformed(player))
             SwordQi.release(player, held.copy(), hit ? state.hitEntity : -1);
@@ -148,7 +159,7 @@ public final class SwordArts implements Path.Arts {
     static boolean hit(ServerPlayer player, ItemStack weapon, LivingEntity target, float share, boolean auto) {
         var level = player.level();
         var source = level.damageSources().playerAttack(player);
-        float damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, (float) damage(player, weapon)) * share;
+        float damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, (float) damage(player, weapon)) * share * DemonArts.share(player);
         artHit = true;
         practice = auto ? AUTO_PRACTICE : 1;
         try {
@@ -227,6 +238,10 @@ public final class SwordArts implements Path.Arts {
     }
 
     private static void sync(ServerPlayer player, State state) {
+        if (DemonArts.is(player)) {
+            DemonArts.sync(player);
+            return;
+        }
         int bits = 0;
         for (SwordIntent layer : SwordIntent.values()) if (on(player, state, layer)) bits |= 1 << layer.slot;
         player.setAttached(CultivationMod.ACTIVE_ARTS, bits);

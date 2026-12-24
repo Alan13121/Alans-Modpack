@@ -2,7 +2,11 @@ package dev.alan.cultivation.client;
 
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
+import dev.alan.cultivation.Path;
 import dev.alan.cultivation.alchemy.PillArts;
+import dev.alan.cultivation.demon.Avatar;
+import dev.alan.cultivation.demon.DemonArts;
+import dev.alan.cultivation.demon.DemonMove;
 import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.soul.SoulKind;
 import dev.alan.cultivation.soul.SoulSkill;
@@ -13,6 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.entity.player.Player;
 
 /** Bottom-right: realm with its progress bar, and which arts are switched on. Shapeshift's form line owns the bottom-left. */
 final class CultivationHud {
@@ -23,11 +28,16 @@ final class CultivationHud {
         var mc = Minecraft.getInstance();
         if (mc.player == null) return;
         var path = Cultivations.path(mc.player);
-        if (path == null) return;
+        if (path == null) {
+            // A fresh avatar has nothing to show yet but the way on.
+            if (Avatar.active(mc.player) && !mc.player.isSpectator())
+                right(g, Component.translatable("cultivation.hud.avatar_choose", CultivationClient.MENU.getTranslatedKeyMessage()), g.guiWidth() - 4, g.guiHeight() - 68, 0xFFD8B0FF);
+            return;
+        }
         int active = mc.player.getAttachedOrElse(CultivationMod.ACTIVE_ARTS, 0);
         if (mc.player.isSpectator()) return;
         var progress = Cultivations.progress(mc.player);
-        var line = Component.translatable("cultivation.hud.line", Component.translatable(path.translationKey()), Cultivations.title(mc.player));
+        var line = line(mc.player, path);
         int right = g.guiWidth() - 4, y = g.guiHeight() - 6;
         // In a narrow window the line would run into the hotbar and the food bar: sit above them.
         if (right - Math.max(BAR, mc.font.width(line)) < g.guiWidth() / 2 + 96) y -= 52;
@@ -65,11 +75,31 @@ final class CultivationHud {
             if (store.pending() > 0) right(g, Component.translatable("cultivation.hud.pending", store.pending(), CultivationClient.MEDITATE.getTranslatedKeyMessage()), right, y - 10, 0xFF7FE8F0);
             return;
         }
+        if (path == CultivationMod.DEMON) {
+            int realm = progress.realm();
+            if (realm >= DemonArts.HEAVENLY) art(g, right, y -= 10, DemonArts.DESCENT, Component.translatable("cultivation.art.descent"), active);
+            if (realm >= DemonArts.HAND_REALM) plain(g, right, y -= 10, DemonArts.HAND, "cultivation.art.demon_hand");
+            if (realm >= DemonArts.ESCAPE_REALM) plain(g, right, y -= 10, DemonArts.ESCAPE, "cultivation.art.blood_escape");
+            var move = DemonArts.selected(mc.player);
+            if (move != null) right(g, key(DemonArts.CAST).append(Component.translatable(move.translationKey())), right, y -= 10, 0xFF000000 | move.color);
+            // Borrowed moves go on while the wheel already points at something else.
+            for (DemonMove on : DemonMove.values()) {
+                int bit = on == DemonMove.SWORD_FLIGHT ? DemonArts.FLIGHT_ON : on == DemonMove.MYRIAD_SWORDS ? DemonArts.MYRIAD_ON : on == DemonMove.WAVE ? DemonArts.WAVE_ON : -1;
+                if (bit >= 0 && (active >> bit & 1) != 0) right(g, Component.translatable("cultivation.hud.running", Component.translatable(on.translationKey())), right, y -= 10, 0xFF7CFFB2);
+            }
+            return;
+        }
         if (path != CultivationMod.SWORD) return;
         for (SwordIntent layer : SwordIntent.values()) {
             if (layer.slot < 0 || !layer.learned(progress.mastery())) continue;
             art(g, right, y -= 10, layer.slot, Component.translatable(layer.translationKey()), active);
         }
+    }
+
+    /** "Sword · Foundation, middle stage", marked when it is the avatar's. */
+    static Component line(Player player, Path path) {
+        var line = Component.translatable("cultivation.hud.line", Component.translatable(path.translationKey()), Cultivations.title(player));
+        return Avatar.active(player) ? Component.translatable("cultivation.hud.avatar", line) : line;
     }
 
     private static MutableComponent key(int slot) {
