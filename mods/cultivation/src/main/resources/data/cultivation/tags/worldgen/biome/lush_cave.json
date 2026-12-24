@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:lush_caves",
+    {
+      "id": "mineworld:lush_cave",
+      "required": false
+    }
+  ]
+}

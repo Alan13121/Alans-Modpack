@@ -1,6 +1,7 @@
 package dev.alan.cultivation.sword;
 
 import dev.alan.cultivation.CultivationMod;
+import dev.alan.cultivation.Targets;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.particles.ParticleTypes;
@@ -67,7 +68,7 @@ public final class SwordQi extends Entity {
         boolean blocked = wall.getType() != HitResult.Type.MISS;
         if (blocked) to = wall.getLocation();
         var swept = getBoundingBox().minmax(getBoundingBox().move(to.subtract(from))).inflate(REACH / 2, 0.5, REACH / 2);
-        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, swept, e -> SwordArts.canHit(owner, e)))
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, swept, e -> Targets.canHit(owner, e)))
             if (cut.add(target.getId())) SwordArts.hit(owner, weapon, target, SwordArts.QI_DAMAGE, false);
         setPos(to);
         if (blocked) {

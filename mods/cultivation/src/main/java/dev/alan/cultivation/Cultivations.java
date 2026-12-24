@@ -50,6 +50,7 @@ public final class Cultivations {
         player.sendSystemMessage(Component.translatable("cultivation.message.path", Component.translatable(next.translationKey())).withStyle(ChatFormatting.AQUA));
         Guide.grant(player, "ch7/first_path");
         grantRealm(player);
+        next.arts().brokeThrough(player);
         return true;
     }
 
@@ -79,6 +80,7 @@ public final class Cultivations {
         applyRealm(player);
         player.setHealth(player.getMaxHealth());
         grantRealm(player);
+        path.arts().brokeThrough(player);
     }
 
     /** Replaces the progress on the current path. */

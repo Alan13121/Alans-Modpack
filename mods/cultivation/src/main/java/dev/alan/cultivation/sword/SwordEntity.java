@@ -1,6 +1,7 @@
 package dev.alan.cultivation.sword;
 
 import dev.alan.cultivation.CultivationMod;
+import dev.alan.cultivation.Targets;
 import java.util.Comparator;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -96,7 +97,7 @@ public final class SwordEntity extends Entity {
             setPos(position().add(getDeltaMovement()));
             return;
         }
-        if (target != null && (!SwordArts.isEnemy(owner, target) || target.level() != level || target.distanceToSqr(owner) > 4 * SwordArts.HUNT_RANGE * SwordArts.HUNT_RANGE))
+        if (target != null && (!Targets.isEnemy(owner, target) || target.level() != level || target.distanceToSqr(owner) > 4 * SwordArts.HUNT_RANGE * SwordArts.HUNT_RANGE))
             target = null;
         // Swords take turns looking around, so a flock costs one search every few ticks.
         if (target == null && (tickCount + index()) % 5 == 0) target = choose(level, owner);
@@ -135,7 +136,7 @@ public final class SwordEntity extends Entity {
     /** The nearest few enemies, spread over the flock so it does not all chase the same one. */
     private @Nullable LivingEntity choose(ServerLevel level, ServerPlayer owner) {
         var enemies = level.getEntitiesOfClass(LivingEntity.class, owner.getBoundingBox().inflate(SwordArts.HUNT_RANGE),
-            e -> SwordArts.isEnemy(owner, e) && owner.hasLineOfSight(e));
+            e -> Targets.isEnemy(owner, e) && owner.hasLineOfSight(e));
         if (enemies.isEmpty()) return null;
         enemies.sort(Comparator.comparingDouble(owner::distanceToSqr));
         return enemies.get(index() % enemies.size());

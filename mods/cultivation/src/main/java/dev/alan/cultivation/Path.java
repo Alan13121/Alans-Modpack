@@ -3,6 +3,7 @@ package dev.alan.cultivation;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import org.jspecify.annotations.Nullable;
@@ -19,6 +20,10 @@ public record Path(Identifier id, List<Realm> realms, boolean open, Arts arts) {
         Arts NONE = new Arts() {};
         /** An art key was pressed. */
         default void use(ServerPlayer player, int slot) {}
+        /** The meditation key was pressed. */
+        default void meditate(ServerPlayer player) { player.sendOverlayMessage(Component.translatable("cultivation.message.no_meditation")); }
+        /** The player just reached a new realm on this path. */
+        default void brokeThrough(ServerPlayer player) {}
         /** Every server tick while the path is walked. */
         default void tick(ServerPlayer player) {}
         /** The player left the path, died or logged out: end everything that is running. */

@@ -3,6 +3,9 @@ package dev.alan.cultivation.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.CultivationPayloads;
+import dev.alan.cultivation.Cultivations;
+import dev.alan.cultivation.ShapeshiftLink;
+import dev.alan.cultivation.spell.SpellArts;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -11,13 +14,16 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 
 public final class CultivationClient implements ClientModInitializer {
     public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(CultivationMod.id("main"));
     public static final KeyMapping MENU = key("menu", InputConstants.KEY_H);
     public static final KeyMapping TRIBULATION = key("tribulation", InputConstants.KEY_J);
     /** Art keys by slot. What they do depends on the path. */
-    public static final KeyMapping[] ARTS = {key("art_1", InputConstants.KEY_Z), key("art_2", InputConstants.KEY_X), key("art_3", InputConstants.KEY_C)};
+    public static final KeyMapping[] ARTS = {key("art_1", InputConstants.KEY_Z), key("art_2", InputConstants.KEY_X), key("art_3", InputConstants.KEY_C),
+        key("art_4", InputConstants.KEY_N)};
+    public static final KeyMapping MEDITATE = key("meditate", InputConstants.KEY_B);
 
     private static KeyMapping key(String name, int code) {
         return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.cultivation." + name, InputConstants.Type.KEYBOARD, code, CATEGORY));
@@ -26,15 +32,27 @@ public final class CultivationClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
         EntityRenderers.register(CultivationMod.FLYING_SWORD, SwordRenderer::new);
         EntityRenderers.register(CultivationMod.SWORD_QI, SwordQiRenderer::new);
+        EntityRenderers.register(CultivationMod.SPELL_ENTITY, SpellRenderer::new);
+        EntityRenderers.register(CultivationMod.TREE_SPIRIT, TreeSpiritRenderer::new);
+        EntityRenderers.register(CultivationMod.SEAT, NoopRenderer::new);
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, CultivationMod.id("realm"), CultivationHud::extract);
+        HudElementRegistry.addLast(CultivationMod.id("soul"), CultivationHud::soul);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (MENU.consumeClick())
                 if (client.gui.screen() == null && client.player != null) client.gui.setScreen(new CultivationScreen());
             while (TRIBULATION.consumeClick())
                 if (client.player != null) ClientPlayNetworking.send(new CultivationPayloads.StartTribulation());
+            while (MEDITATE.consumeClick())
+                if (client.player != null) ClientPlayNetworking.send(new CultivationPayloads.Meditate());
+            LightStep.tick(client);
             for (int slot = 0; slot < ARTS.length; slot++)
-                while (ARTS[slot].consumeClick())
-                    if (client.player != null) ClientPlayNetworking.send(new CultivationPayloads.UseArt(slot));
+                while (ARTS[slot].consumeClick()) {
+                    if (client.player == null) continue;
+                    if (slot != SpellArts.WHEEL || Cultivations.path(client.player) != CultivationMod.SPELL) ClientPlayNetworking.send(new CultivationPayloads.UseArt(slot));
+                    // The wheel is a client matter, and only stays while the key is held.
+                    else if (ARTS[slot].isDown() && client.gui.screen() == null && !client.player.isSpectator() && !ShapeshiftLink.transformed(client.player))
+                        client.gui.setScreen(new SpellWheelScreen());
+                }
         });
     }
 }

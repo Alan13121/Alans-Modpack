@@ -4,7 +4,9 @@ import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.Guide;
 import dev.alan.cultivation.Path;
+import dev.alan.cultivation.SafeFall;
 import dev.alan.cultivation.ShapeshiftLink;
+import dev.alan.cultivation.Targets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,26 +17,19 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.NeutralMob;
-import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -43,8 +38,6 @@ import net.minecraft.world.phys.Vec3;
 /** The sword path: practice from hitting things, and the four layers of sword intent. */
 public final class SwordArts implements Path.Arts {
     public static final SwordArts INSTANCE = new SwordArts();
-    /** Mobs flying swords and the domain leave alone unless they attack first (city residents, for instance). */
-    private static final TagKey<EntityType<?>> SPARED = TagKey.create(Registries.ENTITY_TYPE, CultivationMod.id("spared"));
 
     /** Share of the sword's full damage each move deals. */
     public static final float QI_DAMAGE = 1f, MYRIAD_DAMAGE = 0.5f, DOMAIN_DAMAGE = 0.5f;
@@ -61,8 +54,6 @@ public final class SwordArts implements Path.Arts {
     private static final class State {
         ItemStack weapon = ItemStack.EMPTY;
         boolean flying, hunting, domain;
-        /** Falling off the sword: no fall damage until the feet touch something. */
-        boolean dropping;
         long takeOff, lastSwing = Long.MIN_VALUE / 2, chargedHit = Long.MIN_VALUE / 2;
         int hitEntity = -1;
         final List<SwordEntity> swords = new ArrayList<>();
@@ -183,20 +174,6 @@ public final class SwordArts implements Path.Arts {
         return weapon.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).compute(Attributes.ATTACK_DAMAGE, base, EquipmentSlot.MAINHAND);
     }
 
-    /** What sword qi may cut: anything but the player, their pets and armor stands. */
-    static boolean canHit(ServerPlayer player, Entity entity) {
-        return entity instanceof LivingEntity living && living.isAlive() && living != player && !(living instanceof ArmorStand)
-            && !living.isSpectator() && !(living instanceof OwnableEntity pet && pet.getOwner() == player);
-    }
-
-    /** What swords attack on their own: monsters, and whatever is fighting the player. */
-    static boolean isEnemy(ServerPlayer player, Entity entity) {
-        if (!canHit(player, entity)) return false;
-        if (entity instanceof Mob mob && mob.getTarget() == player) return true;
-        if (entity.is(SPARED) || entity instanceof NeutralMob) return false;
-        return entity instanceof Enemy;
-    }
-
     // --- arts
 
     @Override public void use(ServerPlayer player, int slot) {
@@ -229,10 +206,6 @@ public final class SwordArts implements Path.Arts {
     @Override public void tick(ServerPlayer player) {
         State state = STATES.get(player.getUUID());
         if (state == null) return;
-        if (state.dropping) {
-            player.resetFallDistance();
-            if (player.onGround() || player.isInWater()) state.dropping = false;
-        }
         if (!state.flying && !state.hunting && !state.domain) return;
         if (ShapeshiftLink.transformed(player) || player.isSpectator()) {
             stop(player);
@@ -267,7 +240,6 @@ public final class SwordArts implements Path.Arts {
 
     private static void takeOff(ServerPlayer player, State state) {
         state.flying = true;
-        state.dropping = false;
         state.takeOff = player.level().getGameTime();
         // The hop goes out first: a client that still stands on the ground would cancel the flight right away.
         Vec3 motion = player.getDeltaMovement();
@@ -301,7 +273,7 @@ public final class SwordArts implements Path.Arts {
 
     private static void land(ServerPlayer player, State state) {
         state.flying = false;
-        state.dropping = true;
+        SafeFall.grant(player);
         endFlight(player);
     }
 
@@ -355,7 +327,7 @@ public final class SwordArts implements Path.Arts {
     private static void slash(ServerPlayer player, State state) {
         var level = player.level();
         double radius = Formation.DOMAIN_RADIUS;
-        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius, 4, radius), e -> isEnemy(player, e))) {
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius, 4, radius), e -> Targets.isEnemy(player, e))) {
             double dx = target.getX() - player.getX(), dz = target.getZ() - player.getZ();
             if (dx * dx + dz * dz > radius * radius) continue;
             if (hit(player, state.weapon, target, DOMAIN_DAMAGE, true))

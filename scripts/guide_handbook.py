@@ -19,6 +19,7 @@ REWARD_NAMES = {
     "minecraft:redstone": ("紅石", "redstone"),
     "minecraft:golden_apple": ("金蘋果", "golden apple"),
     "minecraft:emerald": ("綠寶石", "emeralds"),
+    "minecraft:glow_berries": ("發光漿果", "glow berries"),
     "minecraft:golden_carrot": ("金胡蘿蔔", "golden carrots"),
     "minecraft:arrow": ("箭", "arrows"),
     "minecraft:obsidian": ("黑曜石", "obsidian"),
@@ -38,11 +39,11 @@ BOOK = [
 - L：任務書（原版進度畫面）。
 - V：變身選單。R（在世界裡）：使用形態技能。
 - K：飾品欄。
-- H：修仙介面。J：開始渡劫。Z／X／C：修仙招式（御劍、萬劍訣、劍域）。
+- H：修仙介面。J：開始渡劫。Z／X／C／N：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地。B：打坐（法修）。
 - R／U（在背包、箱子等畫面裡指著物品）：看合成配方／用途。A：加入書籤。F9：作弊模式（有權限才能用）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 按 L 打開，有七個分頁、41 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
+- 按 L 打開，有七個分頁、46 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
 - 每個分頁內前一個任務完成，下一個才會出現；分頁之間互不影響，想先玩哪一塊都可以。
 - 完成任務會自動發經驗和物品，不用另外領。任務只是引導，不會鎖住任何內容。
 # 建議順序
@@ -67,11 +68,11 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - L: quest book (the vanilla advancements screen).
 - V: shapeshift menu. R (in the world): use your form's skill.
 - K: trinket slots.
-- H: cultivation screen. J: start a tribulation. Z / X / C: cultivation arts (sword flight, myriad swords, sword domain).
+- H: cultivation screen. J: start a tribulation. Z / X / C / N: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form. B: meditate (Spell).
 - R / U (in an inventory or chest screen, pointing at an item): recipes / uses. A: bookmark. F9: cheat mode (if allowed).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Press L: seven tabs and 41 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
+- Press L: seven tabs and 46 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
 - Inside a tab the next quest shows once the one before it is done; tabs do not depend on each other, so start wherever you like.
 - Finishing a quest pays experience and items by itself. Quests only guide you and never lock anything.
 # Suggested order
@@ -878,7 +879,7 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
      """# 修仙是什麼
 變身是變成別的生物，修仙是讓自己變強：修煉、渡雷劫、突破境界，再學會新招式。
 # 開始
-- 按 H 打開修仙介面，左邊選一條路線。目前開放劍修；法修、丹修、煉魂、魔修之後才會開放。
+- 按 H 打開修仙介面，左邊選一條路線。目前開放法修和劍修，隨時可以轉修；丹修、煉魂、魔修之後才會開放。法修的玩法見下一章。
 - 每條路線的境界分開保存。
 - 畫面右下角會顯示目前的境界、修為條和已學會的招式。
 # 練劍
@@ -899,7 +900,8 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
 - 劫雲聚集 3 秒後，地面出現光圈，接著天雷落在光圈裡。離開光圈就躲得掉；每三道會有一道瞄準你前進的方向。
 - 任何時候都能渡劫，但修為越高天雷越弱：前期 200%、中期（三成修為）150%、後期（六成）100%、大圓滿 60%。
 - 突破到築基 3 道（每道 8 傷害）、金丹 6 道（10）、元嬰 9 道（14）、化神 18 道（20），越後面落得越快。
-- 揮劍劈雷：天雷落下前半秒內揮劍，就能把它劈開，完全不受傷。拿著劍就行。
+- 揮劍劈雷：天雷落下前半秒內揮劍，就能把它劈開，完全不受傷。拿著劍就行，每條路線都能用。
+- 法修的石牆也能擋下一道天雷。
 - 盔甲、不死圖騰照樣有用。天雷不會破壞方塊，也不會點火。
 - 被劈死照一般死亡處理，境界和修為都不會退，可以再試。
 - 成功後突破到下一個境界，並補滿血。
@@ -916,7 +918,7 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
      """# What it is
 Shapeshifting turns you into something else; cultivation makes you stronger yourself: train, survive a lightning tribulation, break through to the next realm and learn new moves.
 # Getting started
-- Press H to open the cultivation screen and pick a path on the left. The sword path is open now; Spell, Alchemy, Soul and Demonic come later.
+- Press H to open the cultivation screen and pick a path on the left. Spell and Sword are open now and you can switch at any time; Alchemy, Soul and Demonic come later. The next chapter covers the spell path.
 - Every path keeps its own realm.
 - The bottom right of the screen shows your realm, a progress bar and the arts you have learned.
 # Training
@@ -937,7 +939,8 @@ Each realm's bonus (it replaces the one before) and the cultivation it takes:
 - After 3 seconds of gathering clouds a ring appears on the ground, then lightning strikes inside it. Step out to dodge; every third strike aims where you are heading.
 - You may try at any time, but the more cultivation, the weaker the lightning: 200% early, 150% in the middle stage (30% cultivation), 100% late (60%), 60% at the peak.
 - Foundation takes 3 strikes (8 damage each), Golden Core 6 (10), Nascent Soul 9 (14) and Deity 18 (20); later ones come faster.
-- Cut the lightning: swing a sword within half a second before the strike and it does nothing at all. Any sword will do.
+- Cut the lightning: swing a sword within half a second before the strike and it does nothing at all. Any sword will do, on any path.
+- A stone wall from the spell path takes one strike as well.
 - Armour and totems of undying work as usual. The lightning breaks no blocks and lights no fire.
 - Dying is an ordinary death; you keep your realm and cultivation and can try again.
 - Success takes you to the next realm and heals you fully.
@@ -953,6 +956,94 @@ Each realm's bonus (it replaces the one before) and the cultivation it takes:
 - Arts do not work while shapeshifted, and transforming ends the running ones.""",
      ["ch7/first_path", "ch7/sword_qi", "ch7/sword_flight", "ch7/sword_domain", "ch7/foundation", "ch7/golden_core", "ch7/nascent_soul", "ch7/deity"]),
 
+    ("minecraft:amethyst_shard", "法修", "Spell Path",
+     """# 法修是什麼
+吸收天地靈氣，施展五行法術。按 H 選「法修」，隨時可以和劍修互換，兩邊的境界分開保存。
+# 打坐
+- 按 B 坐下，再按一次或蹲下就站起來。每秒漲修為：練氣 5、築基 8、金丹 12、元嬰 20、化神 35。
+- 同時每秒吸收 1 點靈氣，屬性看環境：森林是木、水裡和海邊是水、地獄是火、地底是金，平原、沙漠和其他地方是土。礦世界也算：礦洞是金，繁茂洞穴是木。
+- 靈脈：雪山、石峰的山頂，以及礦世界的晶洞，修為和靈氣都雙倍。
+- 某個屬性吸滿 120（打坐兩分鐘），金丹後就會該屬性的法術。
+# 各境界的能力
+- 練氣：輕功，空中再按一次跳躍可以二段跳。
+- 築基：靈氣護體，受到的傷害 -20%；金丹 -30%、元嬰 -40%、化神 -50%。
+- 金丹：五行法術。
+- 元嬰：五行組合技，以及元嬰出竅。
+- 化神：法天象地。
+# 選法術與施法
+- 按住 Z 打開五行輪盤，滑鼠滑到一個屬性，放開就選好。
+- 元嬰後，依序滑過兩個屬性就是組合技；滑回第一個就變回單招。
+- 按 X 施放。沒有消耗，也沒有冷卻。
+- 法術傷害：金丹 10、元嬰 18、化神 32，下面的百分比以這個為準。
+# 五行法術
+- 金・金針：射出七根金針，穿透敵人，每根 50%。
+- 木・纏藤：纏住準星附近的敵人 4 秒，60% 傷害，並治療自己。
+- 水・水浪：把前方的敵人推開，60% 傷害，並滅火。
+- 火・火球：爆炸範圍 3 格，150% 傷害並點燃，不破壞方塊。
+- 土・石牆：升起 5×3 的石牆，15 秒後崩解。渡劫時站在牆邊，它會替你擋下一道天雷然後碎掉。
+# 組合技
+- 金＋木・飛葉刃：葉刃繞著你轉 8 秒，切割靠近的敵人。
+- 金＋水・寒冰槍：160% 傷害，凍住敵人 4 秒。
+- 金＋火・熔金雨：燒紅的金屬落在準星周圍，持續燃燒。
+- 金＋土・地刺：前方竄出一排尖刺，140% 傷害並頂飛敵人。
+- 木＋水・治療雨：跟著你下 8 秒，你和身邊的夥伴都會回血。
+- 木＋火・火鳳凰：追著敵人飛，沿路點燃。
+- 木＋土・樹人：召喚樹人助戰一分鐘，最多三隻。
+- 水＋火・蒸氣爆：把自己彈上高空並震開敵人，落地不受傷。
+- 水＋土・沼澤：把準星處變成泥沼 8 秒，敵人走不動。
+- 火＋土・隕石：300% 傷害，範圍 5.5 格，不留坑。
+# 元嬰出竅
+按 C 讓靈魂離開身體，可以穿牆飛行探路，但不能碰任何東西。再按 C 回到身體。身體留在原地，被打到時會立刻把你叫回來並受傷。登出再進來也會回到身體。
+# 法天象地
+按 N 變成四倍高的巨人：走得快、跳得高、手更長，法術範圍 2 倍、傷害 1.5 倍。頭上要有足夠的空間，再按一次變回來。
+# 使用提醒
+- 範圍法術只傷怪物、正在攻擊你的生物，以及準星對準的那一隻；不會波及動物、寵物和城市居民。
+- 直接射出去的金針、寒冰槍和火鳳凰，會打中路上所有的生物。
+- 變身時不能施法，也不能二段跳；護體減傷保留。""",
+     """# What it is
+Absorb the world's spirit energy and cast five-element spells. Press H and pick Spell; you can switch between Spell and Sword at any time, and each keeps its own realm.
+# Meditation
+- Press B to sit down; press it again or sneak to stand up. Cultivation per second: Qi Condensation 5, Foundation 8, Golden Core 12, Nascent Soul 20, Deity 35.
+- You also absorb 1 spirit energy a second. The surroundings decide the element: forests give wood, water and coasts water, the Nether fire, underground metal, and plains, deserts and everywhere else earth. The mine world counts too: mines give metal, lush caves wood.
+- Spirit veins, on snowy and stony peaks and in the mine world's crystal caves, double both.
+- 120 energy of one element (two minutes) teaches its spell once you reach Golden Core.
+# What each realm brings
+- Qi Condensation: light step; press jump again in the air to jump a second time.
+- Foundation: spirit shield, 20% less damage; 30% at Golden Core, 40% at Nascent Soul, 50% at Deity.
+- Golden Core: the five spells.
+- Nascent Soul: combinations and soul walk.
+- Deity: giant form.
+# Choosing and casting
+- Hold Z to open the wheel, move the mouse to an element and let go.
+- From Nascent Soul on, moving over two elements in turn picks their combination; going back to the first picks the single spell again.
+- Press X to cast. Spells cost nothing and have no cooldown.
+- Spell damage is 10 at Golden Core, 18 at Nascent Soul and 32 at Deity; the percentages below refer to it.
+# The five spells
+- Metal, Golden Needles: seven needles that pierce enemies, 50% each.
+- Wood, Vines: hold enemies near your crosshair for 4 seconds, 60% damage, and heal you.
+- Water, Tide: pushes enemies ahead of you away, 60% damage, and puts out fire.
+- Fire, Fireball: explodes over 3 blocks for 150% and sets enemies on fire. Breaks no blocks.
+- Earth, Stone Wall: 5 by 3 blocks that crumble after 15 seconds. Next to you during a tribulation, it takes one strike for you and shatters.
+# Combinations
+- Metal + Wood, Leaf Blades: leaves circle you for 8 seconds and cut nearby enemies.
+- Metal + Water, Ice Lance: 160% damage and freezes the enemy for 4 seconds.
+- Metal + Fire, Molten Rain: red-hot metal falls around your crosshair and keeps burning.
+- Metal + Earth, Earth Spikes: a line of spikes, 140% damage, that throws enemies up.
+- Wood + Water, Healing Rain: follows you for 8 seconds and heals you and your friends nearby.
+- Wood + Fire, Fire Phoenix: chases enemies and sets them on fire.
+- Wood + Earth, Tree Spirit: a walking tree fights for you for a minute; up to three.
+- Water + Fire, Steam Burst: throws you high up and blows enemies away; the landing is safe.
+- Water + Earth, Swamp: mud at your crosshair for 8 seconds; enemies cannot walk in it.
+- Fire + Earth, Meteor: 300% damage over 5.5 blocks, without a crater.
+# Soul walk
+Press C and your soul leaves your body: fly through walls to scout, but you cannot touch anything. Press C again to return. The body stays behind; when it is hurt you are called back at once and take the damage. Logging out returns you to the body too.
+# Giant form
+Press N to grow four times as tall: faster, higher jumps, longer reach, spells twice as large and 1.5 times as strong. You need room above your head; press again to shrink.
+# Good to know
+- Area spells only hurt monsters, whatever is attacking you, and the one creature under your crosshair; animals, pets and city residents are safe.
+- Needles, ice lances and the phoenix hit every creature in their way.
+- No spells or second jumps while shapeshifted; the shield stays.""",
+     ["ch7/meditation", "ch7/first_spell", "ch7/five_elements", "ch7/first_combo", "ch7/giant"]),
     ("minecraft:spyglass", "查詢", "Lookup",
      """# 物品清單
 - 打開背包、箱子或任何容器畫面時，右側會出現物品清單，列出遊戲裡所有物品。
@@ -1016,7 +1107,7 @@ Each realm's bonus (it replaces the one before) and the cultivation it takes:
 - /formking summon_true：直接召喚真・形態之王。
 - /formking abort：中止進行中的戰鬥。
 - /cultivation path <路線>：踏上某條修煉路線。
-- /cultivation realm <0～4>、progress <數字>、mastery <數字>：設定境界、修為、劍意。
+- /cultivation realm <0～4>、progress <數字>、mastery <數字>、energy <數字>：設定境界、修為、劍意、五行靈氣。
 - /cultivation tribulation：開始渡劫。
 # 設定檔
 放在遊戲資料夾的 config/ 裡，改完要重新啟動遊戲。
@@ -1045,7 +1136,7 @@ These need operator rights (cheats on in single-player).
 - /formking summon_true: summon the True Form King right away.
 - /formking abort: stop a running fight.
 - /cultivation path <path>: walk a cultivation path.
-- /cultivation realm <0-4>, progress <number>, mastery <number>: set your realm, cultivation or sword intent.
+- /cultivation realm <0-4>, progress <number>, mastery <number>, energy <number>: set your realm, cultivation, sword intent or spirit energy.
 - /cultivation tribulation: start a tribulation.
 # Config files
 In the game folder's config/ directory; restart the game after editing.

@@ -1,11 +1,20 @@
 package dev.alan.cultivation;
 
+import dev.alan.cultivation.spell.ConjuredStone;
+import dev.alan.cultivation.spell.SeatEntity;
+import dev.alan.cultivation.spell.SoulAnchor;
+import dev.alan.cultivation.spell.SoulWalk;
+import dev.alan.cultivation.spell.SpellArts;
+import dev.alan.cultivation.spell.SpellBook;
+import dev.alan.cultivation.spell.SpellEntity;
+import dev.alan.cultivation.spell.TreeSpirit;
 import dev.alan.cultivation.sword.SwordArts;
 import dev.alan.cultivation.sword.SwordEntity;
 import dev.alan.cultivation.sword.SwordQi;
 import dev.alan.cultivation.tribulation.SwordParry;
 import dev.alan.cultivation.tribulation.TribulationDefense;
 import dev.alan.cultivation.tribulation.Tribulations;
+import dev.alan.cultivation.tribulation.WallShelter;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -17,6 +26,7 @@ import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -27,6 +37,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -44,12 +60,36 @@ public final class CultivationMod implements ModInitializer {
     public static final AttachmentType<Integer> ACTIVE_ARTS = AttachmentRegistry.create(id("active_arts"), b -> b
         .syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 
+    /** Spirit energy per element and the chosen spell. Survives death; only the owner needs it. */
+    public static final AttachmentType<SpellBook> SPELL_BOOK = AttachmentRegistry.create(id("spell_book"), b -> b
+        .persistent(SpellBook.CODEC)
+        .copyOnDeath()
+        .syncWith(SpellBook.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
+    /** Set while the soul is out of the body. */
+    public static final AttachmentType<SoulAnchor> SOUL_ANCHOR = AttachmentRegistry.create(id("soul_anchor"), b -> b.persistent(SoulAnchor.CODEC));
+
     public static final EntityType<SwordEntity> FLYING_SWORD = entity("flying_sword", EntityType.Builder.<SwordEntity>of(SwordEntity::new, MobCategory.MISC)
         .sized(0.4f, 0.4f).clientTrackingRange(8).updateInterval(1).noSave().noSummon().noLootTable().fireImmune());
     public static final EntityType<SwordQi> SWORD_QI = entity("sword_qi", EntityType.Builder.<SwordQi>of(SwordQi::new, MobCategory.MISC)
         .sized(1f, 0.3f).clientTrackingRange(8).updateInterval(1).noSave().noSummon().noLootTable().fireImmune());
 
-    public static final Path SPELL = Path.register(new Path(id("spell"), Realm.COMMON, false, Path.Arts.NONE));
+    public static final EntityType<SpellEntity> SPELL_ENTITY = entity("spell", EntityType.Builder.<SpellEntity>of(SpellEntity::new, MobCategory.MISC)
+        .sized(0.5f, 0.5f).clientTrackingRange(8).updateInterval(1).noSave().noSummon().noLootTable().fireImmune());
+    public static final EntityType<SeatEntity> SEAT = entity("seat", EntityType.Builder.<SeatEntity>of(SeatEntity::new, MobCategory.MISC)
+        // Not noSave(): players refuse to ride what cannot be saved. The entity itself declines to be saved.
+        .sized(0.1f, 0.1f).clientTrackingRange(8).noSummon().noLootTable().fireImmune());
+    public static final EntityType<TreeSpirit> TREE_SPIRIT = entity("tree_spirit", EntityType.Builder.<TreeSpirit>of(TreeSpirit::new, MobCategory.MISC)
+        .sized(1.4f, 2.7f).clientTrackingRange(10).noSave().noSummon().noLootTable());
+
+    private static final ResourceKey<Block> STONE_KEY = ResourceKey.create(Registries.BLOCK, id("conjured_stone"));
+    /** Has no item: it only exists while a wall stands. */
+    public static final ConjuredStone CONJURED_STONE = Registry.register(BuiltInRegistries.BLOCK, STONE_KEY, new ConjuredStone(
+        BlockBehaviour.Properties.of().setId(STONE_KEY).mapColor(MapColor.STONE).sound(SoundType.STONE).strength(3, 1200).noLootTable()
+            // Lets light through, or the grass underneath would turn to dirt.
+            .noOcclusion()
+            .pushReaction(PushReaction.IMMOVEABLE).isValidSpawn((state, level, pos, type) -> false)));
+
+    public static final Path SPELL = Path.register(new Path(id("spell"), Realm.COMMON, true, SpellArts.INSTANCE));
     public static final Path SWORD = Path.register(new Path(id("sword"), Realm.COMMON, true, SwordArts.INSTANCE));
     public static final Path PILL = Path.register(new Path(id("pill"), Realm.COMMON, false, Path.Arts.NONE));
     public static final Path SOUL = Path.register(new Path(id("soul"), Realm.COMMON, false, Path.Arts.NONE));
@@ -63,21 +103,29 @@ public final class CultivationMod implements ModInitializer {
     @Override public void onInitialize() {
         CultivationPayloads.register();
         TribulationDefense.register(id("sword_parry"), new SwordParry());
+        TribulationDefense.register(id("wall_shelter"), new WallShelter());
+        FabricDefaultAttributeRegistry.register(TREE_SPIRIT, IronGolem.createAttributes());
         SwordArts.register();
+        SpellArts.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> CultivationCommand.register(dispatcher));
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                SafeFall.tick(player);
                 Path path = Cultivations.path(player);
                 if (path != null) path.arts().tick(player);
             }
+            SpellArts.tickWorld();
             Tribulations.tick(server);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            // Someone who left as a wandering soul wakes up in their body.
+            SoulWalk.comeBack(handler.player);
             SwordArts.clearSavedFlight(handler.player);
             Cultivations.applyRealm(handler.player);
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            SoulWalk.discardBody(handler.player);
             Cultivations.stopArts(handler.player);
             Tribulations.abandon(handler.player);
         });
@@ -95,6 +143,8 @@ public final class CultivationMod implements ModInitializer {
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             SwordArts.clear();
+            SpellArts.clear();
+            SafeFall.clear();
             Tribulations.clear();
         });
     }

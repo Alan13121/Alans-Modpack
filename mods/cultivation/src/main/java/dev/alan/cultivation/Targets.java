@@ -1,0 +1,40 @@
+package dev.alan.cultivation;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.Mannequin;
+import net.minecraft.world.entity.monster.Enemy;
+
+/** Who arts may touch. Shared by every path. */
+public final class Targets {
+    /** Mobs that arts attacking on their own leave alone unless they attack first (city residents, for instance). */
+    private static final TagKey<EntityType<?>> SPARED = TagKey.create(Registries.ENTITY_TYPE, CultivationMod.id("spared"));
+    private Targets() {}
+
+    /** What an aimed move may hit: anything living but the player, their pets and summons, and lifeless figures. */
+    public static boolean canHit(ServerPlayer player, Entity entity) {
+        return entity instanceof LivingEntity living && living.isAlive() && living != player && !(living instanceof ArmorStand) && !(living instanceof Mannequin)
+            && !living.isSpectator() && !isOwn(player, living);
+    }
+
+    private static boolean isOwn(ServerPlayer player, LivingEntity living) {
+        return living instanceof OwnableEntity pet && pet.getOwner() == player
+            || living instanceof dev.alan.cultivation.spell.TreeSpirit spirit && spirit.servesPlayer(player);
+    }
+
+    /** What moves attack on their own: monsters, and whatever is fighting the player. */
+    public static boolean isEnemy(ServerPlayer player, Entity entity) {
+        if (!canHit(player, entity)) return false;
+        if (entity instanceof Mob mob && mob.getTarget() == player) return true;
+        if (entity.is(SPARED) || entity instanceof NeutralMob) return false;
+        return entity instanceof Enemy;
+    }
+}

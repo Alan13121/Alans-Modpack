@@ -1,0 +1,15 @@
+{
+  "values": [
+    "#minecraft:is_forest",
+    "#minecraft:is_taiga",
+    "#minecraft:is_jungle",
+    "minecraft:cherry_grove",
+    "minecraft:lush_caves",
+    "minecraft:windswept_forest",
+    "minecraft:wooded_badlands",
+    {
+      "id": "mineworld:lush_cave",
+      "required": false
+    }
+  ]
+}
