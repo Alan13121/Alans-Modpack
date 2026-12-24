@@ -46,7 +46,7 @@ public final class SwordEntity extends Entity {
         setNoGravity(true);
     }
 
-    static SwordEntity summon(ServerPlayer owner, ItemStack weapon, Role role, int index, int count) {
+    static SwordEntity summon(Entity owner, ItemStack weapon, Role role, int index, int count) {
         var sword = new SwordEntity(CultivationMod.FLYING_SWORD, owner.level());
         sword.entityData.set(ITEM, weapon.copyWithCount(1));
         sword.entityData.set(OWNER, owner.getId());
@@ -56,6 +56,9 @@ public final class SwordEntity extends Entity {
         owner.level().addFreshEntity(sword);
         return sword;
     }
+
+    /** Moves under someone else's feet. */
+    void follow(Entity owner) { if (entityData.get(OWNER) != owner.getId()) entityData.set(OWNER, owner.getId()); }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder data) {
         data.define(ITEM, ItemStack.EMPTY).define(OWNER, 0).define(PLACE, 0).define(STRIKING, false);
@@ -81,14 +84,29 @@ public final class SwordEntity extends Entity {
     @Override public void tick() {
         super.tick();
         if (!(level() instanceof ServerLevel level)) return;
+        if (role() == Role.MOUNT) {
+            // Its rider may also be the body a wandering soul left behind.
+            Entity rider = owner();
+            ItemStack ridden = SwordFlight.weapon(this);
+            if (rider == null || ridden == null) discard();
+            else {
+                show(ridden);
+                setPos(home(rider));
+            }
+            return;
+        }
         if (!(owner() instanceof ServerPlayer owner) || !SwordArts.serves(owner, this)) {
             discard();
             return;
         }
         ItemStack weapon = SwordArts.weapon(owner);
-        if (!ItemStack.isSameItemSameComponents(weapon, item())) entityData.set(ITEM, weapon.copyWithCount(1));
+        show(weapon);
         if (role() == Role.HUNTER) hunt(level, owner, weapon);
         else setPos(home(owner));
+    }
+
+    private void show(ItemStack weapon) {
+        if (!ItemStack.isSameItemSameComponents(weapon, item())) entityData.set(ITEM, weapon.copyWithCount(1));
     }
 
     private void hunt(ServerLevel level, ServerPlayer owner, ItemStack weapon) {

@@ -2,6 +2,7 @@ package dev.alan.cultivation.spell;
 
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.mixin.MannequinAccessor;
+import dev.alan.cultivation.sword.SwordFlight;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -65,6 +66,7 @@ public final class SoulWalk {
         level.addFreshEntity(body);
         player.setAttached(CultivationMod.SOUL_ANCHOR, new SoulAnchor(level.dimension(), player.position(), player.getYRot(), player.getXRot(), player.gameMode()));
         player.setGameMode(GameType.SPECTATOR);
+        SwordFlight.hover(player, body);
         level.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1, player.getZ(), 40, 0.3, 0.6, 0.3, 0.08);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1f, 1.2f);
         player.sendOverlayMessage(Component.translatable("cultivation.message.soul_out"));
@@ -84,6 +86,7 @@ public final class SoulWalk {
             player.teleportTo(level, at.x, at.y, at.z, Set.of(), anchor.yaw(), anchor.pitch(), true);
         }
         player.resetFallDistance();
+        SwordFlight.resume(player);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1f, 0.8f);
     }
 

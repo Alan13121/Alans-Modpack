@@ -22,7 +22,7 @@ public final class CultivationClient implements ClientModInitializer {
     public static final KeyMapping TRIBULATION = key("tribulation", InputConstants.KEY_J);
     /** Art keys by slot. What they do depends on the path. */
     public static final KeyMapping[] ARTS = {key("art_1", InputConstants.KEY_Z), key("art_2", InputConstants.KEY_X), key("art_3", InputConstants.KEY_C),
-        key("art_4", InputConstants.KEY_N)};
+        key("art_4", InputConstants.KEY_N), key("art_5", InputConstants.KEY_M)};
     public static final KeyMapping MEDITATE = key("meditate", InputConstants.KEY_B);
 
     private static KeyMapping key(String name, int code) {
@@ -45,6 +45,7 @@ public final class CultivationClient implements ClientModInitializer {
             while (MEDITATE.consumeClick())
                 if (client.player != null) ClientPlayNetworking.send(new CultivationPayloads.Meditate());
             LightStep.tick(client);
+            FlightCamera.tick(client);
             for (int slot = 0; slot < ARTS.length; slot++)
                 while (ARTS[slot].consumeClick()) {
                     if (client.player == null) continue;

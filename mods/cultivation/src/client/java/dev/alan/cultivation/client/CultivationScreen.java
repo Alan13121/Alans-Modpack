@@ -113,6 +113,9 @@ public final class CultivationScreen extends Screen {
         }
         if (realm >= Spell.SPELL_REALM) g.text(font, Component.translatable("cultivation.screen.wheel", CultivationClient.ARTS[SpellArts.WHEEL].getTranslatedKeyMessage(),
             CultivationClient.ARTS[SpellArts.CAST].getTranslatedKeyMessage()), x, y, GREY, false);
+        y += 11;
+        if (realm >= SpellArts.FLIGHT_REALM) g.text(font, Component.translatable("cultivation.screen.layer_key", Component.translatable(SwordIntent.SWORD_FLIGHT.translationKey()),
+            CultivationClient.ARTS[SpellArts.FLIGHT].getTranslatedKeyMessage()), x, y, GREY, false);
         return y + 11;
     }
 

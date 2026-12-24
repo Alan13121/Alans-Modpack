@@ -10,6 +10,7 @@ import dev.alan.cultivation.spell.SpellEntity;
 import dev.alan.cultivation.spell.TreeSpirit;
 import dev.alan.cultivation.sword.SwordArts;
 import dev.alan.cultivation.sword.SwordEntity;
+import dev.alan.cultivation.sword.SwordFlight;
 import dev.alan.cultivation.sword.SwordQi;
 import dev.alan.cultivation.tribulation.SwordParry;
 import dev.alan.cultivation.tribulation.TribulationDefense;
@@ -121,7 +122,9 @@ public final class CultivationMod implements ModInitializer {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             // Someone who left as a wandering soul wakes up in their body.
             SoulWalk.comeBack(handler.player);
-            SwordArts.clearSavedFlight(handler.player);
+            SwordFlight.clearSaved(handler.player);
+            // Whoever left in mid-air, flying or as a soul, falls from there without harm.
+            if (Cultivations.path(handler.player) != null) SafeFall.grant(handler.player);
             Cultivations.applyRealm(handler.player);
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {

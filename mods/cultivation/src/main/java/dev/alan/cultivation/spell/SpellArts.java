@@ -6,6 +6,8 @@ import dev.alan.cultivation.Guide;
 import dev.alan.cultivation.Path;
 import dev.alan.cultivation.SafeFall;
 import dev.alan.cultivation.ShapeshiftLink;
+import dev.alan.cultivation.sword.SwordArts;
+import dev.alan.cultivation.sword.SwordFlight;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -15,13 +17,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
-/** The spell path: meditation, the shield, the second jump, spells, soul walking and the giant form. */
+/** The spell path: meditation, the shield, the second jump, sword flight, spells, soul walking and the giant form. */
 public final class SpellArts implements Path.Arts {
     public static final SpellArts INSTANCE = new SpellArts();
     /** Slot 0 is the wheel, which lives on the client. */
-    public static final int WHEEL = 0, CAST = 1, SOUL = 2, GIANT = 3;
-    public static final int SHIELD_REALM = 1, SOUL_REALM = 3, GIANT_REALM = 4;
+    public static final int WHEEL = 0, CAST = 1, SOUL = 2, GIANT = 3, FLIGHT = 4;
+    public static final int SHIELD_REALM = 1, FLIGHT_REALM = 1, SOUL_REALM = 3, GIANT_REALM = 4;
     /** Damage taken off by the spirit shield, by realm. */
     private static final float[] SHIELD = {0, 0.2f, 0.3f, 0.4f, 0.5f};
     private SpellArts() {}
@@ -51,7 +54,7 @@ public final class SpellArts implements Path.Arts {
         // A soul without its body can only go back.
         if (slot != SOUL && SoulWalk.away(player)) return;
         int realm = Cultivations.progress(player).realm();
-        if (Meditation.active(player) && (slot == SOUL || slot == GIANT)) player.stopRiding();
+        if (Meditation.active(player) && (slot == SOUL || slot == GIANT || slot == FLIGHT)) player.stopRiding();
         switch (slot) {
             case CAST -> {
                 var spell = book(player).selected().filter(s -> learned(player, s)).orElse(null);
@@ -74,10 +77,22 @@ public final class SpellArts implements Path.Arts {
                 else if (!player.isPassenger()) {
                     GiantForm.toggle(player);
                     if (GiantForm.active(player)) {
+                        SwordFlight.end(player);
                         Guide.grant(player, "ch7/giant");
                         player.level().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 3, player.getZ(), 80, 1, 2.5, 1, 0.1);
                     }
                     player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.5f, GiantForm.active(player) ? 0.6f : 1.4f);
+                }
+            }
+            case FLIGHT -> {
+                ItemStack held = player.getMainHandItem();
+                if (SwordFlight.active(player)) SwordFlight.toggle(player, held);
+                else if (realm < FLIGHT_REALM) needs(player, "cultivation.sword.sword_flight", FLIGHT_REALM);
+                else if (!SwordArts.isSword(held)) player.sendOverlayMessage(Component.translatable("cultivation.message.need_sword"));
+                else if (!player.isPassenger()) {
+                    // No sword carries a giant: shrink first.
+                    GiantForm.end(player);
+                    SwordFlight.toggle(player, held);
                 }
             }
             default -> { return; }
@@ -90,10 +105,16 @@ public final class SpellArts implements Path.Arts {
             Component.translatable(CultivationMod.SPELL.realms().get(realm).translationKey())));
     }
 
-    @Override public void meditate(ServerPlayer player) { Meditation.toggle(player); }
+    @Override public void meditate(ServerPlayer player) {
+        Meditation.toggle(player);
+        if (!Meditation.active(player) || !SwordFlight.active(player)) return;
+        SwordFlight.end(player);
+        sync(player);
+    }
 
     @Override public void tick(ServerPlayer player) {
         Meditation.tick(player);
+        if (SwordFlight.tick(player)) sync(player);
         if (GiantForm.active(player) && ShapeshiftLink.transformed(player)) {
             GiantForm.end(player);
             sync(player);
@@ -103,6 +124,7 @@ public final class SpellArts implements Path.Arts {
     @Override public void stop(ServerPlayer player) {
         if (Meditation.active(player)) player.stopRiding();
         if (SoulWalk.away(player)) SoulWalk.comeBack(player);
+        SwordFlight.end(player);
         GiantForm.end(player);
         sync(player);
     }
@@ -110,7 +132,8 @@ public final class SpellArts implements Path.Arts {
     @Override public void brokeThrough(ServerPlayer player) { checkLearned(player); }
 
     private static void sync(ServerPlayer player) {
-        player.setAttached(CultivationMod.ACTIVE_ARTS, (SoulWalk.away(player) ? 1 << SOUL : 0) | (GiantForm.active(player) ? 1 << GIANT : 0));
+        player.setAttached(CultivationMod.ACTIVE_ARTS, (SoulWalk.away(player) ? 1 << SOUL : 0) | (GiantForm.active(player) ? 1 << GIANT : 0)
+            | (SwordFlight.active(player) ? 1 << FLIGHT : 0));
     }
 
     /** Picks a first spell, and hands out the quests for what is learned by now. */
