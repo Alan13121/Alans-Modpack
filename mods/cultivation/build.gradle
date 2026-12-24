@@ -1,0 +1,32 @@
+// 共用設定在根目錄 build.gradle；這裡只放本模組額外的設定。
+
+// 變身時不能用劍招：只在編譯時看得到 shapeshift，執行時由 ShapeshiftLink 在偵測到已安裝時才載入，沒裝照常運作。
+evaluationDependsOn(':mods:shapeshift')
+def shapeshift = project(':mods:shapeshift')
+
+loom {
+	mods {
+		register('shapeshift') {
+			sourceSet shapeshift.sourceSets.main
+			sourceSet shapeshift.sourceSets.client
+		}
+	}
+}
+
+dependencies {
+	compileOnly shapeshift.sourceSets.main.output
+	runtimeOnly shapeshift.sourceSets.main.output
+	runtimeOnly shapeshift.sourceSets.client.output
+}
+
+// 自動化遊戲內測試：./gradlew :mods:cultivation:runClientGameTest
+// 截圖存到 build/run/clientGameTest/screenshots。
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'cultivation-test'
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}

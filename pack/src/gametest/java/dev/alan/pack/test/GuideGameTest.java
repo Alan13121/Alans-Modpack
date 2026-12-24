@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 33 tasks, six tabs, and every reward table exists.
+            // 1. Everything the book promises loads: 41 tasks, seven tabs, and every reward table exists.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -54,8 +54,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         }
                     }
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 38 && roots == 6 && missingTables == 0;
-            }), "38 advancements (33 tasks + 5 chapter headers) in 6 chapters, and every reward table exists");
+                return all.size() == 47 && roots == 7 && missingTables == 0;
+            }), "47 advancements (41 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -93,11 +93,14 @@ public final class GuideGameTest implements FabricClientGameTest {
             context.getInput().pressKey(InputConstants.KEY_END);
             context.waitTicks(2);
             context.takeScreenshot("guide-handbook-15-form-king-end");
+            context.getInput().pressKey(InputConstants.KEY_RIGHT);
+            context.waitTicks(2);
+            context.takeScreenshot("guide-handbook-16-cultivation");
             for (int i = 0; i < 2; i++) context.getInput().pressKey(InputConstants.KEY_RIGHT);
             context.waitTicks(2);
-            context.takeScreenshot("guide-handbook-17-faq");
+            context.takeScreenshot("guide-handbook-18-faq");
             // Back to the first chapter: the selection is remembered between openings, and HandbookClickTest expects it.
-            for (int i = 0; i < 16; i++) context.getInput().pressKey(InputConstants.KEY_LEFT);
+            for (int i = 0; i < 17; i++) context.getInput().pressKey(InputConstants.KEY_LEFT);
             context.waitTicks(2);
             context.setScreen(() -> null);
 
@@ -306,6 +309,24 @@ public final class GuideGameTest implements FabricClientGameTest {
                 var holder = s.getAdvancements().get(Identifier.fromNamespaceAndPath("guide", "ch6/form_king"));
                 return holder != null && holder.value().display().isPresent() && holder.value().display().get().announceToChat();
             }), "the Form King entry announces itself");
+
+            // 11b. Cultivation: choosing a path, learning a layer with a real swing, and a new realm.
+            server.runCommand("fill -10 120 -10 10 126 10 minecraft:air");
+            server.runCommand("tp @p 0 120 0 180 -60");
+            server.runCommand("clear @p");
+            server.runCommand("give @p minecraft:iron_sword");
+            server.runCommand("execute as @p run cultivation path cultivation:sword");
+            server.runCommand("execute as @p run cultivation mastery 199");
+            context.waitTicks(30);
+            check(done(server, "ch7/first_path") && !done(server, "ch7/sword_qi"), "the first path is noticed");
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            check(done(server, "ch7/sword_qi"), "learning sword qi is noticed");
+            server.runOnServer(s -> dev.alan.cultivation.Cultivations.breakthrough(player(s)));
+            context.waitTicks(2);
+            check(done(server, "ch7/foundation") && !done(server, "ch7/golden_core"), "reaching a realm is noticed");
+            check(server.computeOnServer(s -> dev.alan.mineworld.city.City.PIGLIN.builtInRegistryHolder().is(net.minecraft.tags.TagKey.create(
+                Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("cultivation", "spared")))), "flying swords spare city residents");
 
             // 12. Last, because a respawn resets the player: dying no longer hands out a book.
             server.runOnServer(s -> {

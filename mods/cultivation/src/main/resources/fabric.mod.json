@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "cultivation",
+  "version": "${version}",
+  "name": "Cultivation / 修仙",
+  "description": "Walk a path of cultivation: practise, survive the lightning tribulation and break through to the next realm.",
+  "authors": ["Alan"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {"main": ["dev.alan.cultivation.CultivationMod"], "client": ["dev.alan.cultivation.client.CultivationClient"]},
+  "mixins": ["cultivation.mixins.json", {"config": "cultivation.client.mixins.json", "environment": "client"}],
+  "depends": {"fabricloader": ">=${loader_version}", "minecraft": "${minecraft_version}", "java": ">=${java_version}", "fabric-api": "*"}
+}

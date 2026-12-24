@@ -67,7 +67,7 @@ def killed(*types, any_of=False):
 
 # --- the task list. (id, parent, frame, icon, trigger, exp, rewards, announce, zh title, zh desc, en title, en desc)
 # rewards: list of (item, count) or (item, count, enchantments dict)
-BACKGROUND = {"ch1": "stone", "ch2": "husbandry", "ch3": "adventure", "ch4": "nether", "ch5": "husbandry", "ch6": "end"}
+BACKGROUND = {"ch1": "stone", "ch2": "husbandry", "ch3": "adventure", "ch4": "nether", "ch5": "husbandry", "ch6": "end", "ch7": "adventure"}
 EIGHT_ORES = [mc("coal"), [mc("copper_ingot"), mc("raw_copper")], [mc("iron_ingot"), mc("raw_iron")], [mc("gold_ingot"), mc("raw_gold")],
               mc("redstone"), mc("lapis_lazuli"), mc("diamond"), mc("emerald")]
 CELLS = ["logistics:cell", "logistics:cell_2", "logistics:cell_3", "logistics:cell_4"]
@@ -162,10 +162,28 @@ TASKS = [
      "形態之王", "集齊所有一般形態，在形態祭壇擊敗形態之王，拿到形態碎片。", "The Form King", "Collect every common form (rare ones are not needed) and defeat the Form King at the form altar for form shards."),
     ("ch6/master_charm", "ch6/form_king", "challenge", "combat:master_charm", has(("combat:master_charm", 1)), 500, [], True,
      "終局護符", "用形態碎片做出形態之種，召喚並擊敗真・形態之王，用掉落的形態核心做出終局護符。", "Master's Charm", "Make a form seed from shards, defeat the True Form King, and craft the master's charm from its form core."),
+
+    # Chapter 7: cultivation
+    ("ch7/first_path", None, "task", mc("iron_sword"), impossible(), 30, [], False,
+     "踏上仙途", "按 H 打開修仙介面，選一條修煉路線。", "The First Step", "Press H to open the cultivation screen and choose a path."),
+    ("ch7/sword_qi", "ch7/first_path", "task", mc("diamond_sword"), impossible(), 80, [(mc("iron_ingot"), 8)], False,
+     "劍氣", "練劍累積 200 劍意，領悟劍氣。", "Sword Qi", "Train to 200 sword intent and learn sword qi."),
+    ("ch7/sword_flight", "ch7/sword_qi", "task", mc("feather"), impossible(), 150, [(mc("gold_ingot"), 8)], False,
+     "御劍", "累積 1000 劍意，學會踩著劍飛行。", "Sword Flight", "Reach 1000 sword intent and learn to fly on a sword."),
+    ("ch7/sword_domain", "ch7/sword_flight", "goal", mc("netherite_sword"), impossible(), 800, [(mc("diamond"), 4)], False,
+     "劍域", "累積 12000 劍意，領悟最後一層。", "Sword Domain", "Reach 12000 sword intent and learn the last layer."),
+    ("ch7/foundation", "ch7/first_path", "task", mc("lightning_rod"), impossible(), 150, [(mc("golden_apple"), 1)], False,
+     "渡劫築基", "撐過三道天雷，突破到築基。", "Foundation", "Survive three lightning strikes and reach Foundation."),
+    ("ch7/golden_core", "ch7/foundation", "task", mc("gold_block"), impossible(), 300, [(mc("golden_carrot"), 16)], False,
+     "結成金丹", "撐過六道天雷，突破到金丹。", "Golden Core", "Survive six lightning strikes and reach Golden Core."),
+    ("ch7/nascent_soul", "ch7/golden_core", "goal", mc("amethyst_shard"), impossible(), 600, [(mc("diamond"), 4)], False,
+     "破丹成嬰", "撐過九道天雷，突破到元嬰。", "Nascent Soul", "Survive nine lightning strikes and reach Nascent Soul."),
+    ("ch7/deity", "ch7/nascent_soul", "challenge", mc("beacon"), impossible(), 1500, [(mc("diamond_block"), 2)], True,
+     "化神", "撐過十八道天雷，突破到化神。", "Deity", "Survive eighteen lightning strikes and reach Deity."),
 ]
 
 # A tab only shows once its root is done (or an ancestor within two steps is), and the real first task of
-# chapters 2-6 needs the player to actually do something. So each of those chapters gets a header that
+# chapters 2-7 needs the player to actually do something. So each of those chapters gets a header that
 # completes on the first tick, silently, and the old first task hangs under it.
 HEADERS = {
     "ch2": ("alchemy_backpack:backpack", "第二章：煉金", "煉金背包與物品兌換。", "Chapter 2: Alchemy", "The alchemy backpack and item redemption."),
@@ -173,6 +191,7 @@ HEADERS = {
     "ch4": ("logistics:controller", "第四章：物流", "倉庫、終端與自動化。", "Chapter 4: Logistics", "Warehouses, terminals and automation."),
     "ch5": (mc("zombie_spawn_egg"), "第五章：變身", "收集形態並變身。", "Chapter 5: Shapeshift", "Collect forms and transform."),
     "ch6": ("combat:feather_charm", "第六章：終局", "飾品、鐵砧強化與 Boss。", "Chapter 6: Endgame", "Trinkets, anvil upgrades and bosses."),
+    "ch7": (mc("iron_sword"), "第七章：修仙", "修煉、渡劫與劍意。", "Chapter 7: Cultivation", "Training, tribulations and sword intent."),
 }
 HEADER_IDS = {c + "/intro" for c in HEADERS}
 TASKS = [t for c, h in sorted(HEADERS.items()) for t in [(c + "/intro", None, "goal", h[0], tick(), 0, [], False, h[1], h[2], h[3], h[4])]] + [

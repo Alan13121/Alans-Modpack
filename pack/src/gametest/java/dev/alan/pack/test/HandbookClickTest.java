@@ -45,7 +45,7 @@ public final class HandbookClickTest implements FabricClientGameTest {
                 } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
             });
             if (next != 3) throw new AssertionError("FAILED: the right arrow went to " + next);
-            // The wheel over the chapter list scrolls the list (17 chapters do not fit), not the text.
+            // The wheel over the chapter list scrolls the list (18 chapters do not fit), not the text.
             context.getInput().scroll(-3);
             context.waitTicks(2);
             int sideScroll = context.computeOnClient(mc -> {
