@@ -232,6 +232,8 @@ TASKS = [
      "複合大陣", "讓三種不同的陣法同時籠罩一座陣盤。", "Compound Array", "Have three different arrays cover the same plate."),
     ("ch7/five_star_array", "ch7/permanent_array", "challenge", "cultivation:immortal_spirit_stone", impossible(), 1500, [(mc("diamond_block"), 2)], True,
      "仙陣", "用陣盤布成一座五星陣法。", "Immortal Array", "Set up a five-star array on a plate."),
+    ("ch7/storage_bag", "ch7/spirit_stone", "task", "cultivation:low_storage_bag", impossible(), 100, [(mc("leather"), 16)], False,
+     "袖裡乾坤", "打開儲物袋，讓它認你為主。", "A World Up Your Sleeve", "Open a storage bag and make it yours."),
     ("ch7/foundation", "ch7/first_path", "task", mc("lightning_rod"), impossible(), 150, [(mc("golden_apple"), 1)], False,
      "渡劫築基", "撐過三道天雷，突破到築基。", "Foundation", "Survive three lightning strikes and reach Foundation."),
     ("ch7/golden_core", "ch7/foundation", "task", mc("gold_block"), impossible(), 300, [(mc("golden_carrot"), 16)], False,

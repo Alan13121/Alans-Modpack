@@ -8,6 +8,7 @@ import dev.alan.cultivation.ShapeshiftLink;
 import dev.alan.cultivation.alchemy.AlchemyContent;
 import dev.alan.cultivation.array.ArrayContent;
 import dev.alan.cultivation.array.ArrayMenu;
+import dev.alan.cultivation.bag.BagContent;
 import dev.alan.cultivation.demon.BloodAltarBlock;
 import dev.alan.cultivation.soul.SoulBannerItem;
 import dev.alan.cultivation.soul.SoulContent;
@@ -39,6 +40,9 @@ public final class CultivationClient implements ClientModInitializer {
     /** Between the demon and its avatar. */
     public static final KeyMapping SWAP = key("swap_body", InputConstants.KEY_Y);
 
+    /** Opens the storage bag without having it in the hand. */
+    public static final KeyMapping BAG = key("storage_bag", InputConstants.KEY_I);
+
     private static KeyMapping key(String name, int code) {
         return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.cultivation." + name, InputConstants.Type.KEYBOARD, code, CATEGORY));
     }
@@ -52,6 +56,7 @@ public final class CultivationClient implements ClientModInitializer {
         MenuScreens.register(AlchemyContent.MENU, AlchemyScreen::new);
         AlchemyTooltips.register();
         MenuScreens.register(ArrayContent.MENU, ArrayScreen::new);
+        BagContent.MENUS.values().forEach(type -> MenuScreens.register(type, StorageBagScreen::new));
         BlockEntityRenderers.register(ArrayContent.ENTITY, ArrayRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(CultivationPayloads.ArrayPlaces.TYPE, (payload, context) -> {
             if (context.player().containerMenu instanceof ArrayMenu menu && menu.containerId == payload.menu()) menu.setPlaces(payload.places(), payload.joined());
@@ -74,6 +79,8 @@ public final class CultivationClient implements ClientModInitializer {
                 if (client.player != null) ClientPlayNetworking.send(new CultivationPayloads.Meditate());
             while (SWAP.consumeClick())
                 if (client.player != null && client.gui.screen() == null) ClientPlayNetworking.send(new CultivationPayloads.SwapBody());
+            while (BAG.consumeClick())
+                if (client.player != null && client.gui.screen() == null) ClientPlayNetworking.send(new CultivationPayloads.OpenBag());
             LightStep.tick(client);
             FlightCamera.tick(client);
             for (int slot = 0; slot < ARTS.length; slot++)
