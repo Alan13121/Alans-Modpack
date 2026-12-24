@@ -79,3 +79,14 @@ configure(subprojects.findAll { it.path.startsWith(':mods:') && it.path != ':mod
 		clientCompileOnly rootProject.project(':mods:lookup').sourceSets.client.output
 	}
 }
+
+// 遊戲內測試用 1% 音量，免得跑測試時太吵。每次啟動前執行目錄會被清空，所以在啟動前一刻才寫設定；只影響測試，不影響平常玩的遊戲。
+subprojects {
+	tasks.matching { it.name == 'runClientGameTest' }.configureEach {
+		doFirst {
+			def options = project.file("${project.loom.runs.clientGameTest.runDir}/options.txt")
+			options.parentFile.mkdirs()
+			options.text = 'soundCategory_master:0.01\n'
+		}
+	}
+}
