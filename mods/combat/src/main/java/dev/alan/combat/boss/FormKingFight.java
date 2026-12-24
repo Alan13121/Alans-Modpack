@@ -264,6 +264,7 @@ public final class FormKingFight {
                 if (player == null) continue;
                 give(player, new ItemStack(CombatMod.FORM_SHARD, SHARDS_MIN + level.getRandom().nextInt(SHARDS_MAX - SHARDS_MIN + 1)));
                 if (ascended) give(player, new ItemStack(CombatMod.FORM_CORE));
+                spiritStone(player);
                 cauldron(player);
                 FormKingFights.award(player);
             }
@@ -276,6 +277,11 @@ public final class FormKingFight {
             for (ServerPlayer player : nearby) player.sendSystemMessage(Component.translatable("combat.boss.failed"));
         }
         FormKingFights.finished(this, victory, now);
+    }
+
+    /** With the cultivation mod installed, every win brings a spirit stone of the best grade. */
+    private void spiritStone(ServerPlayer player) {
+        BuiltInRegistries.ITEM.getOptional(Identifier.fromNamespaceAndPath("cultivation", "immortal_spirit_stone")).ifPresent(item -> give(player, new ItemStack(item)));
     }
 
     /** With the cultivation mod installed, one win in four (every second ascended one) also brings a grade 8 or 9 cauldron. */

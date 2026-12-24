@@ -30,3 +30,7 @@ fabricApi {
 		eula = true
 	}
 }
+
+// CULTIVATION_PART 只跑一部分；各用自己的執行目錄，幾個部分才能同時跑。
+def testPart = System.getenv('CULTIVATION_PART')
+if (testPart) loom.runs.named('clientGameTest') { runDir = "build/run/clientGameTest-${testPart}" }

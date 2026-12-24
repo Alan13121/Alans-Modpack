@@ -9,6 +9,7 @@ import dev.alan.cultivation.ShapeshiftLink;
 import dev.alan.cultivation.alchemy.CauldronSpirit;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.spell.Meditation;
+import dev.alan.cultivation.spell.StoneMeditation;
 import dev.alan.cultivation.spell.Spells;
 import dev.alan.cultivation.spell.TreeSpirit;
 import java.util.ArrayList;
@@ -161,7 +162,7 @@ public final class SoulArts implements Path.Arts {
         PathProgress progress = Cultivations.progress(player);
         // What the realm cannot hold any more waits for the next one.
         int room = progress.realm(path.realms()).need() - progress.cultivation();
-        int amount = Math.min(refining(progress.realm()), Math.min(room, store.pending()));
+        int amount = Math.min((int) Math.round(refining(progress.realm()) * dev.alan.cultivation.array.Arrays.meditation(player)), Math.min(room, store.pending()));
         if (amount <= 0) {
             player.sendOverlayMessage(Component.translatable(room <= 0 ? "cultivation.message.refine_peak" : "cultivation.message.refine_empty"));
             return;
@@ -171,6 +172,19 @@ public final class SoulArts implements Path.Arts {
         Cultivations.practise(player, amount, 0);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 0.5f, 0.6f);
         Guide.grant(player, "ch7/refining");
+        refineWithStone(player);
+    }
+
+    /** A stone in hand refines more soul power at once. It adds none of its own, so it is kept when there is nothing left to refine. */
+    private static void refineWithStone(ServerPlayer player) {
+        var stack = StoneMeditation.ready(player);
+        PathProgress progress = Cultivations.progress(player);
+        int room = progress.realm(CultivationMod.SOUL.realms()).need() - progress.cultivation();
+        int amount = Math.min(StoneMeditation.worth(stack), Math.min(room, store(player).pending()));
+        if (amount <= 0) return;
+        update(player, s -> s.refine(amount));
+        Cultivations.practise(player, amount, 0);
+        player.sendOverlayMessage(Component.translatable("cultivation.message.stone_refined", StoneMeditation.consume(player, stack), amount, store(player).pending()));
     }
 
     // --- arts

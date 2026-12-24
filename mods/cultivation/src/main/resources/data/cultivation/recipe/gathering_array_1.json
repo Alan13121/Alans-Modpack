@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CGC",
+    "S S",
+    "S S"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "G": "cultivation:spirit_grass",
+    "S": "minecraft:stone"
+  },
+  "result": {
+    "id": "cultivation:gathering_array_1"
+  }
+}

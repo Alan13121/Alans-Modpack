@@ -5,6 +5,8 @@ import dev.alan.cultivation.alchemy.Elements;
 import dev.alan.cultivation.alchemy.ElementDingItem;
 import dev.alan.cultivation.alchemy.Grade;
 import dev.alan.cultivation.alchemy.Herb;
+import dev.alan.cultivation.array.ArrayBlock;
+import dev.alan.cultivation.array.ArrayContent;
 import dev.alan.cultivation.alchemy.Pill;
 import dev.alan.cultivation.alchemy.PillEffects;
 import dev.alan.cultivation.alchemy.PillItem;
@@ -35,11 +37,20 @@ final class AlchemyTooltips {
             var type = AlchemyContent.typeOf(stack);
             lines.add(Component.translatable("cultivation.tooltip.cauldron", Grade.name(type.grade)).withStyle(ChatFormatting.GRAY));
             if (type.bindable()) lines.add(Component.translatable("cultivation.tooltip.bindable").withStyle(ChatFormatting.GOLD));
+        } else if (ArrayContent.stone(stack) != null) {
+            lines.add(Component.translatable("cultivation.array.power", stars(ArrayContent.stone(stack).star())).withStyle(ChatFormatting.GRAY));
+            int worth = ArrayContent.stone(stack).cultivation();
+            if (worth > 0) lines.add(Component.translatable("cultivation.tooltip.spirit_stone", worth).withStyle(ChatFormatting.DARK_GRAY));
+        } else if (ArrayBlock.gatheringStar(stack) > 0) {
+            lines.add(Component.translatable("cultivation.array.self").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("cultivation.array.carries", stars(ArrayBlock.gatheringStar(stack))).withStyle(ChatFormatting.DARK_GRAY));
         } else for (Herb herb : Herb.values()) if (stack.is(AlchemyContent.HERBS.get(herb).asItem())) {
             lines.add(Component.translatable("cultivation.tooltip.herb", Grade.name(herb.limit)).withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("cultivation.tooltip." + herb.key()).withStyle(ChatFormatting.DARK_GRAY));
         }
     }
+
+    private static Component stars(int star) { return Component.translatable("cultivation.array.star", star); }
 
     static net.minecraft.network.chat.MutableComponent effect(Pill pill, int grade) {
         String key = pill.translationKey() + ".effect";

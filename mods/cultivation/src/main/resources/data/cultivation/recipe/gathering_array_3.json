@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "cultivation:gathering_array_2",
+    "cultivation:high_grade_spirit_stone",
+    "cultivation:high_grade_spirit_stone"
+  ],
+  "result": {
+    "id": "cultivation:gathering_array_3"
+  }
+}

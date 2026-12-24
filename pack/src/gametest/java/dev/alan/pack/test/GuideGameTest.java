@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 66 tasks, seven tabs, and every reward table exists.
+            // 1. Everything the book promises loads: 71 tasks, seven tabs, and every reward table exists.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -54,8 +54,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         }
                     }
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 72 && roots == 7 && missingTables == 0;
-            }), "72 advancements (66 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 77 && roots == 7 && missingTables == 0;
+            }), "77 advancements (71 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -322,6 +322,33 @@ public final class GuideGameTest implements FabricClientGameTest {
             server.runCommand("execute as @p run cultivation mastery 199");
             context.waitTicks(30);
             check(done(server, "ch7/first_path") && !done(server, "ch7/sword_qi"), "the first path is noticed");
+
+            // Arrays: three kinds on top of each other, one of them with five stars and a gathering array inside.
+            var plates = java.util.List.of(new net.minecraft.core.BlockPos(6, 120, 6), new net.minecraft.core.BlockPos(8, 120, 6), new net.minecraft.core.BlockPos(6, 120, 8));
+            server.runCommand("give @p cultivation:low_grade_spirit_stone");
+            server.runOnServer(s -> {
+                for (int i = 0; i < 3; i++) {
+                    s.overworld().setBlockAndUpdate(plates.get(i), dev.alan.cultivation.array.ArrayContent.PLATE.defaultBlockState());
+                    var array = (dev.alan.cultivation.array.ArrayBlockEntity) s.overworld().getBlockEntity(plates.get(i));
+                    array.setOwner(s.getPlayerList().getPlayers().get(0).getUUID());
+                    array.setType(dev.alan.cultivation.array.ArrayType.byId(i));
+                }
+                var first = (dev.alan.cultivation.array.ArrayBlockEntity) s.overworld().getBlockEntity(plates.get(0));
+                first.setState(dev.alan.cultivation.array.ArrayState.EMPTY.absorb(1));
+            });
+            context.waitTicks(25);
+            check(done(server, "ch7/spirit_stone") && done(server, "ch7/first_array") && !done(server, "ch7/permanent_array") && !done(server, "ch7/compound_array"), "a spirit stone and the first array are noticed");
+            server.runOnServer(s -> {
+                for (int i = 0; i < 3; i++) {
+                    var array = (dev.alan.cultivation.array.ArrayBlockEntity) s.overworld().getBlockEntity(plates.get(i));
+                    array.setState(dev.alan.cultivation.array.ArrayState.EMPTY.absorb(i == 0 ? 5 : 1));
+                    if (i == 0) array.items().setItem(dev.alan.cultivation.array.ArrayBlockEntity.GATHERING, new net.minecraft.world.item.ItemStack(dev.alan.cultivation.array.ArrayContent.GATHERING.get(4)));
+                }
+            });
+            context.waitTicks(25);
+            check(done(server, "ch7/permanent_array") && done(server, "ch7/compound_array") && done(server, "ch7/five_star_array"), "permanent, compound and five-star arrays are noticed");
+            server.runCommand("fill 6 120 6 8 120 8 minecraft:air");
+            server.runCommand("clear @p cultivation:low_grade_spirit_stone");
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(5);
             check(done(server, "ch7/sword_qi"), "learning sword qi is noticed");

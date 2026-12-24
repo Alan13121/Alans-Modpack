@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "cultivation:supreme_spirit_stone",
+    "cultivation:supreme_spirit_stone",
+    "cultivation:supreme_spirit_stone",
+    "cultivation:supreme_spirit_stone",
+    "minecraft:nether_star"
+  ],
+  "result": {
+    "id": "cultivation:immortal_spirit_stone"
+  }
+}

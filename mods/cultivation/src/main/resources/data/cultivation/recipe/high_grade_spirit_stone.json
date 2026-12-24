@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "cultivation:mid_grade_spirit_stone",
+    "cultivation:mid_grade_spirit_stone",
+    "cultivation:mid_grade_spirit_stone",
+    "cultivation:mid_grade_spirit_stone",
+    "minecraft:blaze_rod"
+  ],
+  "result": {
+    "id": "cultivation:high_grade_spirit_stone"
+  }
+}

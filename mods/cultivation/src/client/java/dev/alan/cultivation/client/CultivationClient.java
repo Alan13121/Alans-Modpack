@@ -6,6 +6,8 @@ import dev.alan.cultivation.CultivationPayloads;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.ShapeshiftLink;
 import dev.alan.cultivation.alchemy.AlchemyContent;
+import dev.alan.cultivation.array.ArrayContent;
+import dev.alan.cultivation.array.ArrayMenu;
 import dev.alan.cultivation.demon.BloodAltarBlock;
 import dev.alan.cultivation.soul.SoulBannerItem;
 import dev.alan.cultivation.soul.SoulContent;
@@ -20,6 +22,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
@@ -48,6 +51,11 @@ public final class CultivationClient implements ClientModInitializer {
         EntityRenderers.register(AlchemyContent.CAULDRON_SPIRIT, CauldronSpiritRenderer::new);
         MenuScreens.register(AlchemyContent.MENU, AlchemyScreen::new);
         AlchemyTooltips.register();
+        MenuScreens.register(ArrayContent.MENU, ArrayScreen::new);
+        BlockEntityRenderers.register(ArrayContent.ENTITY, ArrayRenderer::new);
+        ClientPlayNetworking.registerGlobalReceiver(CultivationPayloads.ArrayPlaces.TYPE, (payload, context) -> {
+            if (context.player().containerMenu instanceof ArrayMenu menu && menu.containerId == payload.menu()) menu.setPlaces(payload.places(), payload.joined());
+        });
         EntityRenderers.register(SoulContent.SOUL, SoulRenderer::new);
         SoulBannerItem.open = () -> Minecraft.getInstance().gui.setScreen(new SoulBannerScreen());
         BloodAltarBlock.open = pos -> Minecraft.getInstance().gui.setScreen(new BloodAltarScreen(pos));

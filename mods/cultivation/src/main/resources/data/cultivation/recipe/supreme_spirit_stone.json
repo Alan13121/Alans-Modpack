@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "cultivation:high_grade_spirit_stone",
+    "cultivation:high_grade_spirit_stone",
+    "cultivation:high_grade_spirit_stone",
+    "cultivation:high_grade_spirit_stone",
+    [
+      "minecraft:echo_shard",
+      "minecraft:shulker_shell"
+    ]
+  ],
+  "result": {
+    "id": "cultivation:supreme_spirit_stone"
+  }
+}

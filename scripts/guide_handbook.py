@@ -968,6 +968,7 @@ Each realm's bonus (it replaces the one before) and the cultivation it takes:
 - 同時每秒吸收 1 點靈氣，屬性看環境：森林是木、水裡和海邊是水、地獄是火、地底是金，平原、沙漠和其他地方是土。礦世界也算：礦洞是金，繁茂洞穴是木。
 - 靈脈：雪山、石峰的山頂，以及礦世界的晶洞，修為和靈氣都雙倍。
 - 某個屬性吸滿 120（打坐兩分鐘），金丹後就會該屬性的法術。
+- 手上拿著靈石打坐，每 2 秒自動吸收一顆，修為多漲一截，數值見「陣法」的靈石。
 # 各境界的能力
 - 練氣：輕功，空中再按一次跳躍可以二段跳。
 - 築基：御劍，以及靈氣護體，受到的傷害 -20%；金丹 -30%、元嬰 -40%、化神 -50%。
@@ -1015,6 +1016,7 @@ Absorb the world's spirit energy and cast five-element spells. Press H and pick 
 - You also absorb 1 spirit energy a second. The surroundings decide the element: forests give wood, water and coasts water, the Nether fire, underground metal, and plains, deserts and everywhere else earth. The mine world counts too: mines give metal, lush caves wood.
 - Spirit veins, on snowy and stony peaks and in the mine world's crystal caves, double both.
 - 120 energy of one element (two minutes) teaches its spell once you reach Golden Core.
+- Hold spirit stones while meditating to absorb one every 2 seconds for extra cultivation; see Spirit stones under Arrays.
 # What each realm brings
 - Qi Condensation: light step; press jump again in the air to jump a second time.
 - Foundation: sword flight, and a spirit shield, 20% less damage; 30% at Golden Core, 40% at Nascent Soul, 50% at Deity.
@@ -1194,6 +1196,7 @@ Hold Z to pick, press X to use; no cost, no cooldown. Damage (grade 1 to 9) is 4
 - 帶著魂幡擊殺任何生物，靈魂就會飛進來，並帶來待煉化的魂力。召喚出去的靈魂殺的也算。
 - 魂力：怪物＝最大生命，溫和的生物＝一半，生命 80 以上的強敵 2 倍，Boss（終界龍、凋零怪、伏守者、遠古深海守衛）5 倍。
 - 按 B 打坐，把魂力煉成修為。每秒煉化（練氣到化神）25、50、100、200、400。
+- 手上拿著靈石打坐，每 2 秒自動用掉一顆，多煉化一批魂力，數值見「陣法」的靈石。
 - 到了大圓滿，剩下的魂力會留到下個境界。
 - 靈魂越多，魂幡威力越強，沒有上限：100 個 140%、625 個 200%、2500 個 300%。
 # 各境界的能力
@@ -1226,6 +1229,7 @@ Gather souls, raise a banner and let everything you ever beat fight for you. Sou
 - Slay any creature while you carry the banner and its soul flies in, along with soul power to refine. Kills by your souls count too.
 - Soul power: monsters give their max health, harmless creatures half, mighty ones (80 health or more) double, bosses (dragon, wither, warden, elder guardian) five times.
 - Press B to meditate and refine it into cultivation. Per second (Qi Condensation to Deity): 25, 50, 100, 200, 400.
+- Hold spirit stones while meditating to use one every 2 seconds and refine more at once; see Spirit stones under Arrays.
 - At the peak of a realm the rest waits for the next one.
 - The more souls, the stronger the banner, without end: 100 souls 140%, 625 souls 200%, 2500 souls 300%.
 # What each realm brings
@@ -1316,6 +1320,95 @@ The path of plunder: the fastest to rise and able to do a little of everything, 
 - Your avatar needs two paths at Nascent Soul (alchemy: grade 6) before you can face the last tribulation.
 - The Heavenly Demon does not grow by cultivation: three paths are the middle stage, four the late one. All four plus one of them at its last realm is the peak.""",
      ["ch7/demon", "ch7/blood_sacrifice", "ch7/demon_hand", "ch7/demon_infant", "ch7/avatar", "ch7/heavenly_demon", "ch7/descent"]),
+
+    ("cultivation:array_plate", "陣法", "Arrays",
+     """# 陣法是什麼
+放在地上、圍出一大片範圍的法陣。不是修煉路線，任何人都能布陣。七種陣從一星就能用，星級越高，範圍和效果越強。
+# 靈石
+- 下品（一星）：主世界 Y 0～96 的石頭裡，石鎬可挖。
+- 中品（二星）：Y 8 以下的深板岩裡，鐵鎬可挖。靈脈（高山、冰峰和雪坡）底下更多。
+- 上品（三星）：地獄和礦世界的水晶洞，鑽石鎬可挖。
+- 極品（四星）：只在古城和終界城的箱子裡，大約三成的箱子有。
+- 仙品（五星）：擊敗終界龍、凋零、形態之王，每次必得一顆。
+- 合成：前一級四顆＋材料＝下一級一顆。中品加金錠，上品加烈焰桿，極品加回音碎片或界伏蚌殼，仙品加下界之星。
+- 打坐吸收：拿在手上按 B 打坐，每 2 秒用掉一顆。法修的修為增加 50、200、800、3200（下品到極品）；煉魂多煉化同樣多的魂力，沒有魂力可煉時不會用掉。
+- 仙品不會被吸收，到了大圓滿也會停止。魔修本體不能吸收，分身可以。
+# 布陣
+- 陣盤：上排銅錠、紅石、銅錠，下排三個石頭。放地上右鍵打開，先選一種陣。
+- 靈石：放進靈石格立刻結成，靈石的星級就是陣法的星級。
+- 法修：在陣盤 3 格內按 B 打坐，約 10 秒結成。練氣是一星，化神是五星。不影響自己修煉。
+- 聚靈陣：放進聚靈格慢慢結成，之後永久運轉。
+- 陣眼格留給法寶，目前還沒有可以放的東西。
+# 靈氣 0～100%
+- 滿格可以運轉 3 小時，剩多少都不影響效果。所在區塊沒有載入時不會消耗。
+- 用完只是暫停，補了靈氣就繼續，星級和設定都留著。
+- 同星靈石補滿 100%，每低一星只剩四分之一（25%、6%）。靈石格裡的靈石會等有空位才用，不會浪費。
+- 放進更高星的靈石，陣法立刻升星。
+# 聚靈陣
+- 一星：上排銅錠、聚靈草、銅錠，下面兩排的左右各放一個石頭。不需要靈石。
+- 二到五星：前一星的聚靈陣＋兩顆該星的靈石。
+- 直接放在地上：自己結成並永久運轉，讓打坐和作物變快。
+- 放進陣盤的聚靈格：讓陣法永久運轉。星級要和陣法一樣或更高，太低放不進去。更高的會把陣法慢慢升上去。
+- 一到五星結成（或補滿）需要 1、3、5、10、20 分鐘。
+# 七種陣
+半徑一到五星：8、16、24、32、48 格，上下也一樣遠。
+- 防禦陣：擋住外面的怪物，裡面也不會自然生怪。二星擋投射物，三星擋爆炸，四星讓天雷傷害減半，五星連 Boss 都擋。
+- 殺陣：每秒對敵人造成 4、8、14、24、40 傷害，一次最多打 3、5、8 個，四星起不限。擊殺算你的。
+- 困陣：敵人走到邊緣會被拉回來，逃脫機率 40%、25%、10%、0、0，五星連 Boss 都困得住。
+- 幻陣：敵人看不見玩家。二星起亂走，三星偶爾互打，四星不停互打，五星對 Boss 也有效。
+- 聚靈陣：打坐、煉化魂力和作物生長 1.5、2、2.5、3、5 倍。作物只算上下 8 格內。
+- 傳送陣：見下一段。
+- 封印陣：定住 1、3、6、10、16 隻怪物，牠們不能動也不能傷人。四星能定住生命 80 以上的，五星能定住 Boss。範圍內的箱子和陣盤只有布陣的人能開、能拆；漏斗不受限制。
+# 傳送陣
+- 布兩座，在其中一座的介面裡選另一座，兩邊就會互通。踩上陣盤就傳送；蹲著不會傳。
+- 距離：一星 500 格、二星 2000 格、三星同維度不限、四星可以跨維度。兩端星級不同時照較低的算。
+- 五星：踩上去會打開清單，每次都能選要去哪一座。
+# 疊陣
+- 範圍重疊的陣法全部有效。困陣＋幻陣＋殺陣，敵人出不去、看不見你，還一直挨打。""",
+     """# What arrays are
+Patterns laid on the ground that work on everything around them. They are no path of cultivation: anyone can use them. All seven kinds work from one star; more stars mean more range and a stronger effect.
+# Spirit stones
+- Low-grade (one star): in overworld stone from Y 0 to 96, stone pickaxe.
+- Mid-grade (two): in deepslate below Y 8, iron pickaxe. More of it under spirit veins (mountain peaks and snowy slopes).
+- High-grade (three): in the Nether and in the crystal caves of the mine world, diamond pickaxe.
+- Supreme (four): only in the chests of ancient cities and end cities, in about three of ten.
+- Immortal (five): one for every Ender Dragon, Wither and Form King you defeat.
+- Crafting: four stones and one more ingredient make one of the next grade. Mid takes a gold ingot, high a blaze rod, supreme an echo shard or shulker shell, immortal a nether star.
+- Meditation: hold them and press B; one is used every 2 seconds. Spell cultivators gain 50, 200, 800, 3200 cultivation (low-grade to supreme). Soul cultivators refine that much more soul power, and use none when there is nothing to refine.
+- Immortal stones are never absorbed, and it stops at the peak of a realm. A demon's own body cannot absorb them; the avatar can.
+# Setting up an array
+- Array plate: copper ingot, redstone, copper ingot above three stone. Place it, right-click it and choose a kind.
+- Spirit stone: in the stone slot it forms the array at once, with as many stars as the stone.
+- Spell cultivators: meditate (B) within 3 blocks of the plate; it takes about 10 seconds. Qi Condensation gives one star, Deity five. Your own cultivation loses nothing.
+- Gathering array: in the gathering slot it forms the array slowly and then keeps it running for good.
+- The eye slot is for treasures. There are none yet.
+# Qi, 0 to 100%
+- A full array runs for 3 hours, and works just as well with little left. Nothing is used while its chunk is not loaded.
+- An empty array only rests. Refill it and it goes on, with the same stars and settings.
+- A stone of the same stars fills it completely, and a quarter as much for every star less (25%, 6%). Stones in the slot wait until there is room, so nothing is wasted.
+- A stone of more stars lifts the array at once.
+# Gathering arrays
+- One star: copper ingot, spirit grass, copper ingot on top, then a stone on the left and right of the two rows below. No spirit stone needed.
+- Two to five stars: the gathering array before it and two stones of the new grade.
+- Placed on the ground it forms on its own and runs for good, speeding up meditation and crops.
+- In the gathering slot of a plate it keeps that array running for good. It needs at least as many stars; weaker ones do not go in. One with more stars slowly lifts the array.
+- Forming or filling takes 1, 3, 5, 10 and 20 minutes from one star to five.
+# The seven kinds
+Radius from one star to five: 8, 16, 24, 32, 48 blocks, and as far up and down.
+- Defense: keeps monsters out, and none spawn inside. Two stars stop projectiles, three explosions, four halve heavenly lightning, five keep out even bosses.
+- Killing: 4, 8, 14, 24, 40 damage a second to 3, 5 or 8 enemies at once, all of them from four stars. The kills are yours.
+- Trapping: enemies are pulled back at the edge. They get out 40%, 25%, 10%, 0 and 0% of the time; five stars hold even bosses.
+- Illusion: enemies cannot see players. From two stars they wander, at three they sometimes fight each other, at four all the time, at five bosses too.
+- Gathering: meditation, soul refining and crops go 1.5, 2, 2.5, 3, 5 times as fast. Crops only within 8 blocks up and down.
+- Teleport: see below.
+- Sealing: holds 1, 3, 6, 10, 16 monsters, which can neither move nor hurt anyone. Four stars hold those with 80 health or more, five hold bosses. Only you can open or break containers and plates inside; hoppers still work.
+# Teleport arrays
+- Set up two, open one and choose the other: both ends are joined. Step onto the plate to travel; sneak to stay.
+- Reach: one star 500 blocks, two 2000, three the whole dimension, four other dimensions too. The weaker end decides.
+- Five stars: stepping on opens the list, so you choose anew each time.
+# Overlapping arrays
+- Arrays that overlap all work. Trapping, illusion and killing together: enemies cannot leave, cannot see you and keep getting hurt.""",
+     ["ch7/spirit_stone", "ch7/first_array", "ch7/permanent_array", "ch7/compound_array", "ch7/five_star_array"]),
 
     ("minecraft:spyglass", "查詢", "Lookup",
      """# 物品清單
