@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 59 tasks, seven tabs, and every reward table exists.
+            // 1. Everything the book promises loads: 66 tasks, seven tabs, and every reward table exists.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -54,8 +54,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         }
                     }
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 65 && roots == 7 && missingTables == 0;
-            }), "65 advancements (59 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 72 && roots == 7 && missingTables == 0;
+            }), "72 advancements (66 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -411,6 +411,34 @@ public final class GuideGameTest implements FabricClientGameTest {
             context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.ARTS[4]);
             context.waitTicks(3);
             check(done(server, "ch7/war_soul") && done(server, "ch7/night_parade"), "the war soul and the night parade are noticed");
+
+            // The demonic path: fall, grab, ripen, sacrifice, make an avatar, descend.
+            server.runCommand("kill @e[type=!minecraft:player]");
+            server.runCommand("execute as @p run cultivation path cultivation:demon");
+            check(done(server, "ch7/demon") && !done(server, "ch7/demon_hand"), "the fall is noticed");
+            server.runCommand("execute as @p run cultivation realm 2");
+            server.runCommand("execute at @p run setblock ~4 ~ ~ cultivation:blood_altar");
+            server.runCommand("execute at @p run summon minecraft:chicken ~4 ~1 ~");
+            context.waitTicks(60);
+            check(done(server, "ch7/blood_sacrifice"), "a sacrifice is noticed");
+            // Straight ahead, with nothing in between.
+            server.runCommand("fill -2 120 -8 2 123 -1 minecraft:air");
+            server.runCommand("summon minecraft:cow 0 120 -5 {NoAI:1b}");
+            server.runCommand("tp @p 0 120 0 180 5");
+            context.waitTicks(5);
+            context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.ARTS[3]);
+            context.waitTicks(12);
+            check(done(server, "ch7/demon_hand") && !done(server, "ch7/demon_infant"), "the demon hand is noticed");
+            server.runOnServer(s -> dev.alan.cultivation.Cultivations.breakthrough(player(s), 3));
+            check(done(server, "ch7/demon_infant") && !done(server, "ch7/avatar"), "the demon infant is noticed");
+            server.runCommand("execute as @p run cultivation avatar");
+            check(done(server, "ch7/avatar") && !done(server, "ch7/heavenly_demon"), "the avatar is noticed");
+            server.runOnServer(s -> dev.alan.cultivation.Cultivations.breakthrough(player(s), 4));
+            context.waitTicks(20);
+            context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.ARTS[4]);
+            context.waitTicks(3);
+            check(done(server, "ch7/heavenly_demon") && done(server, "ch7/descent"), "the heavenly demon and its descent are noticed");
+            server.runCommand("execute as @p run cultivation path cultivation:soul");
 
             // The monster city's barrels hold loot, and with cultivation installed sometimes a herb or a cauldron.
             check(server.computeOnServer(s -> {

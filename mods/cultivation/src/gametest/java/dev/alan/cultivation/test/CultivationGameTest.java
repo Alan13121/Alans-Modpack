@@ -15,11 +15,18 @@ import dev.alan.cultivation.alchemy.Pill;
 import dev.alan.cultivation.alchemy.PillArts;
 import dev.alan.cultivation.alchemy.PillItem;
 import dev.alan.cultivation.client.AlchemyScreen;
+import dev.alan.cultivation.client.BloodAltarScreen;
 import dev.alan.cultivation.client.CauldronWheelScreen;
 import dev.alan.cultivation.client.CultivationClient;
 import dev.alan.cultivation.client.CultivationScreen;
+import dev.alan.cultivation.client.DemonWheelScreen;
 import dev.alan.cultivation.client.SoulBannerScreen;
 import dev.alan.cultivation.client.SpellWheelScreen;
+import dev.alan.cultivation.demon.Avatar;
+import dev.alan.cultivation.demon.DemonArts;
+import dev.alan.cultivation.demon.DemonContent;
+import dev.alan.cultivation.demon.DemonMove;
+import dev.alan.cultivation.demon.DemonState;
 import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.soul.SoulBannerItem;
 import dev.alan.cultivation.soul.SoulContent;
@@ -63,6 +70,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
 
     @Override public void runTest(ClientGameTestContext context) {
         this.context = context;
+        net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save = null;
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             server = world.getServer();
             world.getConnection().waitForChunksRender();
@@ -72,7 +80,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 "fill -24 119 -24 24 119 24 minecraft:grass_block", "fill -24 120 -24 24 135 24 minecraft:air", "give @p minecraft:diamond_sword",
             }) server.runCommand(command);
             place();
-            // CULTIVATION_PART=spell, =pill or =soul runs one path only while working on it.
+            // CULTIVATION_PART=spell, =pill, =soul or =demon runs one path only while working on it.
             String part = System.getenv("CULTIVATION_PART");
             if (part == null) {
                 paths();
@@ -115,8 +123,27 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 nightParade();
                 soulEnds();
             }
-            if (!FAILURES.isEmpty()) throw new AssertionError("Failed: " + String.join("; ", FAILURES));
+            if (part == null || part.equals("demon")) {
+                server.runCommand("clear @p");
+                clear();
+                falling();
+                plunder();
+                sacrifice();
+                borrowed();
+                ownMoves();
+                avatar();
+                heavenlyDemon();
+                save = world.getWorldSave();
+            }
         }
+        // Out of the world and back in: both bodies have to be where they were.
+        if (save != null) try (TestSingleplayerContext world = save.open()) {
+            server = world.getServer();
+            world.getConnection().waitForChunksRender();
+            reopened();
+            demonEnds();
+        }
+        if (!FAILURES.isEmpty()) throw new AssertionError("Failed: " + String.join("; ", FAILURES));
     }
 
     private void paths() {
@@ -124,7 +151,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
         press(CultivationClient.MENU);
         check(context.computeOnClient(mc -> mc.gui.screen() instanceof CultivationScreen), "the menu key opens the screen");
         context.takeScreenshot("cultivation-screen-mortal");
-        check(!server.computeOnServer(s -> Cultivations.select(player(s), CultivationMod.id("demon"))), "closed paths cannot be walked");
+        check(!server.computeOnServer(s -> Cultivations.select(player(s), CultivationMod.id("demon"))), "nobody falls to the demonic path from the screen");
         context.clickScreenButton("cultivation.path.cultivation.sword");
         context.waitTicks(5);
         check(server.computeOnServer(s -> Cultivations.path(player(s)) == CultivationMod.SWORD), "the screen button starts the sword path");
@@ -1326,6 +1353,404 @@ public final class CultivationGameTest implements FabricClientGameTest {
         context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
     }
 
+    // --- the demonic path
+
+    private DemonState demon() { return server.computeOnServer(s -> DemonContent.state(player(s))); }
+
+    /** Looks at the altar two blocks ahead and right-clicks it. */
+    private void altar() {
+        place();
+        context.getInput().lookAt(180, 38);
+        context.waitTicks(3);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(5);
+        check(context.computeOnClient(mc -> mc.gui.screen() instanceof BloodAltarScreen), "right-clicking the altar opens its screen");
+    }
+
+    private void falling() {
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        // Something to lose: 500 + 100 on the sword path, 40 on the spell path.
+        set("path cultivation:spell");
+        set("realm 0");
+        set("progress 40");
+        set("path cultivation:sword");
+        set("realm 1");
+        set("progress 100");
+        set("mastery 1200");
+        for (String other : new String[] {"pill", "soul"}) server.runOnServer(s -> player(s).setAttached(CultivationMod.CULTIVATION, without(Cultivations.of(player(s)), other)));
+        server.runOnServer(s -> {
+            player(s).setAttached(SoulContent.SOULS, SoulStore.EMPTY);
+            player(s).setHealth(player(s).getMaxHealth());
+        });
+        check(server.computeOnServer(s -> s.getRecipeManager().getRecipes().stream().anyMatch(x -> x.id().identifier().equals(CultivationMod.id("blood_altar")))), "the altar has a recipe");
+        server.runCommand("setblock 0 120 -2 cultivation:blood_altar");
+        altar();
+        context.takeScreenshot("cultivation-altar-fall");
+        context.clickScreenButton("cultivation.altar.leave");
+        context.waitTicks(3);
+        check(!server.computeOnServer(s -> DemonArts.is(player(s))), "leaving the screen changes nothing");
+        altar();
+        context.clickScreenButton("cultivation.altar.fall");
+        context.waitTicks(5);
+        context.takeScreenshot("cultivation-fallen");
+        check(server.computeOnServer(s -> DemonArts.is(player(s))), "giving blood starts the demonic path");
+        check(progress().equals(new PathProgress(0, 500, 1200)), "the seed eats the old cultivation up to its peak, the sword intent stays (" + progress() + ")");
+        check(demon().nourishment() == 140, "the rest waits (" + demon().nourishment() + ")");
+        check(server.computeOnServer(s -> Cultivations.of(player(s)).progress().size()) == 1, "all other paths are gone");
+        check(server.computeOnServer(s -> player(s).getHealth()) <= 20 && server.computeOnServer(s -> player(s).getHealth()) >= 1, "it cost blood");
+        check(!server.computeOnServer(s -> Cultivations.select(player(s), CultivationMod.id("spell"))), "a demon cannot change paths");
+        press(CultivationClient.MENU);
+        context.takeScreenshot("cultivation-screen-demon");
+        context.setScreen(() -> null);
+        altar();
+        context.takeScreenshot("cultivation-altar-sacrifice");
+        context.setScreen(() -> null);
+        server.runOnServer(s -> Cultivations.breakthrough(player(s), 1));
+        check(progress().cultivation() == 140 && demon().nourishment() == 0, "a breakthrough digests the rest (" + progress() + ")");
+        server.runCommand("setblock 0 120 -2 minecraft:air");
+        clear();
+    }
+
+    private static dev.alan.cultivation.Cultivation without(dev.alan.cultivation.Cultivation all, String path) {
+        var left = new java.util.HashMap<>(all.progress());
+        left.remove(CultivationMod.id(path));
+        return new dev.alan.cultivation.Cultivation(all.path(), left);
+    }
+
+    private void plunder() {
+        set("realm 1");
+        set("progress 0");
+        slay("minecraft:zombie");
+        check(progress().cultivation() == 40, "a kill nearby gives its worth and its soul (" + progress().cultivation() + ")");
+        // Dies by itself, close by and too far away.
+        server.runCommand("summon minecraft:zombie 6 120 -6 {NoAI:1b,Tags:[\"near\"]}");
+        server.runCommand("summon minecraft:zombie 22 120 -22 {NoAI:1b,Tags:[\"far\"]}");
+        context.waitTicks(3);
+        server.runCommand("kill @e[tag=far]");
+        context.waitTicks(3);
+        check(progress().cultivation() == 40, "a soul 30 blocks away is out of reach");
+        server.runCommand("kill @e[tag=near]");
+        context.waitTicks(3);
+        check(progress().cultivation() == 60, "a soul nearby is devoured, whoever killed it (" + progress().cultivation() + ")");
+        server.runOnServer(s -> player(s).setHealth(5));
+        server.runCommand("summon minecraft:iron_golem 0 120 -2 {NoAI:1b}");
+        context.waitTicks(3);
+        server.runOnServer(s -> golem(s).hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 20));
+        float health = server.computeOnServer(s -> player(s).getHealth());
+        check(near(health, 9), "a fifth of the damage comes back as health (" + health + ")");
+        clear();
+        // Any pill is food.
+        int before = progress().cultivation();
+        givePill(Pill.REJUVENATION, 1);
+        eat();
+        check(progress().cultivation() > before, "a healing pill also feeds the seed (" + progress().cultivation() + ")");
+        // Sitting down only mends.
+        before = progress().cultivation();
+        server.runOnServer(s -> player(s).setHealth(5));
+        server.runCommand("effect give @p minecraft:poison 100 0");
+        server.runCommand("effect give @p minecraft:speed 100 0");
+        place();
+        press(CultivationClient.MEDITATE);
+        context.waitTicks(45);
+        check(server.computeOnServer(s -> player(s).getHealth()) >= 8 && !server.computeOnServer(s -> player(s).hasEffect(net.minecraft.world.effect.MobEffects.POISON)), "meditation heals and clears poison");
+        check(server.computeOnServer(s -> player(s).hasEffect(net.minecraft.world.effect.MobEffects.SPEED)), "but keeps good effects");
+        check(progress().cultivation() == before, "and gives no cultivation");
+        press(CultivationClient.MEDITATE);
+        server.runCommand("effect clear @p");
+        set("realm 3");
+        set("progress 0");
+        slay("minecraft:zombie");
+        check(progress().cultivation() == 0, "an infant gets nothing from a zombie");
+        slay("minecraft:ravager");
+        check(progress().cultivation() == 400, "but a ravager still counts (" + progress().cultivation() + ")");
+        clear();
+    }
+
+    private static LivingEntity golem(net.minecraft.server.MinecraftServer s) { return s.overworld().getEntities(EntityTypes.IRON_GOLEM, LivingEntity::isAlive).getFirst(); }
+
+    private void sacrifice() {
+        set("realm 1");
+        set("progress 0");
+        server.runCommand("setblock 0 120 -4 cultivation:blood_altar");
+        // With a mind of its own, or it would not stand on anything.
+        server.runCommand("summon minecraft:cow 0.5 120.5 -3.5");
+        place();
+        context.waitTicks(15);
+        context.takeScreenshot("cultivation-sacrifice");
+        check(health(EntityTypes.COW) < 10, "the altar drains a cow (" + health(EntityTypes.COW) + ")");
+        context.waitTicks(40);
+        check(health(EntityTypes.COW) == 0 && progress().cultivation() == 20, "and gives four times its worth (" + progress().cultivation() + ")");
+        server.runCommand("summon minecraft:cow 0.5 120.5 -3.5 {CustomName:\"Milka\"}");
+        context.waitTicks(30);
+        check(health(EntityTypes.COW) == 10, "a named cow is spared");
+        server.runCommand("setblock 0 120 -4 minecraft:air");
+        clear();
+    }
+
+    private void choose(DemonMove move) {
+        server.runOnServer(s -> DemonArts.select(player(s), move));
+        context.waitTicks(3);
+    }
+
+    private void borrowed() {
+        set("realm 0");
+        set("mastery 0");
+        choose(DemonMove.FIREBALL);
+        check(demon().move().isEmpty(), "spells need the third turn");
+        set("realm 2");
+        set("mastery 1200");
+        place();
+        context.getInput().holdKey(CultivationClient.ARTS[DemonArts.WHEEL]);
+        context.waitTicks(3);
+        check(context.computeOnClient(mc -> mc.gui.screen() instanceof DemonWheelScreen), "holding the key opens the demon wheel");
+        double[] at = context.computeOnClient(mc -> new double[] {mc.getWindow().getGuiScaledWidth() / 2.0 * mc.getWindow().getGuiScale(), (mc.getWindow().getGuiScaledHeight() / 2.0 - 60) * mc.getWindow().getGuiScale()});
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(2);
+        context.takeScreenshot("cultivation-demon-wheel");
+        context.getInput().releaseKey(CultivationClient.ARTS[DemonArts.WHEEL]);
+        context.waitTicks(4);
+        check(demon().move().equals(java.util.Optional.of(DemonMove.GOLDEN_NEEDLES)), "letting go picks the move at the top (" + demon().move() + ")");
+        float whole = server.computeOnServer(s -> dev.alan.cultivation.spell.Spells.power(2));
+        check(near(server.computeOnServer(s -> DemonArts.share(player(s))), 0.6f), "borrowed moves keep 60% of " + whole);
+        server.runCommand("summon minecraft:iron_golem 0 120 -8 {NoAI:1b}");
+        context.getInput().lookAt(180, 5);
+        context.waitTicks(3);
+        press(CultivationClient.ARTS[DemonArts.CAST]);
+        context.waitTicks(20);
+        check(health(EntityTypes.IRON_GOLEM) < 100, "the needles hit (" + health(EntityTypes.IRON_GOLEM) + ")");
+        clear();
+        choose(DemonMove.SWORD_FLIGHT);
+        server.runCommand("clear @p");
+        server.runCommand("give @p minecraft:diamond_sword");
+        context.waitTicks(3);
+        press(CultivationClient.ARTS[DemonArts.CAST]);
+        context.waitTicks(10);
+        check(riding(), "a demon rides the sword as well");
+        press(CultivationClient.ARTS[DemonArts.CAST]);
+        context.waitTicks(10);
+        check(!riding(), "and gets off again");
+        place();
+        set("mastery 4000");
+        choose(DemonMove.MYRIAD_SWORDS);
+        press(CultivationClient.ARTS[DemonArts.CAST]);
+        context.waitTicks(10);
+        int swords = swords(SwordEntity.Role.HUNTER);
+        check(swords > 0, "swords circle a demon (" + swords + ")");
+        press(CultivationClient.ARTS[DemonArts.CAST]);
+        context.waitTicks(40);
+        check(swords(SwordEntity.Role.HUNTER) == 0, "and leave");
+        server.runCommand("give @p cultivation:soul_banner");
+        slay("minecraft:zombie");
+        check(souls().total() == 1 && souls().pending() == 0, "the banner keeps the shape, the demon the power (" + souls() + ")");
+        set("souls minecraft:zombie 40");
+        choose(DemonMove.WAVE);
+        press(CultivationClient.ARTS[DemonArts.CAST]);
+        context.waitTicks(10);
+        check(ghosts(SoulEntity.Role.SOUL) > 0, "a demon waves the banner");
+        press(CultivationClient.ARTS[DemonArts.CAST]);
+        context.waitTicks(10);
+        check(ghosts(SoulEntity.Role.SOUL) == 0, "and calls the souls back");
+        server.runCommand("clear @p");
+        server.runOnServer(s -> player(s).getInventory().add(PillItem.stack(Pill.REJUVENATION, 2, 3)));
+        choose(DemonMove.FUSE);
+        press(CultivationClient.ARTS[DemonArts.CAST]);
+        check(pillCount(Pill.REJUVENATION, 3) == 1, "three pills of grade 2 fuse into grade 3 (" + pillCount(Pill.REJUVENATION, 3) + ")");
+        server.runCommand("clear @p");
+        server.runOnServer(s -> player(s).getInventory().add(PillItem.stack(Pill.REJUVENATION, 3, 3)));
+        press(CultivationClient.ARTS[DemonArts.CAST]);
+        check(pillCount(Pill.REJUVENATION, 3) == 3, "but no further");
+        server.runCommand("clear @p");
+        clear();
+    }
+
+    private void ownMoves() {
+        set("realm 0");
+        place();
+        press(CultivationClient.ARTS[DemonArts.ESCAPE]);
+        check(server.computeOnServer(s -> player(s).getZ()) > -0.5, "the first turn cannot escape yet");
+        set("realm 2");
+        place();
+        server.runCommand("summon minecraft:ravager 0 120 -6 {NoAI:1b}");
+        context.getInput().lookAt(180, 0);
+        context.waitTicks(5);
+        press(CultivationClient.ARTS[DemonArts.ESCAPE]);
+        double z = server.computeOnServer(s -> player(s).getZ());
+        check(z < -17 && z > -21, "blood escape goes 20 blocks, through a ravager (" + z + ")");
+        check(health(EntityTypes.RAVAGER) < 100, "and cuts it on the way (" + health(EntityTypes.RAVAGER) + ")");
+        clear();
+        // The hand.
+        place();
+        server.runCommand("summon minecraft:iron_golem 0 120 -14 {NoAI:1b,active_effects:[{id:\"minecraft:strength\",duration:2000,amplifier:1}]}");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        context.getInput().lookAt(180, 3);
+        context.waitTicks(5);
+        press(CultivationClient.ARTS[DemonArts.HAND]);
+        // Seen from the side: the hand keeps to its prey, wherever the player looks.
+        context.getInput().lookAt(125, 12);
+        context.waitTicks(1);
+        context.takeScreenshot("cultivation-demon-hand-out");
+        context.waitTicks(3);
+        context.takeScreenshot("cultivation-demon-hand-grab");
+        context.waitTicks(8);
+        context.takeScreenshot("cultivation-demon-hand");
+        double distance = server.computeOnServer(s -> (double) golem(s).distanceTo(player(s)));
+        check(distance < 4, "the hand drags the golem here (" + distance + ")");
+        check(health(EntityTypes.IRON_GOLEM) < 100, "hurts it");
+        check(server.computeOnServer(s -> player(s).hasEffect(net.minecraft.world.effect.MobEffects.STRENGTH) && !golem(s).hasEffect(net.minecraft.world.effect.MobEffects.STRENGTH)), "and takes its strength");
+        context.waitTicks(20);
+        check(server.computeOnServer(s -> s.overworld().getEntities(CultivationMod.SPELL_ENTITY, e -> !e.isRemoved()).isEmpty()), "then the hand is gone");
+        server.runCommand("effect clear @p");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        clear();
+    }
+
+    private void avatar() {
+        set("realm 2");
+        press(CultivationClient.SWAP);
+        check(!server.computeOnServer(s -> Avatar.active(player(s))), "without an avatar there is nothing to swap");
+        set("realm 3");
+        set("progress 77");
+        server.runCommand("setblock 0 120 -2 cultivation:blood_altar");
+        server.runCommand("clear @p");
+        altar();
+        context.takeScreenshot("cultivation-altar-avatar-missing");
+        server.runOnServer(s -> DemonArts.rite(player(s), new BlockPos(0, 120, -2)));
+        check(!server.computeOnServer(s -> Avatar.made(player(s))), "the rite needs its materials");
+        context.setScreen(() -> null);
+        server.runCommand("give @p minecraft:totem_of_undying");
+        server.runCommand("give @p cultivation:five_element_ding");
+        set("elements 100");
+        altar();
+        context.takeScreenshot("cultivation-altar-avatar");
+        context.clickScreenButton("cultivation.altar.shape");
+        context.waitTicks(15);
+        check(server.computeOnServer(s -> Avatar.made(player(s))), "with them the avatar is made");
+        check(count("minecraft:totem_of_undying") == 0, "the totem is used up");
+        check(server.computeOnServer(s -> bodies(s)) == 1, "the avatar sits beside its maker");
+        context.setScreen(() -> null);
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        context.waitTicks(3);
+        context.takeScreenshot("cultivation-avatar-rests");
+        server.runCommand("setblock 0 120 -2 minecraft:air");
+        // Swap, choose a path, practise twice as fast.
+        server.runCommand("tp @p 12 120 12 180 0");
+        context.waitTicks(5);
+        press(CultivationClient.SWAP);
+        context.waitTicks(15);
+        check(server.computeOnServer(s -> Avatar.active(player(s)) && Cultivations.path(player(s)) == null), "the key wakes the avatar, which has no path");
+        check(server.computeOnServer(s -> player(s).distanceToSqr(12, 120, 12)) > 64, "the player is where the avatar sat");
+        check(server.computeOnServer(s -> bodies(s)) == 1 && server.computeOnServer(s -> figure(s).distanceToSqr(12, 120, 12)) < 2, "the demon sits where it was left");
+        check(server.computeOnServer(s -> figure(s).isPassenger()), "cross-legged");
+        server.runOnServer(s -> figure(s).hurtServer(s.overworld(), s.overworld().damageSources().generic(), 50));
+        check(server.computeOnServer(s -> figure(s).getHealth()) >= 20, "and cannot be hurt");
+        check(!server.computeOnServer(s -> Cultivations.select(player(s), CultivationMod.id("demon"))), "an avatar cannot fall");
+        press(CultivationClient.MENU);
+        context.takeScreenshot("cultivation-screen-avatar");
+        context.clickScreenButton("cultivation.path.cultivation.soul");
+        context.waitTicks(4);
+        context.setScreen(() -> null);
+        check(server.computeOnServer(s -> Cultivations.path(player(s)) == CultivationMod.SOUL), "it walks another path");
+        set("path cultivation:sword");
+        check(progress().equals(PathProgress.START), "from the very start (" + progress() + ")");
+        server.runOnServer(s -> Cultivations.practise(player(s), 10, 10));
+        check(progress().equals(new PathProgress(0, 20, 20)), "twice as fast (" + progress() + ")");
+        // Across dimensions.
+        server.runCommand("execute in minecraft:the_nether run fill -3 99 -3 3 99 3 minecraft:stone");
+        server.runCommand("execute in minecraft:the_nether run fill -3 100 -3 3 103 3 minecraft:air");
+        server.runCommand("execute in minecraft:the_nether run tp @p 0 100 0");
+        context.waitTicks(20);
+        press(CultivationClient.SWAP);
+        context.waitTicks(30);
+        check(server.computeOnServer(s -> player(s).level() == s.overworld() && DemonArts.is(player(s))), "from the nether back into the demon");
+        check(progress().equals(new PathProgress(3, 77, progress().mastery())), "whose realm is untouched (" + progress() + ")");
+        press(CultivationClient.SWAP);
+        context.waitTicks(30);
+        check(server.computeOnServer(s -> player(s).level().dimension() == net.minecraft.world.level.Level.NETHER), "and to the nether again");
+        check(progress().equals(new PathProgress(0, 20, 20)), "where the avatar kept its own (" + progress() + ")");
+        server.runCommand("execute in minecraft:overworld run tp @p 0 120 0 180 0");
+        context.waitTicks(30);
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+    }
+
+    private static LivingEntity figure(net.minecraft.server.MinecraftServer s) { return s.overworld().getEntities(EntityTypes.MANNEQUIN, e -> !e.isRemoved()).getFirst(); }
+
+    private void heavenlyDemon() {
+        // The avatar brings two paths to nascent soul.
+        set("realm 3");
+        press(CultivationClient.SWAP);
+        context.waitTicks(20);
+        set("progress 10000");
+        check(!server.computeOnServer(s -> Tribulations.start(player(s))), "one path is not enough for the heavenly demon");
+        press(CultivationClient.SWAP);
+        context.waitTicks(20);
+        set("path cultivation:spell");
+        set("realm 3");
+        press(CultivationClient.SWAP);
+        context.waitTicks(20);
+        check(server.computeOnServer(s -> Cultivations.nextRealm(player(s))) == 4, "two open the last realm");
+        place();
+        server.runCommand("effect give @p minecraft:resistance 1000 4 true");
+        check(server.computeOnServer(s -> Tribulations.start(player(s))), "the tribulation starts");
+        press(CultivationClient.SWAP);
+        check(server.computeOnServer(s -> DemonArts.is(player(s))), "nobody slips away from a tribulation");
+        // 36 strikes take a while; nothing in between is looked at.
+        server.runCommand("tick rate 100");
+        waitForEnd();
+        server.runCommand("tick rate 20");
+        server.runCommand("effect clear @p");
+        check(progress().realm() == 4 && progress().cultivation() == 0, "the heavenly demon, early stage (" + progress() + ")");
+        press(CultivationClient.SWAP);
+        context.waitTicks(20);
+        set("path cultivation:pill");
+        set("realm 5");
+        press(CultivationClient.SWAP);
+        context.waitTicks(20);
+        check(progress().cultivation() == 30, "a third path at the sixth grade is the middle stage (" + progress() + ")");
+        slay("minecraft:ravager");
+        check(progress().cultivation() == 30, "killing adds nothing any more");
+        press(CultivationClient.MENU);
+        context.takeScreenshot("cultivation-screen-heavenly");
+        context.setScreen(() -> null);
+        // Demon descent.
+        place();
+        clear();
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        press(CultivationClient.ARTS[DemonArts.DESCENT]);
+        context.getInput().lookAt(180, 5);
+        // A few steps turn the body the way the player looks.
+        context.getInput().holdKeyFor(options -> options.keyUp, 12);
+        context.waitTicks(13);
+        context.takeScreenshot("cultivation-descent-back");
+        check(server.computeOnServer(s -> player(s).getBbHeight()) > 3.4, "twice as tall (" + server.computeOnServer(s -> player(s).getBbHeight()) + ")");
+        check(near(server.computeOnServer(s -> DemonArts.share(player(s))), 1), "borrowed moves have their full power");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        context.waitTicks(5);
+        context.takeScreenshot("cultivation-descent-front");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        server.runCommand("tick rate 100");
+        context.waitTicks(580);
+        server.runCommand("tick rate 20");
+        check(server.computeOnServer(s -> player(s).getBbHeight()) < 2 && !server.computeOnServer(s -> player(s).hasAttached(DemonContent.FORM)), "half a minute later it is over");
+    }
+
+    private void reopened() {
+        context.waitTicks(20);
+        check(server.computeOnServer(s -> DemonArts.is(player(s)) && Avatar.made(player(s))) && progress().realm() == 4, "the demon and its avatar are saved (" + progress() + ")");
+        check(server.computeOnServer(s -> Avatar.cultivation(player(s)).on(CultivationMod.id("sword")).realm()) == 3, "with everything the avatar reached");
+        check(server.computeOnServer(s -> bodies(s)) == 1, "and it sits there again, once");
+    }
+
+    private void demonEnds() {
+        press(CultivationClient.ARTS[DemonArts.DESCENT]);
+        server.runCommand("kill @p");
+        context.waitTicks(20);
+        check(server.computeOnServer(s -> DemonArts.is(player(s)) && Avatar.made(player(s)) && !player(s).hasAttached(DemonContent.FORM)), "death ends the form and keeps both bodies");
+        check(server.computeOnServer(s -> bodies(s)) <= 1, "there is never more than one likeness");
+        set("path cultivation:sword");
+        context.waitTicks(15);
+        check(server.computeOnServer(s -> Cultivations.path(player(s)) == CultivationMod.SWORD && !Avatar.made(player(s)) && bodies(s) == 0), "the command undoes everything");
+    }
+
     /** One blow of the player's own that kills whatever is summoned. */
     private void slay(String kind) {
         place();
@@ -1351,7 +1776,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
     // --- helpers
 
     private void waitForEnd() {
-        for (int i = 0; i < 200; i++) {
+        for (int i = 0; i < 400; i++) {
             if (!server.computeOnServer(s -> Tribulations.active(player(s)))) return;
             context.waitTicks(5);
         }

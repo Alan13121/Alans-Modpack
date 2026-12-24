@@ -54,7 +54,8 @@ public final class Meditation {
     }
 
     private static void absorb(ServerPlayer player, Element element, int amount) {
-        SpellBook before = SpellArts.book(player), after = before.gather(element, amount);
+        int gathered = dev.alan.cultivation.demon.Avatar.active(player) ? amount * dev.alan.cultivation.demon.Avatar.SPEED : amount;
+        SpellBook before = SpellArts.book(player), after = before.gather(element, gathered);
         player.setAttached(CultivationMod.SPELL_BOOK, after);
         if (before.gathered(element) || !after.gathered(element)) return;
         player.sendSystemMessage(Component.translatable("cultivation.message.gathered", Component.translatable(element.translationKey())).withStyle(ChatFormatting.AQUA));

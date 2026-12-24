@@ -6,6 +6,7 @@ import dev.alan.cultivation.CultivationPayloads;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.ShapeshiftLink;
 import dev.alan.cultivation.alchemy.AlchemyContent;
+import dev.alan.cultivation.demon.BloodAltarBlock;
 import dev.alan.cultivation.soul.SoulBannerItem;
 import dev.alan.cultivation.soul.SoulContent;
 import dev.alan.cultivation.spell.SpellArts;
@@ -13,6 +14,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
@@ -20,6 +22,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 
 public final class CultivationClient implements ClientModInitializer {
     public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(CultivationMod.id("main"));
@@ -29,6 +32,9 @@ public final class CultivationClient implements ClientModInitializer {
     public static final KeyMapping[] ARTS = {key("art_1", InputConstants.KEY_Z), key("art_2", InputConstants.KEY_X), key("art_3", InputConstants.KEY_C),
         key("art_4", InputConstants.KEY_N), key("art_5", InputConstants.KEY_M)};
     public static final KeyMapping MEDITATE = key("meditate", InputConstants.KEY_B);
+
+    /** Between the demon and its avatar. */
+    public static final KeyMapping SWAP = key("swap_body", InputConstants.KEY_Y);
 
     private static KeyMapping key(String name, int code) {
         return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.cultivation." + name, InputConstants.Type.KEYBOARD, code, CATEGORY));
@@ -44,6 +50,10 @@ public final class CultivationClient implements ClientModInitializer {
         AlchemyTooltips.register();
         EntityRenderers.register(SoulContent.SOUL, SoulRenderer::new);
         SoulBannerItem.open = () -> Minecraft.getInstance().gui.setScreen(new SoulBannerScreen());
+        BloodAltarBlock.open = pos -> Minecraft.getInstance().gui.setScreen(new BloodAltarScreen(pos));
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            if (renderer instanceof AvatarRenderer<?> avatar) helper.register(new DemonFormLayer(avatar));
+        });
         EntityRenderers.register(CultivationMod.SEAT, NoopRenderer::new);
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, CultivationMod.id("realm"), CultivationHud::extract);
         HudElementRegistry.addLast(CultivationMod.id("soul"), CultivationHud::soul);
@@ -54,6 +64,8 @@ public final class CultivationClient implements ClientModInitializer {
                 if (client.player != null) ClientPlayNetworking.send(new CultivationPayloads.StartTribulation());
             while (MEDITATE.consumeClick())
                 if (client.player != null) ClientPlayNetworking.send(new CultivationPayloads.Meditate());
+            while (SWAP.consumeClick())
+                if (client.player != null && client.gui.screen() == null) ClientPlayNetworking.send(new CultivationPayloads.SwapBody());
             LightStep.tick(client);
             FlightCamera.tick(client);
             for (int slot = 0; slot < ARTS.length; slot++)
@@ -62,10 +74,10 @@ public final class CultivationClient implements ClientModInitializer {
                     var path = Cultivations.path(client.player);
                     if (slot == SpellArts.WHEEL && path == CultivationMod.SOUL) {
                         if (client.gui.screen() == null) client.gui.setScreen(new SoulBannerScreen());
-                    } else if (slot != SpellArts.WHEEL || path != CultivationMod.SPELL && path != CultivationMod.PILL) ClientPlayNetworking.send(new CultivationPayloads.UseArt(slot));
+                    } else if (slot != SpellArts.WHEEL || path != CultivationMod.SPELL && path != CultivationMod.PILL && path != CultivationMod.DEMON) ClientPlayNetworking.send(new CultivationPayloads.UseArt(slot));
                     // The wheel is a client matter, and only stays while the key is held.
                     else if (ARTS[slot].isDown() && client.gui.screen() == null && !client.player.isSpectator() && !ShapeshiftLink.transformed(client.player))
-                        client.gui.setScreen(path == CultivationMod.PILL ? new CauldronWheelScreen(client.player) : new SpellWheelScreen());
+                        client.gui.setScreen(path == CultivationMod.PILL ? new CauldronWheelScreen(client.player) : path == CultivationMod.DEMON ? new DemonWheelScreen() : new SpellWheelScreen());
                 }
         });
     }

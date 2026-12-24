@@ -31,7 +31,7 @@ public final class Brewing {
         return count;
     }
 
-    private static void take(ServerPlayer player, Item item, int count) {
+    public static void take(ServerPlayer player, Item item, int count) {
         var inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize() && count > 0; i++) {
             ItemStack stack = inventory.getItem(i);

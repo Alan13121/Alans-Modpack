@@ -53,6 +53,7 @@ final class SpellRenderer extends EntityRenderer<SpellEntity, SpellRenderer.Stat
             case ICE_LANCE -> Blocks.BLUE_ICE;
             case SPIKE -> Blocks.POINTED_DRIPSTONE;
             case VINE -> Blocks.CAVE_VINES_PLANT;
+            case HAND -> Blocks.NETHER_WART_BLOCK;
             case LEAF, MUD, PHOENIX -> null;
         };
     }
@@ -104,6 +105,7 @@ final class SpellRenderer extends EntityRenderer<SpellEntity, SpellRenderer.Stat
                 cube(state, pose, collector, 5 * s, 5 * s, 5 * s, 0.5f);
             }
             case WARD -> ward(state, pose, collector, s * rise);
+            case HAND -> hand(state, pose, collector, s);
             case DRAGON -> dragon(state, pose, collector, s);
             case SPIKE -> {
                 pose.rotateDegrees(Axis.YP, state.index * 47);
@@ -162,6 +164,42 @@ final class SpellRenderer extends EntityRenderer<SpellEntity, SpellRenderer.Stat
             cube(state, pose, collector, 0.6f * s, 0.6f * s, 0.6f * s, 0.5f);
             pose.popPose();
         }
+    }
+
+    /** An open hand on its way out, palm first; it closes once it has something. */
+    private static void hand(State state, PoseStack pose, SubmitNodeCollector collector, float s) {
+        pose.rotateDegrees(Axis.YP, -state.yaw);
+        pose.rotateDegrees(Axis.XP, state.pitch);
+        float grip = 12 + 62 * Mth.clamp((state.age - 6) / 4, 0, 1);
+        // The palm stands behind the prey, the fingers reach past it on every side.
+        pose.translate(0, 0, -0.75f * s);
+        cube(state, pose, collector, 1.3f * s, 1f * s, 0.35f * s, 0.5f);
+        pose.pushPose();
+        pose.translate(0, 0, -0.7f * s);
+        cube(state, pose, collector, 0.6f * s, 0.6f * s, 1.1f * s, 0.5f);
+        pose.popPose();
+        for (int i = 0; i < 5; i++) {
+            pose.pushPose();
+            // Four fingers along the top edge, the thumb comes from below.
+            if (i == 4) {
+                pose.rotateDegrees(Axis.ZP, 180);
+                pose.translate(0.35f * s, 0, 0);
+            } else pose.translate((i - 1.5f) * 0.38f * s, 0, 0);
+            pose.translate(0, 0.45f * s, 0.1f * s);
+            pose.rotateDegrees(Axis.XP, grip * 0.55f - 25);
+            finger(state, pose, collector, 0.24f * s, 0.85f * s);
+            pose.translate(0, 0, 0.8f * s);
+            pose.rotateDegrees(Axis.XP, grip * 0.8f);
+            finger(state, pose, collector, 0.2f * s, 0.7f * s);
+            pose.popPose();
+        }
+    }
+
+    private static void finger(State state, PoseStack pose, SubmitNodeCollector collector, float thick, float length) {
+        pose.pushPose();
+        pose.translate(0, 0, length / 2);
+        cube(state, pose, collector, thick, thick, length, 0.5f);
+        pose.popPose();
     }
 
     /** A head and a tail of ever smaller pieces that swings from side to side. */

@@ -36,6 +36,7 @@ public final class PillEffects {
         var path = Cultivations.path(player);
         if (path == null) return Component.translatable("cultivation.message.no_path");
         PathProgress progress = Cultivations.progress(player);
+        if (path == CultivationMod.DEMON && progress.atLastRealm(path.realms())) return Component.translatable("cultivation.message.only_avatar");
         if (path == CultivationMod.PILL && grade <= progress.realm()) return Component.translatable("cultivation.message.pill_too_low", Grade.name(progress.realm() + 1));
         return progress.stage(path.realms()) == Stage.PEAK ? Component.translatable("cultivation.message.at_peak") : null;
     }
@@ -54,6 +55,7 @@ public final class PillEffects {
                 if (target instanceof ServerPlayer player && AlchemyContent.record(player).warded() < grade) AlchemyContent.update(player, r -> r.ward(grade));
             }
         }
+        if (target instanceof ServerPlayer player) dev.alan.cultivation.demon.DemonArts.swallow(player, grade);
         if (target.level() instanceof net.minecraft.server.level.ServerLevel level)
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, target.getX(), target.getY(0.6), target.getZ(), 8, 0.4, 0.5, 0.4, 0);
     }

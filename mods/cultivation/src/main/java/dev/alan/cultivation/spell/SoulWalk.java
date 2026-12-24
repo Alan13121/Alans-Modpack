@@ -20,6 +20,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.Mannequin;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 
 /** Nascent soul: the player scouts as a spectator while a likeness of the body stays behind. Hurting the body calls the soul back. */
 public final class SoulWalk {
@@ -47,17 +48,26 @@ public final class SoulWalk {
         });
     }
 
-    static void leave(ServerPlayer player) {
-        var level = player.level();
+    /** A figure that looks like the player and does nothing. The caller puts it into the level. */
+    public static Mannequin likeness(ServerPlayer player, ServerLevel level, Vec3 at, float yaw) {
         var body = new Mannequin(EntityTypes.MANNEQUIN, level) {
-            /** The likeness must not outlive the walk, whatever happens to the server. */
+            /** A likeness must never outlive its reason, whatever happens to the server. */
             @Override public boolean shouldBeSaved() { return false; }
         };
         var figure = (MannequinAccessor) body;
         figure.cultivation$setProfile(ResolvableProfile.createResolved(player.getGameProfile()));
         figure.cultivation$setImmovable(true);
         figure.cultivation$setHideDescription(true);
-        body.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+        body.snapTo(at.x, at.y, at.z, yaw, 0);
+        body.setYBodyRot(yaw);
+        body.setYHeadRot(yaw);
+        return body;
+    }
+
+    static void leave(ServerPlayer player) {
+        var level = player.level();
+        var body = likeness(player, level, player.position(), player.getYRot());
+        body.setXRot(player.getXRot());
         body.setYBodyRot(player.yBodyRot);
         body.setYHeadRot(player.getYHeadRot());
         for (EquipmentSlot slot : EquipmentSlot.VALUES) body.setItemSlot(slot, player.getItemBySlot(slot).copy());

@@ -13,6 +13,10 @@ import dev.alan.cultivation.alchemy.Grade;
 import dev.alan.cultivation.alchemy.Pill;
 import dev.alan.cultivation.alchemy.PillArts;
 import dev.alan.cultivation.alchemy.PillItem;
+import dev.alan.cultivation.demon.Avatar;
+import dev.alan.cultivation.demon.DemonArts;
+import dev.alan.cultivation.demon.DemonContent;
+import dev.alan.cultivation.demon.DemonState;
 import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.Spell;
@@ -63,7 +67,7 @@ public final class CultivationScreen extends Screen {
     /** The server answers a moment later, so the buttons follow the synced state instead of the click. */
     @Override public void tick() {
         Path current = Cultivations.path(minecraft.player);
-        paths.forEach((path, button) -> button.active = path.open() && path != current);
+        paths.forEach((path, button) -> button.active = path.open() && path != current && path != CultivationMod.DEMON && current != CultivationMod.DEMON);
         store.visible = ElementStore.nativeCauldron(minecraft.player).bound();
         tribulation.visible = current != null && !Cultivations.progress(minecraft.player).atLastRealm(current.realms());
         tribulation.active = tribulation.visible && Cultivations.nextRealm(minecraft.player) >= 0;
@@ -90,14 +94,17 @@ public final class CultivationScreen extends Screen {
         Realm realm = progress.realm(path.realms());
         Stage stage = progress.stage(path.realms());
         int inner = WIDTH - LIST - 20;
-        g.text(font, Component.translatable("cultivation.hud.line", Component.translatable(path.translationKey()), Cultivations.title(minecraft.player)), x, y, WHITE, true);
+        g.text(font, CultivationHud.line(minecraft.player, path), x, y, WHITE, true);
         CultivationHud.bar(g, x, y + 12, inner, 4, progress.cultivation() / (float) realm.need(), BLUE);
-        g.text(font, Component.translatable(realm.kinds() ? "cultivation.screen.kinds" : "cultivation.screen.cultivation", progress.cultivation(), realm.need()), x, y + 20, GREY, false);
+        boolean heavenly = path == CultivationMod.DEMON && progress.atLastRealm(path.realms());
+        g.text(font, heavenly ? Component.translatable("cultivation.screen.nascent", nascent())
+            : Component.translatable(realm.kinds() ? "cultivation.screen.kinds" : "cultivation.screen.cultivation", progress.cultivation(), realm.need()), x, y + 20, GREY, false);
         g.text(font, Component.translatable("cultivation.screen.bonus", (int) realm.health(), (int) realm.attack()), x, y + 31, GREY, false);
         y += 47;
         if (path == CultivationMod.SPELL) y = energy(g, x, y, progress.realm());
         if (path == CultivationMod.SWORD) y = intent(g, x, y, progress.mastery());
         if (path == CultivationMod.PILL) y = alchemy(g, x, y, progress.realm());
+        if (path == CultivationMod.DEMON) y = demon(g, x, y, progress);
         if (path == CultivationMod.SOUL) y = souls(g, x, y, progress.realm());
         if (progress.atLastRealm(path.realms())) {
             g.text(font, Component.translatable("cultivation.message.last_realm"), x, top + HEIGHT - 40, GOLD, false);
@@ -106,7 +113,9 @@ public final class CultivationScreen extends Screen {
         int to = Cultivations.nextRealm(minecraft.player);
         y = top + HEIGHT - 51;
         if (to < 0) {
-            g.text(font, Component.translatable("cultivation.screen.brew_better", Component.translatable(path.realms().get(progress.realm() + 1).translationKey())), x, y + 11, GREY, false);
+            var hint = path == CultivationMod.DEMON ? path.arts().unqualified(minecraft.player)
+                : Component.translatable("cultivation.screen.brew_better", Component.translatable(path.realms().get(progress.realm() + 1).translationKey()));
+            for (var line : font.split(hint, inner)) g.text(font, line, x, (y += 10) - 9, GREY, false);
             return;
         }
         Realm next = path.realms().get(to);
@@ -154,6 +163,24 @@ public final class CultivationScreen extends Screen {
         y = art(g, x, y + 11, realm, PillArts.FUSE_REALM, PillArts.FUSE, "cultivation.art.fuse");
         y = art(g, x, y, realm, PillArts.MIST_REALM, PillArts.MIST, "cultivation.art.mist");
         return art(g, x, y, realm, PillArts.NATIVE_REALM, PillArts.OPEN, "cultivation.alchemy.native");
+    }
+
+    private int nascent() { return DemonState.nascent(Avatar.cultivation(minecraft.player), CultivationMod.DEMON); }
+
+    /** What the seed feeds on, its own moves, and how the other body is doing. */
+    private int demon(GuiGraphicsExtractor g, int x, int y, PathProgress progress) {
+        int realm = progress.realm(), food = DemonContent.state(minecraft.player).nourishment();
+        g.text(font, food > 0 && realm < DemonState.INFANT ? Component.translatable("cultivation.screen.nourishment", food)
+            : Component.translatable("cultivation.screen.leech", Math.round(DemonArts.leeching(realm) * 100)), x, y, WHITE, true);
+        y += 12;
+        g.text(font, Component.translatable("cultivation.screen.wheel", CultivationClient.ARTS[DemonArts.WHEEL].getTranslatedKeyMessage(),
+            CultivationClient.ARTS[DemonArts.CAST].getTranslatedKeyMessage()), x, y, GREEN, false);
+        y = art(g, x, y + 11, realm, DemonArts.ESCAPE_REALM, DemonArts.ESCAPE, "cultivation.art.blood_escape");
+        y = art(g, x, y, realm, DemonArts.HAND_REALM, DemonArts.HAND, "cultivation.art.demon_hand");
+        y = art(g, x, y, realm, DemonArts.HEAVENLY, DemonArts.DESCENT, "cultivation.art.descent");
+        if (Avatar.made(minecraft.player)) g.text(font, Component.translatable("cultivation.screen.avatar", CultivationClient.SWAP.getTranslatedKeyMessage(), nascent()), x, y, GREEN, false);
+        else g.text(font, Component.translatable("cultivation.screen.no_avatar"), x, y, GREY, false);
+        return y + 11;
     }
 
     /** What the banner holds, and what the keys do. */

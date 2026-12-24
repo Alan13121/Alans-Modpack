@@ -229,7 +229,7 @@ tex("entity", "cauldron_spirit", spirit())
 # --- data
 write(f"{DATA}/recipe/five_element_ding.json", {"type": "minecraft:crafting_shapeless", "category": "misc",
     "ingredients": ["minecraft:cauldron", "#minecraft:logs", "minecraft:coal", "minecraft:dirt", "minecraft:copper_ingot", "minecraft:water_bucket"], "result": {"id": "cultivation:five_element_ding"}})
-write(f"{MC_TAGS}/block/mineable/pickaxe.json", {"values": ["cultivation:conjured_stone"] + [f"cultivation:{c}_cauldron" for c in CAULDRONS]})
+write(f"{MC_TAGS}/block/mineable/pickaxe.json", {"values": ["cultivation:conjured_stone", "cultivation:blood_altar"] + [f"cultivation:{c}_cauldron" for c in CAULDRONS]})
 write(f"{DATA}/tags/block/herb_soil.json", {"values": ["#minecraft:supports_vegetation", "#minecraft:supports_crops", "minecraft:netherrack", "minecraft:crimson_nylium", "minecraft:warped_nylium", "minecraft:soul_sand",
     "minecraft:soul_soil", "minecraft:snow_block", "minecraft:stone", "minecraft:gravel", "minecraft:sand", "minecraft:red_sand", "minecraft:end_stone"]})
 write(f"{DATA}/tags/entity_type/uncapturable.json", {"values": ["minecraft:armor_stand", "minecraft:iron_golem", "minecraft:snow_golem", "minecraft:copper_golem", "minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", "minecraft:elder_guardian",

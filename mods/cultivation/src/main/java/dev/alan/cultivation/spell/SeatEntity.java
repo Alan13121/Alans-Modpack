@@ -3,7 +3,6 @@ package dev.alan.cultivation.spell;
 import dev.alan.cultivation.CultivationMod;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -25,7 +24,7 @@ public final class SeatEntity extends Entity {
         setNoGravity(true);
     }
 
-    static boolean sit(ServerPlayer player) {
+    public static boolean sit(LivingEntity player) {
         var seat = new SeatEntity(CultivationMod.SEAT, player.level());
         seat.origin = player.position();
         seat.snapTo(player.getX(), player.getY() + HEIGHT, player.getZ(), player.getYRot(), 0);

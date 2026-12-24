@@ -23,6 +23,10 @@ public record Path(Identifier id, List<Realm> realms, boolean open, Arts arts) {
         default @Nullable Component barred(ServerPlayer player) { return null; }
         /** The realm the next tribulation leads to, or -1 when there is none to be had right now. Both sides ask. */
         default int nextRealm(Player player, PathProgress progress, List<Realm> ladder) { return progress.atLastRealm(ladder) ? -1 : progress.realm() + 1; }
+        /** Why {@link #nextRealm} has nothing to offer although there are realms left. */
+        default Component unqualified(Player player) { return Component.translatable("cultivation.message.not_qualified"); }
+        /** The realm index that counts as nascent soul on this path; demonic cultivators need it on several paths. */
+        default int nascentRealm() { return 3; }
         /** An art key was pressed. */
         default void use(ServerPlayer player, int slot) {}
         /** The meditation key was pressed. */

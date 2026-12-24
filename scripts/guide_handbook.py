@@ -41,11 +41,11 @@ BOOK = [
 - L：任務書（原版進度畫面）。
 - V：變身選單。R（在世界裡）：使用形態技能。
 - K：飾品欄。
-- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐；煉魂是查看魂幡、揮幡、附魂、戰魂、百鬼夜行。B：打坐（法修、煉魂）。
+- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐；煉魂是查看魂幡、揮幡、附魂、戰魂、百鬼夜行；魔修是魔功輪盤（按住）、施展魔功、血遁、奪元魔手、天魔降世。B：打坐（法修、煉魂、魔修）。Y：切換本體和分身（魔修）。
 - R／U（在背包、箱子等畫面裡指著物品）：看合成配方／用途。A：加入書籤。F9：作弊模式（有權限才能用）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 按 L 打開，有七個分頁、59 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
+- 按 L 打開，有七個分頁、66 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
 - 每個分頁內前一個任務完成，下一個才會出現；分頁之間互不影響，想先玩哪一塊都可以。
 - 完成任務會自動發經驗和物品，不用另外領。任務只是引導，不會鎖住任何內容。
 # 建議順序
@@ -70,11 +70,11 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - L: quest book (the vanilla advancements screen).
 - V: shapeshift menu. R (in the world): use your form's skill.
 - K: trinket slots.
-- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. Soul: banner, wave, possession, war soul, night parade. B: meditate (Spell).
+- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. Soul: banner, wave, possession, war soul, night parade. Demonic: demon wheel (hold), borrowed move, blood escape, demon hand, demon descent. B: meditate (Spell, Soul, Demonic). Y: swap between demon and avatar.
 - R / U (in an inventory or chest screen, pointing at an item): recipes / uses. A: bookmark. F9: cheat mode (if allowed).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Press L: seven tabs and 59 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
+- Press L: seven tabs and 66 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
 - Inside a tab the next quest shows once the one before it is done; tabs do not depend on each other, so start wherever you like.
 - Finishing a quest pays experience and items by itself. Quests only guide you and never lock anything.
 # Suggested order
@@ -881,7 +881,7 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
      """# 修仙是什麼
 變身是變成別的生物，修仙是讓自己變強：修煉、渡雷劫、突破境界，再學會新招式。
 # 開始
-- 按 H 打開修仙介面，左邊選一條路線。目前開放法修、劍修、丹修和煉魂，隨時可以轉修；魔修之後才會開放。法修、丹修和煉魂的玩法見後面三章。
+- 按 H 打開修仙介面，左邊選一條路線。目前開放法修、劍修、丹修和煉魂，隨時可以轉修。魔修要靠血祭壇入魔，不能回頭。法修、丹修、煉魂和魔修的玩法見後面四章。
 - 每條路線的境界分開保存。
 - 畫面右下角會顯示目前的境界、修為條和已學會的招式。
 # 練劍
@@ -921,7 +921,7 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
      """# What it is
 Shapeshifting turns you into something else; cultivation makes you stronger yourself: train, survive a lightning tribulation, break through to the next realm and learn new moves.
 # Getting started
-- Press H to open the cultivation screen and pick a path on the left. Spell, Sword, Alchemy and Soul are open now and you can switch at any time; Demonic comes later. The next three chapters cover the spell, alchemy and soul paths.
+- Press H to open the cultivation screen and pick a path on the left. Spell, Sword, Alchemy and Soul are open now and you can switch at any time. The demonic path starts at a blood altar and has no way back. The next four chapters cover the spell, alchemy, soul and demonic paths.
 - Every path keeps its own realm.
 - The bottom right of the screen shows your realm, a progress bar and the arts you have learned.
 # Training
@@ -1249,6 +1249,74 @@ Gather souls, raise a banner and let everything you ever beat fight for you. Sou
 - While possessed, right-click with the banner uses its move, without cooldown. The banner shows which one it is.
 - Enderman blinks, warden booms, dragon calls a meteor, blaze throws a fireball, creeper bursts (without harm to you), skeleton volleys, stray throws an ice lance, iron golem raises spikes, spider entangles, slime makes a mire, drowned a tide, allay a healing rain; everyone else pounces.""",
      ["ch7/first_soul", "ch7/refining", "ch7/soul_host", "ch7/main_soul", "ch7/possession", "ch7/war_soul", "ch7/night_parade"]),
+
+    ("cultivation:blood_altar", "魔修", "Demonic Path",
+     """# 魔修是什麼
+靠掠奪修煉的路線：進步最快，什麼都會一點，但後期很難，而且沒有回頭路。
+# 入魔
+- 血祭壇：上排紅石磚、金錠、紅石磚，下排三個黑曜石。右鍵打開，按「獻血入魔」，扣 5 顆心，不會死。
+- 入魔後不能轉修。原本所有路線的境界都會消失，也不會留給之後的分身。
+- 過去的修為化成魔種的養分，每個境界自動消化，修成魔嬰前用完為止。劍意和魂幡裡的靈魂會留下。
+# 修煉來源
+- 殺生：靈魂價值一份。怪物＝最大生命，溫和生物一半，生命 80 以上兩倍，Boss 五倍。
+- 噬魂：16 格內死掉的生物，不管誰殺的，自動再得一份。所以在身邊殺死等於兩份。
+- 血祭：把生物引上血祭壇，你在 16 格內時牠會被定住、吸乾，得到四份。玩家、寵物、取過名字的生物不會被獻祭。
+- 吞丹：吃任何丹藥都額外漲修為。
+- 按 B 打坐只能療傷和清除負面效果，不漲修為。
+- 魔嬰起，生命不到 80 又不是 Boss 的生物不再有用；天劫變成 18 道和 36 道。
+# 每個境界的能力
+- 魔種一轉・吸血：造成的傷害有一部分變成生命。五個境界是 15%、20%、25%、30%、40%。
+- 魔種二轉・血遁：按 C 化成血霧向前瞬移，16 格起，每個境界多 4 格。會穿過生物，順便割傷敵人，摔不傷；牆擋得住。
+- 魔種三轉・奪元魔手：按 N 抓住準星指著的生物（32 格內），拉到面前，搶走牠的生命和增益效果。
+- 魔嬰・分身秘術：見下一段。
+- 天魔・天魔降世：按 M 變成兩倍高、有角有翅膀的天魔 30 秒：攻擊 +50%、移動 +40%、吸血加倍，偷學的招式恢復全部威力。再按一次提早結束。
+# 偷學的招式
+- 按住 Z 在輪盤上選，按 X 施展。威力是原本的六成。
+- 五種單屬性法術（三轉）、淬丹和揮幡（二轉）、御劍（劍意 1000）、萬劍訣（劍意 4000）。揮劍一樣會練劍意，滿 200 就有劍氣。
+- 學不會組合技、法天象地、劍域、本命丹爐、主魂、附魂、戰魂和百鬼夜行；煉丹最高三品。
+# 分身
+- 魔嬰後，帶著一個不死圖騰和五行元素各 100（放在五行鼎裡）到血祭壇，按「煉製分身」。
+- 按 Y 切換身體，視角會移到另一個身體的位置，多遠、哪個維度都行。渡劫時不能切換。
+- 分身可以修煉法修、劍修、丹修、煉魂，隨時轉修，每條都從頭開始，速度是別人的兩倍；分身不能入魔。
+- 物品、裝備和經驗共用，境界、能力和生命各自獨立。
+- 留在原地的身體會打坐，不會受傷，也不漲修為。
+# 天魔
+- 分身把兩條路線修到元嬰（丹修是六品），本體才能渡劫成為天魔。
+- 天魔不靠修為成長：三條是中期、四條是後期。四條都到、再把任一條練到最後的境界，就是大圓滿。""",
+     """# What it is
+The path of plunder: the fastest to rise and able to do a little of everything, but hard later on, and there is no way back.
+# The fall
+- Blood altar: redstone block, gold ingot, redstone block above three obsidian. Right-click it and press Give Blood and Fall. It takes 5 hearts but never kills.
+- Afterwards you cannot change paths. The realms of all your paths are lost and are not left to a later avatar.
+- Your old cultivation feeds the demon seed, which digests it realm by realm until it becomes an infant. Sword intent and the souls in your banner stay.
+# Where cultivation comes from
+- Kills: one share of the soul's worth. Monsters are worth their max health, harmless creatures half, those with 80 health or more double, bosses five times.
+- Devouring: whatever dies within 16 blocks gives another share, whoever killed it. A kill at your side is therefore worth two.
+- Sacrifice: lure a creature onto the blood altar. With you within 16 blocks it is held and drained, for four shares. Players, pets and named creatures are spared.
+- Pills: every pill you eat gives extra cultivation.
+- Meditating (B) only heals and clears bad effects.
+- From the Demon Infant on, creatures below 80 health that are no bosses are worth nothing, and tribulations take 18 and 36 strikes.
+# What each realm brings
+- First turn, lifesteal: part of the damage you deal becomes health. By realm 15%, 20%, 25%, 30%, 40%.
+- Second turn, blood escape: press C to rush forward as blood mist, 16 blocks and 4 more per further realm. You pass through creatures, cut enemies on the way and take no fall damage; walls stop you.
+- Third turn, demon hand: press N to grab the creature you aim at (within 32 blocks), drag it over and take its health and good effects.
+- Demon Infant, the avatar: see below.
+- Heavenly Demon, demon descent: press M to become a horned, winged demon twice your height for 30 seconds: +50% attack, +40% speed, double lifesteal, and borrowed moves at full power. Press again to end it early.
+# Borrowed moves
+- Hold Z to choose one on the wheel, press X to use it. They have 60% of their power.
+- The five single spells (third turn), fusing pills and waving the banner (second turn), sword flight (1000 sword intent), myriad swords (4000). Swinging a sword trains sword intent as usual; 200 brings sword qi.
+- Out of reach: combinations, giant form, sword domain, bound cauldron, main souls, possession, war soul and night parade. Pills go up to grade 3.
+# The avatar
+- As a Demon Infant, bring a totem of undying and 100 of each element (in a five-element ding) to the blood altar and press Shape the Avatar.
+- Press Y to swap bodies. You wake where the other body is, at any distance and in any dimension. Not during a tribulation.
+- The avatar can walk the spell, sword, alchemy and soul paths and switch freely. Each starts from nothing but grows twice as fast. It cannot fall.
+- Items, equipment and experience are shared; realms, abilities and health are separate.
+- The body left behind meditates. It cannot be hurt and gains nothing.
+# Heavenly Demon
+- Your avatar needs two paths at Nascent Soul (alchemy: grade 6) before you can face the last tribulation.
+- The Heavenly Demon does not grow by cultivation: three paths are the middle stage, four the late one. All four plus one of them at its last realm is the peak.""",
+     ["ch7/demon", "ch7/blood_sacrifice", "ch7/demon_hand", "ch7/demon_infant", "ch7/avatar", "ch7/heavenly_demon", "ch7/descent"]),
+
     ("minecraft:spyglass", "查詢", "Lookup",
      """# 物品清單
 - 打開背包、箱子或任何容器畫面時，右側會出現物品清單，列出遊戲裡所有物品。
@@ -1315,6 +1383,7 @@ Gather souls, raise a banner and let everything you ever beat fight for you. Sou
 - /cultivation realm <0～4，丹修 0～8>、progress <數字>、mastery <數字>、energy <數字>：設定境界、修為、劍意、五行靈氣。
 - /cultivation elements <數字>：五行元素各加這麼多（要有五行鼎或本命丹爐）。
 - /cultivation souls <生物> <數量>：加入靈魂和對應的魂力。
+- /cultivation avatar：直接煉出分身（要先入魔）。用 path 指令也能入魔或離開魔修。
 - /cultivation tribulation：開始渡劫。
 # 設定檔
 放在遊戲資料夾的 config/ 裡，改完要重新啟動遊戲。
@@ -1346,6 +1415,7 @@ These need operator rights (cheats on in single-player).
 - /cultivation realm <0-4, alchemy 0-8>, progress <number>, mastery <number>, energy <number>: set your realm, cultivation, sword intent or spirit energy.
 - /cultivation elements <number>: add this many of each element (needs a ding or a bound cauldron).
 - /cultivation souls <creature> <number>: add souls and their power.
+- /cultivation avatar: make the avatar at once (demonic path only). The path command can also make you fall or leave the demonic path.
 - /cultivation tribulation: start a tribulation.
 # Config files
 In the game folder's config/ directory; restart the game after editing.

@@ -31,7 +31,7 @@ public final class Tribulations {
         }
         int next = Cultivations.nextRealm(player);
         if (next < 0) {
-            player.sendOverlayMessage(Component.translatable("cultivation.message.not_qualified"));
+            player.sendOverlayMessage(path.arts().unqualified(player));
             return false;
         }
         var tribulation = new Tribulation(player, next, path.realms().get(next), progress.stage(path.realms()));

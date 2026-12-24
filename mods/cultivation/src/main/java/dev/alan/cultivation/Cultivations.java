@@ -1,5 +1,8 @@
 package dev.alan.cultivation;
 
+import dev.alan.cultivation.demon.Avatar;
+import dev.alan.cultivation.demon.DemonArts;
+import dev.alan.cultivation.demon.DemonContent;
 import dev.alan.cultivation.tribulation.Tribulations;
 import java.util.function.UnaryOperator;
 import net.minecraft.ChatFormatting;
@@ -39,6 +42,11 @@ public final class Cultivations {
     /** Starts walking a path, or switches to it. Free and allowed at any time except during a tribulation. */
     public static boolean select(ServerPlayer player, Identifier id) {
         Path wanted = Path.get(id);
+        // Nobody drifts onto the demonic path, and nobody leaves it: that is what the altar and the avatar are for.
+        if (wanted == CultivationMod.DEMON || DemonArts.is(player)) {
+            player.sendOverlayMessage(Component.translatable(DemonArts.is(player) ? "cultivation.message.no_return" : Avatar.active(player) ? "cultivation.message.avatar_pure" : "cultivation.message.need_altar"));
+            return false;
+        }
         Component barred = wanted == null || !wanted.open() ? null : wanted.arts().barred(player);
         if (barred != null) {
             player.sendOverlayMessage(barred);
@@ -55,7 +63,17 @@ public final class Cultivations {
             player.sendOverlayMessage(Component.translatable("cultivation.message.busy"));
             return false;
         }
+        if (next == CultivationMod.DEMON) {
+            DemonArts.fall(player);
+            return DemonArts.is(player);
+        }
         stopArts(player);
+        // Only the command can do this: out of the demonic path, which leaves nothing behind.
+        if (DemonArts.is(player)) {
+            Avatar.discard(player);
+            player.removeAttached(DemonContent.STATE);
+            player.setAttached(CultivationMod.CULTIVATION, Cultivation.MORTAL);
+        }
         player.setAttached(CultivationMod.CULTIVATION, of(player).walk(id));
         applyRealm(player);
         player.sendSystemMessage(Component.translatable("cultivation.message.path", Component.translatable(next.translationKey())).withStyle(ChatFormatting.AQUA));
@@ -74,14 +92,20 @@ public final class Cultivations {
     public static void practise(ServerPlayer player, int cultivation, int mastery) {
         Path path = path(player);
         if (path == null) return;
+        boolean avatar = Avatar.active(player);
+        // The heavenly demon grows with its avatar's paths and nothing else.
+        int gain = path == CultivationMod.DEMON && progress(player).atLastRealm(path.realms()) ? 0 : avatar ? faster(cultivation) : cultivation;
+        int insight = avatar ? faster(mastery) : mastery;
         Stage before = progress(player).stage(path.realms());
-        update(player, p -> p.practise(path.realms(), cultivation, mastery));
+        update(player, p -> p.practise(path.realms(), gain, insight));
         Stage after = progress(player).stage(path.realms());
         if (after != before) {
             player.sendOverlayMessage(Component.translatable("cultivation.message.stage", title(player)).withStyle(ChatFormatting.AQUA));
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 1.2f);
         }
     }
+
+    private static int faster(int amount) { return (int) Math.min(Integer.MAX_VALUE, (long) amount * Avatar.SPEED); }
 
     /** Moves up to a realm and heals to full. */
     public static void breakthrough(ServerPlayer player, int realm) {
@@ -119,7 +143,7 @@ public final class Cultivations {
     }
 
     /** Puts the realm's max health and attack on the player; shapeshifting leaves them alone. */
-    static void applyRealm(ServerPlayer player) {
+    public static void applyRealm(ServerPlayer player) {
         Path path = path(player);
         Realm realm = path == null ? null : progress(player).realm(path.realms());
         modifier(player, Attributes.MAX_HEALTH, realm == null ? 0 : realm.health());
