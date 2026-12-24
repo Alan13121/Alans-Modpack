@@ -23,6 +23,13 @@ import dev.alan.cultivation.array.ArrayState;
 import dev.alan.cultivation.array.ArrayType;
 import dev.alan.cultivation.array.Arrays;
 import dev.alan.cultivation.array.SpiritStone;
+import dev.alan.cultivation.bag.BagContent;
+import dev.alan.cultivation.bag.BagMark;
+import dev.alan.cultivation.bag.BagMenu;
+import dev.alan.cultivation.bag.BagStore;
+import dev.alan.cultivation.bag.BagTier;
+import dev.alan.cultivation.bag.Bags;
+import dev.alan.cultivation.bag.StorageBagItem;
 import dev.alan.cultivation.client.AlchemyScreen;
 import dev.alan.cultivation.client.ArrayScreen;
 import dev.alan.cultivation.client.BloodAltarScreen;
@@ -32,6 +39,7 @@ import dev.alan.cultivation.client.CultivationScreen;
 import dev.alan.cultivation.client.DemonWheelScreen;
 import dev.alan.cultivation.client.SoulBannerScreen;
 import dev.alan.cultivation.client.SpellWheelScreen;
+import dev.alan.cultivation.client.StorageBagScreen;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonContent;
@@ -90,7 +98,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 "fill -24 119 -24 24 119 24 minecraft:grass_block", "fill -24 120 -24 24 135 24 minecraft:air", "give @p minecraft:diamond_sword",
             }) server.runCommand(command);
             place();
-            // CULTIVATION_PART=sword, =spell, =pill, =soul, =demon or =array runs one path only while working on it.
+            // CULTIVATION_PART=sword, =spell, =pill, =soul, =demon, =array or =bag runs one path only while working on it.
             String part = System.getenv("CULTIVATION_PART");
             if (part == null || part.equals("sword")) {
                 paths();
@@ -162,13 +170,28 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 travel();
                 seals();
             }
+            if (part == null || part.equals("bag")) {
+                server.runCommand("clear @p");
+                clear();
+                place();
+                bagOpening();
+                bagRefill();
+                bagCollect();
+                bagUpgrade();
+                bagScreen();
+                bagDeath();
+                save = world.getWorldSave();
+            }
         }
         // Out of the world and back in: both bodies have to be where they were.
         if (save != null) try (TestSingleplayerContext world = save.open()) {
             server = world.getServer();
             world.getConnection().waitForChunksRender();
-            reopened();
-            demonEnds();
+            if (System.getenv("CULTIVATION_PART") == null || System.getenv("CULTIVATION_PART").equals("bag")) bagReopened();
+            if (System.getenv("CULTIVATION_PART") == null || System.getenv("CULTIVATION_PART").equals("demon")) {
+                reopened();
+                demonEnds();
+            }
         }
         // The test world is flat; ores need a real one.
         String only = System.getenv("CULTIVATION_PART");
@@ -784,6 +807,10 @@ public final class CultivationGameTest implements FabricClientGameTest {
         set("elements 100");
         context.waitTicks(3);
         long before = elements(Element.FIRE);
+        clickAlchemy(12 + 22, 34);
+        check(chosen("kind") == CauldronType.values()[1], "a click picks another cauldron to forge (" + chosen("kind") + ")");
+        clickAlchemy(12, 34);
+        check(chosen("kind") == CauldronType.COPPER, "and back again");
         context.clickScreenButton("cultivation.alchemy.forge_now");
         context.waitTicks(5);
         context.takeScreenshot("cultivation-alchemy-forge");
@@ -800,6 +827,12 @@ public final class CultivationGameTest implements FabricClientGameTest {
         hold(8);
         open();
         context.takeScreenshot("cultivation-alchemy-brew");
+        clickAlchemy(12 + 22, 34);
+        clickAlchemy(172 + 22, 34);
+        check(chosen("pill") == Pill.values()[1] && chosen("herb") == Herb.values()[1], "a click picks a pill and a herb (" + chosen("pill") + ", " + chosen("herb") + ")");
+        clickAlchemy(12, 34);
+        clickAlchemy(172, 34);
+        check(chosen("pill") == Pill.QI_GATHERING && chosen("herb") == Herb.SPIRIT_GRASS, "and the first ones again");
         long wood = elements(Element.WOOD);
         click("cultivation.alchemy.start", 1);
         context.waitTicks(5);
@@ -960,6 +993,10 @@ public final class CultivationGameTest implements FabricClientGameTest {
         context.waitTicks(3);
         check(context.computeOnClient(mc -> mc.gui.screen() instanceof AlchemyScreen) && menu(m -> m.cauldron() == CauldronType.VOID), "the key opens it anywhere");
         context.takeScreenshot("cultivation-alchemy-native");
+        clickAlchemy(12 + 25, 56);
+        check(chosen("grade").equals(2), "a click picks the grade (" + chosen("grade") + ")");
+        clickAlchemy(12, 56);
+        check(chosen("grade").equals(1), "and the first again");
         context.setScreen(() -> null);
         for (CauldronType type : CauldronType.values()) if (type.bindable() && type != CauldronType.VOID) {
             server.runCommand("item replace entity @p weapon.mainhand with cultivation:" + type.key());
@@ -1102,6 +1139,30 @@ public final class CultivationGameTest implements FabricClientGameTest {
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
         context.waitTicks(5);
         check(context.computeOnClient(mc -> mc.gui.screen() instanceof AlchemyScreen), "using a cauldron opens it");
+    }
+
+    /** A real click at a place inside a window of this size in the middle of the screen. */
+    private void clickAt(int width, int height, int x, int y) {
+        double[] at = context.computeOnClient(mc -> new double[] {((mc.gui.screen().width - width) / 2 + x) * (double) mc.getWindow().getGuiScale(), ((mc.gui.screen().height - height) / 2 + y) * (double) mc.getWindow().getGuiScale()});
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(2);
+    }
+
+    /** Clicks the alchemy screen's icon whose corner is here. */
+    private void clickAlchemy(int x, int y) { clickAt(AlchemyMenu.WIDTH, AlchemyMenu.HEIGHT, x + 8, y + 8); }
+
+    /** What is picked on the alchemy screen, which keeps it to itself. */
+    private Object chosen(String field) {
+        return context.computeOnClient(mc -> {
+            try {
+                var f = AlchemyScreen.class.getDeclaredField(field);
+                f.setAccessible(true);
+                return f.get(null);
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            }
+        });
     }
 
     /** For buttons whose text has a number in it: a real click in the middle. */
@@ -2004,8 +2065,11 @@ public final class CultivationGameTest implements FabricClientGameTest {
         server.runCommand("clear @p");
         server.runOnServer(s -> array(s, PLATE).items().setItem(ArrayBlockEntity.STONES, new net.minecraft.world.item.ItemStack(ArrayContent.STONES.get(SpiritStone.LOW), 5)));
         server.runOnServer(s -> s.overworld().destroyBlock(PLATE, true));
-        context.waitTicks(60);
-        check(count("cultivation:array_plate") == 1 && count("cultivation:low_grade_spirit_stone") == 5, "breaking the plate gives everything back");
+        context.waitTicks(20);
+        // They scatter at random, sometimes out of reach from where the player sat.
+        server.runCommand("tp @p 0.5 120 0.5");
+        context.waitTicks(40);
+        check(count("cultivation:array_plate") == 1 && count("cultivation:low_grade_spirit_stone") == 5, "breaking the plate gives everything back (" + count("cultivation:array_plate") + ", " + count("cultivation:low_grade_spirit_stone") + "; on the ground " + server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.ITEM, e -> true).stream().map(e -> e.getItem() + " at " + e.position() + " from " + player(s).position()).toList()) + ")");
         server.runCommand("clear @p");
         noArrays();
     }
@@ -2276,7 +2340,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
         context.waitTicks(10);
         check(context.computeOnClient(mc -> mc.gui.screen() instanceof ArrayScreen), "stepping on five stars asks where to go");
         context.takeScreenshot("cultivation-array-screen-choose");
-        server.runOnServer(s -> player(s).containerMenu.clickMenuButton(player(s), ArrayMenu.PLACE + 1));
+        clickAt(ArrayMenu.WIDTH, ArrayMenu.HEIGHT, 12 + 30, 118 + 11 + 5);
         context.waitTicks(60);
         check(server.computeOnServer(s -> player(s).level().dimension() == net.minecraft.world.level.Level.NETHER && Math.abs(player(s).getY() - 100) < 1), "and goes there, even to the nether");
         server.runCommand("execute in minecraft:the_nether run setblock 0 100 0 minecraft:air");
@@ -2356,6 +2420,316 @@ public final class CultivationGameTest implements FabricClientGameTest {
         set("path cultivation:sword");
         context.waitTicks(15);
         check(server.computeOnServer(s -> Cultivations.path(player(s)) == CultivationMod.SWORD && !Avatar.made(player(s)) && bodies(s) == 0), "the command undoes everything");
+    }
+
+    // --- storage bags
+
+    private static net.minecraft.world.item.ItemStack bagIn(ServerPlayer player) {
+        for (int i = 0; i < 41; i++) if (player.getInventory().getItem(i).getItem() instanceof StorageBagItem) return player.getInventory().getItem(i);
+        return net.minecraft.world.item.ItemStack.EMPTY;
+    }
+
+    private static BagStore.Contents inside(net.minecraft.server.MinecraftServer s) { return BagStore.get(s, bagIn(player(s)).get(BagContent.MARK).id()); }
+
+    private int stored(String item) { return server.computeOnServer(s -> inside(s).count(stack -> id(stack).equals(item), BagTier.MAX_SIZE)); }
+
+    private String inHand() { return server.computeOnServer(s -> id(player(s).getMainHandItem()) + " " + player(s).getMainHandItem().getCount()); }
+
+    /** What the client believes it holds. */
+    private String seenInHand() { return context.computeOnClient(mc -> id(mc.player.getMainHandItem()) + " " + mc.player.getMainHandItem().getCount()); }
+
+    /** Fills the bag with nothing but these stacks. */
+    private void fillBag(java.util.function.Supplier<List<net.minecraft.world.item.ItemStack>> stacks) {
+        server.runOnServer(s -> {
+            inside(s).clearContent();
+            for (var stack : stacks.get()) inside(s).insert(stack, BagTier.MAX_SIZE);
+        });
+    }
+
+    private void handHolds(String item) {
+        hold(0);
+        server.runCommand("item replace entity @p hotbar.0 with " + item);
+        context.waitTicks(3);
+    }
+
+    private boolean bagOpen() { return context.computeOnClient(mc -> mc.gui.screen() instanceof StorageBagScreen) && server.computeOnServer(s -> player(s).containerMenu instanceof BagMenu); }
+
+    private void clickSlot(int index, boolean shift) {
+        double[] at = context.computeOnClient(mc -> {
+            var slot = mc.player.containerMenu.slots.get(index);
+            check(slot.isActive(), "slot " + index + " is on the screen");
+            var tier = ((BagMenu) mc.player.containerMenu).tier;
+            double left = (mc.gui.screen().width - BagMenu.WIDTH) / 2, top = (mc.gui.screen().height - BagMenu.height(tier)) / 2;
+            return new double[] {(left + slot.x + 8) * mc.getWindow().getGuiScale(), (top + slot.y + 8) * mc.getWindow().getGuiScale()};
+        });
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(1);
+        // Simulated clicks carry no modifier keys, so a shift-click is sent the way the screen would.
+        if (shift) context.runOnClient(mc -> mc.gameMode.handleContainerInput(mc.player.containerMenu.containerId, index, 0, net.minecraft.world.inventory.ContainerInput.QUICK_MOVE, mc.player));
+        else context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(4);
+    }
+
+    private void bagOpening() {
+        press(CultivationClient.BAG);
+        check(!context.computeOnClient(mc -> mc.gui.screen() instanceof StorageBagScreen), "without a bag the key opens nothing");
+        server.runCommand("item replace entity @p container.20 with cultivation:low_storage_bag");
+        server.runCommand("item replace entity @p container.21 with minecraft:cobblestone 40");
+        context.waitTicks(3);
+        press(CultivationClient.BAG);
+        check(bagOpen(), "the key opens a bag that is not in the hand");
+        check(server.computeOnServer(s -> bagIn(player(s)).get(BagContent.MARK).owner().equals(player(s).getUUID())), "opening it binds it");
+        // The bag's 27 places come first, then the inventory from container slot 9 on.
+        clickSlot(27 + 12, true);
+        check(stored("minecraft:cobblestone") == 40 && count("minecraft:cobblestone") == 0, "shift-click puts things in");
+        clickSlot(27 + 11, true);
+        check(count("cultivation:low_storage_bag") == 1, "a bag does not go into itself");
+        context.runOnClient(mc -> mc.gui.toastManager().clear());
+        context.waitTicks(1);
+        context.takeScreenshot("cultivation-bag-low");
+        press(CultivationClient.BAG);
+        check(!bagOpen() && context.computeOnClient(mc -> mc.gui.screen() == null), "the key closes it again");
+        check(server.computeOnServer(s -> {
+            var box = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHULKER_BOX);
+            boolean empty = Bags.fits(box);
+            box.set(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.fromItems(List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT))));
+            return empty && !Bags.fits(box);
+        }), "only empty boxes fit");
+        // Someone else's bag stays shut.
+        server.runOnServer(s -> player(s).getInventory().setItem(0, foreignBag()));
+        hold(0);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(5);
+        check(context.computeOnClient(mc -> mc.gui.screen() == null), "nobody opens the bag of another");
+        press(CultivationClient.BAG);
+        check(bagOpen() && server.computeOnServer(s -> player(s).containerMenu.slots.get(0).getItem().getCount()) == 40, "and the key looks past it");
+        closeScreen();
+        server.runCommand("item replace entity @p hotbar.0 with minecraft:air");
+    }
+
+    private static net.minecraft.world.item.ItemStack foreignBag() {
+        var bag = new net.minecraft.world.item.ItemStack(BagContent.BAGS.get(BagTier.LOW));
+        bag.set(BagContent.MARK, new BagMark(java.util.UUID.randomUUID(), java.util.UUID.randomUUID(), "Han Li"));
+        return bag;
+    }
+
+    private void bagRefill() {
+        // The last block placed, looking at the ground two blocks ahead.
+        fillBag(() -> List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE, 64), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE, 36)));
+        handHolds("minecraft:stone 1");
+        server.runCommand("tp @p 0 120 0 180 40");
+        context.waitTicks(5);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(4);
+        check(inHand().equals("minecraft:stone 64") && seenInHand().equals("minecraft:stone 64") && stored("minecraft:stone") == 36, "placing the last block brings a stack (" + inHand() + ", " + seenInHand() + ")");
+        context.takeScreenshot("cultivation-bag-refill");
+        server.runCommand("fill -4 120 -8 4 124 4 minecraft:air");
+
+        // One for one: the server sees no difference, the client has to be told.
+        fillBag(() -> List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE)));
+        handHolds("minecraft:stone 1");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(4);
+        check(inHand().equals("minecraft:stone 1") && seenInHand().equals("minecraft:stone 1") && stored("minecraft:stone") == 0, "one for one reaches the client (" + seenInHand() + ")");
+        server.runCommand("fill -4 120 -8 4 124 4 minecraft:air");
+        place();
+
+        fillBag(() -> List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ENDER_PEARL, 16)));
+        handHolds("minecraft:ender_pearl 1");
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(4);
+        check(inHand().equals("minecraft:ender_pearl 16"), "throwing the last pearl brings more (" + inHand() + ")");
+        clear();
+        place();
+
+        fillBag(() -> List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_APPLE, 5)));
+        handHolds("minecraft:golden_apple 1");
+        context.getInput().holdKeyFor(o -> o.keyUse, 40);
+        context.waitTicks(4);
+        check(inHand().equals("minecraft:golden_apple 5"), "eating the last apple brings more (" + inHand() + ")");
+
+        // A worn-out tool is replaced by one with other enchantments.
+        server.runOnServer(s -> {
+            inside(s).clearContent();
+            var pick = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+            pick.enchant(s.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY), 5);
+            inside(s).insert(pick, 27);
+        });
+        handHolds("minecraft:diamond_pickaxe[damage=1560]");
+        server.runOnServer(s -> {
+            s.overworld().setBlockAndUpdate(new BlockPos(0, 120, -2), Blocks.STONE.defaultBlockState());
+            player(s).gameMode.destroyBlock(new BlockPos(0, 120, -2));
+        });
+        context.waitTicks(4);
+        check(server.computeOnServer(s -> player(s).getMainHandItem().is(net.minecraft.world.item.Items.DIAMOND_PICKAXE) && player(s).getMainHandItem().isEnchanted() && player(s).getMainHandItem().getDamageValue() == 0), "a broken pickaxe is replaced (" + inHand() + ")");
+
+        // Thrown away on purpose, or switched off: nothing comes.
+        fillBag(() -> List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE, 64)));
+        handHolds("minecraft:stone 1");
+        context.getInput().pressKey(o -> o.keyDrop);
+        context.waitTicks(4);
+        check(inHand().startsWith("minecraft:air") && stored("minecraft:stone") == 64, "dropping something brings nothing (" + inHand() + ")");
+        press(CultivationClient.BAG);
+        click("cultivation.bag.refill.on");
+        context.waitTicks(4);
+        closeScreen();
+        handHolds("minecraft:stone 1");
+        server.runCommand("tp @p 0 120 0 180 40");
+        context.waitTicks(5);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(4);
+        check(inHand().startsWith("minecraft:air") && stored("minecraft:stone") == 64, "switched off it brings nothing (" + inHand() + ")");
+        server.runOnServer(s -> inside(s).setRefill(true));
+
+        // Armour that is put on has not been used up.
+        fillBag(() -> List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET)));
+        handHolds("minecraft:iron_helmet");
+        server.runCommand("tp @p 0 120 0 180 -60");
+        context.waitTicks(3);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(4);
+        check(inHand().startsWith("minecraft:air") && stored("minecraft:iron_helmet") == 1, "putting on a helmet brings no second one (" + inHand() + ")");
+        server.runCommand("item replace entity @p armor.head with minecraft:air");
+        server.runCommand("fill -4 120 -8 4 124 4 minecraft:air");
+        clear();
+        place();
+    }
+
+    private void bagCollect() {
+        fillBag(List::of);
+        server.runOnServer(s -> {
+            var bag = bagIn(player(s)).copy();
+            player(s).getInventory().clearContent();
+            player(s).getInventory().setItem(0, bag);
+        });
+        hold(0);
+        server.runCommand("summon minecraft:item 5 120 5 {Item:{id:\"minecraft:emerald\",count:30}}");
+        server.runCommand("summon minecraft:item -6 120 3 {Item:{id:\"minecraft:diamond\",count:7}}");
+        server.runCommand("summon minecraft:item 14 120 0 {Item:{id:\"minecraft:gold_ingot\",count:9}}");
+        context.waitTicks(10);
+        server.runCommand("tp @p 0 120 0 180 -60");
+        context.getInput().holdKey(o -> o.keyShift);
+        context.waitTicks(4);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(4);
+        context.getInput().releaseKey(o -> o.keyShift);
+        context.waitTicks(3);
+        check(stored("minecraft:emerald") == 30 && stored("minecraft:diamond") == 7, "sneaking and using draws in what lies around");
+        check(stored("minecraft:gold_ingot") == 0, "but not from afar");
+        clear();
+    }
+
+    private void bagUpgrade() {
+        int[] stones = {0, 4, 4, 2, 1};
+        for (int i = 1; i < stones.length; i++) {
+            int tier = i;
+            check(server.computeOnServer(s -> {
+                var items = new ArrayList<net.minecraft.world.item.ItemStack>();
+                items.add(bagIn(player(s)).copy());
+                for (int n = 0; n < stones[tier]; n++) items.add(new net.minecraft.world.item.ItemStack(ArrayContent.STONES.get(BagTier.values()[tier].stone())));
+                while (items.size() < 9) items.add(net.minecraft.world.item.ItemStack.EMPTY);
+                var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, items);
+                var recipe = s.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, input, s.overworld());
+                if (recipe.isEmpty()) return false;
+                var result = recipe.get().value().assemble(input);
+                boolean same = result.is(BagContent.BAGS.get(BagTier.values()[tier])) && result.get(BagContent.MARK).equals(items.get(0).get(BagContent.MARK));
+                player(s).getInventory().setItem(0, result);
+                return same;
+            }), BagTier.values()[i].key() + " is made from the one before and stays the same bag");
+        }
+        check(stored("minecraft:emerald") == 30 && stored("minecraft:diamond") == 7, "the contents stay");
+    }
+
+    private void bagScreen() {
+        // Something else in every place, so that a wrong slot would show; stone lies scattered.
+        server.runOnServer(s -> {
+            inside(s).clearContent();
+            var items = net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().filter(i -> i != net.minecraft.world.item.Items.AIR && i != net.minecraft.world.item.Items.STONE).limit(BagTier.MAX_SIZE).toList();
+            for (int i = 0; i < items.size() - 5; i++) inside(s).setItem(i, new net.minecraft.world.item.ItemStack(i % 100 == 50 ? net.minecraft.world.item.Items.STONE : items.get(i)));
+        });
+        press(CultivationClient.BAG);
+        check(bagOpen() && context.computeOnClient(mc -> mc.player.containerMenu.slots.size()) == 432 + 36, "the best bag has 432 places");
+        context.takeScreenshot("cultivation-bag-immortal");
+        var cursor = context.computeOnClient(mc -> new double[] {mc.getWindow().getWidth() / 2.0, mc.getWindow().getHeight() / 2.0 - 40});
+        context.getInput().setCursorPos(cursor[0], cursor[1]);
+        for (int i = 0; i < 20; i++) context.getInput().scroll(-1);
+        context.waitTicks(3);
+        context.takeScreenshot("cultivation-bag-scrolled");
+        String there = server.computeOnServer(s -> id(inside(s).getItem(200)));
+        clickSlot(200, true);
+        check(count(there) == 1 && server.computeOnServer(s -> inside(s).getItem(200).isEmpty()), "after scrolling a click takes what it points at (" + there + ")");
+
+        // The bottom of the scroll bar shows the last row.
+        double[] bar = context.computeOnClient(mc -> new double[] {((mc.gui.screen().width - BagMenu.WIDTH) / 2 + BagMenu.LEFT + 9 * 18 + 6.0) * mc.getWindow().getGuiScale(),
+            ((mc.gui.screen().height - BagMenu.height(BagTier.IMMORTAL)) / 2 + BagMenu.TOP + 6 * 18 - 2.0) * mc.getWindow().getGuiScale()});
+        context.getInput().setCursorPos(bar[0], bar[1]);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(2);
+        check(context.computeOnClient(mc -> mc.player.containerMenu.slots.get(431).isActive() && !mc.player.containerMenu.slots.get(0).isActive()), "the scroll bar reaches the end");
+
+        // Search for something only by typing.
+        context.runOnClient(mc -> mc.gui.screen().children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.EditBox).findFirst().ifPresent(c -> ((net.minecraft.client.gui.components.EditBox) c).setValue("cobblestone_stairs")));
+        context.waitTicks(3);
+        context.takeScreenshot("cultivation-bag-search");
+        check(context.computeOnClient(mc -> {
+            var shown = mc.player.containerMenu.slots.stream().limit(432).filter(net.minecraft.world.inventory.Slot::isActive).toList();
+            return !shown.isEmpty() && shown.stream().allMatch(slot -> id(slot.getItem()).contains("cobblestone_stairs"));
+        }), "searching shows only what matches");
+        context.runOnClient(mc -> mc.gui.screen().children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.EditBox).findFirst().ifPresent(c -> ((net.minecraft.client.gui.components.EditBox) c).setValue("")));
+
+        int before = server.computeOnServer(s -> inside(s).count(stack -> !stack.isEmpty(), 432));
+        int stone = stored("minecraft:stone");
+        click("cultivation.bag.sort");
+        context.waitTicks(5);
+        check(server.computeOnServer(s -> inside(s).count(stack -> !stack.isEmpty(), 432)) == before, "tidying up loses nothing");
+        check(stone > 1 && server.computeOnServer(s -> {
+            int stacks = 0;
+            for (int i = 0; i < 432; i++) if (inside(s).getItem(i).is(net.minecraft.world.item.Items.STONE)) stacks++;
+            return stacks == 1;
+        }), "and joins what belongs together");
+        closeScreen();
+    }
+
+    private void bagDeath() {
+        server.runCommand("gamerule keep_inventory false");
+        server.runCommand("item replace entity @p container.20 with cultivation:mid_storage_bag");
+        server.runCommand("item replace entity @p container.22 with minecraft:dirt 5");
+        server.runOnServer(s -> {
+            // A bag that was never opened belongs to nobody and falls like anything else.
+            var inventory = player(s).getInventory();
+            inventory.setItem(30, inventory.removeItemNoUpdate(0));
+        });
+        server.runCommand("kill @p");
+        context.waitTicks(30);
+        check(server.computeOnServer(s -> player(s).isAlive() && player(s).getInventory().getItem(30).getItem() instanceof StorageBagItem bag && bag.tier == BagTier.IMMORTAL), "a bound bag is back in its place after death");
+        check(count("minecraft:dirt") == 0 && count("cultivation:mid_storage_bag") == 0 && server.computeOnServer(s -> !player(s).hasAttached(BagContent.KEPT)), "everything else was dropped");
+        server.runCommand("gamerule keep_inventory true");
+        clear();
+        place();
+
+        server.runCommand("setblock 3 120 -3 minecraft:lava");
+        server.runCommand("summon minecraft:item 3.5 120.5 -2.5 {Item:{id:\"cultivation:low_storage_bag\",count:1}}");
+        context.waitTicks(40);
+        check(server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.ITEM, e -> e.isAlive()).size()) == 1, "lava does not burn a bag");
+        server.runCommand("setblock 3 120 -3 minecraft:air");
+        clear();
+
+        // For the next visit: something whose data needs the registries.
+        server.runOnServer(s -> {
+            inside(s).clearContent();
+            var sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD);
+            sword.enchant(s.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT).getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SHARPNESS), 5);
+            inside(s).setItem(400, sword);
+            inside(s).setRefill(false);
+        });
+    }
+
+    private void bagReopened() {
+        context.waitTicks(20);
+        check(server.computeOnServer(s -> inside(s).getItem(400).is(net.minecraft.world.item.Items.DIAMOND_SWORD) && inside(s).getItem(400).isEnchanted() && !inside(s).refills()), "bags are saved with the world");
+        press(CultivationClient.BAG);
+        check(bagOpen(), "and open again");
+        closeScreen();
     }
 
     /** One blow of the player's own that kills whatever is summoned. */

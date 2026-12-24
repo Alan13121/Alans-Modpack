@@ -1,5 +1,6 @@
 package dev.alan.cultivation.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.alan.cultivation.array.ArrayMenu;
 import dev.alan.cultivation.array.ArrayState;
 import dev.alan.cultivation.array.ArrayTravel;
@@ -52,7 +53,7 @@ public final class ArrayScreen extends AbstractContainerScreen<ArrayMenu> {
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        int row = event.button() == 0 ? rowAt(event.x(), event.y()) : -1;
+        int row = event.button() == InputConstants.MOUSE_BUTTON_LEFT ? rowAt(event.x(), event.y()) : -1;
         if (row < 0) return super.mouseClicked(event, doubleClick);
         send(ArrayMenu.PLACE + row);
         return true;

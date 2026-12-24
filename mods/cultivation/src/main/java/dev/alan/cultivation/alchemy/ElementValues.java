@@ -83,7 +83,7 @@ public final class ElementValues {
 
     /** Elements in one item of the stack, or none when it must not be dissolved: alchemy goods, and anything with something inside. */
     public static Elements of(ItemStack stack) {
-        if (stack.isEmpty() || stack.has(AlchemyContent.GRADE) || stack.has(AlchemyContent.ELEMENTS) || AlchemyContent.typeOf(stack) != null) return Elements.NONE;
+        if (stack.isEmpty() || stack.has(AlchemyContent.GRADE) || stack.has(AlchemyContent.ELEMENTS) || stack.getItem() instanceof dev.alan.cultivation.bag.StorageBagItem || AlchemyContent.typeOf(stack) != null) return Elements.NONE;
         var container = stack.get(DataComponents.CONTAINER);
         if (container != null && container.nonEmptyItemCopyStream().findAny().isPresent()) return Elements.NONE;
         var bundle = stack.get(DataComponents.BUNDLE_CONTENTS);

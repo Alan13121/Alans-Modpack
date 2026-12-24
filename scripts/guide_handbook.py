@@ -41,11 +41,11 @@ BOOK = [
 - L：任務書（原版進度畫面）。
 - V：變身選單。R（在世界裡）：使用形態技能。
 - K：飾品欄。
-- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐；煉魂是查看魂幡、揮幡、附魂、戰魂、百鬼夜行；魔修是魔功輪盤（按住）、施展魔功、血遁、奪元魔手、天魔降世。B：打坐（法修、煉魂、魔修）。Y：切換本體和分身（魔修）。
+- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐；煉魂是查看魂幡、揮幡、附魂、戰魂、百鬼夜行；魔修是魔功輪盤（按住）、施展魔功、血遁、奪元魔手、天魔降世。B：打坐（法修、煉魂、魔修）。Y：切換本體和分身（魔修）。I：打開儲物袋。
 - R／U（在背包、箱子等畫面裡指著物品）：看合成配方／用途。A：加入書籤。F9：作弊模式（有權限才能用）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 按 L 打開，有七個分頁、66 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
+- 按 L 打開，有七個分頁、72 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
 - 每個分頁內前一個任務完成，下一個才會出現；分頁之間互不影響，想先玩哪一塊都可以。
 - 完成任務會自動發經驗和物品，不用另外領。任務只是引導，不會鎖住任何內容。
 # 建議順序
@@ -70,11 +70,11 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - L: quest book (the vanilla advancements screen).
 - V: shapeshift menu. R (in the world): use your form's skill.
 - K: trinket slots.
-- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. Soul: banner, wave, possession, war soul, night parade. Demonic: demon wheel (hold), borrowed move, blood escape, demon hand, demon descent. B: meditate (Spell, Soul, Demonic). Y: swap between demon and avatar.
+- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. Soul: banner, wave, possession, war soul, night parade. Demonic: demon wheel (hold), borrowed move, blood escape, demon hand, demon descent. B: meditate (Spell, Soul, Demonic). Y: swap between demon and avatar. I: open your storage bag.
 - R / U (in an inventory or chest screen, pointing at an item): recipes / uses. A: bookmark. F9: cheat mode (if allowed).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Press L: seven tabs and 66 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
+- Press L: seven tabs and 72 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
 - Inside a tab the next quest shows once the one before it is done; tabs do not depend on each other, so start wherever you like.
 - Finishing a quest pays experience and items by itself. Quests only guide you and never lock anything.
 # Suggested order
@@ -1409,6 +1409,55 @@ Radius from one star to five: 8, 16, 24, 32, 48 blocks, and as far up and down.
 # Overlapping arrays
 - Arrays that overlap all work. Trapping, illusion and killing together: enemies cannot leave, cannot see you and keep getting hurt.""",
      ["ch7/spirit_stone", "ch7/first_array", "ch7/permanent_array", "ch7/compound_array", "ch7/five_star_array"]),
+
+    ("cultivation:low_storage_bag", "儲物袋", "Storage Bags",
+     """# 儲物袋是什麼
+帶在身上的倉庫，任何人都能用，不用先修煉。裝在裡面的東西每一種都能搜尋，手上的物品用完時還會自動補貨。
+# 製作與升級
+- 下品（27 格）：上排線、下品靈石、線，中排左右各一個皮革，下排三個皮革。
+- 中品（54 格）：下品儲物袋＋中品靈石 ×4。
+- 上品（108 格）：中品儲物袋＋上品靈石 ×4。
+- 極品（216 格）：上品儲物袋＋極品靈石 ×2。
+- 仙品（432 格）：極品儲物袋＋仙品靈石 ×1。
+- 升級時，裡面的東西和主人都會保留。
+# 怎麼用
+- 拿在手上按右鍵打開；帶在身上時按 I 就能直接打開，再按一次 I 關閉。有好幾個袋子時，開物品欄裡的第一個。
+- 上方可以搜尋，「整理」把同樣的東西疊在一起並排好。格子多的袋子用滾輪或右邊的捲軸捲動。
+- 蹲下＋右鍵：把周圍 8 格的掉落物直接收進手上的袋子。
+# 自動補貨
+- 手上的東西用到最後一個時，自動從袋子補一組到同一格，主手和副手都有效。放方塊、吃東西、丟終界珍珠、餵動物都算。
+- 工具或武器用壞時，換上袋子裡同一種的，附魔可以不同。
+- 自己丟掉或放進箱子不會補。
+- 不需要時，在袋子畫面按「補貨：開」關掉。每個袋子分開設定。
+# 規則
+- 第一次打開就滴血認主，之後別人打不開。
+- 認主的袋子死亡不會掉落，重生時回到原本的格子。
+- 丟在地上不怕火和岩漿。
+- 儲物袋不能放進儲物袋，裝著東西的界伏盒和束口袋也放不進去。""",
+     """# What storage bags are
+A warehouse to carry with you. Anyone can use one, no cultivation needed. Everything inside can be searched, and when your hand runs out of something the bag brings more.
+# Making and upgrading
+- Low-grade (27 stacks): string, low-grade spirit stone, string on top, leather left and right in the middle, three leather below.
+- Mid-grade (54): low-grade bag + 4 mid-grade spirit stones.
+- High-grade (108): mid-grade bag + 4 high-grade spirit stones.
+- Supreme (216): high-grade bag + 2 supreme spirit stones.
+- Immortal (432): supreme bag + 1 immortal spirit stone.
+- Upgrading keeps the contents and the owner.
+# Using one
+- Use it in your hand to open it. Anywhere else on you, press I to open it, and I again to close it. With several bags, the first in your inventory opens.
+- Search at the top; "Sort" joins stacks and puts them in order. Large bags scroll with the wheel or the bar on the right.
+- Sneak and use: draws every item within 8 blocks into the bag in your hand.
+# Refilling
+- When you use up the last of what you hold, another stack comes from the bag into the same slot, main hand or off hand. Placing, eating, throwing ender pearls and feeding animals all count.
+- A tool or weapon that breaks is replaced by another of its kind, whatever its enchantments.
+- Throwing something away or putting it in a chest brings nothing.
+- Turn it off with "Refill: on" in the bag. Every bag has its own switch.
+# Rules
+- Opening a bag for the first time binds it to you; nobody else can open it.
+- Bound bags are not dropped on death. They return to the same slot when you respawn.
+- On the ground they survive fire and lava.
+- Storage bags do not fit into storage bags, nor do shulker boxes and bundles with something inside.""",
+     ["ch7/storage_bag"]),
 
     ("minecraft:spyglass", "查詢", "Lookup",
      """# 物品清單

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TST",
+    "L L",
+    "LLL"
+  ],
+  "key": {
+    "T": "minecraft:string",
+    "S": "cultivation:low_grade_spirit_stone",
+    "L": "minecraft:leather"
+  },
+  "result": {
+    "id": "cultivation:low_storage_bag"
+  }
+}

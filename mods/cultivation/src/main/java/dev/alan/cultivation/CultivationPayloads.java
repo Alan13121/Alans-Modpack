@@ -3,6 +3,7 @@ package dev.alan.cultivation;
 import dev.alan.cultivation.alchemy.CauldronSkill;
 import dev.alan.cultivation.alchemy.PillArts;
 import dev.alan.cultivation.array.ArrayTravel;
+import dev.alan.cultivation.bag.Bags;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonMove;
@@ -73,6 +74,13 @@ public final class CultivationPayloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** The first storage bag, wherever it is carried. */
+    public record OpenBag() implements CustomPacketPayload {
+        public static final Type<OpenBag> TYPE = new Type<>(CultivationMod.id("open_bag"));
+        static final StreamCodec<ByteBuf, OpenBag> CODEC = StreamCodec.unit(new OpenBag());
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** The button of the blood altar at this place. */
     public record Rite(BlockPos altar) implements CustomPacketPayload {
         public static final Type<Rite> TYPE = new Type<>(CultivationMod.id("rite"));
@@ -109,6 +117,8 @@ public final class CultivationPayloads {
 
     static void register() {
         PayloadTypeRegistry.clientboundPlay().register(ArrayPlaces.TYPE, ArrayPlaces.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(OpenBag.TYPE, OpenBag.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(OpenBag.TYPE, (payload, context) -> Bags.openFirst(context.player()));
         PayloadTypeRegistry.serverboundPlay().register(Rite.TYPE, Rite.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SwapBody.TYPE, SwapBody.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SelectMove.TYPE, SelectMove.CODEC);

@@ -133,7 +133,7 @@ public final class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double x = event.x(), y = event.y();
-        if (event.button() == 0 && !menu.needleRuns()) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && !menu.needleRuns()) {
             if (forging()) {
                 for (CauldronType type : CauldronType.values()) if (over(x, y, kindX(type.ordinal()), kindY(type.ordinal()), 20, 20)) {
                     kind = type;

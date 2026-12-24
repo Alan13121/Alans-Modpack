@@ -6,6 +6,8 @@ import dev.alan.cultivation.alchemy.PillArts;
 import dev.alan.cultivation.array.ArrayContent;
 import dev.alan.cultivation.array.ArrayShelter;
 import dev.alan.cultivation.array.Arrays;
+import dev.alan.cultivation.bag.BagContent;
+import dev.alan.cultivation.bag.Bags;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonContent;
@@ -126,6 +128,7 @@ public final class CultivationMod implements ModInitializer {
         SoulContent.register();
         DemonContent.register();
         ArrayContent.register();
+        BagContent.register();
         FabricDefaultAttributeRegistry.register(TREE_SPIRIT, IronGolem.createAttributes());
         SwordArts.register();
         SpellArts.register();
@@ -161,6 +164,7 @@ public final class CultivationMod implements ModInitializer {
         ServerPlayerEvents.AFTER_RESPAWN.addPhaseOrdering(Event.DEFAULT_PHASE, id("late"));
         ServerPlayerEvents.AFTER_RESPAWN.register(id("late"), (old, player, alive) -> {
             Cultivations.applyRealm(player);
+            Bags.giveBack(player);
             if (!alive) player.setHealth(player.getMaxHealth());
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "misc",
+  "input": "cultivation:mid_storage_bag",
+  "material": "cultivation:high_grade_spirit_stone",
+  "material_count": {
+    "min": 4,
+    "max": 4
+  },
+  "result": {
+    "id": "cultivation:high_storage_bag"
+  }
+}

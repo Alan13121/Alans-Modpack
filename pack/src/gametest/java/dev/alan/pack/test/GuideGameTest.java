@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 71 tasks, seven tabs, and every reward table exists.
+            // 1. Everything the book promises loads: 72 tasks, seven tabs, and every reward table exists.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -54,8 +54,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         }
                     }
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 77 && roots == 7 && missingTables == 0;
-            }), "77 advancements (71 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 78 && roots == 7 && missingTables == 0;
+            }), "78 advancements (72 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -347,6 +347,14 @@ public final class GuideGameTest implements FabricClientGameTest {
             });
             context.waitTicks(25);
             check(done(server, "ch7/permanent_array") && done(server, "ch7/compound_array") && done(server, "ch7/five_star_array"), "permanent, compound and five-star arrays are noticed");
+            check(!done(server, "ch7/storage_bag"), "nobody has a storage bag yet");
+            server.runCommand("give @p cultivation:low_storage_bag");
+            server.runOnServer(s -> dev.alan.cultivation.bag.Bags.openFirst(s.getPlayerList().getPlayers().get(0)));
+            context.waitTicks(5);
+            server.runOnServer(s -> s.getPlayerList().getPlayers().get(0).closeContainer());
+            context.waitTicks(5);
+            check(done(server, "ch7/storage_bag"), "opening a storage bag is noticed");
+            server.runCommand("clear @p cultivation:low_storage_bag");
             server.runCommand("fill 6 120 6 8 120 8 minecraft:air");
             server.runCommand("clear @p cultivation:low_grade_spirit_stone");
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);

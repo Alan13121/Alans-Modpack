@@ -73,7 +73,7 @@ public final class Brewing {
         return total;
     }
 
-    static void give(ServerPlayer player, ItemStack stack) {
+    public static void give(ServerPlayer player, ItemStack stack) {
         // The inventory of someone who just died or left is no longer theirs.
         if (player.isAlive() && !player.hasDisconnected()) player.getInventory().add(stack);
         if (!stack.isEmpty()) player.drop(stack, false, Prediction.PREDICTED);
