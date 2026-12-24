@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "cultivation-test",
+  "version": "1.0.0",
+  "name": "Cultivation client game tests",
+  "environment": "*",
+  "entrypoints": {"fabric-client-gametest": ["dev.alan.cultivation.test.CultivationGameTest"]},
+  "depends": {"cultivation": "*"}
+}

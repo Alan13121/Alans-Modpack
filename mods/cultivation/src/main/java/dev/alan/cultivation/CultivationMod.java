@@ -1,0 +1,101 @@
+package dev.alan.cultivation;
+
+import dev.alan.cultivation.sword.SwordArts;
+import dev.alan.cultivation.sword.SwordEntity;
+import dev.alan.cultivation.sword.SwordQi;
+import dev.alan.cultivation.tribulation.SwordParry;
+import dev.alan.cultivation.tribulation.TribulationDefense;
+import dev.alan.cultivation.tribulation.Tribulations;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class CultivationMod implements ModInitializer {
+    public static final String MOD_ID = "cultivation";
+    public static final Logger LOG = LoggerFactory.getLogger(MOD_ID);
+    public static Identifier id(String name) { return Identifier.fromNamespaceAndPath(MOD_ID, name); }
+
+    /** Path, realm and progress. Survives death; only the owner needs it. */
+    public static final AttachmentType<Cultivation> CULTIVATION = AttachmentRegistry.create(id("cultivation"), b -> b
+        .persistent(Cultivation.CODEC)
+        .copyOnDeath()
+        .syncWith(Cultivation.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
+    /** Bit per art slot that is currently switched on, for the HUD. Never saved: arts end on logout. */
+    public static final AttachmentType<Integer> ACTIVE_ARTS = AttachmentRegistry.create(id("active_arts"), b -> b
+        .syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+
+    public static final EntityType<SwordEntity> FLYING_SWORD = entity("flying_sword", EntityType.Builder.<SwordEntity>of(SwordEntity::new, MobCategory.MISC)
+        .sized(0.4f, 0.4f).clientTrackingRange(8).updateInterval(1).noSave().noSummon().noLootTable().fireImmune());
+    public static final EntityType<SwordQi> SWORD_QI = entity("sword_qi", EntityType.Builder.<SwordQi>of(SwordQi::new, MobCategory.MISC)
+        .sized(1f, 0.3f).clientTrackingRange(8).updateInterval(1).noSave().noSummon().noLootTable().fireImmune());
+
+    public static final Path SPELL = Path.register(new Path(id("spell"), Realm.COMMON, false, Path.Arts.NONE));
+    public static final Path SWORD = Path.register(new Path(id("sword"), Realm.COMMON, true, SwordArts.INSTANCE));
+    public static final Path PILL = Path.register(new Path(id("pill"), Realm.COMMON, false, Path.Arts.NONE));
+    public static final Path SOUL = Path.register(new Path(id("soul"), Realm.COMMON, false, Path.Arts.NONE));
+    public static final Path DEMON = Path.register(new Path(id("demon"), Realm.COMMON, false, Path.Arts.NONE));
+
+    private static <T extends Entity> EntityType<T> entity(String name, EntityType.Builder<T> builder) {
+        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, id(name));
+        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key));
+    }
+
+    @Override public void onInitialize() {
+        CultivationPayloads.register();
+        TribulationDefense.register(id("sword_parry"), new SwordParry());
+        SwordArts.register();
+        CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> CultivationCommand.register(dispatcher));
+
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                Path path = Cultivations.path(player);
+                if (path != null) path.arts().tick(player);
+            }
+            Tribulations.tick(server);
+        });
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            SwordArts.clearSavedFlight(handler.player);
+            Cultivations.applyRealm(handler.player);
+        });
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            Cultivations.stopArts(handler.player);
+            Tribulations.abandon(handler.player);
+        });
+        // A respawned player is a new entity: put the realm's health back and start with it full.
+        // Attachments are copied by Fabric's own listener of this very event, so ours has to run in a later phase.
+        ServerPlayerEvents.AFTER_RESPAWN.addPhaseOrdering(Event.DEFAULT_PHASE, id("late"));
+        ServerPlayerEvents.AFTER_RESPAWN.register(id("late"), (old, player, alive) -> {
+            Cultivations.applyRealm(player);
+            if (!alive) player.setHealth(player.getMaxHealth());
+        });
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (!(entity instanceof ServerPlayer player)) return;
+            Cultivations.stopArts(player);
+            Tribulations.onDeath(player);
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            SwordArts.clear();
+            Tribulations.clear();
+        });
+    }
+}

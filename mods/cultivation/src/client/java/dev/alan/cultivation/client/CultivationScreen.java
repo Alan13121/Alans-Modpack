@@ -1,0 +1,120 @@
+package dev.alan.cultivation.client;
+
+import dev.alan.cultivation.CultivationMod;
+import dev.alan.cultivation.CultivationPayloads;
+import dev.alan.cultivation.Cultivations;
+import dev.alan.cultivation.Path;
+import dev.alan.cultivation.PathProgress;
+import dev.alan.cultivation.Realm;
+import dev.alan.cultivation.Stage;
+import dev.alan.cultivation.sword.SwordIntent;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
+
+/** Every path on the left; realm, next tribulation and the path's own moves on the right. */
+public final class CultivationScreen extends Screen {
+    private static final int WIDTH = 340, HEIGHT = 212, LIST = 100, ROW = 24;
+    private static final int WHITE = 0xFFFFFFFF, GREY = 0xFFA0A0A0, BLUE = 0xFF7FD4FF, GOLD = 0xFFE6C66B, GREEN = 0xFF7CFFB2;
+    private final Map<Path, Button> paths = new LinkedHashMap<>();
+    private Button tribulation;
+    private int left, top;
+
+    public CultivationScreen() { super(Component.translatable("cultivation.screen.title")); }
+
+    @Override protected void init() {
+        left = (width - WIDTH) / 2;
+        top = Math.max(2, (height - HEIGHT) / 2);
+        paths.clear();
+        int y = top + 24;
+        for (Path path : Path.all()) {
+            var button = Button.builder(Component.translatable(path.translationKey()),
+                b -> ClientPlayNetworking.send(new CultivationPayloads.SelectPath(path.id()))).bounds(left + 8, y, LIST - 16, 20).build();
+            button.setTooltip(Tooltip.create(path.open() ? Component.translatable(path.translationKey() + ".desc")
+                : Component.translatable(path.translationKey() + ".desc").append("\n").append(Component.translatable("cultivation.screen.closed"))));
+            paths.put(path, addRenderableWidget(button));
+            y += ROW;
+        }
+        tribulation = addRenderableWidget(Button.builder(Component.translatable("cultivation.screen.tribulation", CultivationClient.TRIBULATION.getTranslatedKeyMessage()), b -> {
+            ClientPlayNetworking.send(new CultivationPayloads.StartTribulation());
+            onClose();
+        }).bounds(left + LIST + 10, top + HEIGHT - 28, WIDTH - LIST - 20, 20).build());
+        tick();
+    }
+
+    /** The server answers a moment later, so the buttons follow the synced state instead of the click. */
+    @Override public void tick() {
+        Path current = Cultivations.path(minecraft.player);
+        paths.forEach((path, button) -> button.active = path.open() && path != current);
+        tribulation.visible = current != null && !Cultivations.progress(minecraft.player).atLastRealm(current.realms());
+    }
+
+    @Override public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+        super.extractBackground(g, mouseX, mouseY, a);
+        g.fill(left, top, left + WIDTH, top + HEIGHT, 0xD0101820);
+        g.outline(left, top, WIDTH, HEIGHT, 0xFF3C5A70);
+        g.fill(left + LIST, top + 20, left + LIST + 1, top + HEIGHT - 6, 0xFF3C5A70);
+    }
+
+    @Override public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+        super.extractRenderState(g, mouseX, mouseY, a);
+        g.text(font, title, left + 8, top + 7, GOLD, true);
+        int x = left + LIST + 10, y = top + 24;
+        Path path = Cultivations.path(minecraft.player);
+        if (path == null) {
+            g.text(font, Component.translatable("cultivation.screen.mortal"), x, y, WHITE, false);
+            g.text(font, Component.translatable("cultivation.screen.choose"), x, y + 12, GREY, false);
+            return;
+        }
+        PathProgress progress = Cultivations.progress(minecraft.player);
+        Realm realm = progress.realm(path.realms());
+        Stage stage = progress.stage(path.realms());
+        int inner = WIDTH - LIST - 20;
+        g.text(font, Component.translatable("cultivation.hud.line", Component.translatable(path.translationKey()), Cultivations.title(minecraft.player)), x, y, WHITE, true);
+        CultivationHud.bar(g, x, y + 12, inner, 4, progress.cultivation() / (float) realm.need(), BLUE);
+        g.text(font, Component.translatable("cultivation.screen.cultivation", progress.cultivation(), realm.need()), x, y + 20, GREY, false);
+        g.text(font, Component.translatable("cultivation.screen.bonus", (int) realm.health(), (int) realm.attack()), x, y + 31, GREY, false);
+        y += 47;
+        if (path == CultivationMod.SWORD) y = intent(g, x, y, progress.mastery());
+        if (progress.atLastRealm(path.realms())) {
+            g.text(font, Component.translatable("cultivation.message.last_realm"), x, top + HEIGHT - 40, GOLD, false);
+            return;
+        }
+        Realm next = path.realms().get(progress.realm() + 1);
+        y = top + HEIGHT - 51;
+        g.text(font, Component.translatable("cultivation.screen.next", Component.translatable(next.translationKey()), next.trial().strikes()), x, y, GOLD, false);
+        g.text(font, Component.translatable("cultivation.screen.lightning", Math.round(stage.lightning * 100),
+            String.format(java.util.Locale.ROOT, "%.1f", next.trial().damage() * stage.lightning)), x, y + 11, stage == Stage.PEAK ? GREEN : GREY, false);
+    }
+
+    private int intent(GuiGraphicsExtractor g, int x, int y, int intent) {
+        g.text(font, Component.translatable("cultivation.screen.intent", intent), x, y, WHITE, true);
+        y += 13;
+        for (SwordIntent layer : SwordIntent.values()) {
+            boolean learned = layer.learned(intent);
+            var name = Component.translatable(layer.translationKey());
+            var line = !learned ? Component.translatable("cultivation.screen.layer_locked", name, layer.need)
+                : layer.slot < 0 ? Component.translatable("cultivation.screen.layer_swing", name)
+                : Component.translatable("cultivation.screen.layer_key", name, CultivationClient.ARTS[layer.slot].getTranslatedKeyMessage());
+            g.text(font, line, x, y, learned ? GREEN : GREY, false);
+            y += 11;
+        }
+        return y;
+    }
+
+    @Override public boolean keyPressed(KeyEvent event) {
+        if (CultivationClient.MENU.matches(event)) {
+            onClose();
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override public boolean isPauseScreen() { return false; }
+}

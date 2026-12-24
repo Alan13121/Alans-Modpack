@@ -1,0 +1,23 @@
+# 修仙 Cultivation
+
+Minecraft Java 26.3／Fabric，屬於本模組包的一部分。設計與數值見 `docs/mods/cultivation.md`。
+
+## 內容
+
+- **境界與天劫**：選一條路線修煉，按鍵渡劫突破；目前開放劍修。
+- **劍意四層**：劍氣、御劍、萬劍訣、劍域。
+- **擴充點**：`Path.register` 新增路線，`TribulationDefense.register` 新增渡劫方法。
+
+## 開發
+
+```sh
+./gradlew :mods:cultivation:build       # 只建置這個模組
+./gradlew :mods:cultivation:runClient   # 只載入這個模組的開發遊戲
+./gradlew :mods:cultivation:runClientGameTest   # 遊戲內測試與截圖
+```
+
+## 程式入口
+
+- `CultivationMod`：伺服器／共用註冊。
+- `CultivationClient`：客戶端畫面、渲染、提示文字。
+- `mixin/`、`client/mixin/`：修改原版行為（登記在 `cultivation.mixins.json`、`cultivation.client.mixins.json`）。

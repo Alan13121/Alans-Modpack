@@ -38,10 +38,11 @@ BOOK = [
 - L：任務書（原版進度畫面）。
 - V：變身選單。R（在世界裡）：使用形態技能。
 - K：飾品欄。
+- H：修仙介面。J：開始渡劫。Z／X／C：修仙招式（御劍、萬劍訣、劍域）。
 - R／U（在背包、箱子等畫面裡指著物品）：看合成配方／用途。A：加入書籤。F9：作弊模式（有權限才能用）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 按 L 打開，有六個分頁、33 個任務：起步、煉金、礦世界、物流、變身、終局。
+- 按 L 打開，有七個分頁、41 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
 - 每個分頁內前一個任務完成，下一個才會出現；分頁之間互不影響，想先玩哪一塊都可以。
 - 完成任務會自動發經驗和物品，不用另外領。任務只是引導，不會鎖住任何內容。
 # 建議順序
@@ -51,6 +52,7 @@ BOOK = [
 - 物流：蓋一座倉庫，整理所有東西，再加自動化與傳送。
 - 變身：一路上擊殺生物，收集形態。
 - 終局：飾品、鐵砧強化，最後挑戰形態之王。
+- 修仙：有一把劍就能開始，隨時可以穿插著練。
 # 怎麼打開手冊
 - 打開背包，點左上角的「手冊」按鈕；關掉手冊會回到背包。
 - 也可以在聊天輸入 /guidebook，所有人都能用。
@@ -65,10 +67,11 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - L: quest book (the vanilla advancements screen).
 - V: shapeshift menu. R (in the world): use your form's skill.
 - K: trinket slots.
+- H: cultivation screen. J: start a tribulation. Z / X / C: cultivation arts (sword flight, myriad swords, sword domain).
 - R / U (in an inventory or chest screen, pointing at an item): recipes / uses. A: bookmark. F9: cheat mode (if allowed).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Press L: six tabs and 33 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame.
+- Press L: seven tabs and 41 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
 - Inside a tab the next quest shows once the one before it is done; tabs do not depend on each other, so start wherever you like.
 - Finishing a quest pays experience and items by itself. Quests only guide you and never lock anything.
 # Suggested order
@@ -78,6 +81,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - Logistics: build a warehouse for everything, then add automation and teleporters.
 - Shapeshift: collect forms by killing mobs along the way.
 - Endgame: trinkets, anvil upgrades and finally the Form King.
+- Cultivation: all it takes is a sword, so train whenever you like.
 # Opening the handbook
 - Open your inventory and click the Handbook button in the top-left corner; closing the handbook returns to the inventory.
 - You can also type /guidebook in chat. Everyone can use it.
@@ -870,6 +874,85 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
 - Diamond armour upgrades for health to survive blasts; an upgraded bow for range (explosive arrows are capped per hit too).""",
      ["ch6/vanilla_bosses", "ch6/form_king", "ch6/master_charm"]),
 
+    ("minecraft:diamond_sword", "修仙", "Cultivation",
+     """# 修仙是什麼
+變身是變成別的生物，修仙是讓自己變強：修煉、渡雷劫、突破境界，再學會新招式。
+# 開始
+- 按 H 打開修仙介面，左邊選一條路線。目前開放劍修；法修、丹修、煉魂、魔修之後才會開放。
+- 每條路線的境界分開保存。
+- 畫面右下角會顯示目前的境界、修為條和已學會的招式。
+# 練劍
+- 拿著劍打中生物：修為和劍意各加 3＋對方最大生命÷5，越強的敵人漲越多。殭屍 7，鐵巨人 23。
+- 對空揮劍也會各漲 1，在家就能練。對空揮要等攻擊蓄滿，連點沒有用。
+- 飛劍和劍域自己打中敵人，漲四分之一。
+- 修為滿了就停在大圓滿，要渡劫才能繼續；劍意沒有上限。
+# 境界
+每個境界的加成（取代前一個境界的）與所需修為：
+- 練氣：生命 +2、攻擊力 +1，修為 500。
+- 築基：生命 +10、攻擊力 +3，修為 1500。
+- 金丹：生命 +20、攻擊力 +6，修為 4000。
+- 元嬰：生命 +40、攻擊力 +12，修為 10000。
+- 化神：生命 +80、攻擊力 +24，修為 25000。目前的最高境界。
+- 變身時境界加成仍然有效。
+# 渡劫
+- 按 J 或介面上的按鈕開始，不會突然被劈。畫面上方會顯示剩餘幾道天雷。
+- 劫雲聚集 3 秒後，地面出現光圈，接著天雷落在光圈裡。離開光圈就躲得掉；每三道會有一道瞄準你前進的方向。
+- 任何時候都能渡劫，但修為越高天雷越弱：前期 200%、中期（三成修為）150%、後期（六成）100%、大圓滿 60%。
+- 突破到築基 3 道（每道 8 傷害）、金丹 6 道（10）、元嬰 9 道（14）、化神 18 道（20），越後面落得越快。
+- 揮劍劈雷：天雷落下前半秒內揮劍，就能把它劈開，完全不受傷。拿著劍就行。
+- 盔甲、不死圖騰照樣有用。天雷不會破壞方塊，也不會點火。
+- 被劈死照一般死亡處理，境界和修為都不會退，可以再試。
+- 成功後突破到下一個境界，並補滿血。
+# 劍意四層
+- 劍氣（200）：蓄滿力揮劍就射出一道劍氣，飛 20 格，穿透路上的生物，傷害和這把劍一樣，附魔也算。
+- 御劍（1000）：按 Z 踩著劍飛行，速度是創造模式的 2 倍，不限時間。再按一次、落地或連按兩下跳躍就結束；從高處跳下來不會受傷。
+- 萬劍訣（4000）：按 X 放出 6 把飛劍（每升一個境界多 2 把），自動追擊 16 格內的怪物，每下是劍的一半傷害。再按一次收回。
+- 劍域（12000）：按 C 展開半徑 8 格的領域，裡面的怪物每半秒被斬一次，每下是劍的一半傷害。再按一次收回。
+# 使用提醒
+- 發動招式時手上要有劍；飛劍和劍域發動後可以換拿別的東西，例如一邊挖礦一邊讓飛劍打怪。
+- 飛劍和劍域只打怪物和正在攻擊你的生物，不會主動打終界使者、殭屍豬布林、動物、寵物和城市居民。
+- 劍氣會打中路上所有的生物（自己的寵物除外），在城市和牧場裡揮劍要小心。
+- 變身時不能用招式，變身會收回正在用的招式。""",
+     """# What it is
+Shapeshifting turns you into something else; cultivation makes you stronger yourself: train, survive a lightning tribulation, break through to the next realm and learn new moves.
+# Getting started
+- Press H to open the cultivation screen and pick a path on the left. The sword path is open now; Spell, Alchemy, Soul and Demonic come later.
+- Every path keeps its own realm.
+- The bottom right of the screen shows your realm, a progress bar and the arts you have learned.
+# Training
+- Hitting a creature with a sword gives cultivation and sword intent: 3 + its max health / 5 each, so stronger enemies teach more. A zombie gives 7, an iron golem 23.
+- Swinging at air gives 1 of each, so you can train at home. Air swings only count once the attack is charged; mashing does nothing.
+- Flying swords and the domain teach a quarter of that when they hit by themselves.
+- Cultivation stops at the peak of a realm until you face a tribulation; sword intent has no limit.
+# Realms
+Each realm's bonus (it replaces the one before) and the cultivation it takes:
+- Qi Condensation: health +2, attack +1; 500 cultivation.
+- Foundation: health +10, attack +3; 1500 cultivation.
+- Golden Core: health +20, attack +6; 4000 cultivation.
+- Nascent Soul: health +40, attack +12; 10000 cultivation.
+- Deity: health +80, attack +24; 25000 cultivation. The highest realm for now.
+- The bonuses stay while shapeshifted.
+# Tribulations
+- Press J or the button on the screen to start; lightning never comes by surprise. The bar at the top shows how many strikes are left.
+- After 3 seconds of gathering clouds a ring appears on the ground, then lightning strikes inside it. Step out to dodge; every third strike aims where you are heading.
+- You may try at any time, but the more cultivation, the weaker the lightning: 200% early, 150% in the middle stage (30% cultivation), 100% late (60%), 60% at the peak.
+- Foundation takes 3 strikes (8 damage each), Golden Core 6 (10), Nascent Soul 9 (14) and Deity 18 (20); later ones come faster.
+- Cut the lightning: swing a sword within half a second before the strike and it does nothing at all. Any sword will do.
+- Armour and totems of undying work as usual. The lightning breaks no blocks and lights no fire.
+- Dying is an ordinary death; you keep your realm and cultivation and can try again.
+- Success takes you to the next realm and heals you fully.
+# The four layers of sword intent
+- Sword Qi (200): a fully charged swing sends out a crescent that flies 20 blocks and cuts through every creature in its way with the sword's own damage and enchantments.
+- Sword Flight (1000): press Z to fly on your sword at twice creative speed, with no time limit. Press it again, land or double-tap jump to stop; stepping off high up does not hurt.
+- Myriad Swords (4000): press X to release 6 flying swords (2 more per realm) that chase monsters within 16 blocks, each hit doing half the sword's damage. Press again to call them back.
+- Sword Domain (12000): press C to open a domain with a radius of 8 blocks; monsters inside are cut every half second for half the sword's damage. Press again to close it.
+# Good to know
+- You need a sword in hand to start an art. Once flying swords or the domain are out you can hold something else, such as a pickaxe, and mine while they fight.
+- They only attack monsters and whatever is attacking you: never endermen, zombified piglins, animals, pets or city residents unprovoked.
+- Sword qi cuts every creature in its way except your pets, so mind your swings in cities and pastures.
+- Arts do not work while shapeshifted, and transforming ends the running ones.""",
+     ["ch7/first_path", "ch7/sword_qi", "ch7/sword_flight", "ch7/sword_domain", "ch7/foundation", "ch7/golden_core", "ch7/nascent_soul", "ch7/deity"]),
+
     ("minecraft:spyglass", "查詢", "Lookup",
      """# 物品清單
 - 打開背包、箱子或任何容器畫面時，右側會出現物品清單，列出遊戲裡所有物品。
@@ -932,6 +1015,9 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
 - /formking summon：直接召喚形態之王。
 - /formking summon_true：直接召喚真・形態之王。
 - /formking abort：中止進行中的戰鬥。
+- /cultivation path <路線>：踏上某條修煉路線。
+- /cultivation realm <0～4>、progress <數字>、mastery <數字>：設定境界、修為、劍意。
+- /cultivation tribulation：開始渡劫。
 # 設定檔
 放在遊戲資料夾的 config/ 裡，改完要重新啟動遊戲。
 - alchemy-backpack-energy.json：每種物品的能量值（default 是沒列出物品的預設值，0 代表不能轉化）。
@@ -958,6 +1044,9 @@ These need operator rights (cheats on in single-player).
 - /formking summon: summon the Form King right away.
 - /formking summon_true: summon the True Form King right away.
 - /formking abort: stop a running fight.
+- /cultivation path <path>: walk a cultivation path.
+- /cultivation realm <0-4>, progress <number>, mastery <number>: set your realm, cultivation or sword intent.
+- /cultivation tribulation: start a tribulation.
 # Config files
 In the game folder's config/ directory; restart the game after editing.
 - alchemy-backpack-energy.json: every item's energy value ("default" covers unlisted items; 0 means it cannot be converted).
