@@ -33,6 +33,7 @@ final class CultivationHud {
         right(g, line, right, y, 0xFFFFFFFF);
         if (path == CultivationMod.SPELL) {
             var spell = SpellArts.book(mc.player).selected().filter(s -> SpellArts.learned(mc.player, s));
+            if (progress.realm() >= SpellArts.FLIGHT_REALM) art(g, right, y -= 10, SpellArts.FLIGHT, Component.translatable(SwordIntent.SWORD_FLIGHT.translationKey()), active);
             if (progress.realm() >= SpellArts.GIANT_REALM) art(g, right, y -= 10, SpellArts.GIANT, Component.translatable("cultivation.art.giant"), active);
             if (progress.realm() >= SpellArts.SOUL_REALM) art(g, right, y -= 10, SpellArts.SOUL, Component.translatable("cultivation.art.soul_walk"), active);
             if (spell.isPresent()) right(g, key(SpellArts.CAST).append(Component.translatable(spell.get().translationKey())), right, y - 10, 0xFF000000 | spell.get().first.color);

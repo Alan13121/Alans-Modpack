@@ -29,6 +29,9 @@ public final class SpellWheelScreen extends Screen {
 
     @Override public void mouseMoved(double x, double y) { pass(x, y); }
 
+    /** Frames can be further apart than a quick flick over an element, so every tick looks too. */
+    @Override public void tick() { pass(minecraft.mouseHandler.getScaledXPos(minecraft.getWindow()), minecraft.mouseHandler.getScaledYPos(minecraft.getWindow())); }
+
     private void pass(double x, double y) {
         Element over = at(x - width / 2.0, y - height / 2.0);
         if (over != null) pick(picks, over, combos());

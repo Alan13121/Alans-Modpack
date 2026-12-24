@@ -4,7 +4,6 @@ import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.Guide;
 import dev.alan.cultivation.Path;
-import dev.alan.cultivation.SafeFall;
 import dev.alan.cultivation.ShapeshiftLink;
 import dev.alan.cultivation.Targets;
 import java.util.ArrayList;
@@ -18,7 +17,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -33,7 +31,6 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
-import net.minecraft.world.phys.Vec3;
 
 /** The sword path: practice from hitting things, and the four layers of sword intent. */
 public final class SwordArts implements Path.Arts {
@@ -46,26 +43,14 @@ public final class SwordArts implements Path.Arts {
     public static final int DOMAIN_INTERVAL = 10;
     static final double HUNT_RANGE = 16;
     private static final int DOMAIN_SWORDS = 12;
-    private static final float FLIGHT_SPEED = 0.1f, DEFAULT_FLYING_SPEED = 0.05f;
-    /** Ticks after take-off during which a "landed" from the client is ignored: it is still leaving the ground. */
-    private static final int TAKE_OFF = 10;
 
     /** What a player is doing right now. Never saved. */
     private static final class State {
         ItemStack weapon = ItemStack.EMPTY;
-        boolean flying, hunting, domain;
-        long takeOff, lastSwing = Long.MIN_VALUE / 2, chargedHit = Long.MIN_VALUE / 2;
+        boolean hunting, domain;
+        long lastSwing = Long.MIN_VALUE / 2, chargedHit = Long.MIN_VALUE / 2;
         int hitEntity = -1;
         final List<SwordEntity> swords = new ArrayList<>();
-
-        boolean on(SwordIntent layer) {
-            return switch (layer) {
-                case SWORD_QI -> false;
-                case SWORD_FLIGHT -> flying;
-                case MYRIAD_SWORDS -> hunting;
-                case SWORD_DOMAIN -> domain;
-            };
-        }
     }
 
     private static final Map<UUID, State> STATES = new HashMap<>();
@@ -76,7 +61,19 @@ public final class SwordArts implements Path.Arts {
 
     private static State state(ServerPlayer player) { return STATES.computeIfAbsent(player.getUUID(), id -> new State()); }
 
-    public static void clear() { STATES.clear(); }
+    private static boolean on(ServerPlayer player, State state, SwordIntent layer) {
+        return switch (layer) {
+            case SWORD_QI -> false;
+            case SWORD_FLIGHT -> SwordFlight.active(player);
+            case MYRIAD_SWORDS -> state.hunting;
+            case SWORD_DOMAIN -> state.domain;
+        };
+    }
+
+    public static void clear() {
+        STATES.clear();
+        SwordFlight.clear();
+    }
 
     public static void register() {
         // Vanilla resets the attack charge inside attack(), before the swing packet arrives: remember it here.
@@ -184,21 +181,20 @@ public final class SwordArts implements Path.Arts {
                 return;
             }
             State state = state(player);
-            if (!state.on(layer)) {
+            if (!on(player, state, layer)) {
                 if (isSword(player.getMainHandItem())) state.weapon = player.getMainHandItem().copy();
-                else if (state.weapon.isEmpty() || !state.hunting && !state.domain && !state.flying) {
+                else if (state.weapon.isEmpty() || !state.hunting && !state.domain && !SwordFlight.active(player)) {
                     player.sendOverlayMessage(Component.translatable("cultivation.message.need_sword"));
                     return;
                 }
             }
             switch (layer) {
-                case SWORD_FLIGHT -> { if (state.flying) land(player, state); else takeOff(player, state); }
+                case SWORD_FLIGHT -> SwordFlight.toggle(player, state.weapon);
                 case MYRIAD_SWORDS -> state.hunting = !state.hunting;
                 case SWORD_DOMAIN -> state.domain = !state.domain;
                 default -> { return; }
             }
-            player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                state.on(layer) ? SoundEvents.TRIDENT_RETURN : SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 1f);
+            if (layer != SwordIntent.SWORD_FLIGHT) SwordFlight.sound(player, on(player, state, layer));
             sync(player, state);
         }
     }
@@ -206,7 +202,7 @@ public final class SwordArts implements Path.Arts {
     @Override public void tick(ServerPlayer player) {
         State state = STATES.get(player.getUUID());
         if (state == null) return;
-        if (!state.flying && !state.hunting && !state.domain) return;
+        if (!SwordFlight.active(player) && !state.hunting && !state.domain) return;
         if (ShapeshiftLink.transformed(player) || player.isSpectator()) {
             stop(player);
             return;
@@ -214,7 +210,7 @@ public final class SwordArts implements Path.Arts {
         // A better sword in hand is picked up by the running arts at once.
         if (isSword(player.getMainHandItem()) && !ItemStack.isSameItemSameComponents(player.getMainHandItem(), state.weapon))
             state.weapon = player.getMainHandItem().copy();
-        if (state.flying) fly(player, state);
+        if (SwordFlight.tick(player)) sync(player, state);
         if (state.domain && player.level().getGameTime() % DOMAIN_INTERVAL == 0) slash(player, state);
         muster(player, state);
     }
@@ -222,7 +218,7 @@ public final class SwordArts implements Path.Arts {
     @Override public void stop(ServerPlayer player) {
         State state = STATES.get(player.getUUID());
         if (state == null) return;
-        if (state.flying) land(player, state);
+        SwordFlight.end(player);
         state.hunting = state.domain = false;
         state.swords.forEach(Entity::discard);
         state.swords.clear();
@@ -232,61 +228,8 @@ public final class SwordArts implements Path.Arts {
 
     private static void sync(ServerPlayer player, State state) {
         int bits = 0;
-        for (SwordIntent layer : SwordIntent.values()) if (state.on(layer)) bits |= 1 << layer.slot;
+        for (SwordIntent layer : SwordIntent.values()) if (on(player, state, layer)) bits |= 1 << layer.slot;
         player.setAttached(CultivationMod.ACTIVE_ARTS, bits);
-    }
-
-    // --- sword flight
-
-    private static void takeOff(ServerPlayer player, State state) {
-        state.flying = true;
-        state.takeOff = player.level().getGameTime();
-        // The hop goes out first: a client that still stands on the ground would cancel the flight right away.
-        Vec3 motion = player.getDeltaMovement();
-        player.setDeltaMovement(motion.x, 0.6, motion.z);
-        player.connection.send(new ClientboundSetEntityMotionPacket(player));
-        flight(player);
-    }
-
-    private static void flight(ServerPlayer player) {
-        var abilities = player.getAbilities();
-        abilities.mayfly = true;
-        abilities.flying = true;
-        abilities.setFlyingSpeed(FLIGHT_SPEED);
-        player.onUpdateAbilities();
-    }
-
-    private static void fly(ServerPlayer player, State state) {
-        player.resetFallDistance();
-        if (!player.getAbilities().flying) {
-            if (player.level().getGameTime() - state.takeOff < TAKE_OFF) flight(player);
-            else {
-                // Touched down, or stepped off with a double jump.
-                land(player, state);
-                sync(player, state);
-                return;
-            }
-        }
-        if (player.level().getGameTime() % 2 == 0)
-            player.level().sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() - 0.1, player.getZ(), 1, 0.15, 0.02, 0.15, 0.01);
-    }
-
-    private static void land(ServerPlayer player, State state) {
-        state.flying = false;
-        SafeFall.grant(player);
-        endFlight(player);
-    }
-
-    private static void endFlight(ServerPlayer player) {
-        var abilities = player.getAbilities();
-        abilities.setFlyingSpeed(DEFAULT_FLYING_SPEED);
-        if (!player.isCreative() && !player.isSpectator()) abilities.mayfly = abilities.flying = false;
-        player.onUpdateAbilities();
-    }
-
-    /** The game saves abilities: a crash or an autosave in mid-flight must not leave a survival player flying for good. */
-    public static void clearSavedFlight(ServerPlayer player) {
-        if (player.getAbilities().getFlyingSpeed() == FLIGHT_SPEED && !ShapeshiftLink.transformed(player)) endFlight(player);
     }
 
     // --- flying swords and the domain
@@ -300,7 +243,6 @@ public final class SwordArts implements Path.Arts {
         int hunters = state.hunting ? huntingSwords(Cultivations.progress(player).realm()) : 0;
         fill(player, state, SwordEntity.Role.HUNTER, hunters);
         fill(player, state, SwordEntity.Role.DOMAIN, state.domain ? DOMAIN_SWORDS : 0);
-        fill(player, state, SwordEntity.Role.MOUNT, state.flying ? 1 : 0);
     }
 
     private static void fill(ServerPlayer player, State state, SwordEntity.Role role, int count) {
@@ -316,7 +258,7 @@ public final class SwordArts implements Path.Arts {
         State state = STATES.get(owner.getUUID());
         if (state == null || !owner.isAlive() || sword.level() != owner.level() || !state.swords.contains(sword)) return false;
         return switch (sword.role()) {
-            case MOUNT -> state.flying;
+            case MOUNT -> false;
             case HUNTER -> state.hunting && sword.count() == huntingSwords(Cultivations.progress(owner).realm());
             case DOMAIN -> state.domain;
         };

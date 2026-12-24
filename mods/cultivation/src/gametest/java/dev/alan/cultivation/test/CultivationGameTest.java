@@ -12,6 +12,7 @@ import dev.alan.cultivation.spell.SeatEntity;
 import dev.alan.cultivation.spell.Spell;
 import dev.alan.cultivation.spell.SpellArts;
 import dev.alan.cultivation.sword.SwordEntity;
+import dev.alan.cultivation.sword.SwordFlight;
 import dev.alan.cultivation.sword.SwordIntent;
 import dev.alan.cultivation.tribulation.Tribulation;
 import dev.alan.cultivation.tribulation.TribulationDefense;
@@ -67,6 +68,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
             spells();
             combinations();
             soulWalk();
+            spellFlight();
             giant();
             if (!FAILURES.isEmpty()) throw new AssertionError("Failed: " + String.join("; ", FAILURES));
         }
@@ -132,11 +134,13 @@ public final class CultivationGameTest implements FabricClientGameTest {
         press(CultivationClient.ARTS[0]);
         check(!server.computeOnServer(s -> player(s).getAbilities().mayfly), "sword flight has to be learned first");
         intent(SwordIntent.SWORD_FLIGHT.need);
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
         press(CultivationClient.ARTS[0]);
         context.waitTicks(15);
         double height = server.computeOnServer(s -> player(s).getY());
         check(server.computeOnServer(s -> player(s).getAbilities().flying) && height > 120.5, "the sword lifts off (y " + height + ")");
         check(swords(SwordEntity.Role.MOUNT) == 1, "there is a sword under the feet");
+        check(camera() == CameraType.THIRD_PERSON_BACK, "the flight is seen from behind");
         context.getInput().lookAt(200, 15);
         context.waitTicks(5);
         context.takeScreenshot("cultivation-sword-flight");
@@ -150,6 +154,8 @@ public final class CultivationGameTest implements FabricClientGameTest {
         check(server.computeOnServer(s -> player(s).onGround() && player(s).getHealth() == player(s).getMaxHealth()), "stepping off high up does not hurt");
         check(swords(SwordEntity.Role.MOUNT) == 0, "the sword is gone");
         check(near(server.computeOnServer(s -> player(s).getAbilities().getFlyingSpeed()), 0.05f), "the flying speed is back to normal");
+        check(camera() == CameraType.FIRST_PERSON, "landing brings the old view back");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
         place();
     }
 
@@ -433,6 +439,84 @@ public final class CultivationGameTest implements FabricClientGameTest {
     }
 
     private static int bodies(net.minecraft.server.MinecraftServer s) { return s.overworld().getEntities(EntityTypes.MANNEQUIN, e -> !e.isRemoved()).size(); }
+
+    private void spellFlight() {
+        var fly = CultivationClient.ARTS[SpellArts.FLIGHT];
+        var soul = CultivationClient.ARTS[SpellArts.SOUL];
+        clear();
+        place();
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        server.runCommand("item replace entity @p weapon.mainhand with minecraft:diamond_sword");
+        set("realm 0");
+        press(fly);
+        check(!riding(), "the spell path flies from foundation on");
+        set("realm 1");
+        server.runCommand("item replace entity @p weapon.mainhand with minecraft:air");
+        press(fly);
+        check(!riding(), "taking off needs a sword in hand");
+        server.runCommand("item replace entity @p weapon.mainhand with minecraft:diamond_sword");
+        press(fly);
+        server.runCommand("item replace entity @p weapon.mainhand with minecraft:stick");
+        context.waitTicks(15);
+        check(riding() && swords(SwordEntity.Role.MOUNT) == 1, "foundation is enough, and the hand is free afterwards");
+        check(camera() == CameraType.THIRD_PERSON_BACK, "seen from behind here too");
+        server.runCommand("tp @p 0 128 0 180 10");
+        context.waitTicks(10);
+        context.takeScreenshot("cultivation-spell-flight");
+
+        set("realm 2");
+        server.runOnServer(s -> SpellArts.select(player(s), Spell.STONE_WALL));
+        int stones = blocks(CultivationMod.CONJURED_STONE);
+        server.runCommand("tp @p 0 123 0 180 60");
+        context.waitTicks(5);
+        press(CultivationClient.ARTS[SpellArts.CAST]);
+        context.waitTicks(5);
+        check(riding() && blocks(CultivationMod.CONJURED_STONE) > stones, "spells work in flight");
+
+        // The soul leaves in mid-air: body and sword hang there, and the flight goes on afterwards.
+        set("realm 3");
+        server.runCommand("tp @p 0 130 0 180 10");
+        context.waitTicks(5);
+        press(soul);
+        context.waitTicks(20);
+        check(server.computeOnServer(s -> player(s).isSpectator() && s.overworld().getEntities(EntityTypes.MANNEQUIN, e -> Math.abs(e.getY() - 130) < 0.1).size() == 1
+            && swordList(s).stream().anyMatch(e -> e.role() == SwordEntity.Role.MOUNT && Math.abs(e.getY() - 130) < 0.1)), "the body hangs in the air on its sword");
+        check(camera() == CameraType.FIRST_PERSON, "the soul sees through its own eyes");
+        server.runCommand("tp @p 3 131 5 150 10");
+        context.waitTicks(5);
+        context.takeScreenshot("cultivation-soul-hover");
+        press(soul);
+        context.waitTicks(20);
+        check(server.computeOnServer(s -> !player(s).isSpectator() && Math.abs(player(s).getY() - 130) < 0.5) && riding() && swords(SwordEntity.Role.MOUNT) == 1, "back in the body it flies on");
+        check(camera() == CameraType.THIRD_PERSON_BACK, "and is seen from behind again");
+        press(soul);
+        context.waitTicks(5);
+        server.runCommand("damage @e[type=minecraft:mannequin,limit=1] 4 minecraft:magic");
+        context.waitTicks(20);
+        check(server.computeOnServer(s -> !player(s).isSpectator() && Math.abs(player(s).getY() - 130) < 0.5) && riding(), "a blow to the body does not knock it off the sword");
+
+        // Giant and flight take turns.
+        set("realm 4");
+        server.runCommand("item replace entity @p weapon.mainhand with minecraft:diamond_sword");
+        float health = server.computeOnServer(s -> player(s).getHealth());
+        press(CultivationClient.ARTS[SpellArts.GIANT]);
+        context.waitTicks(3);
+        check(!riding() && near(server.computeOnServer(s -> player(s).getScale()), 4) && swords(SwordEntity.Role.MOUNT) == 0, "growing in the air ends the flight");
+        context.waitTicks(60);
+        check(server.computeOnServer(s -> player(s).onGround()) && near(server.computeOnServer(s -> player(s).getHealth()), health), "the giant lands unhurt");
+        press(fly);
+        context.waitTicks(15);
+        check(riding() && near(server.computeOnServer(s -> player(s).getScale()), 1), "a giant shrinks to take off");
+        press(fly);
+        context.waitTicks(30);
+        check(!riding() && swords(SwordEntity.Role.MOUNT) == 0 && camera() == CameraType.FIRST_PERSON, "the same key ends it and the view returns");
+        set("realm 3");
+        place();
+    }
+
+    private boolean riding() { return server.computeOnServer(s -> SwordFlight.active(player(s)) && player(s).getAbilities().flying); }
+
+    private CameraType camera() { return context.computeOnClient(mc -> mc.options.getCameraType()); }
 
     private void giant() {
         context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));

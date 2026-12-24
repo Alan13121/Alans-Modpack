@@ -39,7 +39,7 @@ BOOK = [
 - L：任務書（原版進度畫面）。
 - V：變身選單。R（在世界裡）：使用形態技能。
 - K：飾品欄。
-- H：修仙介面。J：開始渡劫。Z／X／C／N：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地。B：打坐（法修）。
+- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍。B：打坐（法修）。
 - R／U（在背包、箱子等畫面裡指著物品）：看合成配方／用途。A：加入書籤。F9：作弊模式（有權限才能用）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
@@ -68,7 +68,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - L: quest book (the vanilla advancements screen).
 - V: shapeshift menu. R (in the world): use your form's skill.
 - K: trinket slots.
-- H: cultivation screen. J: start a tribulation. Z / X / C / N: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form. B: meditate (Spell).
+- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. B: meditate (Spell).
 - R / U (in an inventory or chest screen, pointing at an item): recipes / uses. A: bookmark. F9: cheat mode (if allowed).
 - Every key can be changed under Options → Controls.
 # The quest book
@@ -907,7 +907,7 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
 - 成功後突破到下一個境界，並補滿血。
 # 劍意四層
 - 劍氣（200）：蓄滿力揮劍就射出一道劍氣，飛 20 格，穿透路上的生物，傷害和這把劍一樣，附魔也算。
-- 御劍（1000）：按 Z 踩著劍飛行，速度是創造模式的 2 倍，不限時間。再按一次、落地或連按兩下跳躍就結束；從高處跳下來不會受傷。
+- 御劍（1000）：按 Z 踩著劍飛行，速度是創造模式的 2 倍，不限時間。再按一次、落地或連按兩下跳躍就結束；從高處跳下來不會受傷。飛行時自動切成第三人稱，結束後恢復；想換視角可以按 F5。
 - 萬劍訣（4000）：按 X 放出 6 把飛劍（每升一個境界多 2 把），自動追擊 16 格內的怪物，每下是劍的一半傷害。再按一次收回。
 - 劍域（12000）：按 C 展開半徑 8 格的領域，裡面的怪物每半秒被斬一次，每下是劍的一半傷害。再按一次收回。
 # 使用提醒
@@ -946,7 +946,7 @@ Each realm's bonus (it replaces the one before) and the cultivation it takes:
 - Success takes you to the next realm and heals you fully.
 # The four layers of sword intent
 - Sword Qi (200): a fully charged swing sends out a crescent that flies 20 blocks and cuts through every creature in its way with the sword's own damage and enchantments.
-- Sword Flight (1000): press Z to fly on your sword at twice creative speed, with no time limit. Press it again, land or double-tap jump to stop; stepping off high up does not hurt.
+- Sword Flight (1000): press Z to fly on your sword at twice creative speed, with no time limit. Press it again, land or double-tap jump to stop; stepping off high up does not hurt. The view switches to third person in flight and back afterwards; F5 still changes it.
 - Myriad Swords (4000): press X to release 6 flying swords (2 more per realm) that chase monsters within 16 blocks, each hit doing half the sword's damage. Press again to call them back.
 - Sword Domain (12000): press C to open a domain with a radius of 8 blocks; monsters inside are cut every half second for half the sword's damage. Press again to close it.
 # Good to know
@@ -966,10 +966,14 @@ Each realm's bonus (it replaces the one before) and the cultivation it takes:
 - 某個屬性吸滿 120（打坐兩分鐘），金丹後就會該屬性的法術。
 # 各境界的能力
 - 練氣：輕功，空中再按一次跳躍可以二段跳。
-- 築基：靈氣護體，受到的傷害 -20%；金丹 -30%、元嬰 -40%、化神 -50%。
+- 築基：御劍，以及靈氣護體，受到的傷害 -20%；金丹 -30%、元嬰 -40%、化神 -50%。
 - 金丹：五行法術。
 - 元嬰：五行組合技，以及元嬰出竅。
 - 化神：法天象地。
+# 御劍
+- 築基後，手上拿著劍按 M 就能踩劍飛行，不需要劍意。速度是創造模式的 2 倍，不限時間；再按一次、落地或連按兩下跳躍就結束，落地不受傷。
+- 起飛後可以換拿別的東西，也可以邊飛邊施法。
+- 飛行時自動切成第三人稱，結束後恢復；想換視角可以按 F5。
 # 選法術與施法
 - 按住 Z 打開五行輪盤，滑鼠滑到一個屬性，放開就選好。
 - 元嬰後，依序滑過兩個屬性就是組合技；滑回第一個就變回單招。
@@ -993,9 +997,9 @@ Each realm's bonus (it replaces the one before) and the cultivation it takes:
 - 水＋土・沼澤：把準星處變成泥沼 8 秒，敵人走不動。
 - 火＋土・隕石：300% 傷害，範圍 5.5 格，不留坑。
 # 元嬰出竅
-按 C 讓靈魂離開身體，可以穿牆飛行探路，但不能碰任何東西。再按 C 回到身體。身體留在原地，被打到時會立刻把你叫回來並受傷。登出再進來也會回到身體。
+按 C 讓靈魂離開身體，可以穿牆飛行探路，但不能碰任何東西。再按 C 回到身體。身體留在原地，被打到時會立刻把你叫回來並受傷。登出再進來也會回到身體。御劍時出竅，身體會踩著劍停在半空中，歸位後接著飛。
 # 法天象地
-按 N 變成四倍高的巨人：走得快、跳得高、手更長，法術範圍 2 倍、傷害 1.5 倍。頭上要有足夠的空間，再按一次變回來。
+按 N 變成四倍高的巨人：走得快、跳得高、手更長，法術範圍 2 倍、傷害 1.5 倍。頭上要有足夠的空間，再按一次變回來。巨人不能御劍：按 M 會先變回正常大小再起飛，飛行中按 N 則會結束御劍再變大。
 # 使用提醒
 - 範圍法術只傷怪物、正在攻擊你的生物，以及準星對準的那一隻；不會波及動物、寵物和城市居民。
 - 直接射出去的金針、寒冰槍和火鳳凰，會打中路上所有的生物。
@@ -1009,10 +1013,14 @@ Absorb the world's spirit energy and cast five-element spells. Press H and pick 
 - 120 energy of one element (two minutes) teaches its spell once you reach Golden Core.
 # What each realm brings
 - Qi Condensation: light step; press jump again in the air to jump a second time.
-- Foundation: spirit shield, 20% less damage; 30% at Golden Core, 40% at Nascent Soul, 50% at Deity.
+- Foundation: sword flight, and a spirit shield, 20% less damage; 30% at Golden Core, 40% at Nascent Soul, 50% at Deity.
 - Golden Core: the five spells.
 - Nascent Soul: combinations and soul walk.
 - Deity: giant form.
+# Sword flight
+- From Foundation on, press M with a sword in hand to ride it; no sword intent needed. Twice creative speed, no time limit. Press it again, land or double-tap jump to stop; the landing does not hurt.
+- Once in the air you can hold something else and cast spells.
+- The view switches to third person in flight and back afterwards; F5 still changes it.
 # Choosing and casting
 - Hold Z to open the wheel, move the mouse to an element and let go.
 - From Nascent Soul on, moving over two elements in turn picks their combination; going back to the first picks the single spell again.
@@ -1036,9 +1044,9 @@ Absorb the world's spirit energy and cast five-element spells. Press H and pick 
 - Water + Earth, Swamp: mud at your crosshair for 8 seconds; enemies cannot walk in it.
 - Fire + Earth, Meteor: 300% damage over 5.5 blocks, without a crater.
 # Soul walk
-Press C and your soul leaves your body: fly through walls to scout, but you cannot touch anything. Press C again to return. The body stays behind; when it is hurt you are called back at once and take the damage. Logging out returns you to the body too.
+Press C and your soul leaves your body: fly through walls to scout, but you cannot touch anything. Press C again to return. The body stays behind; when it is hurt you are called back at once and take the damage. Logging out returns you to the body too. Leave it in flight and it hangs in the air on its sword; you fly on when you return.
 # Giant form
-Press N to grow four times as tall: faster, higher jumps, longer reach, spells twice as large and 1.5 times as strong. You need room above your head; press again to shrink.
+Press N to grow four times as tall: faster, higher jumps, longer reach, spells twice as large and 1.5 times as strong. You need room above your head; press again to shrink. Giants cannot ride a sword: M shrinks you before taking off, and N in flight ends the flight.
 # Good to know
 - Area spells only hurt monsters, whatever is attacking you, and the one creature under your crosshair; animals, pets and city residents are safe.
 - Needles, ice lances and the phoenix hit every creature in their way.
