@@ -581,5 +581,10 @@
   "cultivation.forge.low_stone": "Low-grade spirit stone ×1",
   "cultivation.lookup.refining": "Refining Treasures",
   "cultivation.lookup.refining.graded": "Quality by hammering",
-  "cultivation.lookup.refining.plain": "No hammering"
+  "cultivation.lookup.refining.plain": "No hammering",
+  "cultivation.message.no_such_path": "There is no such path.",
+  "cultivation.message.no_tribulation": "No tribulation can start right now.",
+  "cultivation.message.mains_set": "%s main souls",
+  "cultivation.message.alchemist_set": "Alchemy record set to grade %s",
+  "cultivation.message.reset": "You are a mortal again."
 }

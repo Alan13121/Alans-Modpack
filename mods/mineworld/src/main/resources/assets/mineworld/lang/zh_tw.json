@@ -68,5 +68,19 @@
   "mineworld.lookup.mob.glow_bat": "晶洞，3～5 隻一群",
   "mineworld.lookup.mob.gem_slime": "苔蘚洞；只有最小隻會掉寶石",
   "mineworld.lookup.mob.ore_golem": "富礦巢，稀少；被打才反擊",
-  "mineworld.lookup.mob.ore_worm": "在礦世界挖礦石，每 30 個有 1 個會鑽出；掉 2 個該種礦"
+  "mineworld.lookup.mob.ore_worm": "在礦世界挖礦石，每 30 個有 1 個會鑽出；掉 2 個該種礦",
+  "mineworld.command.no_world": "沒有這個礦世界。",
+  "mineworld.command.not_inside": "你不在礦世界裡。",
+  "mineworld.command.not_found": "附近找不到。",
+  "mineworld.command.no_spot": "附近沒有可以站的地方。",
+  "mineworld.command.peaceful": "和平模式下怪物會立刻消失。",
+  "mineworld.command.arrived": "已傳送到 %s",
+  "mineworld.command.city": "怪物城市",
+  "mineworld.command.ancient_city": "古城",
+  "biome.mineworld.crystal_cave": "晶洞",
+  "biome.mineworld.lush_cave": "苔蘚洞",
+  "biome.mineworld.dripstone_cave": "滴水石洞",
+  "biome.mineworld.ore_nest": "富礦巢",
+  "biome.mineworld.sulfur_cave": "硫磺洞",
+  "biome.mineworld.deep_dark": "深淵"
 }

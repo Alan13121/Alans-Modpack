@@ -1,0 +1,6 @@
+{
+  "order": 50,
+  "icon": "logistics:controller",
+  "requires": "logistics",
+  "rows": [{"id": "demo", "icon": "logistics:terminal", "commands": ["logistics demo"]}]
+}

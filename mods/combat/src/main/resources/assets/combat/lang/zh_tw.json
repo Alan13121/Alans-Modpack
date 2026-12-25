@@ -64,5 +64,7 @@
   "combat.mark.unlocked": "已解鎖：%s",
   "combat.mark.none": "沒有尚未解鎖的稀有形態了。",
   "combat.boss.name_true": "真・形態之王",
-  "combat.boss.summoned_true": "真・形態之王現身了！"
+  "combat.boss.summoned_true": "真・形態之王現身了！",
+  "combat.command.trinkets": "已裝上全部 %s 種飾品",
+  "combat.command.gear": "已給予滿級強化的獄髓盔甲與弓"
 }

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "cheat",
+  "version": "${version}",
+  "name": "Cheat Menu / 作弊者模式",
+  "description": "A menu that puts you straight into any gameplay of the pack, for testing.",
+  "authors": ["Alan"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {"main": ["dev.alan.cheat.CheatMod"], "client": ["dev.alan.cheat.client.CheatClient"]},
+  "depends": {"fabricloader": ">=${loader_version}", "minecraft": "${minecraft_version}", "java": ">=${java_version}", "fabric-api": "*"}
+}

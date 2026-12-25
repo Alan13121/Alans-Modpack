@@ -1,0 +1,208 @@
+{
+  "order": 10,
+  "icon": "cultivation:five_element_ding",
+  "requires": "cultivation",
+  "rows": [
+    {
+      "id": "spell",
+      "icon": "minecraft:amethyst_shard",
+      "commands": ["cultivation path cultivation:spell", "cultivation realm ${realm}", "cultivation energy 100000", "cultivation progress 1000000000"],
+      "choices": [
+        {"id": "qi_condensation", "name": "cultivation.realm.qi_condensation", "values": {"realm": "0"}},
+        {"id": "foundation", "name": "cultivation.realm.foundation", "values": {"realm": "1"}},
+        {"id": "golden_core", "name": "cultivation.realm.golden_core", "values": {"realm": "2"}},
+        {"id": "nascent_soul", "name": "cultivation.realm.nascent_soul", "values": {"realm": "3"}},
+        {"id": "deity", "name": "cultivation.realm.deity", "values": {"realm": "4"}}
+      ]
+    },
+    {
+      "id": "sword",
+      "icon": "minecraft:diamond_sword",
+      "items": ["minecraft:netherite_sword"],
+      "commands": ["cultivation path cultivation:sword", "cultivation realm ${realm}", "cultivation mastery ${mastery}", "cultivation progress 1000000000"],
+      "choices": [
+        {"id": "qi_condensation", "name": "cultivation.realm.qi_condensation", "values": {"realm": "0", "mastery": "200"}},
+        {"id": "foundation", "name": "cultivation.realm.foundation", "values": {"realm": "1", "mastery": "1000"}},
+        {"id": "golden_core", "name": "cultivation.realm.golden_core", "values": {"realm": "2", "mastery": "4000"}},
+        {"id": "nascent_soul", "name": "cultivation.realm.nascent_soul", "values": {"realm": "3", "mastery": "12000"}},
+        {"id": "deity", "name": "cultivation.realm.deity", "values": {"realm": "4", "mastery": "12000"}}
+      ]
+    },
+    {
+      "id": "pill",
+      "icon": "cultivation:nine_dragons_cauldron",
+      "items": ["cultivation:five_element_ding"],
+      "commands": ["cultivation alchemist ${grade}", "cultivation path cultivation:pill", "cultivation realm ${realm}", "cultivation elements 100000"],
+      "choices": [
+        {"id": "grade_1", "name": "cultivation.grade.1", "values": {"grade": "1", "realm": "0"}},
+        {"id": "grade_2", "name": "cultivation.grade.2", "values": {"grade": "2", "realm": "1"}},
+        {"id": "grade_3", "name": "cultivation.grade.3", "values": {"grade": "3", "realm": "2"}},
+        {"id": "grade_4", "name": "cultivation.grade.4", "values": {"grade": "4", "realm": "3"}},
+        {"id": "grade_5", "name": "cultivation.grade.5", "values": {"grade": "5", "realm": "4"}},
+        {"id": "grade_6", "name": "cultivation.grade.6", "values": {"grade": "6", "realm": "5"}},
+        {"id": "grade_7", "name": "cultivation.grade.7", "values": {"grade": "7", "realm": "6"}},
+        {"id": "grade_8", "name": "cultivation.grade.8", "values": {"grade": "8", "realm": "7"}},
+        {"id": "grade_9", "name": "cultivation.grade.9", "values": {"grade": "9", "realm": "8"}}
+      ]
+    },
+    {
+      "id": "soul",
+      "icon": "cultivation:soul_banner",
+      "items": ["cultivation:soul_banner"],
+      "commands": [
+        "cultivation path cultivation:soul",
+        "cultivation realm ${realm}",
+        "cultivation souls minecraft:zombie 100",
+        "cultivation souls minecraft:skeleton 100",
+        "cultivation souls minecraft:spider 100",
+        "cultivation souls minecraft:creeper 100",
+        "cultivation souls minecraft:blaze 50",
+        "cultivation souls minecraft:wither_skeleton 50",
+        "cultivation souls minecraft:enderman 50",
+        "cultivation souls minecraft:iron_golem 20",
+        "cultivation souls minecraft:ravager 10",
+        "cultivation souls minecraft:warden 5",
+        "cultivation souls minecraft:wither 3",
+        "cultivation souls minecraft:ender_dragon 3",
+        "?cultivation mains",
+        "cultivation progress 1000000000"
+      ],
+      "choices": [
+        {"id": "qi_condensation", "name": "cultivation.realm.qi_condensation", "values": {"realm": "0"}},
+        {"id": "foundation", "name": "cultivation.realm.foundation", "values": {"realm": "1"}},
+        {"id": "golden_core", "name": "cultivation.realm.golden_core", "values": {"realm": "2"}},
+        {"id": "nascent_soul", "name": "cultivation.realm.nascent_soul", "values": {"realm": "3"}},
+        {"id": "deity", "name": "cultivation.realm.deity", "values": {"realm": "4"}}
+      ]
+    },
+    {
+      "id": "demon",
+      "icon": "cultivation:blood_altar",
+      "items": ["cultivation:blood_altar"],
+      "commands": ["cultivation path cultivation:demon", "cultivation realm ${realm}", "cultivation mastery 12000", "cultivation progress 1000000000"],
+      "choices": [
+        {"id": "demon_seed_1", "name": "cultivation.realm.demon_seed_1", "values": {"realm": "0"}},
+        {"id": "demon_seed_2", "name": "cultivation.realm.demon_seed_2", "values": {"realm": "1"}},
+        {"id": "demon_seed_3", "name": "cultivation.realm.demon_seed_3", "values": {"realm": "2"}},
+        {"id": "demon_infant", "name": "cultivation.realm.demon_infant", "values": {"realm": "3"}, "commands": ["?cultivation avatar"]},
+        {"id": "heavenly_demon", "name": "cultivation.realm.heavenly_demon", "values": {"realm": "4"}, "commands": ["?cultivation avatar"]}
+      ]
+    },
+    {"id": "tribulation", "icon": "minecraft:lightning_rod", "commands": ["cultivation tribulation"]},
+    {"id": "grotto", "icon": "minecraft:cherry_sapling", "commands": ["cultivation grotto"]},
+    {
+      "id": "arrays",
+      "icon": "cultivation:array_plate",
+      "items": [
+        "cultivation:array_plate 4",
+        "cultivation:low_grade_spirit_stone 64",
+        "cultivation:mid_grade_spirit_stone 64",
+        "cultivation:high_grade_spirit_stone 64",
+        "cultivation:supreme_spirit_stone 64",
+        "cultivation:immortal_spirit_stone 64",
+        "cultivation:gathering_array_1",
+        "cultivation:gathering_array_2",
+        "cultivation:gathering_array_3",
+        "cultivation:gathering_array_4",
+        "cultivation:gathering_array_5"
+      ]
+    },
+    {
+      "id": "alchemy",
+      "icon": "cultivation:heaven_burning_cauldron",
+      "items": [
+        "cultivation:five_element_ding",
+        "cultivation:copper_cauldron",
+        "cultivation:obsidian_cauldron",
+        "cultivation:heaven_burning_cauldron",
+        "cultivation:creation_cauldron",
+        "cultivation:spirit_grass 64",
+        "cultivation:blood_ginseng 64",
+        "cultivation:thunder_blossom 64"
+      ],
+      "commands": ["cultivation elements 100000"]
+    },
+    {
+      "id": "pills",
+      "icon": "cultivation:vajra_pill",
+      "items": [
+        "cultivation:qi_gathering_pill[cultivation:grade=${grade}] 16",
+        "cultivation:rejuvenation_pill[cultivation:grade=${grade}] 16",
+        "cultivation:vajra_pill[cultivation:grade=${grade}] 16",
+        "cultivation:swiftness_pill[cultivation:grade=${grade}] 16",
+        "cultivation:tribulation_pill[cultivation:grade=${grade}] 16"
+      ],
+      "choices": [
+        {"id": "grade_1", "name": "cultivation.grade.1", "values": {"grade": "1"}},
+        {"id": "grade_2", "name": "cultivation.grade.2", "values": {"grade": "2"}},
+        {"id": "grade_3", "name": "cultivation.grade.3", "values": {"grade": "3"}},
+        {"id": "grade_4", "name": "cultivation.grade.4", "values": {"grade": "4"}},
+        {"id": "grade_5", "name": "cultivation.grade.5", "values": {"grade": "5"}},
+        {"id": "grade_6", "name": "cultivation.grade.6", "values": {"grade": "6"}},
+        {"id": "grade_7", "name": "cultivation.grade.7", "values": {"grade": "7"}},
+        {"id": "grade_8", "name": "cultivation.grade.8", "values": {"grade": "8"}},
+        {"id": "grade_9", "name": "cultivation.grade.9", "values": {"grade": "9"}}
+      ]
+    },
+    {
+      "id": "forging",
+      "icon": "cultivation:refining_forge",
+      "items": [
+        "cultivation:refining_forge",
+        "cultivation:low_grade_spirit_stone 4",
+        "cultivation:mid_grade_spirit_stone 4",
+        "cultivation:high_grade_spirit_stone 4",
+        "cultivation:supreme_spirit_stone 4",
+        "cultivation:immortal_spirit_stone 4",
+        "minecraft:${main}",
+        "minecraft:${side} ${count}"
+      ],
+      "choices": [
+        {"id": "soul_bell", "name": "item.cultivation.soul_bell", "values": {"main": "bell", "side": "echo_shard", "count": "2"}},
+        {"id": "heaven_seal", "name": "item.cultivation.heaven_seal", "values": {"main": "anvil", "side": "obsidian", "count": "8"}},
+        {"id": "flying_boat", "name": "item.cultivation.flying_boat", "values": {"main": "oak_boat", "side": "phantom_membrane", "count": "4"}},
+        {"id": "jade_vase", "name": "item.cultivation.jade_vase", "values": {"main": "ghast_tear", "side": "emerald", "count": "8"}},
+        {"id": "plantain_fan", "name": "item.cultivation.plantain_fan", "values": {"main": "breeze_rod", "side": "feather", "count": "16"}},
+        {"id": "treasure_basin", "name": "item.cultivation.treasure_basin", "values": {"main": "cauldron", "side": "gold_ingot", "count": "16"}},
+        {"id": "wind_fire_wheels", "name": "item.cultivation.wind_fire_wheels", "values": {"main": "rabbit_foot", "side": "blaze_rod", "count": "4"}},
+        {"id": "god_whip", "name": "item.cultivation.god_whip", "values": {"main": "wither_skeleton_skull", "side": "iron_chain", "count": "8"}},
+        {"id": "cosmos_ring", "name": "item.cultivation.cosmos_ring", "values": {"main": "gold_block", "side": "ender_pearl", "count": "4"}}
+      ]
+    },
+    {
+      "id": "treasures",
+      "icon": "cultivation:cosmos_ring",
+      "items": [
+        "cultivation:flying_boat",
+        "cultivation:soul_bell[cultivation:quality=${quality}]",
+        "cultivation:heaven_seal[cultivation:quality=${quality}]",
+        "cultivation:jade_vase[cultivation:quality=${quality}]",
+        "cultivation:plantain_fan[cultivation:quality=${quality}]",
+        "cultivation:treasure_basin[cultivation:quality=${quality}]",
+        "cultivation:wind_fire_wheels[cultivation:quality=${quality}]",
+        "cultivation:god_whip[cultivation:quality=${quality}]",
+        "cultivation:cosmos_ring[cultivation:quality=${quality}]"
+      ],
+      "choices": [
+        {"id": "quality_1", "name": "cultivation.quality.1", "values": {"quality": "1"}},
+        {"id": "quality_2", "name": "cultivation.quality.2", "values": {"quality": "2"}},
+        {"id": "quality_3", "name": "cultivation.quality.3", "values": {"quality": "3"}},
+        {"id": "quality_4", "name": "cultivation.quality.4", "values": {"quality": "4"}},
+        {"id": "quality_5", "name": "cultivation.quality.5", "values": {"quality": "5"}}
+      ]
+    },
+    {
+      "id": "bags",
+      "icon": "cultivation:low_storage_bag",
+      "items": ["cultivation:${bag}_storage_bag"],
+      "choices": [
+        {"id": "low", "name": "cultivation.quality.1", "values": {"bag": "low"}},
+        {"id": "mid", "name": "cultivation.quality.2", "values": {"bag": "mid"}},
+        {"id": "high", "name": "cultivation.quality.3", "values": {"bag": "high"}},
+        {"id": "supreme", "name": "cultivation.quality.4", "values": {"bag": "supreme"}},
+        {"id": "immortal", "name": "cultivation.quality.5", "values": {"bag": "immortal"}}
+      ]
+    },
+    {"id": "reset", "icon": "minecraft:barrier", "commands": ["cultivation reset"]}
+  ]
+}

@@ -581,5 +581,10 @@
   "cultivation.forge.low_stone": "下品靈石 ×1",
   "cultivation.lookup.refining": "煉器",
   "cultivation.lookup.refining.graded": "品質看鍛打",
-  "cultivation.lookup.refining.plain": "不用鍛打"
+  "cultivation.lookup.refining.plain": "不用鍛打",
+  "cultivation.message.no_such_path": "沒有這條路線。",
+  "cultivation.message.no_tribulation": "現在不能渡劫。",
+  "cultivation.message.mains_set": "主魂共 %s 個",
+  "cultivation.message.alchemist_set": "煉丹紀錄設為 %s 品",
+  "cultivation.message.reset": "已重設成凡人。"
 }

@@ -105,5 +105,7 @@
   "logistics.conduit.mode.out": "output (puts into it)",
   "logistics.conduit.status": "%1$s: %2$s, colour %3$s",
   "logistics.conduit.upgrade": "%1$s: every %2$s ticks, %3$s items each",
-  "logistics.conduit.refund": "%s: upgrades removed"
+  "logistics.conduit.refund": "%s: upgrades removed",
+  "logistics.command.demo_done": "The demo warehouse is ready, on channel \"%s\".",
+  "logistics.command.demo_blocked": "Not enough room ahead: it takes 7 blocks across, 2 deep and 2 high."
 }

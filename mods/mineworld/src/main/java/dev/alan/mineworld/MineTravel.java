@@ -96,14 +96,17 @@ public final class MineTravel {
         ServerLevel target = DynamicLevels.ensure(server, worldId);
         if (target == null) return;
         MineWorldData.get(server).setOrigin(worldId, GlobalPos.of(from.dimension(), pos));
-        Vec3 dest = Vec3.atBottomCenterOf(DynamicLevels.ARRIVAL);
-        player.teleport(new TeleportTransition(target, dest, Vec3.ZERO, 180.0F, 0.0F, TeleportTransition.PLAY_PORTAL_SOUND));
+        arrive(player, target, DynamicLevels.ARRIVAL);
         player.removeEffect(MobEffects.NAUSEA);
         Component name = be.customName() != null ? be.customName() : Component.literal(worldId);
         player.sendSystemMessage(Component.translatable("mineworld.entered", name), true);
     }
 
-    private static void leave(MinecraftServer server, ServerPlayer player, String worldId) {
+    static void arrive(ServerPlayer player, ServerLevel target, BlockPos feet) {
+        player.teleport(new TeleportTransition(target, Vec3.atBottomCenterOf(feet), Vec3.ZERO, 180.0F, 0.0F, TeleportTransition.PLAY_PORTAL_SOUND));
+    }
+
+    static void leave(MinecraftServer server, ServerPlayer player, String worldId) {
         MineWorldData.WorldInfo info = MineWorldData.get(server).world(worldId);
         ServerLevel dest = server.overworld();
         BlockPos base = server.overworld().getRespawnData().pos();

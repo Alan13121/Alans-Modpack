@@ -68,5 +68,19 @@
   "mineworld.lookup.mob.glow_bat": "Crystal caves, in flocks of 3-5",
   "mineworld.lookup.mob.gem_slime": "Lush caves; only the smallest drop a gem",
   "mineworld.lookup.mob.ore_golem": "Ore nests, rare; neutral until hit",
-  "mineworld.lookup.mob.ore_worm": "1 in 30 ore blocks mined in a mine world; drops 2 of that ore"
+  "mineworld.lookup.mob.ore_worm": "1 in 30 ore blocks mined in a mine world; drops 2 of that ore",
+  "mineworld.command.no_world": "There is no such mine world.",
+  "mineworld.command.not_inside": "You are not in a mine world.",
+  "mineworld.command.not_found": "Nothing found nearby.",
+  "mineworld.command.no_spot": "There is nowhere to stand nearby.",
+  "mineworld.command.peaceful": "Monsters vanish at once on peaceful.",
+  "mineworld.command.arrived": "Teleported to %s",
+  "mineworld.command.city": "the monster city",
+  "mineworld.command.ancient_city": "the ancient city",
+  "biome.mineworld.crystal_cave": "Crystal Cave",
+  "biome.mineworld.lush_cave": "Lush Cave",
+  "biome.mineworld.dripstone_cave": "Dripstone Cave",
+  "biome.mineworld.ore_nest": "Ore Nest",
+  "biome.mineworld.sulfur_cave": "Sulfur Cave",
+  "biome.mineworld.deep_dark": "Deep Dark"
 }

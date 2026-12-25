@@ -33,7 +33,7 @@ public final class AncientCavern extends Structure {
     /** Lowest carved layer (above the bedrock floor) and the dome height at its centre. */
     static final int FLOOR = -58, HEIGHT = 56;
     /** The vanilla city is placed with its centre at this height, which is also what its biome is checked at. */
-    private static final int CITY_Y = -27;
+    static final int CITY_Y = -27;
 
     public static final StructureType<AncientCavern> STRUCTURE_TYPE = Registry.register(BuiltInRegistries.STRUCTURE_TYPE,
         MineWorldMod.id("ancient_cavern"), () -> CODEC);

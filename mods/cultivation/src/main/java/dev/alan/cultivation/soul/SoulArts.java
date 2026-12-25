@@ -416,6 +416,13 @@ public final class SoulArts implements Path.Arts {
         if (out != null) out.leave();
     }
 
+    /** For the command: condenses the strongest kinds in the banner until the realm allows no more. @return how many main souls there are now */
+    public static int condenseStrongest(ServerPlayer player) {
+        store(player).souls().keySet().stream().sorted(java.util.Comparator.comparingDouble((Identifier id) -> SoulKind.type(id).map(SoulKind::health).orElse(0.0)).reversed())
+            .filter(id -> !store(player).mains().contains(id)).forEach(id -> order(player, Order.MAIN, id));
+        return store(player).mains().size();
+    }
+
     // --- running
 
     @Override public void tick(ServerPlayer player) {

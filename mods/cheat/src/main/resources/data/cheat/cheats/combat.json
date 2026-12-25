@@ -1,0 +1,19 @@
+{
+  "order": 40,
+  "icon": "combat:form_altar",
+  "requires": "combat",
+  "rows": [
+    {
+      "id": "form_king",
+      "icon": "combat:form_altar",
+      "commands": ["formking ${action}"],
+      "choices": [
+        {"id": "summon", "values": {"action": "summon"}},
+        {"id": "summon_true", "values": {"action": "summon_true"}},
+        {"id": "abort", "values": {"action": "abort"}}
+      ]
+    },
+    {"id": "trinkets", "icon": "combat:master_charm", "commands": ["combat trinkets"]},
+    {"id": "gear", "icon": "minecraft:netherite_chestplate", "items": ["minecraft:netherite_sword"], "commands": ["combat gear"]}
+  ]
+}

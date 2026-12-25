@@ -149,7 +149,8 @@ public final class Wanted {
         return null;
     }
 
-    private static boolean fits(ServerLevel level, BlockPos pos) {
+    /** Two blocks of room over something to stand on. */
+    public static boolean fits(ServerLevel level, BlockPos pos) {
         return empty(level, pos) && empty(level, pos.above())
             && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP);
     }

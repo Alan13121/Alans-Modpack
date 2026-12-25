@@ -72,6 +72,7 @@ public final class MineWorldMod implements ModInitializer {
         dev.alan.mineworld.city.City.init();
         dev.alan.mineworld.mob.Mobs.init();
         ServerTickEvents.END_SERVER_TICK.register(MineTravel::tick);
+        net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> MineCommands.register(dispatcher));
         ServerLifecycleEvents.SERVER_STARTED.register(DynamicLevels::restoreAll);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> { DynamicLevels.clear(); MineTravel.forget(); });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {

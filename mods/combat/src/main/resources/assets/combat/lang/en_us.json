@@ -64,5 +64,7 @@
   "combat.mark.unlocked": "Unlocked: %s",
   "combat.mark.none": "There is no rare form left to unlock.",
   "combat.boss.name_true": "True Form King",
-  "combat.boss.summoned_true": "The True Form King rises!"
+  "combat.boss.summoned_true": "The True Form King rises!",
+  "combat.command.trinkets": "Wearing all %s trinkets",
+  "combat.command.gear": "Gave fully upgraded netherite armor and a bow"
 }
