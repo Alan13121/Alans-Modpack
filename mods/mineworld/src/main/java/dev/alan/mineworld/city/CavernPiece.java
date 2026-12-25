@@ -7,9 +7,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -64,7 +66,7 @@ public final class CavernPiece extends StructurePiece {
         }
     }
 
-    private void column(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z, int dx, int dz, int floor) {
+    private static void column(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z, int dx, int dz, int floor) {
         int top = ceiling(dx, dz);
         // Seal the ground under the floor so natural caves do not open into the city.
         for (int y = floor - 4; y < floor; y++) solidify(level, pos.set(x, y, z));
@@ -89,8 +91,21 @@ public final class CavernPiece extends StructurePiece {
         else solidify(level, pos);
     }
 
+    /**
+     * One slice of the passage and gate of the first city once more, when the tunnel reaches it: the chunks next to it can be decorated after
+     * the city is placed, and the pools, spikes and plants of a cave reach across the border.
+     */
+    public static void redigGate(WorldGenLevel level, BlockPos centre, int z) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int dz = z - centre.getZ();
+        for (int dx = -GATE_HALF - 1; dx <= GATE_HALF + 1; dx++) {
+            if (inside(dx, dz)) column(level, pos, centre.getX() + dx, z, dx, dz, centre.getY());
+            else passage(level, pos, centre.getX() + dx, z, dx, centre.getY());
+        }
+    }
+
     /** The short tunnel from the gate out into the rock; the spawn room tunnel of the first city ends here. */
-    private void passage(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z, int dx, int floor) {
+    private static void passage(WorldGenLevel level, BlockPos.MutableBlockPos pos, int x, int z, int dx, int floor) {
         boolean side = Math.abs(dx) == GATE_HALF + 1;
         for (int y = 0; y <= GATE_HEIGHT + 1; y++) {
             pos.set(x, floor + y, z);
@@ -101,9 +116,18 @@ public final class CavernPiece extends StructurePiece {
         if (!side && dx == 0 && Math.floorMod(z, 4) == 0) level.setBlock(pos.set(x, floor + GATE_HEIGHT + 1, z), LIGHT, 2);
     }
 
-    private static void solidify(WorldGenLevel level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
-        if (state.canBeReplaced() || !state.getFluidState().isEmpty()) level.setBlock(pos, STONE, 2);
+    /** Puts stone where the block does not hold as a wall: see {@link #holds}. */
+    public static void solidify(WorldGenLevel level, BlockPos pos) {
+        if (!holds(level.getBlockState(pos))) level.setBlock(pos, STONE, 2);
+    }
+
+    /**
+     * Whether a block of the rock can stay as part of a wall: a full block that holds no water, does not fall and does not grow. Cave vines and
+     * budding amethyst would grow into the open space, and water behind or in a dripstone would run into it.
+     */
+    private static boolean holds(BlockState state) {
+        return state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO) && state.getFluidState().isEmpty()
+            && !state.isRandomlyTicking() && !(state.getBlock() instanceof FallingBlock);
     }
 
     /** Lanterns along the main streets and the lanes between the plots. */

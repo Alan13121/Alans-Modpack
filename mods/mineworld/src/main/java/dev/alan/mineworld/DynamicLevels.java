@@ -1,5 +1,6 @@
 package dev.alan.mineworld;
 
+import dev.alan.mineworld.city.CavernPiece;
 import dev.alan.mineworld.city.City;
 import dev.alan.mineworld.city.CityLayout;
 import dev.alan.mineworld.mixin.MinecraftServerAccessor;
@@ -163,6 +164,11 @@ public final class DynamicLevels {
         return City.FIRST_CENTRE.getZ() - CityLayout.WALL_OUTER - CityLayout.PASSAGE_LENGTH - 1;
     }
 
+    /** The z of the last slice to dig: the gate passage and the gate are cleared once more after the tunnel. */
+    private static int lastSlice() {
+        return City.FIRST_CENTRE.getZ() - CityLayout.WALL_INNER;
+    }
+
     /**
      * Digs the lit 5x5 tunnel from the room's south wall to the first city a few slices per tick, and only where the chunks are already
      * loaded (the player's own view of the world loads them), so entering a world never waits for twelve chunks to generate. The progress
@@ -174,14 +180,14 @@ public final class DynamicLevels {
         for (String id : data.worldIds()) {
             MineWorldData.WorldInfo info = data.world(id);
             ServerLevel level = server.getLevel(key(id));
-            if (info == null || level == null || !info.roomBuilt() || info.tunnelNext() > tunnelEnd()) continue;
+            if (info == null || level == null || !info.roomBuilt() || info.tunnelNext() > lastSlice()) continue;
             int z = info.tunnelNext();
             int dug = 0;
-            while (dug < SLICES_PER_TICK && z <= tunnelEnd() && sliceLoaded(level, z)) {
+            while (dug < SLICES_PER_TICK && z <= lastSlice() && sliceLoaded(level, z)) {
                 digTunnelSlice(level, z++);
                 dug++;
             }
-            if (dug > 0) data.setTunnelNext(id, z > tunnelEnd() ? MineWorldData.WorldInfo.TUNNEL_FINISHED : z);
+            if (dug > 0) data.setTunnelNext(id, z > lastSlice() ? MineWorldData.WorldInfo.TUNNEL_FINISHED : z);
         }
         busiestTunnelStep = Math.max(busiestTunnelStep, System.nanoTime() - started);
     }
@@ -197,7 +203,7 @@ public final class DynamicLevels {
         MineWorldData.WorldInfo info = data.world(worldId);
         ServerLevel level = server.getLevel(key(worldId));
         if (info == null || level == null) return;
-        for (int z = Math.min(info.tunnelNext(), tunnelEnd() + 1); z <= tunnelEnd(); z++) digTunnelSlice(level, z);
+        for (int z = Math.min(info.tunnelNext(), lastSlice() + 1); z <= lastSlice(); z++) digTunnelSlice(level, z);
         data.setTunnelNext(worldId, MineWorldData.WorldInfo.TUNNEL_FINISHED);
     }
 
@@ -208,6 +214,10 @@ public final class DynamicLevels {
     }
 
     private static void digTunnelSlice(ServerLevel level, int z) {
+        if (z > tunnelEnd()) {
+            CavernPiece.redigGate(level, City.FIRST_CENTRE, z);
+            return;
+        }
         for (int x = -2; x <= 2; x++) {
             for (int y = FLOOR; y <= FLOOR + 4; y++) {
                 BlockPos pos = new BlockPos(x, y, z);
@@ -215,7 +225,15 @@ public final class DynamicLevels {
                 if (!shell) level.setBlock(pos, Blocks.AIR.defaultBlockState(), TUNNEL_FLAGS);
                 else if (y == FLOOR + 4 && x == 0 && z % 6 == 0) level.setBlock(pos, Blocks.GLOWSTONE.defaultBlockState(), TUNNEL_FLAGS);
                 else if (y == FLOOR) level.setBlock(pos, Blocks.POLISHED_ANDESITE.defaultBlockState(), TUNNEL_FLAGS);
-                else if (level.getBlockState(pos).canBeReplaced()) level.setBlock(pos, Blocks.STONE.defaultBlockState(), TUNNEL_FLAGS);
+                else CavernPiece.solidify(level, pos);
+            }
+        }
+        // The passage is wider and higher than the tunnel: close the rock face around the tunnel's mouth, or a cave or pool there opens into it.
+        if (z == tunnelEnd()) {
+            for (int x = -CityLayout.GATE_HALF; x <= CityLayout.GATE_HALF; x++) {
+                for (int y = FLOOR + 1; y <= FLOOR + CityLayout.GATE_HEIGHT; y++) {
+                    if (Math.abs(x) > 2 || y > FLOOR + 4) CavernPiece.solidify(level, new BlockPos(x, y, z));
+                }
             }
         }
     }

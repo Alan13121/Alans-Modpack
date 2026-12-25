@@ -21,12 +21,14 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 
 /**
- * Every ancient city has its cavern and every cavern has its city, in a dozen mine worlds with random seeds: whether the two agree depends
- * on the seed, so one world proves nothing. Only structure starts are generated, never whole chunks, which keeps it to seconds.
+ * Every ancient city has its cavern and every cavern has its city, and the search behind /locate and /mineworld ancient_city knows them all, in
+ * a dozen mine worlds with random seeds: whether they agree depends on the seed, so one world proves nothing. Only structure starts are generated,
+ * never whole chunks, which keeps it to seconds.
  */
 public final class AncientCityClientGameTest implements FabricClientGameTest {
     private static final int WORLDS = 12;
@@ -43,15 +45,15 @@ public final class AncientCityClientGameTest implements FabricClientGameTest {
             System.out.println("MINEWORLD CITIES AND CAVERNS " + cities + " cities in " + WORLDS + " worlds, " + wrong.size() + " wrong, "
                 + (System.nanoTime() - started) / 1_000_000 + " ms");
             wrong.forEach(w -> System.out.println("MINEWORLD CITIES AND CAVERNS wrong: " + w));
-            check(wrong.isEmpty(), wrong.size() + " sites where the ancient city and its cavern disagree, the first: " + (wrong.isEmpty() ? "" : wrong.getFirst()));
+            check(wrong.isEmpty(), wrong.size() + " sites where the ancient city, its cavern and the search disagree, the first: " + (wrong.isEmpty() ? "" : wrong.getFirst()));
             check(cities >= WORLDS, "enough ancient cities to tell: " + cities);
         }
     }
 
     /**
      * Generates the starts of both structures at every site around the origin, then has the server generate the chunks of the nearest of each.
-     * Does not use StructureManager.checkStructurePresence (nor what is built on it, like /locate): that rolls the city's rotation with the seed
-     * of the save, not of the mine world, so near a border it gives other answers than the generator. @return how many cities there are
+     * Asks StructureManager.checkStructurePresence, which /locate is built on, about every site too: it rolled the city's rotation with the seed of
+     * the save, not of the mine world, so near a border it gave other answers than the generator. @return how many cities there are
      */
     private static int checkWorld(MinecraftServer server, List<String> wrong) {
         ServerLevel level = DynamicLevels.create(server, MineWorldData.get(server).createWorld());
@@ -73,6 +75,8 @@ public final class AncientCityClientGameTest implements FabricClientGameTest {
             if (cavernStart.isValid()) caverns.add(cavernSite);
             if (!site.equals(cavernSite) || !matches(cityStart, cavernStart))
                 wrong.add(where + ": city at " + site + "=" + cityStart.isValid() + ", cavern at " + cavernSite + "=" + cavernStart.isValid());
+            boolean located = level.structureManager().checkStructurePresence(site, city.value(), cityPlacement, false) != StructureCheckResult.START_NOT_PRESENT;
+            if (located != cityStart.isValid()) wrong.add(where + ": city at " + site + "=" + cityStart.isValid() + ", but the search says " + located);
         }
 
         // The nearest of each once more, from chunks the server generated itself.
