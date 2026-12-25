@@ -111,7 +111,7 @@ final class MineCommands {
         var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(BuiltinStructures.ANCIENT_CITY);
         BlockPos found = level.findNearestMapStructure(HolderSet.direct(structure), level == player.level() ? player.blockPosition() : SEARCH, STRUCTURE_RADIUS, false);
         if (found == null) throw fail("not_found");
-        // The city itself, not its cavern: now and then a cavern has no city in it.
+        // The city itself, not its cavern: caverns generated before 2026-12-26 can be empty.
         // What is found is the corner of the chunk the city is centred on. Its streets can be well below the centre.
         BlockPos centre = new BlockPos(found.getX() + 8, AncientCavern.CITY_Y + 1, found.getZ() + 8);
         return go(source, player, level, spot(level, centre, CITY_RADIUS, null), Component.translatable("mineworld.command.ancient_city"));
