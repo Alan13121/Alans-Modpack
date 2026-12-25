@@ -11,6 +11,7 @@ import dev.alan.cultivation.bag.Bags;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonContent;
+import dev.alan.cultivation.grotto.Grottos;
 import dev.alan.cultivation.soul.Possession;
 import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.soul.SoulContent;
@@ -129,6 +130,7 @@ public final class CultivationMod implements ModInitializer {
         DemonContent.register();
         ArrayContent.register();
         BagContent.register();
+        Grottos.register();
         FabricDefaultAttributeRegistry.register(TREE_SPIRIT, IronGolem.createAttributes());
         SwordArts.register();
         SpellArts.register();
@@ -143,6 +145,7 @@ public final class CultivationMod implements ModInitializer {
             SpellArts.tickWorld();
             DemonArts.tickWorld(server);
             Tribulations.tick(server);
+            Grottos.tick(server);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             // Someone who left as a wandering soul wakes up in their body.

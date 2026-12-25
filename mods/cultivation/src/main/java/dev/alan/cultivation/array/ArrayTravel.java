@@ -3,6 +3,8 @@ package dev.alan.cultivation.array;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.alan.cultivation.CultivationMod;
+import dev.alan.cultivation.grotto.Grottos;
+import dev.alan.cultivation.tribulation.Tribulations;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -60,12 +62,12 @@ public final class ArrayTravel {
 
     static GlobalPos where(ArrayBlockEntity array) { return GlobalPos.of(array.getLevel().dimension(), array.getBlockPos()); }
 
-    /** Where this array can lead: this dimension first, then by distance. */
-    static List<Place> destinations(ArrayBlockEntity array) {
+    /** Where this array can lead the player: this dimension first, then by distance. */
+    static List<Place> destinations(ArrayBlockEntity array, ServerPlayer player) {
         var out = new ArrayList<Place>();
         if (!array.running(ArrayType.TELEPORT) || !(array.getLevel() instanceof ServerLevel level)) return out;
         GlobalPos here = where(array);
-        Places.get(level.getServer()).stars.forEach((pos, star) -> { if (!pos.equals(here) && reaches(array, pos, star)) out.add(new Place(pos, star)); });
+        Places.get(level.getServer()).stars.forEach((pos, star) -> { if (!pos.equals(here) && Grottos.reachable(player, pos) && reaches(array, pos, star)) out.add(new Place(pos, star)); });
         out.sort(Comparator.<Place, Boolean>comparing(p -> !p.pos.dimension().equals(here.dimension())).thenComparingDouble(p -> p.pos.pos().distSqr(here.pos())));
         return out;
     }
@@ -107,7 +109,12 @@ public final class ArrayTravel {
     }
 
     static boolean send(ArrayBlockEntity array, ServerPlayer player, GlobalPos to) {
-        ArrayBlockEntity other = arrive(array, to);
+        // Neither in nor out of a grotto under the lightning. A joined array remembers where it leads, so whoever steps on is asked again.
+        if (Tribulations.active(player) && (Grottos.in(array.getLevel()) || to.dimension() == Grottos.DIMENSION)) {
+            player.sendOverlayMessage(Component.translatable("cultivation.grotto.busy"));
+            return false;
+        }
+        ArrayBlockEntity other = Grottos.reachable(player, to) ? arrive(array, to) : null;
         if (other == null || !reaches(array, to, other.star())) {
             player.sendOverlayMessage(Component.translatable("cultivation.array.no_answer"));
             return false;
@@ -116,9 +123,15 @@ public final class ArrayTravel {
         other.standing.add(player.getUUID());
         puff(player);
         var level = (ServerLevel) other.getLevel();
+        if (Grottos.in(level)) Grottos.remember(player);
         player.teleport(new TeleportTransition(level, Vec3.atBottomCenterOf(to.pos()).add(0, 0.125, 0), Vec3.ZERO, player.getYRot(), player.getXRot(), TeleportTransition.DO_NOTHING));
         puff(player);
         return true;
+    }
+
+    /** Someone was put on a plate by other means: it only sends them on after they stepped off. */
+    public static void arrived(ServerPlayer player) {
+        if (player.level().getBlockEntity(player.blockPosition()) instanceof ArrayBlockEntity array) array.standing.add(player.getUUID());
     }
 
     private static void puff(ServerPlayer player) {

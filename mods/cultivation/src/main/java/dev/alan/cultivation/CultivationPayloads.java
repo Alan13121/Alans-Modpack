@@ -7,6 +7,7 @@ import dev.alan.cultivation.bag.Bags;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonMove;
+import dev.alan.cultivation.grotto.Grottos;
 import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.spell.SoulWalk;
 import dev.alan.cultivation.spell.Spell;
@@ -81,6 +82,13 @@ public final class CultivationPayloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Into the grotto, or back out. */
+    public record ToggleGrotto() implements CustomPacketPayload {
+        public static final Type<ToggleGrotto> TYPE = new Type<>(CultivationMod.id("toggle_grotto"));
+        static final StreamCodec<ByteBuf, ToggleGrotto> CODEC = StreamCodec.unit(new ToggleGrotto());
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** The button of the blood altar at this place. */
     public record Rite(BlockPos altar) implements CustomPacketPayload {
         public static final Type<Rite> TYPE = new Type<>(CultivationMod.id("rite"));
@@ -119,6 +127,8 @@ public final class CultivationPayloads {
         PayloadTypeRegistry.clientboundPlay().register(ArrayPlaces.TYPE, ArrayPlaces.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(OpenBag.TYPE, OpenBag.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(OpenBag.TYPE, (payload, context) -> Bags.openFirst(context.player()));
+        PayloadTypeRegistry.serverboundPlay().register(ToggleGrotto.TYPE, ToggleGrotto.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ToggleGrotto.TYPE, (payload, context) -> Grottos.toggle(context.player()));
         PayloadTypeRegistry.serverboundPlay().register(Rite.TYPE, Rite.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SwapBody.TYPE, SwapBody.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(SelectMove.TYPE, SelectMove.CODEC);

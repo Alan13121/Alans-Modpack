@@ -43,6 +43,9 @@ public final class CultivationClient implements ClientModInitializer {
     /** Opens the storage bag without having it in the hand. */
     public static final KeyMapping BAG = key("storage_bag", InputConstants.KEY_I);
 
+    /** Into the grotto and back. Lookup uses the same key, but only inside container screens. */
+    public static final KeyMapping GROTTO = key("grotto", InputConstants.KEY_U);
+
     private static KeyMapping key(String name, int code) {
         return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.cultivation." + name, InputConstants.Type.KEYBOARD, code, CATEGORY));
     }
@@ -81,6 +84,8 @@ public final class CultivationClient implements ClientModInitializer {
                 if (client.player != null && client.gui.screen() == null) ClientPlayNetworking.send(new CultivationPayloads.SwapBody());
             while (BAG.consumeClick())
                 if (client.player != null && client.gui.screen() == null) ClientPlayNetworking.send(new CultivationPayloads.OpenBag());
+            while (GROTTO.consumeClick())
+                if (client.player != null && client.gui.screen() == null) ClientPlayNetworking.send(new CultivationPayloads.ToggleGrotto());
             LightStep.tick(client);
             FlightCamera.tick(client);
             for (int slot = 0; slot < ARTS.length; slot++)

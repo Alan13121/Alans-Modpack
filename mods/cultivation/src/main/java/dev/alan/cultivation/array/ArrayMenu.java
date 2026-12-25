@@ -102,7 +102,7 @@ public final class ArrayMenu extends AbstractContainerMenu {
 
     private void tellPlaces(ServerPlayer player) {
         if (array == null) return;
-        places = ArrayTravel.destinations(array);
+        places = ArrayTravel.destinations(array, player);
         joined = -1;
         for (int i = 0; i < places.size(); i++) if (places.get(i).pos().equals(array.target())) joined = i;
         ServerPlayNetworking.send(player, new CultivationPayloads.ArrayPlaces(containerId, places, joined));

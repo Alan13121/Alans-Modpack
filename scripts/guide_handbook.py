@@ -41,7 +41,7 @@ BOOK = [
 - L：任務書（原版進度畫面）。
 - V：變身選單。R（在世界裡）：使用形態技能。
 - K：飾品欄。
-- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐；煉魂是查看魂幡、揮幡、附魂、戰魂、百鬼夜行；魔修是魔功輪盤（按住）、施展魔功、血遁、奪元魔手、天魔降世。B：打坐（法修、煉魂、魔修）。Y：切換本體和分身（魔修）。I：打開儲物袋。
+- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐；煉魂是查看魂幡、揮幡、附魂、戰魂、百鬼夜行；魔修是魔功輪盤（按住）、施展魔功、血遁、奪元魔手、天魔降世。B：打坐（法修、煉魂、魔修）。Y：切換本體和分身（魔修）。I：打開儲物袋。U：進出洞天（築基以後）。
 - R／U（在背包、箱子等畫面裡指著物品）：看合成配方／用途。A：加入書籤。F9：作弊模式（有權限才能用）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
@@ -70,7 +70,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - L: quest book (the vanilla advancements screen).
 - V: shapeshift menu. R (in the world): use your form's skill.
 - K: trinket slots.
-- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. Soul: banner, wave, possession, war soul, night parade. Demonic: demon wheel (hold), borrowed move, blood escape, demon hand, demon descent. B: meditate (Spell, Soul, Demonic). Y: swap between demon and avatar. I: open your storage bag.
+- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. Soul: banner, wave, possession, war soul, night parade. Demonic: demon wheel (hold), borrowed move, blood escape, demon hand, demon descent. B: meditate (Spell, Soul, Demonic). Y: swap between demon and avatar. I: open your storage bag. U: enter and leave your grotto-heaven (from foundation).
 - R / U (in an inventory or chest screen, pointing at an item): recipes / uses. A: bookmark. F9: cheat mode (if allowed).
 - Every key can be changed under Options → Controls.
 # The quest book
@@ -1458,6 +1458,47 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 - On the ground they survive fire and lava.
 - Storage bags do not fit into storage bags, nor do shulker boxes and bundles with something inside.""",
      ["ch7/storage_bag"]),
+
+    ("minecraft:cherry_sapling", "洞天", "Grotto-Heaven",
+     """# 洞天是什麼
+一座只屬於你的浮空島，隨時隨地都能進去。裡面永遠是白天，不會自然生怪，可以蓋房子、種田、放箱子、布陣。
+# 進出
+- 任何一條路線修到築基，就能按 U 進入洞天；再按一次回到原地。沒有消耗，也不用等待。
+- 進去時站在島中央。中央被蓋住時，會站到旁邊的空位。
+- 渡劫時不能進出。進出時，正在使用的招式會結束。
+# 島的大小
+- 築基 32×32、金丹 64×64、元嬰 128×128、化神 256×256。
+- 丹修三品、五品、七品、九品，和魔修二轉、三轉、魔嬰、天魔，分別等於上面四級。
+- 看你修得最高的那條路線。本體和分身共用同一座洞天。
+- 突破後人在洞天裡，島就會一圈一圈往外長。只會填空的地方，不會動到你蓋的東西；境界變低也不會縮小。
+# 種田
+- 作物、樹苗和靈草的生長速度是外面的 3 倍，還能再加上聚靈陣。
+- 你離開後洞天會停下來，作物和機器都等你回來才繼續。
+# 邊界
+- 島外 8 格是盡頭，走過去或飛過去都會被推回來。掉進虛空會回到島中央，不會受傷。
+- 沒有人能待在別人的洞天，管理員除外。
+- 洞天裡的傳送陣只有你看得到、用得了。從外面傳送到洞天要四星以上。
+- 在洞天裡沒有玩家定位條。""",
+     """# What a grotto-heaven is
+A floating island that belongs to you alone, within reach wherever you are. It is always day, no monsters appear by themselves, and you can build, farm, store things and set up arrays.
+# Going in and out
+- Reach foundation on any path and press U to enter. Press it again to return to where you were. It costs nothing and there is no waiting.
+- You arrive in the middle of the island, or beside it when something is built there.
+- There is no way in or out during a tribulation. Going in or out ends the arts you are using.
+# Size of the island
+- Foundation 32x32, golden core 64x64, nascent soul 128x128, deity 256x256.
+- Alchemist grades 3, 5, 7 and 9 count as these four, and so do the demonic second turn, third turn, demon infant and heavenly demon.
+- Your best path counts. The demon and its avatar share one grotto.
+- After a breakthrough the island grows ring by ring while you are there. It only fills empty space and leaves what you built alone. It never shrinks, even if your realm does.
+# Farming
+- Crops, saplings and spirit herbs grow 3 times as fast as outside, and gathering arrays add to that.
+- When you leave, the grotto stands still: crops and machines wait for you to come back.
+# The border
+- The grotto ends 8 blocks beyond the island. Walk or fly there and you are pushed back. Falling into the void brings you to the middle, unhurt.
+- Nobody can stay in somebody else's grotto, except operators.
+- Teleport arrays in your grotto can only be seen and used by you. Reaching them from outside takes four stars.
+- There is no locator bar in the grotto.""",
+     []),
 
     ("minecraft:spyglass", "查詢", "Lookup",
      """# 物品清單

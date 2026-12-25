@@ -45,6 +45,8 @@ import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonContent;
 import dev.alan.cultivation.demon.DemonMove;
 import dev.alan.cultivation.demon.DemonState;
+import dev.alan.cultivation.grotto.Grottos;
+import dev.alan.cultivation.grotto.Plot;
 import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.soul.SoulBannerItem;
 import dev.alan.cultivation.soul.SoulContent;
@@ -98,7 +100,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 "fill -24 119 -24 24 119 24 minecraft:grass_block", "fill -24 120 -24 24 135 24 minecraft:air", "give @p minecraft:diamond_sword",
             }) server.runCommand(command);
             place();
-            // CULTIVATION_PART=sword, =spell, =pill, =soul, =demon, =array or =bag runs one path only while working on it.
+            // CULTIVATION_PART=sword, =spell, =pill, =soul, =demon, =array, =bag or =grotto runs one path only while working on it.
             String part = System.getenv("CULTIVATION_PART");
             if (part == null || part.equals("sword")) {
                 paths();
@@ -194,11 +196,13 @@ public final class CultivationGameTest implements FabricClientGameTest {
             }
         }
         // The test world is flat; ores need a real one.
-        String only = System.getenv("CULTIVATION_PART");
-        if (only == null || only.equals("array")) try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).create()) {
+        String part = System.getenv("CULTIVATION_PART");
+        if (part == null || part.equals("array")) try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).create()) {
             server = world.getServer();
             naturalOres();
         }
+        // A world of its own: walking other paths would undo what the demonic part left behind.
+        if (part == null || part.equals("grotto")) grotto();
         if (!FAILURES.isEmpty()) throw new AssertionError("Failed: " + String.join("; ", FAILURES));
     }
 
@@ -2730,6 +2734,238 @@ public final class CultivationGameTest implements FabricClientGameTest {
         press(CultivationClient.BAG);
         check(bagOpen(), "and open again");
         closeScreen();
+    }
+
+    // --- the grotto
+
+    private boolean inGrotto() { return server.computeOnServer(s -> Grottos.in(player(s).level())); }
+    private int half() { return server.computeOnServer(s -> Grottos.plot(player(s)) == null ? 0 : Grottos.plot(player(s)).half()); }
+    private Vec3 at() { return server.computeOnServer(s -> player(s).position()); }
+    private net.minecraft.world.level.block.state.BlockState grottoBlock(int x, int y, int z) {
+        return server.computeOnServer(s -> s.getLevel(Grottos.DIMENSION).getBlockState(new BlockPos(x, y, z)));
+    }
+    private void grottoCommand(String command) { server.runCommand("execute in cultivation:grotto run " + command); }
+
+    /** The key, and time for the other world to load. */
+    private void grottoKey() {
+        press(CultivationClient.GROTTO);
+        context.waitTicks(40);
+    }
+
+    private void grotto() {
+        net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save;
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            server = world.getServer();
+            world.getConnection().waitForChunksRender();
+            for (String command : new String[] {"gamerule spawn_mobs false", "gamerule advance_time false", "gamerule keep_inventory true", "gamerule immediate_respawn true",
+                "time set noon", "weather clear", "gamemode survival @p", "setworldspawn 0 120 0", "fill -24 119 -24 24 119 24 minecraft:grass_block"}) server.runCommand(command);
+            place();
+            check(server.computeOnServer(s -> s.getWorldData().worldGenSettingsLifecycle() == com.mojang.serialization.Lifecycle.stable()), "the extra dimension does not make the world experimental");
+            grottoOpening();
+            grottoBorder();
+            grottoGrowing();
+            grottoArrays();
+            grottoLocator();
+            grottoCrops();
+            server.runCommand("tp @p 3.5 120 4.5 90 10");
+            context.waitTicks(20);
+            grottoKey();
+            check(inGrotto(), "in the grotto when the world is closed");
+            save = world.getWorldSave();
+        }
+        try (TestSingleplayerContext world = save.open()) {
+            server = world.getServer();
+            world.getConnection().waitForChunksRender();
+            check(inGrotto() && half() == 128, "and still there after opening it again (" + half() + ")");
+            grottoKey();
+            check(!inGrotto() && at().distanceTo(new Vec3(3.5, 120, 4.5)) < 0.5, "the way back is saved as well (" + at() + ")");
+        }
+    }
+
+    private void grottoOpening() {
+        grottoKey();
+        check(!inGrotto(), "a mortal has no grotto");
+        set("path cultivation:sword");
+        grottoKey();
+        check(!inGrotto() && half() == 0, "neither has someone below foundation");
+        set("realm 1");
+        server.runCommand("tp @p 5.5 120 6.5 90 10");
+        context.waitTicks(5);
+        grottoKey();
+        check(inGrotto() && half() == 16, "foundation opens the grotto");
+        check(Math.abs(at().y - Plot.GROUND - 1) < 0.1 && at().horizontalDistance() < 2, "one arrives in the middle (" + at() + ")");
+        check(grottoBlock(-16, 96, -16).is(Blocks.GRASS_BLOCK) && grottoBlock(15, 96, 15).is(Blocks.GRASS_BLOCK) && grottoBlock(16, 96, 0).isAir() && grottoBlock(-17, 96, 0).isAir(), "the island is 32 by 32");
+        check(grottoBlock(-8, 96, -7).is(Blocks.WATER) && grottoBlock(7, 97, -8).is(Blocks.CHERRY_LOG), "with a pond and a tree");
+        check(server.computeOnServer(s -> s.getLevel(Grottos.DIMENSION).getMaxLocalRawBrightness(new BlockPos(0, 97, 0))) == 15, "in full daylight");
+        grottoCommand("tp @p -14 106 14 -135 25");
+        server.runCommand("gamemode spectator @p");
+        context.waitTicks(40);
+        context.takeScreenshot("cultivation-grotto");
+        server.runCommand("gamemode survival @p");
+        context.waitTicks(30);
+        grottoKey();
+        check(!inGrotto() && at().distanceTo(new Vec3(5.5, 120, 6.5)) < 0.5, "the key leads back to the same spot (" + at() + ")");
+        // Under the lightning nobody slips away.
+        set("progress 5000");
+        server.runCommand("effect give @p minecraft:resistance 60 4 true");
+        set("tribulation");
+        press(CultivationClient.GROTTO);
+        check(server.computeOnServer(s -> Tribulations.active(player(s))) && !inGrotto(), "no way in during a tribulation");
+        server.runOnServer(s -> Tribulations.abandon(player(s)));
+        server.runCommand("effect clear @p");
+        context.waitTicks(20);
+    }
+
+    private void grottoBorder() {
+        grottoKey();
+        server.runCommand("gamemode creative @p");
+        server.runOnServer(s -> { player(s).getAbilities().flying = true; player(s).onUpdateAbilities(); });
+        grottoCommand("tp @p 40 100 0");
+        context.waitTicks(5);
+        check(at().x <= 24.01 && at().x > 20, "whoever flies too far is pushed back (" + at() + ")");
+        grottoCommand("tp @p 0 100 -23 180 0");
+        context.getInput().holdKeyFor(options -> options.keyUp, 30);
+        check(at().z >= -24.7 && at().z < -20, "flying against the border leads nowhere (" + at() + ")");
+        server.runCommand("gamemode survival @p");
+        float before = server.computeOnServer(s -> player(s).getHealth());
+        grottoCommand("tp @p 20 90 0");
+        context.waitTicks(130);
+        check(server.computeOnServer(s -> player(s).isAlive() && player(s).getHealth() >= before) && at().horizontalDistance() < 2 && Math.abs(at().y - 97) < 0.1, "falling into the void ends in the middle, unhurt (" + at() + ")");
+        // Somebody else's land: an operator may look, others are brought home.
+        server.runCommand("gamemode creative @p");
+        server.runOnServer(s -> { player(s).getAbilities().flying = true; player(s).onUpdateAbilities(); });
+        server.runOnServer(s -> s.getWorldData().setAllowCommands(true));
+        grottoCommand("tp @p 4096 110 0");
+        context.waitTicks(20);
+        check(at().x > 4000, "an operator may visit (" + at() + ")");
+        server.runOnServer(s -> s.getWorldData().setAllowCommands(false));
+        context.waitTicks(20);
+        check(inGrotto() && at().horizontalDistance() < 2, "anybody else is sent home (" + at() + ")");
+        server.runOnServer(s -> s.getWorldData().setAllowCommands(true));
+        server.runCommand("gamemode survival @p");
+        context.waitTicks(10);
+        // A sealed middle does not swallow anybody.
+        grottoKey();
+        grottoCommand("forceload add 0 0");
+        grottoCommand("fill -1 97 -1 0 99 0 minecraft:stone");
+        grottoKey();
+        check(inGrotto() && server.computeOnServer(s -> !player(s).isInWall()), "a blocked middle is avoided (" + at() + ")");
+        grottoCommand("fill -1 97 -1 0 99 0 minecraft:air");
+        grottoCommand("forceload remove 0 0");
+    }
+
+    private void grottoGrowing() {
+        grottoCommand("setblock 17 96 0 minecraft:chest");
+        grottoCommand("setblock 18 95 0 minecraft:cobblestone");
+        grottoCommand("setblock 5 96 5 minecraft:gold_block");
+        set("realm 2");
+        context.waitTicks(16 * 4 + 20);
+        check(half() == 32 && grottoBlock(31, 96, 31).is(Blocks.GRASS_BLOCK) && grottoBlock(32, 96, 0).isAir(), "golden core makes it 64 by 64 (" + half() + ")");
+        check(grottoBlock(17, 96, 0).is(Blocks.CHEST) && grottoBlock(18, 95, 0).is(Blocks.COBBLESTONE) && grottoBlock(5, 96, 5).is(Blocks.GOLD_BLOCK), "and leaves what was built alone");
+        set("realm 0");
+        context.waitTicks(20);
+        grottoKey();
+        grottoKey();
+        check(inGrotto() && half() == 32, "a lower realm does not shrink it");
+        set("realm 4");
+        long started = System.nanoTime();
+        context.waitTicks(96 * 4 + 40);
+        System.out.println("[cultivation] growing to 256 took " + (System.nanoTime() - started) / 1_000_000 + " ms, average tick " + server.computeOnServer(s -> s.getAverageTickTimeNanos()) / 1_000_000.0 + " ms");
+        check(half() == 128 && grottoBlock(127, 96, 127).is(Blocks.GRASS_BLOCK), "deity makes it 256 by 256 (" + half() + ")");
+        grottoCommand("tp @p 0 135 60 180 40");
+        server.runCommand("gamemode spectator @p");
+        context.waitTicks(60);
+        context.takeScreenshot("cultivation-grotto-large");
+        server.runCommand("gamemode survival @p");
+        grottoCommand("tp @p 0 97 0");
+        context.waitTicks(20);
+    }
+
+    private void grottoPlate(int x, int star) {
+        grottoCommand("setblock " + x + " 97 3 cultivation:array_plate");
+        server.runOnServer(s -> {
+            var plate = (ArrayBlockEntity) s.getLevel(Grottos.DIMENSION).getBlockEntity(new BlockPos(x, 97, 3));
+            plate.setType(ArrayType.TELEPORT);
+            plate.setState(new ArrayState(star, ArrayState.FULL, 0, 0));
+        });
+    }
+
+    private void grottoArrays() {
+        grottoPlate(6, 4);
+        grottoCommand("forceload add 4096 0");
+        context.waitTicks(20);
+        grottoPlate(4096 + 6, 4);
+        context.waitTicks(25);
+        grottoKey();
+        array(PLATE, ArrayType.TELEPORT, 4);
+        server.runCommand("tp @p 0 120 4 180 45");
+        context.waitTicks(25);
+        openPlate();
+        check(context.computeOnClient(mc -> mc.player.containerMenu instanceof ArrayMenu menu && menu.places().size() == 1 && menu.places().getFirst().pos().pos().equals(new BlockPos(6, 97, 3))), "only the array on one's own island is listed");
+        server.runOnServer(s -> player(s).containerMenu.clickMenuButton(player(s), ArrayMenu.PLACE));
+        closeScreen();
+        check(server.computeOnServer(s -> {
+            var stranger = net.fabricmc.fabric.api.entity.FakePlayer.get(s.overworld());
+            return !Grottos.reachable(stranger, net.minecraft.core.GlobalPos.of(Grottos.DIMENSION, new BlockPos(6, 97, 3))) && Grottos.reachable(stranger, net.minecraft.core.GlobalPos.of(net.minecraft.world.level.Level.OVERWORLD, PLATE));
+        }), "a stranger reaches arrays outside but not on the island");
+        server.runCommand("tp @p 0.5 120.2 0.5");
+        context.waitTicks(60);
+        check(inGrotto() && at().distanceTo(new Vec3(6.5, 97, 3.5)) < 1, "stepping on leads home (" + at() + ")");
+        grottoKey();
+        check(!inGrotto() && at().distanceTo(new Vec3(0.5, 120, 0.5)) < 1, "the key leads back onto the plate, which does not send one in again (" + at() + ")");
+        // An array that was joined to somebody else's island does not answer.
+        server.runCommand("tp @p 0 120 6");
+        context.waitTicks(10);
+        server.runOnServer(s -> array(s, PLATE).setTarget(net.minecraft.core.GlobalPos.of(Grottos.DIMENSION, new BlockPos(4096 + 6, 97, 3))));
+        server.runCommand("tp @p 0.5 120.2 0.5");
+        context.waitTicks(20);
+        check(!inGrotto(), "a joined array takes nobody to a foreign island");
+        noArrays();
+        grottoCommand("forceload remove 4096 0");
+    }
+
+    private void grottoLocator() {
+        String zombie = "summon minecraft:zombie 0 %d 10 {NoAI:1b,Invulnerable:1b,attributes:[{id:\"minecraft:waypoint_transmit_range\",base:1000.0}]}";
+        place();
+        server.runCommand(zombie.formatted(120));
+        context.waitTicks(20);
+        check(context.computeOnClient(mc -> mc.player.connection.getWaypointManager().hasWaypoints()), "outside the locator bar works");
+        clear();
+        grottoKey();
+        grottoCommand(zombie.formatted(97));
+        context.waitTicks(20);
+        check(server.computeOnServer(s -> !s.getLevel(Grottos.DIMENSION).getEntities(EntityTypes.ZOMBIE, LivingEntity::isAlive).isEmpty())
+            && !context.computeOnClient(mc -> mc.player.connection.getWaypointManager().hasWaypoints()), "in the grotto it shows nothing");
+        clear();
+    }
+
+    private void grottoCrops() {
+        double[] rates = new double[2];
+        server.runCommand("gamerule random_tick_speed 30");
+        for (boolean home : new boolean[] {true, false}) {
+            int y = home ? 96 : 119;
+            if (!home) grottoKey();
+            String in = "execute in " + (home ? "cultivation:grotto" : "minecraft:overworld") + " run ";
+            server.runCommand(in + "tp @p 0 " + (y + 1) + " 6");
+            context.waitTicks(20);
+            server.runCommand(in + "fill -7 " + y + " 10 7 " + y + " 24 minecraft:farmland[moisture=7]");
+            server.runCommand(in + "fill -7 " + (y + 1) + " 10 7 " + (y + 1) + " 24 minecraft:wheat[age=0]");
+            context.waitTicks(400);
+            // Dry farmland loses one moisture per random tick, whatever grows on it: that tells how many ticks there really were.
+            double[] grown = server.computeOnServer(s -> {
+                var level = home ? s.getLevel(Grottos.DIMENSION) : s.overworld();
+                double ages = 0, ticks = 0;
+                for (var pos : BlockPos.betweenClosed(-7, y + 1, 10, 7, y + 1, 24)) {
+                    ages += level.getBlockState(pos).getValueOrElse(net.minecraft.world.level.block.CropBlock.AGE, 0);
+                    ticks += 7 - level.getBlockState(pos.below()).getValueOrElse(net.minecraft.world.level.block.FarmlandBlock.MOISTURE, 7);
+                }
+                return new double[] {ages, ticks};
+            });
+            System.out.println("[cultivation] wheat " + (home ? "in the grotto" : "outside") + ": " + grown[0] + " stages in " + grown[1] + " random ticks");
+            rates[home ? 0 : 1] = grown[0] / grown[1];
+        }
+        check(rates[0] > rates[1] * 2 && rates[0] < rates[1] * 4, "wheat grows about three times as fast in the grotto (" + rates[0] / rates[1] + ")");
+        server.runCommand("gamerule random_tick_speed 3");
     }
 
     /** One blow of the player's own that kills whatever is summoned. */

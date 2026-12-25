@@ -510,5 +510,12 @@
   "cultivation.bag.nothing": "附近沒有可以收的東西",
   "cultivation.bag.collected": "收進 %s 個物品",
   "cultivation.bag.full": "收進 %s 個物品，儲物袋裝不下了",
-  "cultivation.bag.refilled": "%s 剩 %s"
+  "cultivation.bag.refilled": "%s 剩 %s",
+  "key.cultivation.grotto": "進出洞天",
+  "cultivation.grotto.can_open": "你可以開闢自己的洞天了，按 %s 進出",
+  "cultivation.grotto.opened": "洞天已開。這座島只屬於你，會隨境界變大。再按 %s 回到原地。",
+  "cultivation.grotto.too_weak": "築基之後才能開闢洞天",
+  "cultivation.grotto.busy": "渡劫時不能進出洞天",
+  "cultivation.grotto.border": "洞天的盡頭",
+  "cultivation.grotto.not_yours": "這不是你的洞天"
 }

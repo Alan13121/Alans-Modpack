@@ -3,6 +3,7 @@ package dev.alan.cultivation;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonContent;
+import dev.alan.cultivation.grotto.Grottos;
 import dev.alan.cultivation.tribulation.Tribulations;
 import java.util.function.UnaryOperator;
 import net.minecraft.ChatFormatting;
@@ -116,6 +117,7 @@ public final class Cultivations {
         player.setHealth(player.getMaxHealth());
         grantRealm(player);
         path.arts().brokeThrough(player);
+        Grottos.tell(player);
     }
 
     /** Replaces the progress on the current path. */

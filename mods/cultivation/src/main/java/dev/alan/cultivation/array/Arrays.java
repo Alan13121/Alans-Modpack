@@ -30,7 +30,7 @@ public final class Arrays {
     /** Sealed creatures, and the game time their seal lasts to unless it is renewed. */
     private static final Map<Entity, Long> SEALED = new WeakHashMap<>();
     /** Plants that a gathering array hurries along. */
-    static final TagKey<Block> GROWS = TagKey.create(Registries.BLOCK, CultivationMod.id("grows_in_array"));
+    public static final TagKey<Block> GROWS = TagKey.create(Registries.BLOCK, CultivationMod.id("grows_in_array"));
     /** How far from an array a caster may sit to feed it. */
     private static final int FEED_RANGE = 3;
     private Arrays() {}

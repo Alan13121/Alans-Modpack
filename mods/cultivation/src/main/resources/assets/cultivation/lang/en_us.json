@@ -510,5 +510,12 @@
   "cultivation.bag.nothing": "Nothing nearby to draw in",
   "cultivation.bag.collected": "Drew in %s items",
   "cultivation.bag.full": "Drew in %s items; the bag has no more room",
-  "cultivation.bag.refilled": "%s: %s left"
+  "cultivation.bag.refilled": "%s: %s left",
+  "key.cultivation.grotto": "Enter / Leave Grotto",
+  "cultivation.grotto.can_open": "You can open a grotto-heaven of your own now. Press %s to enter and leave",
+  "cultivation.grotto.opened": "Your grotto-heaven is open. This island is yours alone and grows with your realm. Press %s again to go back.",
+  "cultivation.grotto.too_weak": "Reach foundation to open a grotto-heaven",
+  "cultivation.grotto.busy": "No way in or out of the grotto during a tribulation",
+  "cultivation.grotto.border": "The grotto ends here",
+  "cultivation.grotto.not_yours": "This is not your grotto"
 }
