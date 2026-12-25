@@ -100,7 +100,7 @@ public final class DynamicLevels {
     }
 
     /** The level of the world, created on demand but without its room; null if the world id is unknown. */
-    private static @Nullable ServerLevel create(MinecraftServer server, String worldId) {
+    public static @Nullable ServerLevel create(MinecraftServer server, String worldId) {
         ResourceKey<Level> key = key(worldId);
         ServerLevel existing = server.getLevel(key);
         if (existing != null) return existing;

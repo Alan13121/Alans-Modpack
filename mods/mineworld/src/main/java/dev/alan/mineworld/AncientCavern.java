@@ -6,6 +6,7 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureType;
@@ -46,10 +48,17 @@ public final class AncientCavern extends Structure {
 
     public static void init() {}
 
+    /**
+     * Asks the city itself whether it generates here. Its biome is checked at the middle of its first piece, which depends on the piece and
+     * the rotation it rolls and is several blocks off the middle of this chunk, so checking there disagrees with the city near a border.
+     */
     @Override protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         ChunkPos chunk = context.chunkPos();
         BlockPos centre = new BlockPos(chunk.getMiddleBlockX(), CITY_Y, chunk.getMiddleBlockZ());
-        return Optional.of(new GenerationStub(centre, builder -> builder.addPiece(new Piece(centre))));
+        return context.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(BuiltinStructures.ANCIENT_CITY)
+            .flatMap(city -> city.value().findValidGenerationPoint(context))
+            // The position is where this structure's own biome is checked: the same place as the city's.
+            .map(city -> new GenerationStub(city.position(), builder -> builder.addPiece(new Piece(centre))));
     }
 
     @Override public StructureType<?> type() {
