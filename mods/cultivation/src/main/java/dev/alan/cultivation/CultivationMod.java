@@ -27,6 +27,7 @@ import dev.alan.cultivation.sword.SwordArts;
 import dev.alan.cultivation.sword.SwordEntity;
 import dev.alan.cultivation.sword.SwordFlight;
 import dev.alan.cultivation.sword.SwordQi;
+import dev.alan.cultivation.treasure.TreasureContent;
 import dev.alan.cultivation.tribulation.CauldronShelter;
 import dev.alan.cultivation.tribulation.PillShelter;
 import dev.alan.cultivation.tribulation.SwordParry;
@@ -130,6 +131,7 @@ public final class CultivationMod implements ModInitializer {
         DemonContent.register();
         ArrayContent.register();
         BagContent.register();
+        TreasureContent.register();
         Grottos.register();
         FabricDefaultAttributeRegistry.register(TREE_SPIRIT, IronGolem.createAttributes());
         SwordArts.register();

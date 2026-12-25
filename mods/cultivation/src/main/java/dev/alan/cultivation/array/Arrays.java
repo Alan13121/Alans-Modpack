@@ -71,6 +71,11 @@ public final class Arrays {
     /** Monsters, and whatever is after a player. */
     public static boolean hostile(Entity entity) { return entity instanceof Mob mob && mob.isAlive() && Targets.isHostile(mob); }
 
+    /** Every enemy inside an array. */
+    public static List<Mob> enemies(ArrayBlockEntity array) {
+        return array.getLevel() == null ? List.of() : array.getLevel().getEntitiesOfClass(Mob.class, array.box(), mob -> hostile(mob) && array.covers(mob.position()));
+    }
+
     // --- effects that are asked for
 
     /** How much faster meditation goes here. */
@@ -103,7 +108,10 @@ public final class Arrays {
         return star == 0 || star >= ArrayType.QUARREL && hostile(target);
     }
 
-    static void seal(Entity entity) { SEALED.put(entity, entity.level().getGameTime() + 2); }
+    static void seal(Entity entity) { seal(entity, 2); }
+
+    /** Holds a creature for so many ticks: it neither thinks nor hurts anyone. A longer hold is never cut short. */
+    public static void seal(Entity entity, int ticks) { SEALED.merge(entity, entity.level().getGameTime() + ticks, Math::max); }
 
     public static boolean sealed(Entity entity) {
         Long until = SEALED.get(entity);

@@ -1,0 +1,70 @@
+package dev.alan.cultivation.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import dev.alan.cultivation.CultivationMod;
+import java.util.function.ToDoubleFunction;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.jspecify.annotations.Nullable;
+
+/** Draws an entity as one of our item models, standing on its feet and turned the way it goes. */
+final class ModelRenderer<T extends Entity> extends EntityRenderer<T, ModelRenderer.State> {
+    static final class State extends EntityRenderState {
+        final ItemStackRenderState item = new ItemStackRenderState();
+        float yaw, size;
+    }
+
+    private final ItemModelResolver items;
+    private final String model;
+    /** Made when it is first needed: renderers exist before items know their components. */
+    private @Nullable ItemStack look;
+    private final ToDoubleFunction<T> size;
+
+    /** @param size how many blocks one block of the model is wide */
+    ModelRenderer(EntityRendererProvider.Context context, String model, ToDoubleFunction<T> size) {
+        super(context);
+        items = context.getItemModelResolver();
+        this.model = model;
+        this.size = size;
+    }
+
+    @Override public State createRenderState() { return new State(); }
+    /** The picture may be much larger than the entity. */
+    @Override protected boolean affectedByCulling(T entity) { return false; }
+
+    @Override public void extractRenderState(T entity, State state, float partialTicks) {
+        super.extractRenderState(entity, state, partialTicks);
+        if (look == null) {
+            look = new ItemStack(Items.STICK);
+            look.set(DataComponents.ITEM_MODEL, CultivationMod.id(model));
+        }
+        items.updateForNonLiving(state.item, look, ItemDisplayContext.NONE, entity);
+        state.yaw = entity.getYRot(partialTicks);
+        state.size = (float) size.applyAsDouble(entity);
+    }
+
+    @Override public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (!state.item.isEmpty()) {
+            pose.pushPose();
+            pose.rotateDegrees(Axis.YP, -state.yaw);
+            pose.scale(state.size, state.size, state.size);
+            // Item models are centred; this one stands on the ground.
+            pose.translate(0, 0.5f, 0);
+            state.item.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+            pose.popPose();
+        }
+        super.submit(state, pose, collector, camera);
+    }
+}

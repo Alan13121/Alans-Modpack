@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CSC",
+    "CFC",
+    "DDD"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "S": "cultivation:low_grade_spirit_stone",
+    "F": "minecraft:blast_furnace",
+    "D": "minecraft:cobbled_deepslate"
+  },
+  "result": {
+    "id": "cultivation:refining_forge"
+  }
+}

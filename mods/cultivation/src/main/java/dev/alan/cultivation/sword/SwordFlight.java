@@ -21,7 +21,9 @@ import org.jspecify.annotations.Nullable;
 
 /** Riding a sword, shared by the paths that can. Each path decides who has learned it and which key it is on. */
 public final class SwordFlight {
-    private static final float SPEED = 0.1f, DEFAULT_SPEED = 0.05f;
+    /** Twice as fast as in creative mode. */
+    public static final float SPEED = 0.1f;
+    private static final float DEFAULT_SPEED = 0.05f;
     /** Ticks after take-off during which a "landed" from the client is ignored: it is still leaving the ground. */
     private static final int TAKE_OFF = 10;
 

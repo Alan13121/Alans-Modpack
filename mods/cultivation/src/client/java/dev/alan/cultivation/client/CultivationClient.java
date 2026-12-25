@@ -13,6 +13,7 @@ import dev.alan.cultivation.demon.BloodAltarBlock;
 import dev.alan.cultivation.soul.SoulBannerItem;
 import dev.alan.cultivation.soul.SoulContent;
 import dev.alan.cultivation.spell.SpellArts;
+import dev.alan.cultivation.treasure.TreasureContent;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -71,6 +72,9 @@ public final class CultivationClient implements ClientModInitializer {
             if (renderer instanceof AvatarRenderer<?> avatar) helper.register(new DemonFormLayer(avatar));
         });
         EntityRenderers.register(CultivationMod.SEAT, NoopRenderer::new);
+        MenuScreens.register(TreasureContent.MENU, ForgeScreen::new);
+        EntityRenderers.register(TreasureContent.SEAL_ENTITY, context -> new ModelRenderer<>(context, "heaven_seal", seal -> seal.radius() * 2f));
+        EntityRenderers.register(TreasureContent.BOAT_ENTITY, context -> new ModelRenderer<>(context, "flying_boat_vessel", boat -> 1f));
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, CultivationMod.id("realm"), CultivationHud::extract);
         HudElementRegistry.addLast(CultivationMod.id("soul"), CultivationHud::soul);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
