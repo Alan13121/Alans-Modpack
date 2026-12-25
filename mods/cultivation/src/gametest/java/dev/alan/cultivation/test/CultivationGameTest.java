@@ -509,11 +509,13 @@ public final class CultivationGameTest implements FabricClientGameTest {
         set("progress 0");
         giveStones("low_grade", 10);
         int before = souls().pending();
+        // It counts once a second by the player's own clock: start early in a second, so that exactly three pass.
+        server.waitFor(s -> player(s).tickCount % 20 == 4, 40);
         press(CultivationClient.MEDITATE);
         context.waitTicks(60);
         int used = 10 - stones("low_grade"), refined = before - souls().pending();
         check(used == 1 && progress().cultivation() == refined, "a stone refines soul power and adds none (" + used + ", " + progress() + ", " + refined + ")");
-        check(refined == 50 + 2 * 25 || refined == 50 + 3 * 25, "it refines 50 more (" + refined + ")");
+        check(refined == 50 + 3 * 25, "it refines 50 more (" + refined + ")");
         server.runOnServer(s -> player(s).setAttached(SoulContent.SOULS, SoulArts.store(player(s)).refine(1000000)));
         int left = stones("low_grade");
         context.waitTicks(90);
@@ -1326,7 +1328,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
         check(server.computeOnServer(s -> {
             var recipe = s.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, net.minecraft.world.item.crafting.CraftingInput.of(3, 2,
                 List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE),
-                    player(s).getInventory().getItem(1).copy(), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE),
+                    new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.withDefaultNamespace("white_banner"))), new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE),
                     new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE), net.minecraft.world.item.ItemStack.EMPTY)), s.overworld());
             return recipe.isPresent() && id(recipe.get().value().assemble(null)).equals("cultivation:soul_banner");
         }), "a banner and four bones make a soul banner");
