@@ -31,6 +31,7 @@
 | Y | 切換本體和分身（魔修） |
 | R／U（在背包或箱子畫面裡） | 對著物品看合成配方／用途 |
 | A（在物品畫面裡） | 把物品加入書籤 |
+| F8 | 作弊者模式選單（有權限才能用） |
 
 按鍵都可以在選項的控制裡改。
 
@@ -193,6 +194,12 @@
 - 配方頁也看得到生物與方塊的掉落物，以及倉庫裡的庫存。
 - 創造模式玩家、單人世界擁有者和管理員可以按 **F9** 打開作弊模式，直接拿物品。
 
+## 作弊者模式
+
+創造模式玩家、單人世界擁有者和管理員按 **F8** 打開選單，點一下就直接進入想玩的玩法：選好修仙路線和境界、前往怪物城市或古城、召喚形態之王、蓋好小倉庫、切換時間天氣等。單人世界不用開啟作弊；按住 Shift 點擊可以連續按。
+
+它會直接改掉你的進度，而且不能還原，建議在測試用的世界使用。
+
 ## 管理員指令
 
 需要遊戲管理員權限：
@@ -206,12 +213,21 @@
 | `/shapeshift human` | 變回人類 |
 | `/formking summon` | 直接召喚形態之王 |
 | `/formking abort` | 中止進行中的戰鬥 |
+| `/combat trinkets`／`gear` | 裝上全部飾品／給予滿級強化的盔甲和弓 |
 | `/cultivation path <路線>` | 踏上某條修煉路線 |
 | `/cultivation realm`／`progress`／`mastery`／`energy <數字>` | 設定境界（0～4，丹修 0～8）、修為、劍意、五行靈氣 |
 | `/cultivation elements <數字>` | 五行元素各加這麼多（要有五行鼎或本命丹爐） |
 | `/cultivation souls <生物> <數量>` | 加入靈魂和對應的魂力 |
 | `/cultivation avatar` | 直接煉出分身（要先入魔） |
 | `/cultivation tribulation` | 開始渡劫 |
+| `/cultivation mains` | 把最強的靈魂凝成主魂 |
+| `/cultivation alchemist <1～9>` | 設定煉丹紀錄和本命丹爐 |
+| `/cultivation grotto`／`reset` | 進出洞天／重設成凡人 |
+| `/mineworld new`／`enter [編號]`／`leave` | 建立並進入新世界／進入最新或指定的世界／離開 |
+| `/mineworld city`／`ancient_city`／`biome <洞穴>` | 前往怪物城市、古城、指定的洞穴 |
+| `/mineworld wanted <c、b、a>` | 在前方生成通緝犯 |
+| `/logistics demo` | 在面前蓋一座能用的小倉庫 |
+| `/cheat clear_monsters` | 清除附近的怪物 |
 | `/emc dump` | 把每個物品的能量值寫到遊戲資料夾的 `emc-dump.txt` |
 
 所有人都能用 `/guidebook` 打開手冊。

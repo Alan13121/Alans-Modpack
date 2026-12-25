@@ -1,0 +1,10 @@
+{
+  "order": 30,
+  "icon": "minecraft:zombie_spawn_egg",
+  "requires": "shapeshift",
+  "rows": [
+    {"id": "unlock_all", "icon": "minecraft:zombie_head", "commands": ["shapeshift unlockall"]},
+    {"id": "human", "icon": "minecraft:player_head", "commands": ["shapeshift human"]},
+    {"id": "reset", "icon": "minecraft:barrier", "commands": ["shapeshift reset"]}
+  ]
+}

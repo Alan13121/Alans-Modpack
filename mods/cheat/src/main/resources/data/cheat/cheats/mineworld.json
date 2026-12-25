@@ -1,0 +1,36 @@
+{
+  "order": 20,
+  "icon": "mineworld:world_cauldron",
+  "requires": "mineworld",
+  "rows": [
+    {"id": "new", "icon": "mineworld:world_cauldron", "commands": ["mineworld new"]},
+    {"id": "enter", "icon": "minecraft:ladder", "commands": ["mineworld enter"]},
+    {"id": "leave", "icon": "mineworld:return_block", "commands": ["mineworld leave"]},
+    {
+      "id": "city",
+      "icon": "minecraft:lantern",
+      "items": ["minecraft:gold_ingot 64", "minecraft:iron_ingot 64", "minecraft:diamond 64", "minecraft:emerald 64", "mineworld:bounty_proof 64"],
+      "commands": ["mineworld city"]
+    },
+    {"id": "ancient_city", "icon": "minecraft:sculk_shrieker", "commands": ["mineworld ancient_city"]},
+    {
+      "id": "biome",
+      "icon": "minecraft:spyglass",
+      "commands": ["mineworld biome ${biome}"],
+      "choices": [
+        {"id": "crystal_cave", "name": "biome.mineworld.crystal_cave", "values": {"biome": "crystal_cave"}},
+        {"id": "lush_cave", "name": "biome.mineworld.lush_cave", "values": {"biome": "lush_cave"}},
+        {"id": "dripstone_cave", "name": "biome.mineworld.dripstone_cave", "values": {"biome": "dripstone_cave"}},
+        {"id": "ore_nest", "name": "biome.mineworld.ore_nest", "values": {"biome": "ore_nest"}},
+        {"id": "sulfur_cave", "name": "biome.mineworld.sulfur_cave", "values": {"biome": "sulfur_cave"}},
+        {"id": "deep_dark", "name": "biome.mineworld.deep_dark", "values": {"biome": "deep_dark"}}
+      ]
+    },
+    {
+      "id": "wanted",
+      "icon": "mineworld:bounty_proof",
+      "commands": ["mineworld wanted ${tier}"],
+      "choices": [{"id": "tier_c", "values": {"tier": "c"}}, {"id": "tier_b", "values": {"tier": "b"}}, {"id": "tier_a", "values": {"tier": "a"}}]
+    }
+  ]
+}

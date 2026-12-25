@@ -1,0 +1,51 @@
+{
+  "order": 60,
+  "icon": "minecraft:command_block",
+  "rows": [
+    {
+      "id": "game_mode",
+      "icon": "minecraft:grass_block",
+      "commands": ["gamemode ${mode}"],
+      "choices": [
+        {"id": "creative", "name": "gameMode.creative", "values": {"mode": "creative"}},
+        {"id": "survival", "name": "gameMode.survival", "values": {"mode": "survival"}},
+        {"id": "spectator", "name": "gameMode.spectator", "values": {"mode": "spectator"}}
+      ]
+    },
+    {
+      "id": "invulnerable",
+      "icon": "minecraft:totem_of_undying",
+      "choices": [
+        {"id": "on", "commands": ["effect give @s minecraft:resistance infinite 255 true"]},
+        {"id": "off", "commands": ["?effect clear @s minecraft:resistance"]}
+      ]
+    },
+    {
+      "id": "refill",
+      "icon": "minecraft:golden_apple",
+      "commands": ["effect give @s minecraft:instant_health 1 9 true", "effect give @s minecraft:saturation 1 19 true"]
+    },
+    {
+      "id": "time",
+      "icon": "minecraft:clock",
+      "commands": ["?execute in minecraft:overworld run time set ${time}"],
+      "choices": [
+        {"id": "day", "values": {"time": "day"}},
+        {"id": "noon", "values": {"time": "noon"}},
+        {"id": "night", "values": {"time": "night"}},
+        {"id": "midnight", "values": {"time": "midnight"}}
+      ]
+    },
+    {
+      "id": "weather",
+      "icon": "minecraft:water_bucket",
+      "commands": ["weather ${weather}"],
+      "choices": [
+        {"id": "clear", "values": {"weather": "clear"}},
+        {"id": "rain", "values": {"weather": "rain"}},
+        {"id": "thunder", "values": {"weather": "thunder"}}
+      ]
+    },
+    {"id": "clear_monsters", "icon": "minecraft:iron_sword", "commands": ["cheat clear_monsters"]}
+  ]
+}

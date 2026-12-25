@@ -147,6 +147,7 @@ public final class LogisticsMod implements ModInitializer {
         new MenuType<>(TeleporterMenu::client, FeatureFlagSet.of()));
 
     @Override public void onInitialize() {
+        net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> DemoCommand.register(dispatcher));
         if (ALCHEMY) dev.alchemy.BagExtras.addSlot(BagCardSlot::new);
         // Cached networks must not outlive their world, and chunk loads can change what a network touches.
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {

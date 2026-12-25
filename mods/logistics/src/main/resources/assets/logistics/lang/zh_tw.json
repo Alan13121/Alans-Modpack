@@ -105,5 +105,7 @@
   "logistics.conduit.mode.out": "輸出（送進它）",
   "logistics.conduit.status": "%1$s面：%2$s，顏色 %3$s",
   "logistics.conduit.upgrade": "%1$s面：每 %2$s 刻一次，每次 %3$s 個",
-  "logistics.conduit.refund": "%s面：已取回升級"
+  "logistics.conduit.refund": "%s面：已取回升級",
+  "logistics.command.demo_done": "示範倉庫蓋好了，頻道是「%s」。",
+  "logistics.command.demo_blocked": "前方空地不夠，要 7 格寬、2 格深、2 格高。"
 }

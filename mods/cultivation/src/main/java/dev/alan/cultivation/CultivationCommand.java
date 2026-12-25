@@ -4,14 +4,24 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.alan.cultivation.alchemy.AlchemyContent;
+import dev.alan.cultivation.alchemy.AlchemyRecord;
+import dev.alan.cultivation.alchemy.CauldronType;
 import dev.alan.cultivation.alchemy.ElementStore;
 import dev.alan.cultivation.alchemy.Elements;
+import dev.alan.cultivation.alchemy.Grade;
+import dev.alan.cultivation.alchemy.NativeCauldron;
+import dev.alan.cultivation.alchemy.Pill;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
+import dev.alan.cultivation.demon.DemonContent;
+import dev.alan.cultivation.grotto.Grottos;
 import dev.alan.cultivation.soul.SoulArts;
+import dev.alan.cultivation.soul.SoulContent;
 import dev.alan.cultivation.soul.SoulKind;
 import dev.alan.cultivation.spell.SpellArts;
 import dev.alan.cultivation.tribulation.Tribulations;
+import java.util.EnumSet;
 import java.util.function.UnaryOperator;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -19,9 +29,10 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 
-/** {@code /cultivation path|realm|progress|mastery|energy|elements|souls|avatar|tribulation}: set your own cultivation, for testing and fixing saves. */
+/** {@code /cultivation path|realm|progress|mastery|energy|elements|alchemist|souls|mains|avatar|tribulation|grotto|reset}: set your own cultivation, for testing and fixing saves. */
 final class CultivationCommand {
     private CultivationCommand() {}
 
@@ -32,7 +43,7 @@ final class CultivationCommand {
                     for (Path path : Path.all()) if (path.open()) builder.suggest(path.id().toString());
                     return builder.buildFuture();
                 })
-                .executes(c -> Cultivations.walk(c.getSource().getPlayerOrException(), IdentifierArgument.getId(c, "path")) ? 1 : 0)))
+                .executes(CultivationCommand::walk)))
             .then(Commands.literal("realm").then(Commands.argument("value", IntegerArgumentType.integer(0, 100))
                 .executes(c -> set(c, p -> new PathProgress(value(c), 0, p.mastery())))))
             .then(Commands.literal("progress").then(Commands.argument("value", IntegerArgumentType.integer(0))
@@ -65,6 +76,34 @@ final class CultivationCommand {
                     c.getSource().sendSuccess(() -> Component.translatable("cultivation.message.souls_added", type.getDescription(), value(c)), false);
                     return 1;
                 }))))
+            .then(Commands.literal("mains").executes(c -> {
+                int count = SoulArts.condenseStrongest(c.getSource().getPlayerOrException());
+                c.getSource().sendSuccess(() -> Component.translatable("cultivation.message.mains_set", count), false);
+                return count;
+            }))
+            .then(Commands.literal("alchemist").then(Commands.argument("value", IntegerArgumentType.integer(1, Grade.MAX)).executes(c -> {
+                alchemist(c.getSource().getPlayerOrException(), value(c));
+                c.getSource().sendSuccess(() -> Component.translatable("cultivation.message.alchemist_set", value(c)), false);
+                return 1;
+            })))
+            .then(Commands.literal("grotto").executes(c -> {
+                var player = c.getSource().getPlayerOrException();
+                boolean inside = Grottos.in(player.level());
+                Grottos.toggle(player);
+                if (Grottos.in(player.level()) != inside) return 1;
+                c.getSource().sendFailure(Component.translatable(Tribulations.active(player) ? "cultivation.grotto.busy" : "cultivation.grotto.too_weak"));
+                return 0;
+            }))
+            .then(Commands.literal("reset").executes(c -> {
+                var player = c.getSource().getPlayerOrException();
+                if (Tribulations.active(player)) {
+                    c.getSource().sendFailure(Component.translatable("cultivation.message.busy"));
+                    return 0;
+                }
+                reset(player);
+                c.getSource().sendSuccess(() -> Component.translatable("cultivation.message.reset"), false);
+                return 1;
+            }))
             .then(Commands.literal("avatar").executes(c -> {
                 var player = c.getSource().getPlayerOrException();
                 if (!DemonArts.is(player) || Avatar.made(player)) {
@@ -74,7 +113,51 @@ final class CultivationCommand {
                 Avatar.shape(player);
                 return 1;
             }))
-            .then(Commands.literal("tribulation").executes(c -> Tribulations.start(c.getSource().getPlayerOrException()) ? 1 : 0)));
+            .then(Commands.literal("tribulation").executes(c -> {
+                if (Tribulations.start(c.getSource().getPlayerOrException())) return 1;
+                c.getSource().sendFailure(Component.translatable("cultivation.message.no_tribulation"));
+                return 0;
+            })));
+    }
+
+    /** Already walking the path counts as done. */
+    private static int walk(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var player = context.getSource().getPlayerOrException();
+        var id = IdentifierArgument.getId(context, "path");
+        Path wanted = Path.get(id);
+        Cultivations.walk(player, id);
+        if (wanted != null && Cultivations.path(player) == wanted) return 1;
+        context.getSource().sendFailure(Component.translatable(wanted == null ? "cultivation.message.no_such_path"
+            : Tribulations.active(player) ? "cultivation.message.busy" : "cultivation.message.avatar_pure"));
+        return 0;
+    }
+
+    /**
+     * What an alchemist of this grade has behind them: every pill up to it, one of the next grade (which is what allows the next
+     * tribulation), and every kind of cauldron up to it in the bound one. The elements stay.
+     */
+    private static void alchemist(ServerPlayer player, int grade) {
+        var record = AlchemyRecord.EMPTY.forge();
+        for (int g = 1; g <= grade; g++) for (Pill pill : Pill.values()) record = record.brew(pill, g);
+        if (grade < Grade.MAX) record = record.brew(Pill.QI_GATHERING, grade + 1);
+        var next = record;
+        AlchemyContent.update(player, r -> next);
+        var kinds = EnumSet.noneOf(CauldronType.class);
+        for (CauldronType type : CauldronType.values()) if (type.bindable() && type.grade <= grade) kinds.add(type);
+        player.setAttached(AlchemyContent.NATIVE, new NativeCauldron(kinds, ElementStore.nativeCauldron(player).elements()));
+    }
+
+    /** Back to a mortal who never cultivated. The grotto stays. */
+    private static void reset(ServerPlayer player) {
+        Cultivations.stopArts(player);
+        Avatar.discard(player);
+        player.removeAttached(DemonContent.STATE);
+        player.removeAttached(CultivationMod.SPELL_BOOK);
+        player.removeAttached(SoulContent.SOULS);
+        player.removeAttached(AlchemyContent.RECORD);
+        player.removeAttached(AlchemyContent.NATIVE);
+        player.setAttached(CultivationMod.CULTIVATION, Cultivation.MORTAL);
+        Cultivations.applyRealm(player);
     }
 
     private static int value(CommandContext<CommandSourceStack> context) { return IntegerArgumentType.getInteger(context, "value"); }

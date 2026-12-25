@@ -43,6 +43,7 @@ BOOK = [
 - K：飾品欄。
 - H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐；煉魂是查看魂幡、揮幡、附魂、戰魂、百鬼夜行；魔修是魔功輪盤（按住）、施展魔功、血遁、奪元魔手、天魔降世。B：打坐（法修、煉魂、魔修）。Y：切換本體和分身（魔修）。I：打開儲物袋。U：進出洞天（築基以後）。
 - R／U（在背包、箱子等畫面裡指著物品）：看合成配方／用途。A：加入書籤。F9：作弊模式（有權限才能用）。
+- F8：作弊者模式選單，直接進入想玩的玩法（有權限才能用，見「指令與問答」）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
 - 按 L 打開，有七個分頁、72 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
@@ -72,6 +73,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - K: trinket slots.
 - H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. Soul: banner, wave, possession, war soul, night parade. Demonic: demon wheel (hold), borrowed move, blood escape, demon hand, demon descent. B: meditate (Spell, Soul, Demonic). Y: swap between demon and avatar. I: open your storage bag. U: enter and leave your grotto-heaven (from foundation).
 - R / U (in an inventory or chest screen, pointing at an item): recipes / uses. A: bookmark. F9: cheat mode (if allowed).
+- F8: cheat menu that puts you straight into any gameplay (if allowed, see Commands & FAQ).
 - Every key can be changed under Options → Controls.
 # The quest book
 - Press L: seven tabs and 72 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
@@ -1667,6 +1669,15 @@ A floating island that belongs to you alone, within reach wherever you are. It i
     ("minecraft:writable_book", "指令與問答", "Commands & FAQ",
      """# 所有人都能用的指令
 - /guidebook：打開手冊。
+# 作弊者模式
+創造模式、單人世界的擁有者或管理員按 F8 打開選單，單人世界不用開啟作弊。
+- 左邊選分頁，右邊點一下就執行，選單會關閉；按住 Shift 點擊可以連續按。再按一次 F8 或 Esc 關閉。
+- 修仙：選路線和境界，修為直接滿、可以馬上渡劫；進出洞天；陣法、煉丹、煉器材料，丹藥、法寶、儲物袋；重設成凡人。
+- 礦世界：建立新世界，前往怪物城市、古城或指定的洞穴，在身邊生成通緝犯。
+- 變身：解鎖全部形態。戰鬥：召喚形態之王、全套飾品、滿級強化裝備。
+- 物流：在面前 7×2 格的空地蓋好一座能用的小倉庫。
+- 通用：遊戲模式、無敵、補滿生命和飢餓、時間、天氣、清除附近的怪物。
+- 會直接改掉你的進度，不能還原；從魔修換到別條路線還會清空全部修為。建議在測試用的世界使用。
 # 管理員指令
 需要遊戲管理員權限（單人世界要開啟作弊）。
 - /shapeshift unlock <生物>：解鎖某個形態。
@@ -1677,12 +1688,19 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - /formking summon：直接召喚形態之王。
 - /formking summon_true：直接召喚真・形態之王。
 - /formking abort：中止進行中的戰鬥。
+- /combat trinkets：裝上全部飾品。/combat gear：給予滿級強化的盔甲和弓。
 - /cultivation path <路線>：踏上某條修煉路線。
 - /cultivation realm <0～4，丹修 0～8>、progress <數字>、mastery <數字>、energy <數字>：設定境界、修為、劍意、五行靈氣。
 - /cultivation elements <數字>：五行元素各加這麼多（要有五行鼎或本命丹爐）。
 - /cultivation souls <生物> <數量>：加入靈魂和對應的魂力。
 - /cultivation avatar：直接煉出分身（要先入魔）。用 path 指令也能入魔或離開魔修。
-- /cultivation tribulation：開始渡劫。
+- /cultivation mains：把最強的靈魂凝成主魂，直到境界的上限。
+- /cultivation alchemist <1～9>：設定煉丹紀錄和本命丹爐，足以渡到下一品。
+- /cultivation tribulation：開始渡劫。/cultivation grotto：進出洞天。/cultivation reset：重設成凡人。
+- /mineworld new：建立並進入新的礦世界。enter [編號]：進入最新或指定的世界。leave：離開。
+- /mineworld city、ancient_city、biome <洞穴>：前往怪物城市、古城、指定的洞穴。wanted <c、b、a>：生成通緝犯。
+- /logistics demo：在面前蓋一座小倉庫。
+- /cheat clear_monsters：清除附近的怪物。
 # 設定檔
 放在遊戲資料夾的 config/ 裡，改完要重新啟動遊戲。
 - alchemy-backpack-energy.json：每種物品的能量值（default 是沒列出物品的預設值，0 代表不能轉化）。
@@ -1699,6 +1717,15 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - 多人遊戲：伺服器和所有玩家必須使用相同版本的模組。""",
      """# Commands for everyone
 - /guidebook: open the handbook.
+# Cheat menu
+In creative, as the owner of a single-player world or as an operator, press F8. A single-player world does not need cheats on.
+- Pick a tab on the left and click an entry on the right to run it; the menu closes. Shift-click keeps it open. F8 again or Esc closes it.
+- Cultivation: pick a path and a realm, with full cultivation so that a tribulation can start at once; enter or leave the grotto; supplies for arrays, alchemy and refining; pills, treasures and storage bags; back to a mortal.
+- Mine World: make a new world, go to the monster city, the ancient city or a cave of your choice, spawn a wanted mob beside you.
+- Shapeshift: unlock every form. Combat: summon the Form King, every trinket, fully upgraded gear.
+- Logistics: a small working warehouse on the free 7x2 blocks ahead of you.
+- General: game mode, invulnerability, health and hunger, time, weather, removing nearby monsters.
+- It changes your progress for good, and going from the demonic path to another wipes all cultivation. Best used in a world made for testing.
 # Operator commands
 These need operator rights (cheats on in single-player).
 - /shapeshift unlock <mob>: unlock a form.
@@ -1709,12 +1736,19 @@ These need operator rights (cheats on in single-player).
 - /formking summon: summon the Form King right away.
 - /formking summon_true: summon the True Form King right away.
 - /formking abort: stop a running fight.
+- /combat trinkets: wear every trinket. /combat gear: fully upgraded armor and bow.
 - /cultivation path <path>: walk a cultivation path.
 - /cultivation realm <0-4, alchemy 0-8>, progress <number>, mastery <number>, energy <number>: set your realm, cultivation, sword intent or spirit energy.
 - /cultivation elements <number>: add this many of each element (needs a ding or a bound cauldron).
 - /cultivation souls <creature> <number>: add souls and their power.
 - /cultivation avatar: make the avatar at once (demonic path only). The path command can also make you fall or leave the demonic path.
-- /cultivation tribulation: start a tribulation.
+- /cultivation mains: condense the strongest souls into main souls, up to what your realm allows.
+- /cultivation alchemist <1-9>: set your alchemy record and bound cauldron, enough for the next grade's tribulation.
+- /cultivation tribulation: start a tribulation. /cultivation grotto: enter or leave the grotto. /cultivation reset: back to a mortal.
+- /mineworld new: make and enter a new mine world. enter [id]: enter the newest or the given one. leave: go back.
+- /mineworld city, ancient_city, biome <cave>: go to the monster city, the ancient city or a cave. wanted <c, b, a>: spawn a wanted mob.
+- /logistics demo: build a small warehouse ahead of you.
+- /cheat clear_monsters: remove nearby monsters.
 # Config files
 In the game folder's config/ directory; restart the game after editing.
 - alchemy-backpack-energy.json: every item's energy value ("default" covers unlisted items; 0 means it cannot be converted).
