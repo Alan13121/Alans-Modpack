@@ -113,7 +113,7 @@ public final class ForgeMenu extends AbstractContainerMenu {
     private void finish() {
         int quality = Forging.quality(star(), points());
         // Hammering a treasure again never spoils it.
-        if (quality > TreasureItem.quality(blank)) blank.set(TreasureContent.QUALITY, quality);
+        if (quality > TreasureItem.quality(blank)) TreasureItem.setQuality(blank, quality);
         items.setItem(RESULT, blank);
         blank = ItemStack.EMPTY;
         data.set(WORK, 0);

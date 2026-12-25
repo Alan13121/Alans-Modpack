@@ -1471,7 +1471,7 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 - 不會失敗。中途關掉畫面，沒敲的算 0 分，法寶直接給你。
 - 重煉：把法寶放回主材格，加一顆靈石就能再打一次；結果較差時保留原品質。
 # 怎麼用
-- 拿在手上按右鍵，或放進陣盤的陣眼。放在陣眼時，對整個陣的範圍有效，不影響陣的星級和靈氣，任何一種陣都可以。
+- 拿在手上按右鍵，或放進陣盤的陣眼。放在陣眼時，對整個陣的範圍有效，不影響陣的星級和靈氣。打神鞭和乾坤圈要放進殺陣才有用，其他的任何一種陣都可以。
 - 沒有消耗，也沒有冷卻。
 # 鎮魂鐘
 - 材料：鐘、回音碎片 ×2。
@@ -1489,7 +1489,33 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 - 方向鍵移動、跳躍上升、潛行下降，落地後潛行就下船。速度是創造模式飛行的兩倍，按衝刺更快。
 - 可以再載一個人：請對方對小舟按右鍵，潛行下船。
 - 上船會切到第三人稱並拉遠，下船切回來；途中可以按 F5 自己換。從高處下船不會摔傷。
-- 陣眼：陣內玩家可以自由飛行（連按兩下跳躍），速度和小舟一樣，走出範圍會安全落下。""",
+- 陣眼：陣內玩家可以自由飛行（連按兩下跳躍），速度和小舟一樣，走出範圍會安全落下。
+# 玉淨瓶
+- 材料：惡魂之淚、綠寶石 ×8。
+- 右鍵：8 格內的玩家和你的寵物、召喚物回復 4／6／9／13／20 點生命，附近的作物和靈草立刻長一截。不催樹苗，免得樹長進房子裡。
+- 陣眼：陣內玩家每秒回復 1／1.5／2／3／4 點生命，並清除負面效果。
+# 芭蕉扇
+- 材料：旋風棒、羽毛 ×16。
+- 右鍵：把前方 10 格內的敵人吹飛約 8／12／16／24／32 格。
+- 陣眼：每 3 秒把陣內敵人往外吹約 3／4／6／8／10 格。
+- 吹不動 Boss。
+# 聚寶盆
+- 材料：大釜、金錠 ×16。
+- 右鍵：12／16／24／32／48 格內的掉落物和經驗都飛到你身邊，隔著牆也行。
+- 陣眼：陣內怪物死後有 20／35／50／75／100% 機率多掉一份，掉落物集中到陣盤旁。Boss 的掉落和仙品靈石不會加倍，怪物撿來的裝備也不會。
+# 風火輪
+- 材料：兔子腳、烈焰桿 ×4。
+- 右鍵開或關。開著時速度 +30／50／75／100／150%，能跳兩格高，一格高的方塊直接走上去。帶在身上就有效，手可以拿別的；離身就會關掉。
+- 陣眼：陣內玩家速度提高，數值相同。
+# 打神鞭
+- 材料：凋零骷髏頭顱、鐵鏈 ×8。
+- 近戰武器，傷害 8／10／13／16／20，速度和劍一樣。右鍵向前橫掃 5 格，傷害相同，再加上境界的攻擊力。
+- 打 Boss 是 1.5 倍傷害。
+- 陣眼：只對殺陣有用。殺陣傷害 +20／30／45／60／80%，對 Boss 再 1.5 倍。
+# 乾坤圈
+- 材料：金磚、終界珍珠 ×4。
+- 右鍵丟出，最遠 24 格，在敵人之間彈跳，最多打 2／3／4／6／8 個，再飛回手上。傷害 6／8／11／14／18，再加上境界的攻擊力。飛回來才能再丟。
+- 陣眼：只對殺陣有用。殺陣每次攻擊會彈到附近 1／1／2／3／4 個敵人，傷害一半。""",
      """# The refining forge
 - Crafting: copper ingot, low-grade spirit stone, copper ingot / copper ingot, blast furnace, copper ingot / three cobbled deepslate.
 - Right-click it, put in the main material, the second material and one spirit stone, and light the fire. Point at a treasure at the top right to see what it needs. Anyone can refine and use treasures.
@@ -1501,7 +1527,7 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 - It never fails. Close the screen early and the remaining blows count as missed; the treasure is yours.
 - Hammer again: put the treasure back as the main material with one spirit stone. If the result is worse, the old quality stays.
 # How to use them
-- Right-click with one in your hand, or put it into the eye of an array plate. In the eye it works on the whole area of the array, whatever its kind, and changes neither stars nor qi.
+- Right-click with one in your hand, or put it into the eye of an array plate. In the eye it works on the whole area of the array and changes neither stars nor qi. The God-Striking Whip and the Cosmos Ring only do something in a killing array; the others work in any kind.
 - They cost nothing and need no rest.
 # Soul-Stilling Bell
 - Materials: bell, 2 echo shards.
@@ -1519,7 +1545,33 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 - Move as usual, jump to rise, sneak to sink; sneak on the ground to get off. Twice as fast as flying in creative mode, and faster still when sprinting.
 - It has room for one more player: they right-click the boat, and sneak to get off.
 - Boarding switches to a distant third-person view and getting off switches back; F5 still works on the way. Getting off high up does not hurt.
-- Array eye: players inside can fly (double-tap jump), as fast as the boat, and land safely when they leave.""",
+- Array eye: players inside can fly (double-tap jump), as fast as the boat, and land safely when they leave.
+# Jade Vase
+- Materials: ghast tear, 8 emeralds.
+- Right-click: players within 8 blocks and your own pets and summons are healed by 4 / 6 / 9 / 13 / 20, and crops and herbs around you grow at once. Saplings are left alone, so no tree comes up through a house.
+- Array eye: heals players inside by 1 / 1.5 / 2 / 3 / 4 a second and lifts harmful effects.
+# Plantain Fan
+- Materials: breeze rod, 16 feathers.
+- Right-click: blows enemies within 10 blocks in front about 8 / 12 / 16 / 24 / 32 blocks away.
+- Array eye: every 3 seconds blows the enemies inside about 3 / 4 / 6 / 8 / 10 blocks outwards.
+- It does not move bosses.
+# Treasure Basin
+- Materials: cauldron, 16 gold ingots.
+- Right-click: items and experience within 12 / 16 / 24 / 32 / 48 blocks fly to you, even through walls.
+- Array eye: creatures that die inside have a 20 / 35 / 50 / 75 / 100% chance to drop everything twice, and the drops gather beside the plate. What bosses drop, immortal-grade spirit stones and equipment a creature picked up are never doubled.
+# Wind-Fire Wheels
+- Materials: rabbit's foot, 4 blaze rods.
+- Right-click to switch them on or off. While on you move 30 / 50 / 75 / 100 / 150% faster, jump two blocks high and walk straight up whole blocks. Carrying them is enough, so your hands are free; without them it ends.
+- Array eye: players inside move faster by the same amount.
+# God-Striking Whip
+- Materials: wither skeleton skull, 8 iron chains.
+- A melee weapon with 8 / 10 / 13 / 16 / 20 damage, as fast as a sword. Right-click sweeps 5 blocks ahead for the same damage plus the attack of your realm.
+- Bosses take half as much again.
+- Array eye: only for killing arrays. They deal 20 / 30 / 45 / 60 / 80% more damage, and half as much again to bosses.
+# Cosmos Ring
+- Materials: gold block, 4 ender pearls.
+- Right-click to throw it up to 24 blocks. It leaps between enemies, strikes up to 2 / 3 / 4 / 6 / 8 of them and returns. 6 / 8 / 11 / 14 / 18 damage plus the attack of your realm. The next throw waits until it is back.
+- Array eye: only for killing arrays. Each strike leaps on to 1 / 1 / 2 / 3 / 4 enemies nearby for half the damage.""",
      []),
 
     ("minecraft:cherry_sapling", "洞天", "Grotto-Heaven",

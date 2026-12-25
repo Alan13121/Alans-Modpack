@@ -75,6 +75,7 @@ public final class CultivationClient implements ClientModInitializer {
         MenuScreens.register(TreasureContent.MENU, ForgeScreen::new);
         EntityRenderers.register(TreasureContent.SEAL_ENTITY, context -> new ModelRenderer<>(context, "heaven_seal", seal -> seal.radius() * 2f));
         EntityRenderers.register(TreasureContent.BOAT_ENTITY, context -> new ModelRenderer<>(context, "flying_boat_vessel", boat -> 1f));
+        EntityRenderers.register(TreasureContent.RING_ENTITY, context -> new ModelRenderer<>(context, "cosmos_ring_thrown", ring -> 1f));
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, CultivationMod.id("realm"), CultivationHud::extract);
         HudElementRegistry.addLast(CultivationMod.id("soul"), CultivationHud::soul);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

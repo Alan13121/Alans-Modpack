@@ -25,9 +25,9 @@ def shade(c, f): return [v * f for v in c] + [255]
 
 def item(name, model): write(f"{ASSETS}/items/{name}.json", {"model": {"type": "minecraft:model", "model": model}})
 
-def flat(name, px):
+def flat(name, px, parent="generated"):
     tex("item", name, px)
-    write(f"{ASSETS}/models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"cultivation:item/{name}"}})
+    write(f"{ASSETS}/models/item/{name}.json", {"parent": f"minecraft:item/{parent}", "textures": {"layer0": f"cultivation:item/{name}"}})
     item(name, f"cultivation:item/{name}")
 
 FACES = ("north", "south", "east", "west", "up", "down")
@@ -108,6 +108,102 @@ seal = [box(0, 0, 0, 16, 9, 16, "jade"), box(1, 9, 1, 15, 10, 15, "gold"), box(4
 seal[0]["faces"]["down"] = {"uv": [0, 0, 16, 16], "texture": "#face"}
 write(f"{ASSETS}/models/item/heaven_seal.json", {"parent": "minecraft:block/block", "textures": {"particle": "#jade", "jade": "cultivation:block/heaven_seal_jade", "face": "cultivation:block/heaven_seal_face", "gold": "minecraft:block/gold_block"}, "elements": seal})
 item("heaven_seal", "cultivation:item/heaven_seal")
+
+# --- the second batch
+def rows(px, colour, spans, edge=0.6):
+    """Fills rows from l to r, lit from the left and darker at the rim."""
+    for y, (l, r) in spans.items():
+        for x in range(l, r + 1): px[y][x] = shade(colour, edge if x in (l, r) else 1.2 - 0.45 * (x - l) / max(1, r - l))
+
+def dots(px, colour, points, f=1):
+    for x, y in points: px[y][x] = shade(colour, f)
+
+def vase():
+    px, jade = empty(), (206, 236, 222)
+    rows(px, jade, {4: (6, 9), 5: (7, 8), 6: (6, 9), 7: (5, 10), 8: (4, 11), 9: (4, 11), 10: (4, 11), 11: (5, 10), 12: (5, 10), 13: (6, 9), 14: (5, 10)}, 0.72)
+    dots(px, (92, 176, 150), [(x, 7) for x in range(6, 10)] + [(x, 13) for x in range(6, 10)])
+    # The willow twig, and a drop about to fall.
+    dots(px, (86, 128, 54), [(8, 3), (9, 2), (10, 1), (11, 1), (12, 2), (13, 3), (13, 4)])
+    dots(px, (128, 186, 78), [(9, 1), (11, 2), (12, 1), (14, 3), (12, 4), (14, 5), (10, 2)])
+    dots(px, (96, 190, 236), [(13, 7), (13, 8), (12, 8)])
+    return px
+flat("jade_vase", vase())
+
+def fan():
+    px, leaf = empty(), (74, 158, 66)
+    rows(px, leaf, {0: (8, 12), 1: (6, 14), 2: (5, 15), 3: (4, 15), 4: (4, 15), 5: (4, 15), 6: (4, 14), 7: (4, 13), 8: (5, 12), 9: (5, 10)}, 0.62)
+    # The rib and its veins, a red cord and the handle.
+    dots(px, (186, 220, 120), [(12, 2), (11, 3), (10, 4), (9, 5), (8, 6), (7, 7), (6, 8)])
+    dots(px, (50, 118, 48), [(9, 2), (8, 3), (7, 4), (6, 5), (13, 5), (12, 6), (11, 7), (10, 8)])
+    dots(px, (190, 44, 40), [(5, 10), (6, 10), (4, 10), (7, 11), (7, 12), (7, 13)])
+    dots(px, (128, 84, 44), [(4, 11), (3, 12), (2, 13), (1, 14)]); dots(px, (128, 84, 44), [(5, 11), (4, 12), (3, 13), (2, 14)], 0.7)
+    return px
+flat("plantain_fan", fan(), "handheld")
+
+def basin():
+    px, gold = empty(), (226, 168, 50)
+    rows(px, gold, {7: (0, 15), 8: (1, 14), 9: (1, 14), 10: (2, 13), 11: (3, 12), 12: (4, 11)})
+    for x in range(1, 15): px[7][x] = shade((255, 214, 104), 1)
+    dots(px, (126, 82, 26), [(4, 13), (5, 13), (10, 13), (11, 13), (4, 14), (11, 14)])
+    dots(px, (178, 40, 36), [(7, 9), (8, 9), (6, 10), (9, 10), (7, 11), (8, 11)])
+    # What it is heaped with.
+    dots(px, (255, 226, 110), [(3, 6), (4, 6), (5, 5), (6, 5), (9, 5), (10, 5), (12, 6), (11, 6), (7, 4), (8, 3)]); dots(px, (214, 156, 44), [(5, 6), (6, 6), (9, 6), (10, 6), (13, 6), (2, 6), (8, 5)])
+    dots(px, (90, 222, 206), [(7, 5), (7, 6), (8, 4)]); dots(px, (70, 200, 110), [(8, 6), (11, 5)]); dots(px, (226, 70, 70), [(4, 5), (6, 4)])
+    dots(px, (255, 255, 235), [(8, 1), (3, 3), (12, 2)])
+    return px
+flat("treasure_basin", basin())
+
+def circle(px, cx, cy, r, colour, thick=0.6, light=0.35):
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - cx, y - cy
+            if abs(math.hypot(dx, dy) - r) <= thick: px[y][x] = shade(colour, 1 - light * (dx + dy) / (2 * r))
+
+def wheels():
+    px = empty()
+    for cx, cy, flame in ((5, 5, (255, 132, 32)), (10, 10, (98, 206, 240))):
+        # Tongues of fire on one and of wind on the other.
+        for i in range(8):
+            a = i * math.pi / 4 + 0.3
+            for d in (4.4, 5.2):
+                x, y = round(cx + math.cos(a + d * 0.12) * d), round(cy + math.sin(a + d * 0.12) * d)
+                if 0 <= x < 16 and 0 <= y < 16: px[y][x] = shade(flame, 1 if d < 5 else 0.75)
+        circle(px, cx, cy, 3.2, (232, 178, 58))
+        dots(px, (150, 100, 34), [(cx, cy - 2), (cx, cy - 1), (cx, cy + 1), (cx, cy + 2), (cx - 2, cy), (cx - 1, cy), (cx + 1, cy), (cx + 2, cy)])
+        dots(px, (255, 236, 150), [(cx, cy)])
+    return px
+flat("wind_fire_wheels", wheels())
+
+def whip():
+    """A ridged rod, as the god-striking whip has always been."""
+    px = empty()
+    for i in range(10):
+        x, y = 5 + i, 10 - i
+        c, f = ((236, 184, 70), 1) if i % 3 == 0 else ((96, 92, 116), 1.1)
+        px[y][x] = shade(c, f)
+        if y + 1 < 16 and x < 15: px[y + 1][x] = shade(c, f * 0.62)
+        if i < 9: px[y - 1][x] = shade(c, f * 1.3)
+    dots(px, (236, 184, 70), [(3, 10), (4, 10), (4, 11), (5, 12), (5, 11), (3, 9), (6, 12)]); dots(px, (236, 184, 70), [(6, 13), (2, 9)], 0.65)
+    dots(px, (120, 34, 34), [(3, 12), (2, 13), (4, 12)]); dots(px, (120, 34, 34), [(3, 13), (2, 14)], 0.65); dots(px, (236, 184, 70), [(1, 14), (1, 15), (0, 14)])
+    dots(px, (180, 120, 255), [(15, 0), (13, 0), (15, 2)])
+    return px
+flat("god_whip", whip(), "handheld")
+
+def ring():
+    px = empty()
+    circle(px, 7.5, 7.5, 5.8, (244, 190, 62), 0.95)
+    circle(px, 7.5, 7.5, 5.8, (255, 226, 130), 0.35, 0.2)
+    dots(px, (190, 44, 40), [(7, 1), (8, 1), (7, 14), (8, 14), (1, 7), (1, 8), (14, 7), (14, 8)])
+    dots(px, (255, 255, 235), [(3, 3), (4, 3), (3, 4)])
+    return px
+flat("cosmos_ring", ring())
+
+# In flight it lies flat and spins.
+write(f"{ASSETS}/models/item/cosmos_ring_thrown.json", {"textures": {"particle": "minecraft:block/gold_block", "gold": "minecraft:block/gold_block", "red": "minecraft:block/red_concrete"},
+    "elements": [box(4, 1, 0, 12, 4, 2, "gold"), box(4, 1, 14, 12, 4, 16, "gold"), box(0, 1, 4, 2, 4, 12, "gold"), box(14, 1, 4, 16, 4, 12, "gold"),
+        box(2, 1, 2, 4, 4, 4, "gold"), box(12, 1, 2, 14, 4, 4, "gold"), box(2, 1, 12, 4, 4, 14, "gold"), box(12, 1, 12, 14, 4, 14, "gold"),
+        box(7, 0.5, -0.5, 9, 4.5, 2.5, "red"), box(7, 0.5, 13.5, 9, 4.5, 16.5, "red"), box(-0.5, 0.5, 7, 2.5, 4.5, 9, "red"), box(13.5, 0.5, 7, 16.5, 4.5, 9, "red")]})
+item("cosmos_ring_thrown", "cultivation:item/cosmos_ring_thrown")
 
 # --- the forge
 write(f"{ASSETS}/models/block/refining_forge.json", {"parent": "minecraft:block/block", "textures": {"particle": "#stone", "stone": "minecraft:block/polished_deepslate", "copper": "minecraft:block/cut_copper",

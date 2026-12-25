@@ -39,6 +39,7 @@ public final class TreasureContent {
             var key = ResourceKey.create(Registries.ITEM, CultivationMod.id(treasure.key));
             var properties = new Item.Properties().setId(key).stacksTo(1).fireResistant();
             if (treasure.graded) properties.component(QUALITY, 1);
+            if (treasure == Treasure.WHIP) properties.attributes(GodWhip.attributes(1));
             ITEMS.put(treasure, Registry.register(BuiltInRegistries.ITEM, key, new TreasureItem(treasure, properties)));
         }
         var block = ResourceKey.create(Registries.BLOCK, CultivationMod.id("refining_forge"));
@@ -54,6 +55,8 @@ public final class TreasureContent {
     /** Not noSave(): players refuse to ride what cannot be saved. The entity itself declines to be saved. */
     public static final EntityType<FlyingBoat> BOAT_ENTITY = entity("flying_boat", EntityType.Builder.<FlyingBoat>of(FlyingBoat::new, MobCategory.MISC)
         .sized(1.4f, 0.6f).clientTrackingRange(10).updateInterval(1).noSummon().noLootTable().fireImmune());
+    public static final EntityType<RingEntity> RING_ENTITY = entity("cosmos_ring", EntityType.Builder.<RingEntity>of(RingEntity::new, MobCategory.MISC)
+        .sized(0.6f, 0.3f).clientTrackingRange(8).updateInterval(1).noSave().noSummon().noLootTable().fireImmune());
 
     private TreasureContent() {}
 
@@ -66,15 +69,26 @@ public final class TreasureContent {
         ArrayEye.register(ITEMS.get(Treasure.BELL), SoulBell.EYE);
         ArrayEye.register(ITEMS.get(Treasure.SEAL), SealEntity.EYE);
         ArrayEye.register(ITEMS.get(Treasure.BOAT), ArrayFlight.EYE);
+        ArrayEye.register(ITEMS.get(Treasure.VASE), JadeVase.EYE);
+        ArrayEye.register(ITEMS.get(Treasure.FAN), PlantainFan.EYE);
+        ArrayEye.register(ITEMS.get(Treasure.BASIN), TreasureBasin.EYE);
+        ArrayEye.register(ITEMS.get(Treasure.WHEELS), Wheels.EYE);
+        ArrayEye.register(ITEMS.get(Treasure.WHIP), GodWhip.EYE);
+        ArrayEye.register(ITEMS.get(Treasure.RING), RingEntity.EYE);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             Stun.tick();
             ArrayFlight.tick(server);
+            Wheels.tick(server);
+            TreasureBasin.tick();
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             Stun.clear();
             ArrayFlight.clear();
             SealEntity.clear();
-            FlyingBoat.clear();
+            HeldButton.clear();
+            Wheels.clear();
+            TreasureBasin.clear();
+            RingEntity.clear();
         });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> entries.accept(FORGE));
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {

@@ -1,11 +1,15 @@
 package dev.alan.cultivation.treasure;
 
+import dev.alan.cultivation.array.Arrays;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,9 +34,17 @@ public final class TreasureItem extends Item {
 
     public static ItemStack stack(Treasure treasure, int quality) {
         var stack = new ItemStack(TreasureContent.ITEMS.get(treasure));
-        if (treasure.graded) stack.set(TreasureContent.QUALITY, quality);
+        if (treasure.graded) setQuality(stack, quality);
         return stack;
     }
+
+    public static void setQuality(ItemStack stack, int quality) {
+        stack.set(TreasureContent.QUALITY, quality);
+        if (stack.getItem() instanceof TreasureItem item && item.treasure == Treasure.WHIP) stack.set(DataComponents.ATTRIBUTE_MODIFIERS, GodWhip.attributes(quality));
+    }
+
+    /** On top of what the weapon and the realm do already. */
+    @Override public float getAttackDamageBonus(Entity victim, float damage, DamageSource source) { return treasure == Treasure.WHIP && Arrays.boss(victim) ? damage * (GodWhip.BOSS - 1) : 0; }
 
     public static Component qualityName(int quality) { return Component.translatable("cultivation.quality." + quality).withStyle(COLORS[Math.clamp(quality, 1, COLORS.length) - 1]); }
 
@@ -63,10 +75,33 @@ public final class TreasureItem extends Item {
                 eye = new Object[] {SealEntity.EVERY / 20, (int) Treasure.sealEyeDamage(q)};
             }
             case BOAT -> {}
+            case VASE -> {
+                held = new Object[] {JadeVase.RANGE, (int) Treasure.vaseHeal(q)};
+                eye = new Object[] {number(Treasure.vaseEyeHeal(q))};
+            }
+            case FAN -> {
+                held = new Object[] {(int) Treasure.fanDistance(q)};
+                eye = new Object[] {PlantainFan.EVERY / 20, (int) Treasure.fanEyeDistance(q)};
+            }
+            case BASIN -> {
+                held = new Object[] {(int) Treasure.basinRange(q)};
+                eye = new Object[] {percent(Treasure.basinChance(q))};
+            }
+            case WHEELS -> held = eye = new Object[] {percent(Treasure.wheelSpeed(q))};
+            case WHIP -> {
+                held = new Object[] {(int) Treasure.whipDamage(q)};
+                eye = new Object[] {percent(Treasure.whipEyeBonus(q))};
+            }
+            case RING -> {
+                held = new Object[] {(int) Treasure.ringDamage(q), Treasure.ringTargets(q)};
+                eye = new Object[] {Treasure.ringEyeTargets(q)};
+            }
         }
         lines.accept(Component.translatable(key + ".held", held).withStyle(ChatFormatting.GRAY));
         lines.accept(Component.translatable(key + ".eye", eye).withStyle(ChatFormatting.DARK_AQUA));
     }
 
-    private static String seconds(int ticks) { return ticks % 20 == 0 ? String.valueOf(ticks / 20) : String.valueOf(ticks / 20.0); }
+    private static String seconds(int ticks) { return number(ticks / 20.0); }
+    private static String number(double value) { return value == Math.rint(value) ? String.valueOf((int) value) : String.valueOf(value); }
+    private static int percent(double share) { return (int) Math.round(share * 100); }
 }
