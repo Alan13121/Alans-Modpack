@@ -2,8 +2,6 @@ package dev.alan.cultivation.treasure;
 
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.SafeFall;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
@@ -41,9 +39,6 @@ public final class FlyingBoat extends Entity {
     /** How much further away the camera is than usual, in blocks. */
     private static final double VIEW = 4;
     private static final Identifier VIEW_ID = CultivationMod.id("flying_boat_view");
-    /** A held mouse button uses the item again and again; only the first counts. */
-    private static final int REPEAT = 8;
-    private static final Map<UUID, Long> USED = new HashMap<>();
 
     private @Nullable UUID owner;
 
@@ -52,12 +47,8 @@ public final class FlyingBoat extends Entity {
         setNoGravity(true);
     }
 
-    static void clear() { USED.clear(); }
-
     static boolean toggle(ServerPlayer player) {
-        long now = player.level().getGameTime();
-        Long last = USED.put(player.getUUID(), now);
-        if (last != null && now >= last && now - last < REPEAT) return false;
+        if (!HeldButton.fresh(player)) return false;
         if (player.getVehicle() instanceof FlyingBoat boat && player.getUUID().equals(boat.owner)) {
             sound(player, 0.8f);
             boat.discard();

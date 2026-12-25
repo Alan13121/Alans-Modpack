@@ -189,6 +189,12 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 heavenSeal();
                 flyingBoat();
                 treasureEyes();
+                jadeVase();
+                plantainFan();
+                treasureBasin();
+                windFireWheels();
+                godWhip();
+                cosmosRing();
             }
             if (part == null || part.equals("bag")) {
                 server.runCommand("clear @p");
@@ -3328,6 +3334,275 @@ public final class CultivationGameTest implements FabricClientGameTest {
         context.waitTicks(50);
         check(server.computeOnServer(s -> !player(s).getAbilities().mayfly), "ending it does");
         context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        noArrays();
+        server.runCommand("clear @p");
+    }
+
+    private void heal(float health) { server.runOnServer(s -> player(s).setHealth(health)); }
+
+    private float health() { return server.computeOnServer(s -> player(s).getHealth()); }
+
+    private String block(int x, int y, int z) { return server.computeOnServer(s -> s.overworld().getBlockState(new BlockPos(x, y, z)).toString()); }
+
+    private void jadeVase() {
+        noArrays();
+        giveTreasure(Treasure.VASE, 1);
+        place();
+        server.runCommand("setblock 3 119 0 minecraft:farmland[moisture=7]");
+        server.runCommand("setblock 3 120 0 minecraft:wheat");
+        server.runCommand("setblock 4 120 0 minecraft:oak_sapling");
+        server.runCommand("setblock 5 119 0 minecraft:soul_sand");
+        server.runCommand("setblock 5 120 0 minecraft:nether_wart");
+        server.runCommand("summon minecraft:ravager 0 120 -5 {NoAI:1b,Health:50f}");
+        server.runOnServer(s -> {
+            var wolf = EntityTypes.WOLF.create(s.overworld(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            wolf.snapTo(-3, 120, 0);
+            wolf.tame(player(s));
+            wolf.setHealth(5);
+            s.overworld().addFreshEntity(wolf);
+        });
+        heal(10);
+        use();
+        context.takeScreenshot("cultivation-jade-vase");
+        check(near(health(), 14) && near(health(EntityTypes.WOLF), 9), "the vase heals its owner and pets by 4 (" + health() + ", " + health(EntityTypes.WOLF) + ")");
+        check(near(health(EntityTypes.RAVAGER), 50), "but no enemies");
+        check(!block(3, 120, 0).contains("age=0"), "wheat grows at once (" + block(3, 120, 0) + ")");
+        for (int i = 0; i < 12; i++) {
+            use();
+            context.waitTicks(3);
+        }
+        check(block(3, 120, 0).contains("age=7") && block(5, 120, 0).contains("age=3"), "until it is ripe, and nether wart too (" + block(3, 120, 0) + ", " + block(5, 120, 0) + ")");
+        check(block(4, 120, 0).contains("oak_sapling") && block(4, 120, 0).contains("stage=0"), "saplings stay saplings (" + block(4, 120, 0) + ")");
+        clear();
+        // In the eye.
+        noArrays();
+        array(PLATE, ArrayType.DEFENSE, 1);
+        eye(Treasure.VASE, 5);
+        server.runCommand("tp @p 0 120 4 180 30");
+        server.runCommand("effect give @p minecraft:weakness 60");
+        server.runCommand("effect give @p minecraft:speed 60");
+        heal(4);
+        context.waitTicks(45);
+        float healed = health();
+        check(healed >= 12 && healed <= 16, "in the eye it heals 4 a second (" + healed + ")");
+        check(server.computeOnServer(s -> player(s).getActiveEffects().size() == 1), "and lifts harmful effects only");
+        server.runCommand("effect clear @p");
+        heal(20);
+    }
+
+    /** Stands where it is put, but can be pushed about. */
+    private void dummy(String kind, double x, double z) {
+        server.runCommand("summon " + kind + " " + x + " 120 " + z + " {attributes:[{id:\"minecraft:movement_speed\",base:0}],equipment:{head:{id:\"minecraft:stone_button\"}}}");
+    }
+
+    private void plantainFan() {
+        for (int quality : new int[] {1, 3}) {
+            noArrays();
+            giveTreasure(Treasure.FAN, quality);
+            place();
+            dummy("minecraft:husk", 0.5, -3);
+            dummy("minecraft:cow", 0.5, 4);
+            context.waitTicks(10);
+            Vec3 before = standing(EntityTypes.HUSK), cow = standing(EntityTypes.COW);
+            use();
+            if (quality == 1) context.takeScreenshot("cultivation-plantain-fan");
+            context.waitTicks(40);
+            double flown = standing(EntityTypes.HUSK).subtract(before).horizontalDistance(), wanted = Treasure.fanDistance(quality);
+            check(flown > wanted * 0.8 && flown < wanted * 1.2, "a fan of quality " + quality + " blows a husk " + wanted + " blocks away (" + flown + ")");
+            check(standing(EntityTypes.COW).distanceTo(cow) < 0.5, "and nothing behind the player");
+        }
+        clear();
+        dummy("minecraft:warden", 0.5, -4);
+        context.waitTicks(10);
+        Vec3 boss = standing(EntityTypes.WARDEN);
+        use();
+        context.waitTicks(20);
+        check(standing(EntityTypes.WARDEN).distanceTo(boss) < 0.5, "bosses stand firm");
+        noArrays();
+        server.runCommand("tp @p 0 120 6 180 15");
+        array(PLATE, ArrayType.DEFENSE, 1);
+        eye(Treasure.FAN, 4);
+        dummy("minecraft:husk", 0.5, -3);
+        context.waitTicks(100);
+        double out = standing(EntityTypes.HUSK).horizontalDistance();
+        check(out > 8 && out < 22, "in the eye it blows enemies out of the array (" + out + ")");
+        noArrays();
+    }
+
+    /** Items of a kind on the ground within so many blocks of a place. */
+    private int lying(String item, double x, double z, double within) {
+        return server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.ITEM, e -> e.isAlive() && id(e.getItem()).equals(item) && e.position().subtract(x, 120, z).horizontalDistance() <= within)
+            .stream().mapToInt(e -> e.getItem().getCount()).sum());
+    }
+
+    private void treasureBasin() {
+        noArrays();
+        giveTreasure(Treasure.BASIN, 1);
+        place();
+        server.runCommand("fill -12 120 -6 12 123 -6 minecraft:stone");
+        server.runCommand("summon minecraft:item 0 120 -10 {Item:{id:\"minecraft:emerald\",count:7}}");
+        server.runCommand("summon minecraft:item 0 120 -15 {Item:{id:\"minecraft:lapis_lazuli\",count:7}}");
+        server.runCommand("summon minecraft:experience_orb 5 120 -8 {Value:5}");
+        int xp = server.computeOnServer(s -> player(s).totalExperience);
+        use();
+        context.waitTicks(40);
+        check(count("minecraft:emerald") == 7 && count("minecraft:lapis_lazuli") == 0, "the basin draws in what lies within 12 blocks, through walls (" + count("minecraft:emerald") + ", " + count("minecraft:lapis_lazuli") + ")");
+        check(server.computeOnServer(s -> player(s).totalExperience) > xp, "and experience");
+        // In the eye.
+        noArrays();
+        array(PLATE, ArrayType.DEFENSE, 1);
+        eye(Treasure.BASIN, 5);
+        server.runCommand("tp @p 0 120 14 180 15");
+        String loot = "NoAI:1b,DeathLootTable:\"minecraft:blocks/diamond_block\"";
+        server.runCommand("summon minecraft:husk 4 120 -4 {" + loot + ",equipment:{mainhand:{id:\"minecraft:golden_hoe\"}},drop_chances:{mainhand:2f}}");
+        server.runCommand("summon minecraft:warden -4 120 -4 {" + loot.replace("diamond_block", "emerald_block") + "}");
+        server.runCommand("summon minecraft:cow -14 120 -14 {" + loot.replace("diamond_block", "iron_block") + "}");
+        context.waitTicks(5);
+        server.runCommand("kill @e[type=!minecraft:player,type=!minecraft:item]");
+        context.waitTicks(50);
+        check(lying("minecraft:diamond_block", 0.5, 0.5, 2.5) == 2, "in the eye everything drops twice, beside the plate (" + lying("minecraft:diamond_block", 0.5, 0.5, 2.5) + ")");
+        check(lying("minecraft:golden_hoe", 0.5, 0.5, 2.5) == 1, "but not what the creature carried (" + lying("minecraft:golden_hoe", 0.5, 0.5, 2.5) + ")");
+        check(lying("minecraft:emerald_block", 0.5, 0.5, 2.5) == 1, "bosses drop no more than usual (" + lying("minecraft:emerald_block", 0.5, 0.5, 2.5) + ")");
+        check(lying("minecraft:iron_block", -14, -14, 2.5) == 1, "outside nothing changes (" + lying("minecraft:iron_block", -14, -14, 2.5) + ")");
+        context.takeScreenshot("cultivation-treasure-basin");
+        noArrays();
+    }
+
+    private double attribute(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute) { return server.computeOnServer(s -> player(s).getAttributeValue(attribute)); }
+
+    private void windFireWheels() {
+        var speed = net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED;
+        noArrays();
+        giveTreasure(Treasure.WHEELS, 5);
+        server.runCommand("tp @p 0 120 15 180 10");
+        context.waitTicks(5);
+        double plain = attribute(speed);
+        use();
+        context.waitTicks(3);
+        check(Math.abs(attribute(speed) - plain * 2.5) < 1e-3, "the wheels make their owner 150% faster (" + plain + " to " + attribute(speed) + ")");
+        hold(3);
+        context.waitTicks(5);
+        check(attribute(speed) > plain * 2, "also with something else in the hand");
+        server.runCommand("fill -2 120 8 2 120 8 minecraft:stone");
+        context.waitTicks(3);
+        context.getInput().holdKeyFor(o -> o.keyUp, 20);
+        check(here().z < 7.7, "they walk straight over a block (" + here() + ")");
+        double top = 0;
+        context.getInput().holdKey(o -> o.keyJump);
+        for (int i = 0; i < 9; i++) {
+            context.waitTick();
+            top = Math.max(top, here().y);
+        }
+        context.getInput().releaseKey(o -> o.keyJump);
+        check(top > 122 && top < 123, "and jump two blocks high (" + (top - 120) + ")");
+        context.waitTicks(20);
+        hold(0);
+        context.waitTicks(10);
+        use();
+        context.waitTicks(3);
+        check(Math.abs(attribute(speed) - plain) < 1e-6, "using them again ends it (" + attribute(speed) + ")");
+        context.waitTicks(10);
+        use();
+        context.waitTicks(3);
+        server.runCommand("clear @p");
+        context.waitTicks(3);
+        check(Math.abs(attribute(speed) - plain) < 1e-6, "so does losing them (" + attribute(speed) + ")");
+        array(PLATE, ArrayType.DEFENSE, 1);
+        eye(Treasure.WHEELS, 1);
+        server.runCommand("tp @p 0 120 4");
+        context.waitTicks(5);
+        check(Math.abs(attribute(speed) - plain * 1.3) < 1e-3, "in the eye they hurry everyone inside (" + attribute(speed) + ")");
+        server.runCommand("tp @p 0 120 15");
+        context.waitTicks(5);
+        check(Math.abs(attribute(speed) - plain) < 1e-6, "and nobody outside");
+        noArrays();
+    }
+
+    private void godWhip() {
+        noArrays();
+        giveTreasure(Treasure.WHIP, 1);
+        place();
+        for (int[] at : new int[][] {{0, -4}, {2, -4}, {7, 5}}) server.runCommand("summon minecraft:ravager " + at[0] + " 120 " + at[1] + " {NoAI:1b,Tags:[\"at" + at[0] + "\"]}");
+        context.waitTicks(15);
+        float bonus = server.computeOnServer(s -> (float) Cultivations.attackBonus(player(s)));
+        float[] before = ravagers();
+        use();
+        context.takeScreenshot("cultivation-god-whip");
+        float[] after = ravagers();
+        check(near(before[0] - after[0], 8 + bonus) && near(before[1] - after[1], 8 + bonus) && before[2] == after[2], "the whip sweeps everything ahead for 8 and the realm's attack (" + (before[0] - after[0]) + ", " + (before[1] - after[1]) + ", bonus " + bonus + ")");
+        clear();
+        for (String kind : new String[] {"ravager", "warden"}) {
+            server.runCommand("summon minecraft:" + kind + " 0 120 -3 {NoAI:1b}");
+            context.waitTicks(20);
+            var type = kind.equals("warden") ? EntityTypes.WARDEN : EntityTypes.RAVAGER;
+            float times = kind.equals("warden") ? 1.5f : 1, whole = health(type);
+            swing();
+            float struck = whole - health(type);
+            check(near(struck, (8 + bonus) * times), "a blow at a " + kind + " does " + (8 + bonus) * times + " (" + struck + ")");
+            context.waitTicks(20);
+            whole = health(type);
+            use();
+            float swept = whole - health(type);
+            check(near(swept, (8 + bonus) * times), "and a sweep as well (" + swept + ")");
+            clear();
+        }
+        noArrays();
+        server.runCommand("tp @p 0 120 6 180 15");
+        array(PLATE, ArrayType.KILLING, 1);
+        eye(Treasure.WHIP, 5);
+        server.runCommand("summon minecraft:ravager 3 120 -3 {NoAI:1b}");
+        server.runCommand("summon minecraft:warden -3 120 -3 {NoAI:1b}");
+        context.waitTicks(2);
+        float ravager = health(EntityTypes.RAVAGER), warden = health(EntityTypes.WARDEN);
+        context.waitTicks(100);
+        ravager -= health(EntityTypes.RAVAGER);
+        warden -= health(EntityTypes.WARDEN);
+        check(ravager > 28 && ravager < 44, "a killing array with it cuts for 7.2 a second instead of 4 (" + ravager + " in five seconds)");
+        check(Math.abs(warden / ravager - 1.5) < 0.02, "and half as much again at bosses (" + warden + ")");
+        noArrays();
+    }
+
+    private int rings() { return server.computeOnServer(s -> s.overworld().getEntities(TreasureContent.RING_ENTITY, e -> !e.isRemoved()).size()); }
+
+    private void cosmosRing() {
+        noArrays();
+        place();
+        for (int quality : new int[] {1, 2}) {
+            giveTreasure(Treasure.RING, quality);
+            for (int x : new int[] {0, 2, 7}) server.runCommand("summon minecraft:ravager " + x + " 120 -9 {NoAI:1b,Tags:[\"at" + x + "\"]}");
+            server.runCommand("summon minecraft:cow -3 120 -9 {NoAI:1b}");
+            context.waitTicks(5);
+            float hurt = Treasure.ringDamage(quality) + server.computeOnServer(s -> (float) Cultivations.attackBonus(player(s)));
+            float[] before = ravagers();
+            use();
+            if (quality == 1) {
+                context.takeScreenshot("cultivation-cosmos-ring");
+                context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+                context.waitTicks(1);
+                check(rings() == 1, "there is only one ring to throw (" + rings() + ")");
+            }
+            context.waitTicks(40);
+            float[] after = ravagers();
+            check(near(before[0] - after[0], hurt) && near(before[1] - after[1], hurt) && near(before[2] - after[2], quality == 1 ? 0 : hurt),
+                "a ring of quality " + quality + " strikes " + (quality + 1) + " enemies for " + hurt + " (" + (before[0] - after[0]) + ", " + (before[1] - after[1]) + ", " + (before[2] - after[2]) + ")");
+            check(near(health(EntityTypes.COW), 10) && rings() == 0, "leaves animals alone and comes back");
+            clear();
+        }
+        // Nothing to hit.
+        use();
+        context.waitTicks(4);
+        check(rings() == 1, "it can be thrown again");
+        context.waitTicks(60);
+        check(rings() == 0, "and returns from an empty throw");
+        server.runCommand("tp @p 0 120 6 180 15");
+        array(PLATE, ArrayType.KILLING, 1);
+        eye(Treasure.RING, 5);
+        for (int x : new int[] {0, 2, 7}) server.runCommand("summon minecraft:ravager " + (x == 7 ? -3 : x) + " 120 -4 {NoAI:1b,Tags:[\"at" + x + "\"]}");
+        context.waitTicks(2);
+        float[] before = ravagers();
+        context.waitTicks(100);
+        float lost = before[0] - ravagers()[0];
+        check(lost >= 32 && lost <= 48, "in a killing array every strike leaps on: 4 and twice 2 a second (" + lost + " in five seconds)");
         noArrays();
         server.runCommand("clear @p");
     }

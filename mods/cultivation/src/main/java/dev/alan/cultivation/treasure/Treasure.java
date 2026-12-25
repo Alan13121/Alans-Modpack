@@ -20,6 +20,24 @@ public enum Treasure {
     },
     BOAT("flying_boat", false, stack -> stack.is(ItemTags.BOATS), Items.PHANTOM_MEMBRANE, 4) {
         @Override boolean use(ServerPlayer player, int quality) { return FlyingBoat.toggle(player); }
+    },
+    VASE("jade_vase", true, stack -> stack.is(Items.GHAST_TEAR), Items.EMERALD, 8) {
+        @Override boolean use(ServerPlayer player, int quality) { return JadeVase.pour(player, quality); }
+    },
+    FAN("plantain_fan", true, stack -> stack.is(Items.BREEZE_ROD), Items.FEATHER, 16) {
+        @Override boolean use(ServerPlayer player, int quality) { return PlantainFan.wave(player, quality); }
+    },
+    BASIN("treasure_basin", true, stack -> stack.is(Items.CAULDRON), Items.GOLD_INGOT, 16) {
+        @Override boolean use(ServerPlayer player, int quality) { return TreasureBasin.draw(player, quality); }
+    },
+    WHEELS("wind_fire_wheels", true, stack -> stack.is(Items.RABBIT_FOOT), Items.BLAZE_ROD, 4) {
+        @Override boolean use(ServerPlayer player, int quality) { return Wheels.toggle(player); }
+    },
+    WHIP("god_whip", true, stack -> stack.is(Items.WITHER_SKELETON_SKULL), Items.IRON_CHAIN, 8) {
+        @Override boolean use(ServerPlayer player, int quality) { return GodWhip.sweep(player, quality); }
+    },
+    RING("cosmos_ring", true, stack -> stack.is(Items.GOLD_BLOCK), Items.ENDER_PEARL, 4) {
+        @Override boolean use(ServerPlayer player, int quality) { return RingEntity.cast(player, quality); }
     };
 
     public static final int MAX_QUALITY = 5;
@@ -27,6 +45,14 @@ public enum Treasure {
     private static final int[] BELL_STUN = {20, 30, 40, 50, 60};
     private static final float[] SEAL_DAMAGE = {12, 16, 22, 30, 40}, SEAL_EYE_DAMAGE = {10, 15, 22, 32, 45};
     private static final int[] SEAL_RADIUS = {3, 3, 4, 5, 6};
+
+    private static final float[] VASE_HEAL = {4, 6, 9, 13, 20}, VASE_EYE_HEAL = {1, 1.5f, 2, 3, 4};
+    private static final double[] FAN_DISTANCE = {8, 12, 16, 24, 32}, FAN_EYE_DISTANCE = {3, 4, 6, 8, 10};
+    private static final double[] BASIN_RANGE = {12, 16, 24, 32, 48}, BASIN_CHANCE = {0.2, 0.35, 0.5, 0.75, 1};
+    private static final double[] WHEEL_SPEED = {0.3, 0.5, 0.75, 1, 1.5};
+    private static final float[] WHIP_DAMAGE = {8, 10, 13, 16, 20}, WHIP_EYE_BONUS = {0.2f, 0.3f, 0.45f, 0.6f, 0.8f};
+    private static final float[] RING_DAMAGE = {6, 8, 11, 14, 18};
+    private static final int[] RING_TARGETS = {2, 3, 4, 6, 8}, RING_EYE_TARGETS = {1, 1, 2, 3, 4};
 
     public final String key;
     /** Whether it is hammered and comes in five qualities. */
@@ -70,4 +96,20 @@ public enum Treasure {
     public static float sealDamage(int quality) { return SEAL_DAMAGE[at(quality)]; }
     public static float sealEyeDamage(int quality) { return SEAL_EYE_DAMAGE[at(quality)]; }
     public static int sealRadius(int quality) { return SEAL_RADIUS[at(quality)]; }
+    public static float vaseHeal(int quality) { return VASE_HEAL[at(quality)]; }
+    /** Per second. */
+    public static float vaseEyeHeal(int quality) { return VASE_EYE_HEAL[at(quality)]; }
+    public static double fanDistance(int quality) { return FAN_DISTANCE[at(quality)]; }
+    public static double fanEyeDistance(int quality) { return FAN_EYE_DISTANCE[at(quality)]; }
+    public static double basinRange(int quality) { return BASIN_RANGE[at(quality)]; }
+    /** That a creature leaves everything twice. */
+    public static double basinChance(int quality) { return BASIN_CHANCE[at(quality)]; }
+    /** Added to the normal speed, which is 1. */
+    public static double wheelSpeed(int quality) { return WHEEL_SPEED[at(quality)]; }
+    public static float whipDamage(int quality) { return WHIP_DAMAGE[at(quality)]; }
+    /** Added to the damage of a killing array, which is 1. */
+    public static float whipEyeBonus(int quality) { return WHIP_EYE_BONUS[at(quality)]; }
+    public static float ringDamage(int quality) { return RING_DAMAGE[at(quality)]; }
+    public static int ringTargets(int quality) { return RING_TARGETS[at(quality)]; }
+    public static int ringEyeTargets(int quality) { return RING_EYE_TARGETS[at(quality)]; }
 }

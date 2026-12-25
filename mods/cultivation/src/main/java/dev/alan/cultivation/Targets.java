@@ -25,6 +25,9 @@ public final class Targets {
             && !living.isSpectator() && !isOwn(player, living);
     }
 
+    /** Whom healing reaches: every player, and what serves this one. */
+    public static boolean isFriend(ServerPlayer player, LivingEntity living) { return living instanceof net.minecraft.world.entity.player.Player && !living.isSpectator() || isOwn(player, living); }
+
     private static boolean isOwn(ServerPlayer player, LivingEntity living) {
         return living instanceof OwnableEntity pet && pet.getOwner() == player
             || living instanceof dev.alan.cultivation.spell.TreeSpirit spirit && spirit.servesPlayer(player)

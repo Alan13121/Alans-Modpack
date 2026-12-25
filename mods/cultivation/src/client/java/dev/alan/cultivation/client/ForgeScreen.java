@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
 public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
     private static final int WHITE = 0xFFFFFFFF, GREY = 0xFF9AA5A8, RED = 0xFFFF7A6A, GREEN = 0xFF7CFFB2, GOLD = 0xFFF0DC9A, FRAME = 0xFFB0673A;
     private static final int[] VERDICTS = {GREY, RED, GREEN, GOLD};
-    private static final int BOX_X = 12, BOX_Y = 42, BOX_W = 206, BOX_H = 96, ICON_X = 126, ICON_Y = 20;
+    private static final int BOX_X = 12, BOX_Y = 42, BOX_W = 206, BOX_H = 96, ICON_X = 126, ICON_Y = 4;
     /** Half the size of the blank, and how far from the spot a blow still counts. */
     private static final int BLANK = 40, REACH = 16;
     /** Ticks between a blow and the next spot. */
