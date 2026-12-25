@@ -145,6 +145,13 @@ class EmcSolverTest {
         assertEquals(v.get("minecraft:gold_ingot"), v.get("minecraft:gold_ore"));
         assertEquals(v.get("minecraft:gold_ingot"), v.get("minecraft:nether_gold_ore"));
         assertEquals(v.get("minecraft:copper_ingot") * 3, v.get("minecraft:copper_ore"));
+        // What has to be refined or brewed cannot be bought, and spirit stone ores are worth what drops from them.
+        for (String made : new String[] {"soul_bell", "flying_boat", "cosmos_ring", "iron_cauldron", "void_cauldron", "tribulation_pill"}) assertEquals(0, v.get("cultivation:" + made), made);
+        long low = v.get("cultivation:low_grade_spirit_stone"), mid = low * 4 + v.get("minecraft:gold_ingot"), high = mid * 4 + v.get("minecraft:blaze_rod");
+        assertEquals(low, v.get("cultivation:low_grade_spirit_stone_ore"));
+        assertEquals(mid, v.get("cultivation:mid_grade_spirit_stone_ore"));
+        assertEquals(high, v.get("cultivation:high_grade_spirit_stone_ore"));
+        assertEquals(high, v.get("cultivation:nether_high_grade_spirit_stone_ore"));
     }
 
     @Test void upgradeKeepsPlayerEditsAndDropsOldGeneratedValues() {
@@ -168,6 +175,26 @@ class EmcSolverTest {
         assertFalse(loaded.values().containsKey("minecraft:oak_planks"));
         assertFalse(loaded.values().containsKey("minecraft:iron_block"));
         assertTrue(loaded.values().containsKey("minecraft:nether_star"));
+    }
+
+    @Test void upgradeOfARecentFileOnlyAddsWhatIsMissing() {
+        var old = new JsonObject();
+        old.addProperty("version", 2);
+        old.addProperty("default", 64);
+        var values = new JsonObject();
+        // Both were in the oldest table; here they can only be the player's own.
+        values.addProperty("minecraft:oak_planks", 8);
+        values.addProperty("minecraft:iron_block", 2304);
+        values.addProperty("cultivation:soul_bell", 7000);
+        old.add("values", values);
+
+        var loaded = EnergyConfig.parse(EnergyConfig.upgrade(old));
+        assertEquals(64, loaded.base());
+        assertEquals(8, loaded.values().get("minecraft:oak_planks"));
+        assertEquals(2304, loaded.values().get("minecraft:iron_block"));
+        assertEquals(7000, loaded.values().get("cultivation:soul_bell"));
+        assertEquals(0, loaded.values().get("cultivation:heaven_seal"));
+        assertEquals(512, loaded.values().get("cultivation:low_grade_spirit_stone"));
     }
 
     @Test void loadingALegacyFileUpgradesItOnDiskAndKeepsABackup(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {

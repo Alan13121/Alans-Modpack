@@ -141,7 +141,7 @@ Every path in the modpack starts with ores. Chapter 1 asks for one of each of th
 - 做得出來的東西，能量是用配方推算的：取最便宜的配方，材料的能量加總後除以產出數量，所以成品不會比材料便宜或貴得離譜。
 - 做不出來的原料（礦石、怪物掉落、植物…）各有自己的值，沒特別設定的是 50。
 - 例：泥土、圓石 1；木板 8；原木、煤炭 32；鐵錠 256；鐵磚 2304；金錠 2048；鑽石 8192；綠寶石 16384；獄髓錠 65536。
-- 空氣、基岩、屏障、指令方塊、生怪磚等是 0，不能轉化。
+- 空氣、基岩、屏障、指令方塊、生怪磚等是 0，不能轉化。修仙的法寶、丹爐和丹藥也是，要自己煉。
 - 在查詢清單裡指著物品，提示框會顯示它的能量值。
 # 其他
 - 每個背包各自記能量與學習清單，交給別人也會保留。
@@ -165,7 +165,7 @@ It turns any item into energy (EMC) and stores it, then turns energy back into a
 - Anything you can craft is worth what its cheapest recipe costs: the ingredients' energy added up and divided by the number made.
 - Raw materials that cannot be crafted (ores, mob drops, plants...) have values of their own, and anything unlisted is worth 50.
 - Examples: dirt, cobblestone 1; planks 8; logs, coal 32; iron ingot 256; iron block 2304; gold ingot 2048; diamond 8192; emerald 16384; netherite ingot 65536.
-- Air, bedrock, barriers, command blocks, spawners and the like are 0 and cannot be converted.
+- Air, bedrock, barriers, command blocks, spawners and the like are 0 and cannot be converted. Neither can the treasures, cauldrons and pills of the cultivation path: those you make yourself.
 - Point at an item in the lookup list and its tooltip shows its energy value.
 # Also
 - Each backpack keeps its own energy and learned list, even when handed to someone else.

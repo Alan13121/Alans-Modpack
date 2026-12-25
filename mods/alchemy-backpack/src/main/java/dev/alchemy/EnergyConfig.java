@@ -15,7 +15,10 @@ import java.util.Map;
  * values. Items not listed are derived from their recipes by {@link EmcSolver}. Pure logic with no Minecraft types.
  */
 final class EnergyConfig {
-    static final int VERSION = 2;
+    /** Raise it whenever default values are added, or files that exist already never get them. */
+    static final int VERSION = 3;
+    /** From here on files hold no values of crafted items any more. */
+    private static final int DERIVED = 2;
     /** What an item that cannot be crafted is worth unless the file lists it. */
     static final long BASE_DEFAULT = 50;
     private static final long LEGACY_DEFAULT = 64;
@@ -67,7 +70,7 @@ final class EnergyConfig {
         }
     }
 
-    /** The table written by versions before 2; used to tell the player's own edits from the old generated values. */
+    /** The table written by versions before {@link #DERIVED}; used to tell the player's own edits from the old generated values. */
     private static Map<String, Long> legacyValues() {
         Map<String, Long> v = new HashMap<>();
         put(v, 1, "dirt", "cobblestone", "stone", "sand", "gravel", "netherrack");
@@ -97,11 +100,13 @@ final class EnergyConfig {
 
     /**
      * Brings an older file up to date and returns it (the same object when it is already current). The player's own edits are
-     * kept; values equal to the old generated table are dropped because crafted items are derived now; new defaults are added.
+     * kept; in a file from before {@link #DERIVED}, values equal to the old generated table are dropped because crafted items are
+     * derived now; new defaults are added.
      */
     static JsonObject upgrade(JsonObject old) {
-        if (old.has("version") && old.get("version").getAsInt() >= VERSION) return old;
-        Map<String, Long> legacy = legacyValues();
+        int version = old.has("version") ? old.get("version").getAsInt() : 0;
+        if (version >= VERSION) return old;
+        Map<String, Long> legacy = version < DERIVED ? legacyValues() : Map.of();
         JsonObject values = new JsonObject();
         if (old.has("values")) {
             for (var e : old.getAsJsonObject("values").entrySet()) {
@@ -111,10 +116,10 @@ final class EnergyConfig {
             }
         }
         for (var e : defaultValues().entrySet()) if (!values.has(e.getKey())) values.addProperty(e.getKey(), e.getValue());
-        long oldBase = old.has("default") ? old.get("default").getAsLong() : LEGACY_DEFAULT;
+        long oldBase = old.has("default") ? old.get("default").getAsLong() : version < DERIVED ? LEGACY_DEFAULT : BASE_DEFAULT;
         JsonObject root = new JsonObject();
         root.addProperty("version", VERSION);
-        root.addProperty("default", oldBase == LEGACY_DEFAULT ? BASE_DEFAULT : oldBase);
+        root.addProperty("default", version < DERIVED && oldBase == LEGACY_DEFAULT ? BASE_DEFAULT : oldBase);
         root.add("values", values);
         return root;
     }
