@@ -41,7 +41,7 @@ BOOK = [
 - L：任務書（原版進度畫面）。
 - V：變身選單。R（在世界裡）：使用形態技能。
 - K：飾品欄。
-- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐；煉魂是查看魂幡、揮幡、附魂、戰魂、百鬼夜行；魔修是魔功輪盤（按住）、施展魔功、血遁、奪元魔手、天魔降世。B：打坐（法修、煉魂、魔修）。Y：切換本體和分身（魔修）。I：打開儲物袋。
+- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐；煉魂是查看魂幡、揮幡、附魂、戰魂、百鬼夜行；魔修是魔功輪盤（按住）、施展魔功、血遁、奪元魔手、天魔降世。B：打坐（法修、煉魂、魔修）。Y：切換本體和分身（魔修）。I：打開儲物袋。U：進出洞天（築基以後）。
 - R／U（在背包、箱子等畫面裡指著物品）：看合成配方／用途。A：加入書籤。F9：作弊模式（有權限才能用）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
@@ -70,7 +70,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - L: quest book (the vanilla advancements screen).
 - V: shapeshift menu. R (in the world): use your form's skill.
 - K: trinket slots.
-- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. Soul: banner, wave, possession, war soul, night parade. Demonic: demon wheel (hold), borrowed move, blood escape, demon hand, demon descent. B: meditate (Spell, Soul, Demonic). Y: swap between demon and avatar. I: open your storage bag.
+- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. Soul: banner, wave, possession, war soul, night parade. Demonic: demon wheel (hold), borrowed move, blood escape, demon hand, demon descent. B: meditate (Spell, Soul, Demonic). Y: swap between demon and avatar. I: open your storage bag. U: enter and leave your grotto-heaven (from foundation).
 - R / U (in an inventory or chest screen, pointing at an item): recipes / uses. A: bookmark. F9: cheat mode (if allowed).
 - Every key can be changed under Options → Controls.
 # The quest book
@@ -1338,7 +1338,7 @@ The path of plunder: the fastest to rise and able to do a little of everything, 
 - 靈石：放進靈石格立刻結成，靈石的星級就是陣法的星級。
 - 法修：在陣盤 3 格內按 B 打坐，約 10 秒結成。練氣是一星，化神是五星。不影響自己修煉。
 - 聚靈陣：放進聚靈格慢慢結成，之後永久運轉。
-- 陣眼格留給法寶，目前還沒有可以放的東西。
+- 陣眼格放法寶，見「煉器與法寶」。
 # 靈氣 0～100%
 - 滿格可以運轉 3 小時，剩多少都不影響效果。所在區塊沒有載入時不會消耗。
 - 用完只是暫停，補了靈氣就繼續，星級和設定都留著。
@@ -1381,7 +1381,7 @@ Patterns laid on the ground that work on everything around them. They are no pat
 - Spirit stone: in the stone slot it forms the array at once, with as many stars as the stone.
 - Spell cultivators: meditate (B) within 3 blocks of the plate; it takes about 10 seconds. Qi Condensation gives one star, Deity five. Your own cultivation loses nothing.
 - Gathering array: in the gathering slot it forms the array slowly and then keeps it running for good.
-- The eye slot is for treasures. There are none yet.
+- The eye slot is for treasures; see Refining and Treasures.
 # Qi, 0 to 100%
 - A full array runs for 3 hours, and works just as well with little left. Nothing is used while its chunk is not loaded.
 - An empty array only rests. Refill it and it goes on, with the same stars and settings.
@@ -1458,6 +1458,110 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 - On the ground they survive fire and lava.
 - Storage bags do not fit into storage bags, nor do shulker boxes and bundles with something inside.""",
      ["ch7/storage_bag"]),
+
+    ("cultivation:refining_forge", "煉器與法寶", "Refining and Treasures",
+     """# 煉器台
+- 合成：銅錠、下品靈石、銅錠／銅錠、高爐、銅錠／三個深板岩碎石。
+- 右鍵打開，放入主材、輔材和一顆靈石，按「開爐」。指著右上方的法寶可以看它要什麼。誰都能煉，也都能用。
+# 鍛打
+- 一共 8 下。器胚上出現亮點，外圈的光環往內縮，和亮點重合時點下去。每下之後亮點換位置。
+- 每下：完美 3 分、良好 2 分、偏了 1 分、沒敲到 0 分，滿分 24。
+- 21 分以上，品質等於靈石的品級；14～20 分低一級；13 分以下低兩級。最低是下品。
+- 靈石越好，光環縮得越快。
+- 不會失敗。中途關掉畫面，沒敲的算 0 分，法寶直接給你。
+- 重煉：把法寶放回主材格，加一顆靈石就能再打一次；結果較差時保留原品質。
+# 怎麼用
+- 拿在手上按右鍵，或放進陣盤的陣眼。放在陣眼時，對整個陣的範圍有效，不影響陣的星級和靈氣，任何一種陣都可以。
+- 沒有消耗，也沒有冷卻。
+# 鎮魂鐘
+- 材料：鐘、回音碎片 ×2。
+- 右鍵：震退周圍 6／8／10／13／16 格的敵人（下品到仙品），並定住 1／1.5／2／2.5／3 秒。定住的敵人不能動，也傷不了人。
+- 陣眼：每 8 秒定住陣內敵人，秒數相同。
+- 對 Boss 沒有作用。
+# 番天印
+- 材料：鐵砧、黑曜石 ×8。
+- 右鍵：巨印往準心的位置砸下，最遠 32 格。傷害 12／16／22／30／40，再加上境界的攻擊力；半徑 3／3／4／5／6 格。落地後才能再丟下一枚，不會破壞方塊。
+- 陣眼：每 5 秒往敵人最多的地方落印，傷害 10／15／22／32／45。
+- Boss 也會受傷。
+# 飛舟
+- 材料：任一種船、幻翼膜 ×4，加一顆下品靈石直接煉成。不用鍛打，也沒有品質。
+- 右鍵放出小舟並坐上去，再按一次收回。坐著時手可以拿別的東西用。
+- 方向鍵移動、跳躍上升、潛行下降，落地後潛行就下船。速度是創造模式飛行的兩倍，按衝刺更快。
+- 可以再載一個人：請對方對小舟按右鍵，潛行下船。
+- 上船會切到第三人稱並拉遠，下船切回來；途中可以按 F5 自己換。從高處下船不會摔傷。
+- 陣眼：陣內玩家可以自由飛行（連按兩下跳躍），速度和小舟一樣，走出範圍會安全落下。""",
+     """# The refining forge
+- Crafting: copper ingot, low-grade spirit stone, copper ingot / copper ingot, blast furnace, copper ingot / three cobbled deepslate.
+- Right-click it, put in the main material, the second material and one spirit stone, and light the fire. Point at a treasure at the top right to see what it needs. Anyone can refine and use treasures.
+# Hammering
+- Eight blows. A bright spot appears on the blank and a ring closes in on it: click when they fit. The spot moves after every blow.
+- Each blow: perfect 3 points, good 2, off 1, missed 0. 24 at most.
+- From 21 points the quality is the grade of the stone; 14 to 20 is one lower; 13 and less two lower. Low-grade is the least.
+- The better the stone, the faster the ring.
+- It never fails. Close the screen early and the remaining blows count as missed; the treasure is yours.
+- Hammer again: put the treasure back as the main material with one spirit stone. If the result is worse, the old quality stays.
+# How to use them
+- Right-click with one in your hand, or put it into the eye of an array plate. In the eye it works on the whole area of the array, whatever its kind, and changes neither stars nor qi.
+- They cost nothing and need no rest.
+# Soul-Stilling Bell
+- Materials: bell, 2 echo shards.
+- Right-click: throws back enemies within 6 / 8 / 10 / 13 / 16 blocks (low-grade to immortal) and holds them for 1 / 1.5 / 2 / 2.5 / 3 seconds. They can neither move nor hurt anyone.
+- Array eye: every 8 seconds holds the enemies inside just as long.
+- It does nothing to bosses.
+# Heaven-Turning Seal
+- Materials: anvil, 8 obsidian.
+- Right-click: a giant seal falls where you look, up to 32 blocks away. 12 / 16 / 22 / 30 / 40 damage plus the attack of your realm, radius 3 / 3 / 4 / 5 / 6. The next one waits until it has landed. It breaks no blocks.
+- Array eye: every 5 seconds a seal falls where most enemies are, for 10 / 15 / 22 / 32 / 45 damage.
+- Bosses are hurt as well.
+# Flying Boat
+- Materials: any boat, 4 phantom membranes and one low-grade spirit stone. No hammering, and no quality.
+- Right-click to put it out and board it, and again to put it away. You can use other items while seated.
+- Move as usual, jump to rise, sneak to sink; sneak on the ground to get off. Twice as fast as flying in creative mode, and faster still when sprinting.
+- It has room for one more player: they right-click the boat, and sneak to get off.
+- Boarding switches to a distant third-person view and getting off switches back; F5 still works on the way. Getting off high up does not hurt.
+- Array eye: players inside can fly (double-tap jump), as fast as the boat, and land safely when they leave.""",
+     []),
+
+    ("minecraft:cherry_sapling", "洞天", "Grotto-Heaven",
+     """# 洞天是什麼
+一座只屬於你的浮空島，隨時隨地都能進去。裡面永遠是白天，不會自然生怪，可以蓋房子、種田、放箱子、布陣。
+# 進出
+- 任何一條路線修到築基，就能按 U 進入洞天；再按一次回到原地。沒有消耗，也不用等待。
+- 進去時站在島中央。中央被蓋住時，會站到旁邊的空位。
+- 渡劫時不能進出。進出時，正在使用的招式會結束。
+# 島的大小
+- 築基 32×32、金丹 64×64、元嬰 128×128、化神 256×256。
+- 丹修三品、五品、七品、九品，和魔修二轉、三轉、魔嬰、天魔，分別等於上面四級。
+- 看你修得最高的那條路線。本體和分身共用同一座洞天。
+- 突破後人在洞天裡，島就會一圈一圈往外長。只會填空的地方，不會動到你蓋的東西；境界變低也不會縮小。
+# 種田
+- 作物、樹苗和靈草的生長速度是外面的 3 倍，還能再加上聚靈陣。
+- 你離開後洞天會停下來，作物和機器都等你回來才繼續。
+# 邊界
+- 島外 8 格是盡頭，走過去或飛過去都會被推回來。掉進虛空會回到島中央，不會受傷。
+- 沒有人能待在別人的洞天，管理員除外。
+- 洞天裡的傳送陣只有你看得到、用得了。從外面傳送到洞天要四星以上。
+- 在洞天裡沒有玩家定位條。""",
+     """# What a grotto-heaven is
+A floating island that belongs to you alone, within reach wherever you are. It is always day, no monsters appear by themselves, and you can build, farm, store things and set up arrays.
+# Going in and out
+- Reach foundation on any path and press U to enter. Press it again to return to where you were. It costs nothing and there is no waiting.
+- You arrive in the middle of the island, or beside it when something is built there.
+- There is no way in or out during a tribulation. Going in or out ends the arts you are using.
+# Size of the island
+- Foundation 32x32, golden core 64x64, nascent soul 128x128, deity 256x256.
+- Alchemist grades 3, 5, 7 and 9 count as these four, and so do the demonic second turn, third turn, demon infant and heavenly demon.
+- Your best path counts. The demon and its avatar share one grotto.
+- After a breakthrough the island grows ring by ring while you are there. It only fills empty space and leaves what you built alone. It never shrinks, even if your realm does.
+# Farming
+- Crops, saplings and spirit herbs grow 3 times as fast as outside, and gathering arrays add to that.
+- When you leave, the grotto stands still: crops and machines wait for you to come back.
+# The border
+- The grotto ends 8 blocks beyond the island. Walk or fly there and you are pushed back. Falling into the void brings you to the middle, unhurt.
+- Nobody can stay in somebody else's grotto, except operators.
+- Teleport arrays in your grotto can only be seen and used by you. Reaching them from outside takes four stars.
+- There is no locator bar in the grotto.""",
+     []),
 
     ("minecraft:spyglass", "查詢", "Lookup",
      """# 物品清單

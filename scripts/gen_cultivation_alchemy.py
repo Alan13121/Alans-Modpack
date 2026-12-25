@@ -229,7 +229,7 @@ tex("entity", "cauldron_spirit", spirit())
 # --- data
 write(f"{DATA}/recipe/five_element_ding.json", {"type": "minecraft:crafting_shapeless", "category": "misc",
     "ingredients": ["minecraft:cauldron", "#minecraft:logs", "minecraft:coal", "minecraft:dirt", "minecraft:copper_ingot", "minecraft:water_bucket"], "result": {"id": "cultivation:five_element_ding"}})
-write(f"{MC_TAGS}/block/mineable/pickaxe.json", {"values": ["cultivation:conjured_stone", "cultivation:blood_altar", "cultivation:array_plate"] + [f"cultivation:gathering_array_{i}" for i in range(1, 6)]
+write(f"{MC_TAGS}/block/mineable/pickaxe.json", {"values": ["cultivation:conjured_stone", "cultivation:blood_altar", "cultivation:refining_forge", "cultivation:array_plate"] + [f"cultivation:gathering_array_{i}" for i in range(1, 6)]
     + [f"cultivation:{o}_spirit_stone_ore" for o in ("low_grade", "mid_grade", "high_grade", "nether_high_grade")] + [f"cultivation:{c}_cauldron" for c in CAULDRONS]})
 write(f"{DATA}/tags/block/herb_soil.json", {"values": ["#minecraft:supports_vegetation", "#minecraft:supports_crops", "minecraft:netherrack", "minecraft:crimson_nylium", "minecraft:warped_nylium", "minecraft:soul_sand",
     "minecraft:soul_soil", "minecraft:snow_block", "minecraft:stone", "minecraft:gravel", "minecraft:sand", "minecraft:red_sand", "minecraft:end_stone"]})

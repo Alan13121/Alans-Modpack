@@ -2,7 +2,6 @@ package dev.alan.cultivation.array;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -38,11 +37,7 @@ final class ArrayEffects {
         }
         ArrayEye eye = ArrayEye.of(array.eye());
         if (eye == null || time % 20 != 0 || array.type() == ArrayType.KILLING) return;
-        for (Mob enemy : enemies(level, array)) eye.affect(array, array.eye(), enemy);
-    }
-
-    private static List<Mob> enemies(ServerLevel level, ArrayBlockEntity array) {
-        return level.getEntitiesOfClass(Mob.class, array.box(), mob -> Arrays.hostile(mob) && array.covers(mob.position()));
+        for (Mob enemy : Arrays.enemies(array)) eye.affect(array, array.eye(), enemy);
     }
 
     // --- walls
@@ -95,7 +90,7 @@ final class ArrayEffects {
 
     private static void kill(ServerLevel level, ArrayBlockEntity array) {
         int star = array.star();
-        var victims = enemies(level, array);
+        var victims = Arrays.enemies(array);
         if (victims.isEmpty()) return;
         victims.sort(Comparator.comparingDouble(m -> m.distanceToSqr(Vec3.atCenterOf(array.getBlockPos()))));
         var master = array.master();
@@ -133,7 +128,7 @@ final class ArrayEffects {
     private static void delude(ServerLevel level, ArrayBlockEntity array) {
         int star = array.star();
         var random = level.getRandom();
-        var dazed = enemies(level, array);
+        var dazed = Arrays.enemies(array);
         if (star < ArrayType.BOSSES) dazed.removeIf(Arrays::boss);
         for (Mob mob : dazed) {
             level.sendParticles(ParticleTypes.WITCH, mob.getX(), mob.getY() + mob.getBbHeight() + 0.2, mob.getZ(), 4, 0.25, 0.1, 0.25, 0);
@@ -174,7 +169,7 @@ final class ArrayEffects {
 
     private static void seal(ServerLevel level, ArrayBlockEntity array) {
         int star = array.star();
-        var enemies = enemies(level, array);
+        var enemies = Arrays.enemies(array);
         enemies.removeIf(m -> star < ArrayType.BOSSES && Arrays.boss(m) || star < ArrayType.SEALS_MIGHTY && Arrays.mighty(m));
         var held = new ArrayList<Mob>();
         for (Mob mob : enemies) if (array.held.containsKey(mob.getUUID())) held.add(mob);
