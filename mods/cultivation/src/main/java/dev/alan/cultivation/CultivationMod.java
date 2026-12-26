@@ -14,6 +14,8 @@ import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonContent;
 import dev.alan.cultivation.grotto.Grottos;
+import dev.alan.cultivation.secret.SecretContent;
+import dev.alan.cultivation.secret.SecretRealms;
 import dev.alan.cultivation.soul.Possession;
 import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.soul.SoulContent;
@@ -139,6 +141,7 @@ public final class CultivationMod implements ModInitializer {
         BagContent.register();
         TreasureContent.register();
         Grottos.register();
+        SecretContent.register();
         FabricDefaultAttributeRegistry.register(TREE_SPIRIT, IronGolem.createAttributes());
         SwordArts.register();
         SpellArts.register();
@@ -155,10 +158,12 @@ public final class CultivationMod implements ModInitializer {
             DemonArts.tickWorld(server);
             Tribulations.tick(server);
             Grottos.tick(server);
+            SecretRealms.tick(server);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             // Someone who left as a wandering soul wakes up in their body.
             SoulWalk.comeBack(handler.player);
+            SecretRealms.joined(handler.player);
             SwordFlight.clearSaved(handler.player);
             Possession.clearSaved(handler.player);
             // Whoever left in mid-air, flying or as a soul, falls from there without harm.
@@ -197,6 +202,7 @@ public final class CultivationMod implements ModInitializer {
             Arrays.clear();
             SafeFall.clear();
             Tribulations.clear();
+            SecretRealms.clear();
         });
     }
 }

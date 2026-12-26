@@ -2,6 +2,7 @@ package dev.alan.cultivation.tribulation;
 
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.Path;
+import dev.alan.cultivation.secret.SecretRealms;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -40,6 +41,10 @@ public final class Tribulations {
         var progress = Cultivations.progress(player);
         if (progress.atLastRealm(path.realms())) {
             player.sendOverlayMessage(Component.translatable("cultivation.message.last_realm"));
+            return false;
+        }
+        if (SecretRealms.in(player.level())) {
+            player.sendOverlayMessage(Component.translatable("cultivation.secret.no_tribulation"));
             return false;
         }
         int next = Cultivations.nextRealm(player);

@@ -1,0 +1,39 @@
+{
+  "variants": {
+    "axis=x,element=metal": {
+      "model": "cultivation:block/vortex_metal"
+    },
+    "axis=z,element=metal": {
+      "model": "cultivation:block/vortex_metal",
+      "y": 90
+    },
+    "axis=x,element=wood": {
+      "model": "cultivation:block/vortex_wood"
+    },
+    "axis=z,element=wood": {
+      "model": "cultivation:block/vortex_wood",
+      "y": 90
+    },
+    "axis=x,element=water": {
+      "model": "cultivation:block/vortex_water"
+    },
+    "axis=z,element=water": {
+      "model": "cultivation:block/vortex_water",
+      "y": 90
+    },
+    "axis=x,element=fire": {
+      "model": "cultivation:block/vortex_fire"
+    },
+    "axis=z,element=fire": {
+      "model": "cultivation:block/vortex_fire",
+      "y": 90
+    },
+    "axis=x,element=earth": {
+      "model": "cultivation:block/vortex_earth"
+    },
+    "axis=z,element=earth": {
+      "model": "cultivation:block/vortex_earth",
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,394 @@
+{
+  "variants": {
+    "facing=north,open=false": {
+      "model": "cultivation:block/gate_core"
+    },
+    "facing=east,open=false": {
+      "model": "cultivation:block/gate_core",
+      "y": 90
+    },
+    "facing=south,open=false": {
+      "model": "cultivation:block/gate_core",
+      "y": 180
+    },
+    "facing=west,open=false": {
+      "model": "cultivation:block/gate_core",
+      "y": 270
+    },
+    "element=metal,facing=north,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_metal_1"
+    },
+    "element=metal,facing=east,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_metal_1",
+      "y": 90
+    },
+    "element=metal,facing=south,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_metal_1",
+      "y": 180
+    },
+    "element=metal,facing=west,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_metal_1",
+      "y": 270
+    },
+    "element=metal,facing=north,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_metal_2"
+    },
+    "element=metal,facing=east,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_metal_2",
+      "y": 90
+    },
+    "element=metal,facing=south,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_metal_2",
+      "y": 180
+    },
+    "element=metal,facing=west,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_metal_2",
+      "y": 270
+    },
+    "element=metal,facing=north,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_metal_3"
+    },
+    "element=metal,facing=east,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_metal_3",
+      "y": 90
+    },
+    "element=metal,facing=south,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_metal_3",
+      "y": 180
+    },
+    "element=metal,facing=west,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_metal_3",
+      "y": 270
+    },
+    "element=metal,facing=north,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_metal_4"
+    },
+    "element=metal,facing=east,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_metal_4",
+      "y": 90
+    },
+    "element=metal,facing=south,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_metal_4",
+      "y": 180
+    },
+    "element=metal,facing=west,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_metal_4",
+      "y": 270
+    },
+    "element=metal,facing=north,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_metal_5"
+    },
+    "element=metal,facing=east,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_metal_5",
+      "y": 90
+    },
+    "element=metal,facing=south,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_metal_5",
+      "y": 180
+    },
+    "element=metal,facing=west,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_metal_5",
+      "y": 270
+    },
+    "element=wood,facing=north,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_wood_1"
+    },
+    "element=wood,facing=east,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_wood_1",
+      "y": 90
+    },
+    "element=wood,facing=south,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_wood_1",
+      "y": 180
+    },
+    "element=wood,facing=west,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_wood_1",
+      "y": 270
+    },
+    "element=wood,facing=north,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_wood_2"
+    },
+    "element=wood,facing=east,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_wood_2",
+      "y": 90
+    },
+    "element=wood,facing=south,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_wood_2",
+      "y": 180
+    },
+    "element=wood,facing=west,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_wood_2",
+      "y": 270
+    },
+    "element=wood,facing=north,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_wood_3"
+    },
+    "element=wood,facing=east,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_wood_3",
+      "y": 90
+    },
+    "element=wood,facing=south,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_wood_3",
+      "y": 180
+    },
+    "element=wood,facing=west,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_wood_3",
+      "y": 270
+    },
+    "element=wood,facing=north,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_wood_4"
+    },
+    "element=wood,facing=east,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_wood_4",
+      "y": 90
+    },
+    "element=wood,facing=south,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_wood_4",
+      "y": 180
+    },
+    "element=wood,facing=west,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_wood_4",
+      "y": 270
+    },
+    "element=wood,facing=north,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_wood_5"
+    },
+    "element=wood,facing=east,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_wood_5",
+      "y": 90
+    },
+    "element=wood,facing=south,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_wood_5",
+      "y": 180
+    },
+    "element=wood,facing=west,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_wood_5",
+      "y": 270
+    },
+    "element=water,facing=north,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_water_1"
+    },
+    "element=water,facing=east,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_water_1",
+      "y": 90
+    },
+    "element=water,facing=south,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_water_1",
+      "y": 180
+    },
+    "element=water,facing=west,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_water_1",
+      "y": 270
+    },
+    "element=water,facing=north,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_water_2"
+    },
+    "element=water,facing=east,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_water_2",
+      "y": 90
+    },
+    "element=water,facing=south,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_water_2",
+      "y": 180
+    },
+    "element=water,facing=west,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_water_2",
+      "y": 270
+    },
+    "element=water,facing=north,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_water_3"
+    },
+    "element=water,facing=east,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_water_3",
+      "y": 90
+    },
+    "element=water,facing=south,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_water_3",
+      "y": 180
+    },
+    "element=water,facing=west,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_water_3",
+      "y": 270
+    },
+    "element=water,facing=north,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_water_4"
+    },
+    "element=water,facing=east,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_water_4",
+      "y": 90
+    },
+    "element=water,facing=south,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_water_4",
+      "y": 180
+    },
+    "element=water,facing=west,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_water_4",
+      "y": 270
+    },
+    "element=water,facing=north,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_water_5"
+    },
+    "element=water,facing=east,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_water_5",
+      "y": 90
+    },
+    "element=water,facing=south,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_water_5",
+      "y": 180
+    },
+    "element=water,facing=west,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_water_5",
+      "y": 270
+    },
+    "element=fire,facing=north,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_fire_1"
+    },
+    "element=fire,facing=east,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_fire_1",
+      "y": 90
+    },
+    "element=fire,facing=south,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_fire_1",
+      "y": 180
+    },
+    "element=fire,facing=west,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_fire_1",
+      "y": 270
+    },
+    "element=fire,facing=north,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_fire_2"
+    },
+    "element=fire,facing=east,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_fire_2",
+      "y": 90
+    },
+    "element=fire,facing=south,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_fire_2",
+      "y": 180
+    },
+    "element=fire,facing=west,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_fire_2",
+      "y": 270
+    },
+    "element=fire,facing=north,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_fire_3"
+    },
+    "element=fire,facing=east,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_fire_3",
+      "y": 90
+    },
+    "element=fire,facing=south,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_fire_3",
+      "y": 180
+    },
+    "element=fire,facing=west,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_fire_3",
+      "y": 270
+    },
+    "element=fire,facing=north,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_fire_4"
+    },
+    "element=fire,facing=east,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_fire_4",
+      "y": 90
+    },
+    "element=fire,facing=south,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_fire_4",
+      "y": 180
+    },
+    "element=fire,facing=west,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_fire_4",
+      "y": 270
+    },
+    "element=fire,facing=north,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_fire_5"
+    },
+    "element=fire,facing=east,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_fire_5",
+      "y": 90
+    },
+    "element=fire,facing=south,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_fire_5",
+      "y": 180
+    },
+    "element=fire,facing=west,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_fire_5",
+      "y": 270
+    },
+    "element=earth,facing=north,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_earth_1"
+    },
+    "element=earth,facing=east,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_earth_1",
+      "y": 90
+    },
+    "element=earth,facing=south,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_earth_1",
+      "y": 180
+    },
+    "element=earth,facing=west,grade=1,open=true": {
+      "model": "cultivation:block/gate_core_earth_1",
+      "y": 270
+    },
+    "element=earth,facing=north,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_earth_2"
+    },
+    "element=earth,facing=east,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_earth_2",
+      "y": 90
+    },
+    "element=earth,facing=south,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_earth_2",
+      "y": 180
+    },
+    "element=earth,facing=west,grade=2,open=true": {
+      "model": "cultivation:block/gate_core_earth_2",
+      "y": 270
+    },
+    "element=earth,facing=north,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_earth_3"
+    },
+    "element=earth,facing=east,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_earth_3",
+      "y": 90
+    },
+    "element=earth,facing=south,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_earth_3",
+      "y": 180
+    },
+    "element=earth,facing=west,grade=3,open=true": {
+      "model": "cultivation:block/gate_core_earth_3",
+      "y": 270
+    },
+    "element=earth,facing=north,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_earth_4"
+    },
+    "element=earth,facing=east,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_earth_4",
+      "y": 90
+    },
+    "element=earth,facing=south,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_earth_4",
+      "y": 180
+    },
+    "element=earth,facing=west,grade=4,open=true": {
+      "model": "cultivation:block/gate_core_earth_4",
+      "y": 270
+    },
+    "element=earth,facing=north,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_earth_5"
+    },
+    "element=earth,facing=east,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_earth_5",
+      "y": 90
+    },
+    "element=earth,facing=south,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_earth_5",
+      "y": 180
+    },
+    "element=earth,facing=west,grade=5,open=true": {
+      "model": "cultivation:block/gate_core_earth_5",
+      "y": 270
+    }
+  }
+}

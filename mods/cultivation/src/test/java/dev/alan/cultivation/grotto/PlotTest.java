@@ -57,7 +57,7 @@ class PlotTest {
     @Test void savedFormsSurvive() {
         Plot plot = new Plot(7, 64);
         assertEquals(plot, Plot.CODEC.parse(JsonOps.INSTANCE, Plot.CODEC.encodeStart(JsonOps.INSTANCE, plot).getOrThrow()).getOrThrow());
-        var back = WayBack.NONE.with(true, new WayBack.Spot(ResourceKey.create(Registries.DIMENSION, Identifier.withDefaultNamespace("the_nether")), new Vec3(1, 2, 3), 4, 5));
+        var back = WayBack.NONE.with(true, new WayBack.Spot(ResourceKey.create(Registries.DIMENSION, Identifier.withDefaultNamespace("the_nether")), new Vec3(1, 2, 3), 4, 5, 2));
         assertEquals(Optional.empty(), back.of(false));
         assertEquals(back, WayBack.CODEC.parse(JsonOps.INSTANCE, WayBack.CODEC.encodeStart(JsonOps.INSTANCE, back).getOrThrow()).getOrThrow());
     }

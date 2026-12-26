@@ -5,6 +5,8 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import dev.alan.cultivation.alchemy.AlchemyContent;
 import dev.alan.cultivation.alchemy.AlchemyRecord;
 import dev.alan.cultivation.alchemy.Brewing;
@@ -24,6 +26,8 @@ import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonContent;
 import dev.alan.cultivation.grotto.Grottos;
+import dev.alan.cultivation.secret.SecretRealms;
+import dev.alan.cultivation.secret.Trial;
 import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.soul.SoulContent;
 import dev.alan.cultivation.soul.SoulKind;
@@ -33,6 +37,8 @@ import dev.alan.cultivation.tribulation.Tribulations;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.function.UnaryOperator;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -45,7 +51,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.phys.Vec3;
 
-/** {@code /cultivation path|realm|progress|mastery|energy|elements|alchemist|souls|mains|tempering|thunder|avatar|tribulation|grotto|beast|core|reset}: set your own cultivation, for testing and fixing saves. */
+/** {@code /cultivation path|realm|progress|mastery|energy|elements|alchemist|souls|mains|tempering|thunder|avatar|tribulation|grotto|beast|king|core|secret|reset}: set your own cultivation, for testing and fixing saves. */
 final class CultivationCommand {
     private CultivationCommand() {}
 
@@ -125,6 +131,12 @@ final class CultivationCommand {
             .then(Commands.literal("beast").then(Commands.argument("kind", StringArgumentType.word())
                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(Arrays.stream(BeastKind.values()).map(BeastKind::key), builder))
                 .then(Commands.argument("value", IntegerArgumentType.integer(1, BeastGrade.MAX)).executes(CultivationCommand::beast))))
+            .then(Commands.literal("king").then(Commands.argument("kind", StringArgumentType.word()).suggests((context, builder) -> words(builder, BeastKind.values(), BeastKind::key))
+                .then(Commands.argument("value", IntegerArgumentType.integer(1, BeastGrade.MAX)).executes(c -> king(c, null))
+                    .then(Commands.argument("borrowed", StringArgumentType.word()).suggests((context, builder) -> words(builder, BeastKind.values(), BeastKind::key)).executes(c -> king(c, "borrowed"))))))
+            .then(Commands.literal("secret").then(Commands.argument("element", StringArgumentType.word()).suggests((context, builder) -> words(builder, Element.values(), Element::getSerializedName))
+                .then(Commands.argument("value", IntegerArgumentType.integer(1, BeastGrade.MAX))
+                    .then(Commands.argument("trial", StringArgumentType.word()).suggests((context, builder) -> words(builder, Trial.values(), Trial::getSerializedName)).executes(CultivationCommand::secret)))))
             .then(Commands.literal("core").then(Commands.argument("element", StringArgumentType.word())
                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(Arrays.stream(Element.values()).map(Element::getSerializedName), builder))
                 .then(Commands.argument("value", IntegerArgumentType.integer(1, BeastGrade.MAX)).executes(c -> core(c, 1))
@@ -155,7 +167,6 @@ final class CultivationCommand {
             })));
     }
 
-    /** Already walking the path counts as done. */
     /** The constant a word names, or null after telling the player that there is none. */
     private static <T extends Enum<T>> @org.jspecify.annotations.Nullable T constant(CommandContext<CommandSourceStack> context, Class<T> type, String argument) {
         String word = StringArgumentType.getString(context, argument);
@@ -174,6 +185,34 @@ final class CultivationCommand {
         return 1;
     }
 
+    private static <T> CompletableFuture<Suggestions> words(SuggestionsBuilder builder, T[] values, Function<T, String> word) { return SharedSuggestionProvider.suggest(Arrays.stream(values).map(word), builder); }
+
+    /** Crowns a beast six blocks in front of the player, outside of any realm if need be. The place where it appears is its throne. */
+    private static int king(CommandContext<CommandSourceStack> context, @org.jspecify.annotations.Nullable String argument) throws CommandSyntaxException {
+        var player = context.getSource().getPlayerOrException();
+        var kind = constant(context, BeastKind.class, "kind");
+        if (kind == null) return 0;
+        var borrowed = argument == null ? BeastKind.values()[(kind.ordinal() + 1) % BeastKind.values().length] : constant(context, BeastKind.class, argument);
+        if (borrowed == null) return 0;
+        var beast = BeastSpawner.spawn(player.level(), player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(6)), kind, value(context), EntitySpawnReason.COMMAND);
+        beast.crown(borrowed);
+        context.getSource().sendSuccess(() -> Component.translatable("cultivation.message.beast_summoned", beast.getDisplayName()), false);
+        return 1;
+    }
+
+    /** Opens the nearest gate with exactly this realm; without one it puts one up in front of the player. */
+    private static int secret(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var player = context.getSource().getPlayerOrException();
+        var element = constant(context, Element.class, "element");
+        var trial = element == null ? null : constant(context, Trial.class, "trial");
+        if (trial == null) return 0;
+        if (SecretRealms.in(player.level())) {
+            context.getSource().sendFailure(Component.translatable("cultivation.gate.not_here"));
+            return 0;
+        }
+        return SecretRealms.command(player, element, value(context), trial) ? 1 : 0;
+    }
+
     private static int core(CommandContext<CommandSourceStack> context, int count) throws CommandSyntaxException {
         var player = context.getSource().getPlayerOrException();
         var element = constant(context, Element.class, "element");
@@ -185,6 +224,7 @@ final class CultivationCommand {
         return count;
     }
 
+    /** Already walking the path counts as done. */
     private static int walk(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var player = context.getSource().getPlayerOrException();
         var id = IdentifierArgument.getId(context, "path");

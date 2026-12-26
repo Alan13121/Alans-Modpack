@@ -54,8 +54,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         }
                     }
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 86 && roots == 7 && missingTables == 0;
-            }), "86 advancements (80 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 89 && roots == 7 && missingTables == 0;
+            }), "89 advancements (83 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");

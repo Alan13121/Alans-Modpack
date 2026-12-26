@@ -12,6 +12,7 @@ import dev.alan.cultivation.alchemy.ElementStore;
 import dev.alan.cultivation.alchemy.Elements;
 import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.body.Tempering;
+import dev.alan.cultivation.secret.SecretRealms;
 import dev.alan.cultivation.soul.SoulContent;
 import dev.alan.cultivation.soul.SoulStore;
 import dev.alan.cultivation.spell.SeatEntity;
@@ -75,7 +76,7 @@ public final class Avatar {
         var alchemy = AlchemyContent.record(player).forged() ? AlchemyRecord.EMPTY.forge() : AlchemyRecord.EMPTY;
         var side = player.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, player.getYRot() + 90).scale(1.5));
         var at = player.level().noCollision(player.getBoundingBox().move(side.subtract(player.position()))) ? side : player.position();
-        player.setAttached(DemonContent.STATE, state.withOther(new Body(Cultivation.MORTAL, SpellBook.EMPTY, SoulStore.EMPTY, alchemy, Tempering.NONE, player.level().dimension(), at, player.getYRot(), 20)));
+        player.setAttached(DemonContent.STATE, state.withOther(new Body(Cultivation.MORTAL, SpellBook.EMPTY, SoulStore.EMPTY, alchemy, Tempering.NONE, player.level().dimension(), at, player.getYRot(), 20, SecretRealms.age(player.level(), at))));
         figure(player);
         player.sendSystemMessage(Component.translatable("cultivation.message.avatar_made", Component.keybind("key.cultivation.swap_body")).withStyle(ChatFormatting.GOLD));
         burst(player.level(), at);
@@ -97,10 +98,11 @@ public final class Avatar {
         // Ends whatever runs, and brings a wandering soul home first.
         Cultivations.stopArts(player);
         player.stopRiding();
+        settle(player);
         var state = DemonContent.state(player);
         Body next = state.other().orElseThrow();
         Body resting = new Body(Cultivations.of(player), player.getAttachedOrElse(CultivationMod.SPELL_BOOK, SpellBook.EMPTY), player.getAttachedOrElse(SoulContent.SOULS, SoulStore.EMPTY),
-            AlchemyContent.record(player), BodyArts.tempering(player), player.level().dimension(), player.position(), player.getYRot(), Math.max(1, player.getHealth()));
+            AlchemyContent.record(player), BodyArts.tempering(player), player.level().dimension(), player.position(), player.getYRot(), Math.max(1, player.getHealth()), SecretRealms.age(player.level(), player.position()));
         burst(player.level(), player.position());
         discard(player);
         player.setAttached(CultivationMod.CULTIVATION, next.cultivation());
@@ -134,8 +136,20 @@ public final class Avatar {
         if (server.getTickCount() % 10 == 0) for (ServerPlayer player : server.getPlayerList().getPlayers()) figure(player);
     }
 
+    /** A body that rested in a secret realm which is gone by now sits beside its gate. */
+    private static void settle(ServerPlayer player) {
+        var state = DemonContent.state(player);
+        var body = state.other().orElse(null);
+        if (body == null) return;
+        var instead = SecretRealms.refuge(player.level().getServer(), body.dimension(), body.position(), body.age());
+        if (instead == null) return;
+        discard(player);
+        player.setAttached(DemonContent.STATE, state.withOther(body.moved(instead.level().dimension(), instead.at(), instead.yaw())));
+    }
+
     /** Puts the likeness where the resting body is, once that place is loaded. It is never saved, so it cannot be left over. */
     private static void figure(ServerPlayer player) {
+        settle(player);
         Body body = DemonContent.state(player).other().orElse(null);
         Mannequin shown = FIGURES.get(player.getUUID());
         if (body == null) {

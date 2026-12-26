@@ -85,7 +85,7 @@ class DemonTest {
     }
 
     @Test void stateSurvivesSavingAndSwaps() {
-        var body = new Body(at(A, 2), SpellBook.EMPTY, SoulStore.EMPTY, AlchemyRecord.EMPTY, new Tempering(Map.of(Element.FIRE, 40), 3, true), NETHER, new Vec3(1.5, 64, -3), 90, 12);
+        var body = new Body(at(A, 2), SpellBook.EMPTY, SoulStore.EMPTY, AlchemyRecord.EMPTY, new Tempering(Map.of(Element.FIRE, 40), 3, true), NETHER, new Vec3(1.5, 64, -3), 90, 12, 3);
         var state = new DemonState(false, 321, Optional.of(DemonMove.WAVE), Optional.of(body));
         assertEquals(state, DemonState.CODEC.parse(JsonOps.INSTANCE, DemonState.CODEC.encodeStart(JsonOps.INSTANCE, state).getOrThrow()).getOrThrow());
         assertEquals(DemonState.NONE, DemonState.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{}")).getOrThrow());

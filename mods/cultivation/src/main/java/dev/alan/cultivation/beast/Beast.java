@@ -1,9 +1,12 @@
 package dev.alan.cultivation.beast;
 
 import dev.alan.cultivation.Guide;
+import dev.alan.cultivation.secret.SecretRealms;
 import dev.alan.cultivation.spell.Element;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -45,10 +48,11 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A spirit beast. All five kinds are this one class; the kind comes from the entity type, the grade is kept on the entity.
- * Everything that depends on the grade is set in {@link #setGrade}: that is the place for the beast kings of the secret realm, too.
+ * Everything that depends on the grade is set in {@link #setGrade}. A beast king is one of them with a {@link King} attached.
  */
 public class Beast extends Monster {
     private static final EntityDataAccessor<Integer> GRADE = SynchedEntityData.defineId(Beast.class, EntityDataSerializers.INT);
@@ -58,6 +62,8 @@ public class Beast extends Monster {
 
     /** From how far it notices players by itself, and how far it follows whoever it is after. */
     public static final double NOTICE = 16, FOLLOW = 40;
+    /** From how far it notices players while it is after something else. */
+    private static final double DISTRACTED = 5;
     /** It is not taken away for being far off before this distance; otherwise it could be gone before anyone finds it. */
     private static final double FAR = 96;
     /** What gets through the shell. */
@@ -73,7 +79,17 @@ public class Beast extends Monster {
         }
     }
 
+    private static final EntityDataAccessor<Boolean> KING = SynchedEntityData.defineId(Beast.class, EntityDataSerializers.BOOLEAN);
+
     private final List<Flame> flames = new ArrayList<>();
+    /** Server only; null for ordinary beasts. */
+    private @Nullable King king;
+    /** Belongs to a trial or to the palace of a realm: it is put there again when it is needed, so it is neither saved nor worth a core. */
+    private boolean conjured;
+    /** What it has been sent to break, or null. */
+    private @Nullable BlockPos siege;
+    /** Whose move it is making: its own kind, or the one a king borrowed from. */
+    private @Nullable BeastKind casting;
     private float pose, lastPose;
 
     public Beast(EntityType<? extends Beast> type, Level level) {
@@ -106,19 +122,67 @@ public class Beast extends Monster {
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(BeastGrade.attack(grade));
         getAttribute(Attributes.SCALE).setBaseValue(BeastGrade.scale(grade));
         xpReward = BeastGrade.experience(grade);
+        if (king != null) {
+            king.measure();
+            xpReward *= 5;
+        }
         if (getHealth() > getMaxHealth()) setHealth(getMaxHealth());
     }
+
+    // --- kings
+
+    /** Makes this beast the king of the hall it stands in. */
+    public void crown(BeastKind borrowed) { crown(borrowed, position()); }
+
+    private void crown(BeastKind borrowed, Vec3 throne) {
+        king = new King(this, borrowed, throne);
+        entityData.set(KING, true);
+        setGrade(grade());
+        setHealth(getMaxHealth());
+        setPersistenceRequired();
+    }
+
+    /** Known on both sides. */
+    public boolean isKing() { return entityData.get(KING); }
+    public @Nullable King king() { return king; }
+
+    /** Not to be saved, and without a core. */
+    public void conjure() {
+        conjured = true;
+        setPersistenceRequired();
+    }
+
+    public boolean conjured() { return conjured; }
+    @Override public boolean shouldBeSaved() { return !conjured && super.shouldBeSaved(); }
+
+    @Override public void onRemoval(RemovalReason reason) {
+        super.onRemoval(reason);
+        if (king != null) king.removed();
+    }
+
+    /** Sends it against a block: it goes there and bites, and only minds players who are close or hurt it. */
+    public void besiege(BlockPos what, Consumer<Beast> bite) {
+        siege = what;
+        goalSelector.addGoal(3, new Siege(this, what, bite));
+    }
+
+    BeastKind casting() { return casting == null ? kind() : casting; }
+    void cast(BeastKind kind) { casting = kind; }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(GRADE, 1);
         builder.define(READYING, false);
         builder.define(CLIMBING, false);
+        builder.define(KING, false);
     }
 
     @Override protected void addAdditionalSaveData(ValueOutput out) {
         super.addAdditionalSaveData(out);
         out.putInt("grade", grade());
+        if (king == null) return;
+        out.store("king", BeastKind.CODEC, king.borrowed());
+        out.store("throne", Vec3.CODEC, king.throne());
     }
 
     @Override protected void readAdditionalSaveData(ValueInput in) {
@@ -126,11 +190,16 @@ public class Beast extends Monster {
         // Before the rest, because without saved health (/summon) it starts at the maximum; and after it, because saved attributes may be of another grade (/data).
         setGrade(grade);
         super.readAdditionalSaveData(in);
+        float health = getHealth();
         setGrade(grade);
+        in.read("king", BeastKind.CODEC).ifPresent(borrowed -> {
+            crown(borrowed, in.read("throne", Vec3.CODEC).orElse(position()));
+            setHealth(health);
+        });
     }
 
     @Override protected Component getTypeName() {
-        return Component.translatable("cultivation.beast.name", BeastGrade.name(grade()), super.getTypeName()).withColor(kind().element.color);
+        return Component.translatable(isKing() ? "cultivation.beast.king" : "cultivation.beast.name", BeastGrade.name(grade()), super.getTypeName()).withColor(kind().element.color);
     }
 
     @Override public boolean shouldShowName() { return true; }
@@ -149,7 +218,7 @@ public class Beast extends Monster {
         targetSelector.addGoal(1, new HurtByTargetGoal(this, Beast.class));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true) {
             // Asked both for noticing and for losing sight of someone; also by the superclass before it is built.
-            @Override protected double getFollowDistance() { return mob.getTarget() == null ? NOTICE : super.getFollowDistance(); }
+            @Override protected double getFollowDistance() { return mob.getTarget() == null ? siege == null ? NOTICE : DISTRACTED : super.getFollowDistance(); }
         });
     }
 
@@ -165,6 +234,13 @@ public class Beast extends Monster {
         if (level() instanceof ServerLevel level) {
             if (kind() == BeastKind.VINE_SPIDER) entityData.set(CLIMBING, horizontalCollision);
             tickFlames(level);
+            if (king != null && isAlive()) king.tick(level);
+            // Whoever is pushed off an island of a secret realm climbs back up.
+            if (getY() < SecretRealms.ABYSS && SecretRealms.in(level) && hasHome()) {
+                setDeltaMovement(Vec3.ZERO);
+                resetFallDistance();
+                teleportTo(getHomePosition().getX() + 0.5, getHomePosition().getY(), getHomePosition().getZ() + 0.5);
+            }
         } else {
             lastPose = pose;
             pose = Mth.clamp(pose + (readying() ? 0.15f : -0.2f), 0, 1);
@@ -178,9 +254,18 @@ public class Beast extends Monster {
     public float pose(float partial) { return Mth.lerp(partial, lastPose, pose); }
 
     @Override public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        boolean shelled = kind() == BeastKind.DARKWATER_TURTLE && readying() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
-        return super.hurtServer(level, source, shelled ? damage * SHELL : damage);
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurtServer(level, source, damage);
+        if (kind() == BeastKind.DARKWATER_TURTLE && casting() == BeastKind.DARKWATER_TURTLE && readying()) damage *= SHELL;
+        if (king == null) return super.hurtServer(level, source, damage);
+        boolean hurt = super.hurtServer(level, source, king.limit(damage));
+        // Also whoever sent a sword, a soul or a pet.
+        if (hurt && source.getEntity() instanceof ServerPlayer player) king.hurtBy(player);
+        else if (hurt && source.getEntity() != null && getLastHurtByPlayer() instanceof ServerPlayer player && lastHurtByPlayerMemoryTime > 95) king.hurtBy(player);
+        return hurt;
     }
+
+    /** A king stays with whoever is in its hall. */
+    @Override public boolean canAttack(LivingEntity target) { return super.canAttack(target) && (king == null || king.inHall(target.position())); }
 
     // --- its move
 
@@ -193,9 +278,11 @@ public class Beast extends Monster {
     List<LivingEntity> victims(AABB box) { return level().getEntitiesOfClass(LivingEntity.class, box, this::mayHit); }
 
     /** Hurts someone for a share of its attack. */
-    boolean strike(ServerLevel level, LivingEntity target, float share) {
+    boolean strike(ServerLevel level, LivingEntity target, float share) { return strike(level, target, share, casting().element == Element.FIRE); }
+
+    private boolean strike(ServerLevel level, LivingEntity target, float share, boolean fire) {
         var types = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE);
-        var source = kind().element == Element.FIRE ? new DamageSource(types.getOrThrow(DamageTypes.FIREBALL), this, this) : damageSources().mobAttack(this);
+        var source = fire ? new DamageSource(types.getOrThrow(DamageTypes.FIREBALL), this, this) : damageSources().mobAttack(this);
         return target.hurtServer(level, source, (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * share);
     }
 
@@ -204,7 +291,7 @@ public class Beast extends Monster {
         target.syncVelocity = true;
     }
 
-    DustParticleOptions dust(float size) { return new DustParticleOptions(kind().element.color, size); }
+    DustParticleOptions dust(float size) { return new DustParticleOptions(casting().element.color, size); }
 
     void throwFlame(Vec3 at, Vec3 motion) { flames.add(new Flame(at, motion)); }
 
@@ -218,13 +305,13 @@ public class Beast extends Monster {
             boolean wall = level.clip(new ClipContext(flame.at, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS;
             boolean hit = false;
             if (!wall) for (var victim : victims(new AABB(flame.at, next).inflate(0.4))) {
-                strike(level, victim, 1);
+                strike(level, victim, 1, true);
                 hit = true;
                 break;
             }
             flame.at = next;
             level.sendParticles(ParticleTypes.FLAME, next.x, next.y, next.z, 5, 0.12, 0.12, 0.12, 0.01);
-            level.sendParticles(dust(1.4f), next.x, next.y, next.z, 2, 0.1, 0.1, 0.1, 0);
+            level.sendParticles(new DustParticleOptions(Element.FIRE.color, 1.4f), next.x, next.y, next.z, 2, 0.1, 0.1, 0.1, 0);
             if (!wall && !hit && --flame.life > 0) return false;
             level.sendParticles(ParticleTypes.LAVA, next.x, next.y, next.z, 6, 0.2, 0.2, 0.2, 0);
             level.playSound(null, next.x, next.y, next.z, SoundEvents.FIRECHARGE_USE, getSoundSource(), 0.6f, 1.4f);
@@ -236,14 +323,19 @@ public class Beast extends Monster {
 
     @Override protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean byPlayer) {
         super.dropCustomDeathLoot(level, source, byPlayer);
-        spawnAtLocation(level, core());
+        if (king == null) spawnAtLocation(level, core());
     }
 
     /** The core inside, of its own element and grade. */
-    public net.minecraft.world.item.ItemStack core() { return InnerCoreItem.stack(kind().element, grade(), 1); }
+    public net.minecraft.world.item.ItemStack core() { return conjured ? net.minecraft.world.item.ItemStack.EMPTY : InnerCoreItem.stack(kind().element, grade(), 1); }
 
     @Override public void die(DamageSource source) {
+        boolean dying = !isRemoved() && !dead;
         super.die(source);
+        if (dying && dead && king != null && level() instanceof ServerLevel level) {
+            king.die(level);
+            if (conjured) SecretRealms.kingFell(level, this);
+        }
         if (grade() >= 4 && source.getEntity() instanceof ServerPlayer player) Guide.grant(player, "ch7/great_beast");
     }
 

@@ -27,24 +27,33 @@ final class BeastMove extends Goal {
     private static final int REST = 100, REST_MORE = 40;
     /** Ticks a vine holds. */
     static final int BOUND = 40;
+    /** Kings rest less, enraged ones hardly at all; their moves reach further. */
+    private static final int KING_REST = 70, ENRAGED_REST = 25, KING_REACH = 6;
 
     private final Beast beast;
     private final Set<LivingEntity> struck = new HashSet<>();
+    private BeastKind kind;
     private int tick;
     private long rested;
     private Vec3 from = Vec3.ZERO, aim = Vec3.ZERO;
-    private boolean done;
+    private boolean done, borrowed;
 
     BeastMove(Beast beast) {
         this.beast = beast;
+        kind = beast.kind();
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
     }
 
     @Override public boolean canUse() {
         var target = beast.getTarget();
-        return target != null && target.isAlive() && beast.level().getGameTime() >= rested && beast.distanceToSqr(target) <= beast.kind().reach * beast.kind().reach
+        return target != null && target.isAlive() && beast.level().getGameTime() >= rested && beast.distanceToSqr(target) <= reach(next()) * reach(next())
             && (beast.onGround() || beast.isInWater()) && beast.getSensing().hasLineOfSight(target);
     }
+
+    private double reach(BeastKind kind) { return kind.reach + (beast.king() == null ? 0 : KING_REACH); }
+
+    /** Kings take turns between their own move and the borrowed one. */
+    private BeastKind next() { return beast.king() != null && borrowed ? beast.king().borrowed() : beast.kind(); }
 
     @Override public boolean canContinueToUse() { return !done; }
     @Override public boolean isInterruptable() { return false; }
@@ -53,6 +62,8 @@ final class BeastMove extends Goal {
     @Override public void start() {
         tick = 0;
         done = false;
+        kind = next();
+        beast.cast(kind);
         struck.clear();
         beast.getNavigation().stop();
         beast.ready(true);
@@ -62,14 +73,16 @@ final class BeastMove extends Goal {
 
     @Override public void stop() {
         beast.ready(false);
-        rested = beast.level().getGameTime() + REST + beast.getRandom().nextInt(REST_MORE);
+        var king = beast.king();
+        rested = beast.level().getGameTime() + (king == null ? REST + beast.getRandom().nextInt(REST_MORE) : king.enraged() ? ENRAGED_REST : KING_REST);
+        borrowed = !borrowed;
     }
 
     @Override public void tick() {
         var level = (ServerLevel) beast.level();
         var target = beast.getTarget();
         if (target != null) beast.getLookControl().setLookAt(target, 30, 30);
-        switch (beast.kind()) {
+        switch (kind) {
             case GOLDREND_WOLF -> pounce(level, target);
             case VINE_SPIDER -> vine(level);
             case DARKWATER_TURTLE -> wave(level);
@@ -165,7 +178,7 @@ final class BeastMove extends Goal {
             beast.playSound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.5f, 0.7f);
         }
         double distance = 1 + (tick - 30) * 0.55;
-        if (distance > beast.kind().reach + 1) {
+        if (distance > reach(kind) + 1) {
             done = true;
             return;
         }
@@ -208,7 +221,7 @@ final class BeastMove extends Goal {
             level.sendParticles(ParticleTypes.EXPLOSION, beast.getX() + aim.x, beast.getY() + 0.3, beast.getZ() + aim.z, 1, 0, 0, 0, 0);
         }
         double distance = 1.5 + (tick - 20) * 0.8;
-        if (distance > beast.kind().reach + 1) {
+        if (distance > reach(kind) + 1) {
             done = true;
             return;
         }

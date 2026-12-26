@@ -6,6 +6,7 @@ import dev.alan.cultivation.SafeFall;
 import dev.alan.cultivation.array.ArrayTravel;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonContent;
+import dev.alan.cultivation.secret.SecretRealms;
 import dev.alan.cultivation.spell.SoulWalk;
 import dev.alan.cultivation.tribulation.Tribulations;
 import java.util.List;
@@ -84,7 +85,11 @@ public final class Grottos {
         prepare(player);
         var spot = player.getAttachedOrElse(WAY_BACK, WayBack.NONE).of(Avatar.active(player)).orElse(null);
         ServerLevel level = spot == null ? null : server.getLevel(spot.dimension());
-        if (level == null) {
+        var instead = level == null ? null : SecretRealms.refuge(server, spot.dimension(), spot.position(), spot.age());
+        if (instead != null) {
+            player.teleportTo(instead.level(), instead.at().x, instead.at().y, instead.at().z, Set.of(), instead.yaw(), 0, true);
+            player.sendOverlayMessage(Component.translatable("cultivation.gate.was_reopened"));
+        } else if (level == null) {
             // Nobody knows where this player came from, or that world is gone: the world's spawn.
             player.teleport(TeleportTransition.createDefault(player, TeleportTransition.DO_NOTHING));
         } else {
@@ -99,7 +104,7 @@ public final class Grottos {
     /** Call before a player goes into the grotto from outside, by whatever way. */
     public static void remember(ServerPlayer player) {
         if (in(player.level())) return;
-        var spot = new WayBack.Spot(player.level().dimension(), player.position(), player.getYRot(), player.getXRot());
+        var spot = new WayBack.Spot(player.level().dimension(), player.position(), player.getYRot(), player.getXRot(), SecretRealms.age(player.level(), player.position()));
         player.setAttached(WAY_BACK, player.getAttachedOrElse(WAY_BACK, WayBack.NONE).with(Avatar.active(player), spot));
     }
 
@@ -204,8 +209,9 @@ public final class Grottos {
 
     // --- teleport arrays
 
-    /** Whether an array may show this place to the player and take them there: arrays on an island answer its owner only. */
+    /** Whether an array may show this place to the player and take them there: arrays on an island answer its owner only, and none leads into a secret realm. */
     public static boolean reachable(ServerPlayer player, GlobalPos to) {
+        if (to.dimension() == SecretRealms.DIMENSION) return false;
         if (to.dimension() != DIMENSION) return true;
         Plot plot = plot(player);
         return plot != null && plot.owns(to.pos().getX(), to.pos().getZ());

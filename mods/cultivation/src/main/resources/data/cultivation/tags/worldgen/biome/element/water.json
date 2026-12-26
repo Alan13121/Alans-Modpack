@@ -4,6 +4,7 @@
     "#minecraft:is_beach",
     "#minecraft:is_river",
     "minecraft:swamp",
-    "minecraft:mangrove_swamp"
+    "minecraft:mangrove_swamp",
+    "cultivation:secret_realm_water"
   ]
 }

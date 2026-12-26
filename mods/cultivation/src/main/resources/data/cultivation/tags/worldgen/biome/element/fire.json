@@ -1,5 +1,6 @@
 {
   "values": [
-    "#minecraft:is_nether"
+    "#minecraft:is_nether",
+    "cultivation:secret_realm_fire"
   ]
 }
