@@ -81,10 +81,15 @@ public final class SecretRealms {
 
     /** Whether someone is in there, which is what this player is told then. */
     static boolean occupied(ServerPlayer player, int index, String message) {
-        var inside = inside(player.level().getServer(), index);
-        if (inside.isEmpty()) return false;
-        player.sendOverlayMessage(Component.translatable(message, inside.stream().map(p -> p.getGameProfile().name()).collect(Collectors.joining(", "))));
-        return true;
+        var occupants = occupants(player.level().getServer(), index, message);
+        if (occupants != null) player.sendOverlayMessage(occupants);
+        return occupants != null;
+    }
+
+    /** The message with the names of everybody who is in there; null when nobody is. */
+    private static @Nullable Component occupants(MinecraftServer server, int index, String message) {
+        var inside = inside(server, index);
+        return inside.isEmpty() ? null : Component.translatable(message, inside.stream().map(p -> p.getGameProfile().name()).collect(Collectors.joining(", ")));
     }
 
     static float progress(MinecraftServer server, SecretRealm realm) {
@@ -106,21 +111,20 @@ public final class SecretRealms {
         return true;
     }
 
-    /** For testing: the gate at hand, or else a new one six blocks ahead, with exactly this realm. */
-    public static boolean command(ServerPlayer player, Element element, int grade, Trial trial) {
+    /** For testing: the gate at hand, or else a new one six blocks ahead, with exactly this realm. @return why it could not be done, null when it was */
+    public static @Nullable Component command(ServerPlayer player, Element element, int grade, Trial trial) {
         ServerLevel level = player.level();
         var core = nearestCore(level, player.blockPosition(), 16);
         if (core == null) {
             Direction facing = player.getDirection();
             BlockPos base = player.blockPosition().relative(facing, 6);
             for (int up = 0; up < 8 && !GateShape.fits(level, base, facing); up++) base = base.above();
-            if (!GateShape.fits(level, base, facing)) {
-                player.sendOverlayMessage(Component.translatable("cultivation.gate.no_room", GateShape.WIDTH, GateShape.HEIGHT, GateShape.DEPTH));
-                return false;
-            }
+            if (!GateShape.fits(level, base, facing)) return Component.translatable("cultivation.gate.no_room", GateShape.WIDTH, GateShape.HEIGHT, GateShape.DEPTH);
             core = GateCoreItem.raise(level, base, facing, null);
         }
-        return open(player, core, grade, element, trial);
+        var occupants = occupants(level.getServer(), core.realm(), "cultivation.gate.no_reopening");
+        if (occupants == null) open(player, core, grade, element, trial);
+        return occupants;
     }
 
     /** The same with nothing left to chance. */

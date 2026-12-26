@@ -1952,6 +1952,8 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 創造模式、單人世界的擁有者或管理員按 F8 打開選單，單人世界不用開啟作弊。
 - 左邊選分頁，右邊點一下就執行，選單會關閉；按住 Shift 點擊可以連續按。再按一次 F8 或 Esc 關閉。
 - 修仙：選路線和境界，修為直接滿、可以馬上渡劫；進出洞天；陣法、煉丹、煉器材料，丹藥、法寶、儲物袋；重設成凡人。
+- 修仙的妖獸與秘境：召喚妖獸或妖王；內丹每次 16 顆；開啟秘境會用最近的石門，附近沒有就在面前蓋一座，人在秘境裡時不能開；嵌丹套組有煉器台、三件仙品法寶和五種內丹各一顆，只補缺的。
+- 有些列上方有選項（階數、試煉）：先點選項，選中的會亮起，再點按鈕執行。選項在關掉遊戲前都會記住。
 - 礦世界：建立新世界，前往怪物城市、古城或指定的洞穴，在身邊生成通緝犯。
 - 變身：解鎖全部形態。戰鬥：召喚形態之王、全套飾品、滿級強化裝備。
 - 物流：在面前 7×2 格的空地蓋好一座能用的小倉庫。
@@ -2002,6 +2004,8 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 In creative, as the owner of a single-player world or as an operator, press F8. A single-player world does not need cheats on.
 - Pick a tab on the left and click an entry on the right to run it; the menu closes. Shift-click keeps it open. F8 again or Esc closes it.
 - Cultivation: pick a path and a realm, with full cultivation so that a tribulation can start at once; enter or leave the grotto; supplies for arrays, alchemy and refining; pills, treasures and storage bags; back to a mortal.
+- Beasts and secret realms, also under Cultivation: summon a spirit beast or a beast king; 16 inner cores at a time; opening a secret realm uses the nearest gate, or raises one ahead of you, and does not work from inside a realm; the core inlay kit is a refining forge, three immortal-grade treasures and one core of each element, and only adds what you lack.
+- Some rows have options above their buttons (grade, trial): click an option to light it up, then click a button. Options are remembered until you quit the game.
 - Mine World: make a new world, go to the monster city, the ancient city or a cave of your choice, spawn a wanted mob beside you.
 - Shapeshift: unlock every form. Combat: summon the Form King, every trinket, fully upgraded gear.
 - Logistics: a small working warehouse on the free 7x2 blocks ahead of you.

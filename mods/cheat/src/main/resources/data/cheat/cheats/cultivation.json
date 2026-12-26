@@ -215,6 +215,132 @@
         {"id": "immortal", "name": "cultivation.quality.5", "values": {"bag": "immortal"}}
       ]
     },
+    {
+      "id": "beast",
+      "icon": "cultivation:goldrend_wolf_spawn_egg",
+      "commands": ["cultivation beast ${kind} ${grade}"],
+      "options": [
+        {
+          "id": "grade",
+          "choices": [
+            {"id": "grade_1", "name": "cultivation.beast.grade.1", "values": {"grade": "1"}},
+            {"id": "grade_2", "name": "cultivation.beast.grade.2", "values": {"grade": "2"}},
+            {"id": "grade_3", "name": "cultivation.beast.grade.3", "values": {"grade": "3"}},
+            {"id": "grade_4", "name": "cultivation.beast.grade.4", "values": {"grade": "4"}},
+            {"id": "grade_5", "name": "cultivation.beast.grade.5", "values": {"grade": "5"}}
+          ]
+        }
+      ],
+      "choices": [
+        {"id": "goldrend_wolf", "name": "entity.cultivation.goldrend_wolf", "values": {"kind": "goldrend_wolf"}},
+        {"id": "vine_spider", "name": "entity.cultivation.vine_spider", "values": {"kind": "vine_spider"}},
+        {"id": "darkwater_turtle", "name": "entity.cultivation.darkwater_turtle", "values": {"kind": "darkwater_turtle"}},
+        {"id": "flame_fox", "name": "entity.cultivation.flame_fox", "values": {"kind": "flame_fox"}},
+        {"id": "mountain_bear", "name": "entity.cultivation.mountain_bear", "values": {"kind": "mountain_bear"}}
+      ]
+    },
+    {
+      "id": "core",
+      "icon": "cultivation:inner_core",
+      "commands": ["cultivation core ${element} ${grade} 16"],
+      "options": [
+        {
+          "id": "grade",
+          "choices": [
+            {"id": "grade_1", "name": "cultivation.beast.grade.1", "values": {"grade": "1"}},
+            {"id": "grade_2", "name": "cultivation.beast.grade.2", "values": {"grade": "2"}},
+            {"id": "grade_3", "name": "cultivation.beast.grade.3", "values": {"grade": "3"}},
+            {"id": "grade_4", "name": "cultivation.beast.grade.4", "values": {"grade": "4"}},
+            {"id": "grade_5", "name": "cultivation.beast.grade.5", "values": {"grade": "5"}}
+          ]
+        }
+      ],
+      "choices": [
+        {"id": "metal", "name": "cultivation.element.metal", "values": {"element": "metal"}},
+        {"id": "wood", "name": "cultivation.element.wood", "values": {"element": "wood"}},
+        {"id": "water", "name": "cultivation.element.water", "values": {"element": "water"}},
+        {"id": "fire", "name": "cultivation.element.fire", "values": {"element": "fire"}},
+        {"id": "earth", "name": "cultivation.element.earth", "values": {"element": "earth"}}
+      ]
+    },
+    {
+      "id": "secret",
+      "icon": "cultivation:gate_core",
+      "commands": ["cultivation secret ${element} ${grade} ${trial}"],
+      "options": [
+        {
+          "id": "grade",
+          "choices": [
+            {"id": "grade_1", "name": "cultivation.beast.grade.1", "values": {"grade": "1"}},
+            {"id": "grade_2", "name": "cultivation.beast.grade.2", "values": {"grade": "2"}},
+            {"id": "grade_3", "name": "cultivation.beast.grade.3", "values": {"grade": "3"}},
+            {"id": "grade_4", "name": "cultivation.beast.grade.4", "values": {"grade": "4"}},
+            {"id": "grade_5", "name": "cultivation.beast.grade.5", "values": {"grade": "5"}}
+          ]
+        },
+        {
+          "id": "trial",
+          "choices": [
+            {"id": "gallery", "name": "cultivation.trial.gallery", "values": {"trial": "gallery"}},
+            {"id": "thunder", "name": "cultivation.trial.thunder", "values": {"trial": "thunder"}},
+            {"id": "stele", "name": "cultivation.trial.stele", "values": {"trial": "stele"}}
+          ]
+        }
+      ],
+      "choices": [
+        {"id": "metal", "name": "cultivation.element.metal", "values": {"element": "metal"}},
+        {"id": "wood", "name": "cultivation.element.wood", "values": {"element": "wood"}},
+        {"id": "water", "name": "cultivation.element.water", "values": {"element": "water"}},
+        {"id": "fire", "name": "cultivation.element.fire", "values": {"element": "fire"}},
+        {"id": "earth", "name": "cultivation.element.earth", "values": {"element": "earth"}}
+      ]
+    },
+    {
+      "id": "king",
+      "icon": "minecraft:golden_helmet",
+      "commands": ["cultivation king ${kind} ${grade}"],
+      "options": [
+        {
+          "id": "grade",
+          "choices": [
+            {"id": "grade_1", "name": "cultivation.beast.grade.1", "values": {"grade": "1"}},
+            {"id": "grade_2", "name": "cultivation.beast.grade.2", "values": {"grade": "2"}},
+            {"id": "grade_3", "name": "cultivation.beast.grade.3", "values": {"grade": "3"}},
+            {"id": "grade_4", "name": "cultivation.beast.grade.4", "values": {"grade": "4"}},
+            {"id": "grade_5", "name": "cultivation.beast.grade.5", "values": {"grade": "5"}}
+          ]
+        }
+      ],
+      "choices": [
+        {"id": "goldrend_wolf", "name": "entity.cultivation.goldrend_wolf", "values": {"kind": "goldrend_wolf"}},
+        {"id": "vine_spider", "name": "entity.cultivation.vine_spider", "values": {"kind": "vine_spider"}},
+        {"id": "darkwater_turtle", "name": "entity.cultivation.darkwater_turtle", "values": {"kind": "darkwater_turtle"}},
+        {"id": "flame_fox", "name": "entity.cultivation.flame_fox", "values": {"kind": "flame_fox"}},
+        {"id": "mountain_bear", "name": "entity.cultivation.mountain_bear", "values": {"kind": "mountain_bear"}}
+      ]
+    },
+    {
+      "id": "inlay",
+      "icon": "cultivation:heaven_seal",
+      "items": [
+        "cultivation:refining_forge",
+        "cultivation:heaven_seal[cultivation:quality=5]",
+        "cultivation:god_whip[cultivation:quality=5]",
+        "cultivation:cosmos_ring[cultivation:quality=5]",
+        "cultivation:inner_core[cultivation:core_element=metal,cultivation:core_grade=${grade}]",
+        "cultivation:inner_core[cultivation:core_element=wood,cultivation:core_grade=${grade}]",
+        "cultivation:inner_core[cultivation:core_element=water,cultivation:core_grade=${grade}]",
+        "cultivation:inner_core[cultivation:core_element=fire,cultivation:core_grade=${grade}]",
+        "cultivation:inner_core[cultivation:core_element=earth,cultivation:core_grade=${grade}]"
+      ],
+      "choices": [
+        {"id": "grade_1", "name": "cultivation.beast.grade.1", "values": {"grade": "1"}},
+        {"id": "grade_2", "name": "cultivation.beast.grade.2", "values": {"grade": "2"}},
+        {"id": "grade_3", "name": "cultivation.beast.grade.3", "values": {"grade": "3"}},
+        {"id": "grade_4", "name": "cultivation.beast.grade.4", "values": {"grade": "4"}},
+        {"id": "grade_5", "name": "cultivation.beast.grade.5", "values": {"grade": "5"}}
+      ]
+    },
     {"id": "reset", "icon": "minecraft:barrier", "commands": ["cultivation reset"]}
   ]
 }

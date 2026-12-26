@@ -46,7 +46,7 @@ public final class CheatMod implements ModInitializer {
 
     private static void run(ServerPlayer player, Payloads.Run request) {
         if (!allowed(player) || !player.isAlive()) return;
-        var plan = Cheats.plan(request.tab(), request.row(), request.choice());
+        var plan = Cheats.plan(request.tab(), request.row(), request.choice(), request.options());
         if (plan == null) return;
         var row = Component.translatable("cheat.row." + request.tab() + "." + request.row());
         var problems = CheatRunner.run(player, plan);
