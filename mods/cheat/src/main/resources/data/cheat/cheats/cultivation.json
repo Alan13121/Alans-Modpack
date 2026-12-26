@@ -76,6 +76,18 @@
       ]
     },
     {
+      "id": "body",
+      "icon": "minecraft:golden_chestplate",
+      "commands": ["cultivation path cultivation:body", "cultivation realm ${realm}", "cultivation tempering ${tempering}", "cultivation thunder ${thunder}", "cultivation progress 1000000000"],
+      "choices": [
+        {"id": "qi_condensation", "name": "cultivation.realm.qi_condensation", "values": {"realm": "0", "tempering": "200", "thunder": "0"}},
+        {"id": "foundation", "name": "cultivation.realm.foundation", "values": {"realm": "1", "tempering": "400", "thunder": "3"}},
+        {"id": "golden_core", "name": "cultivation.realm.golden_core", "values": {"realm": "2", "tempering": "600", "thunder": "9"}},
+        {"id": "nascent_soul", "name": "cultivation.realm.nascent_soul", "values": {"realm": "3", "tempering": "800", "thunder": "18"}},
+        {"id": "deity", "name": "cultivation.realm.deity", "values": {"realm": "4", "tempering": "1000", "thunder": "36"}}
+      ]
+    },
+    {
       "id": "demon",
       "icon": "cultivation:blood_altar",
       "items": ["cultivation:blood_altar"],
