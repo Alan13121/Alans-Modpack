@@ -17,13 +17,13 @@ PAGES = [
     ("mineworld", "mineworld:world_cauldron", None, "礦世界", "Mine World", [
         ("開門", "The way in", ["ch3/cauldron", "ch3/enter"]),
         ("探索", "Exploring", ["ch3/harvest", "ch3/trade", "ch3/creatures"]),
-        ("深入", "Going deeper", ["ch3/second_world", "ch3/bounty"]),
+        ("深入", "Going deeper", ["ch3/second_world", "ch3/bounty", "ch3/abyss"]),
     ]),
     ("logistics", "logistics:controller", None, "物流", "Logistics", [
         ("開張", "Opening", ["ch4/controller", "ch4/terminal"]),
         ("儲存", "Storage", ["ch4/cell", "ch4/interfaces"]),
-        ("自動化", "Automation", ["ch4/automation"]),
-        ("連線", "Connected", ["ch4/power_and_teleport"]),
+        ("自動化", "Automation", ["ch4/automation", "~ch4/farm"]),
+        ("連線", "Connected", ["ch4/power_and_teleport", "ch4/channel", "ch4/remote", "~ch4/chunk_loader", "~ch4/biggest_cell"]),
     ]),
     ("shapeshift", "minecraft:zombie_spawn_egg", None, "變身", "Shapeshift", [
         ("初次變身", "First change", ["ch5/first_form", "ch5/first_transform"]),
@@ -32,10 +32,10 @@ PAGES = [
         ("圓滿", "Complete", ["ch5/all_forms"]),
     ]),
     ("combat", "combat:feather_charm", None, "戰鬥", "Combat", [
-        ("裝備", "Gear", ["ch6/trinket"]),
+        ("裝備", "Gear", ["ch6/trinket", "~ch6/trinket_bag"]),
         ("強化", "Upgrades", ["ch6/armor_upgrade", "ch6/bow_upgrade"]),
         ("原版 Boss", "The two bosses", ["ch6/vanilla_bosses"]),
-        ("形態之王", "The Form King", ["ch6/form_king", "ch6/master_charm"]),
+        ("形態之王", "The Form King", ["ch6/form_king", "ch6/form_seed", "ch6/master_charm"]),
     ]),
     ("realm", "minecraft:diamond_sword", "cultivation", "境界與劍修", "Realms", [
         ("練氣", "Qi", ["ch7/first_path", "~ch7/sword_qi"]),
@@ -78,12 +78,31 @@ PAGES = [
         ("永久陣", "Everlasting", ["ch7/permanent_array", "ch7/compound_array"]),
         ("仙陣", "Immortal", ["ch7/five_star_array"]),
     ]),
+    ("treasure", "cultivation:refining_forge", "cultivation", "法寶與洞天", "Treasures", [
+        ("煉器", "Refining", ["ch7/refining_forge"]),
+        ("法寶", "Treasures", ["ch7/first_treasure", "ch7/grotto", "~ch7/core_inlaid"]),
+        ("齊聚", "All nine", ["ch7/nine_treasures"]),
+    ]),
     ("beast", "cultivation:flame_fox_spawn_egg", "cultivation", "妖獸與秘境", "Beasts", [
-        ("獵妖", "Hunting", ["ch7/first_beast", "ch7/core_used", "~ch7/core_inlaid"]),
+        ("獵妖", "Hunting", ["ch7/first_beast", "ch7/core_used"]),
         ("秘境", "Secret realm", ["ch7/secret_realm", "ch7/secret_trial"]),
         ("強敵", "Great foes", ["ch7/great_beast", "ch7/beast_king"]),
     ]),
 ]
+
+# Quests that show a running total: quest id -> what is counted (zh, en). The numbers come from the mods themselves, through the
+# "guide" entrypoint (dev.alan.guide.api.QuestCounterPlugin); without them the quest just shows no total.
+COUNTERS = {
+    "ch2/scholar": ("背包學會", "Learned"),
+    "ch5/ten_forms": ("形態", "Forms"),
+    "ch5/thirty_forms": ("形態", "Forms"),
+    "ch5/all_forms": ("形態", "Forms"),
+    "ch7/sword_qi": ("劍意", "Sword intent"),
+    "ch7/sword_flight": ("劍意", "Sword intent"),
+    "ch7/sword_domain": ("劍意", "Sword intent"),
+    "ch7/five_elements": ("法術", "Spells"),
+    "ch7/full_tempering": ("最高的淬體", "Best tempering"),
+}
 
 # Text of the screen itself: key -> (zh, en).
 UI = {

@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 84 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
+            // 1. Everything the book promises loads: 96 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -50,8 +50,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         Identifier.fromNamespaceAndPath("guide", "rewards/" + quest.id()))) == LootTable.EMPTY) missingTables++;
                 boolean paysByItself = all.stream().anyMatch(h -> h.value().rewards().experience() != 0 || !h.value().rewards().loot().equals(net.minecraft.core.HolderSet.empty()));
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 90 && dev.alan.guide.quest.QuestBook.get().quests().size() == 84 && roots == 7 && missingTables == 0 && !paysByItself;
-            }), "90 advancements (84 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 102 && dev.alan.guide.quest.QuestBook.get().quests().size() == 96 && roots == 7 && missingTables == 0 && !paysByItself;
+            }), "102 advancements (96 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -160,6 +160,34 @@ public final class GuideGameTest implements FabricClientGameTest {
             place(server, "logistics:autocrafter");
             place(server, "logistics:terminal");
             check(done(server, "ch4/automation") && done(server, "ch4/terminal"), "crafting terminal with auto crafter, and the terminal");
+
+            // 4b. The rest of the warehouse, the trinket bag, the form seed and the treasures.
+            check(!done(server, "ch4/biggest_cell"), "a cell of the third tier is not the biggest");
+            for (String id : new String[] {"farm", "channel", "chunk_loader"}) {
+                check(!done(server, "ch4/" + id), id + " has not been placed yet");
+                place(server, "logistics:" + (id.equals("farm") ? "farm_interface" : id));
+                check(done(server, "ch4/" + id), "placing it finishes " + id);
+            }
+            place(server, "logistics:antenna");
+            check(!done(server, "ch4/remote"), "an antenna without a wireless terminal is not enough");
+            check(!done(server, "ch7/refining_forge"), "no refining forge yet");
+            place(server, "cultivation:refining_forge");
+            for (String item : new String[] {"logistics:wireless_terminal", "logistics:cell_4", "combat:trinket_bag", "combat:form_seed", "cultivation:jade_vase"})
+                server.runCommand("give @p " + item);
+            context.waitTicks(3);
+            check(done(server, "ch4/remote") && done(server, "ch4/biggest_cell") && done(server, "ch6/trinket_bag") && done(server, "ch6/form_seed"),
+                "wireless terminal, biggest cell, trinket bag and form seed are noticed");
+            check(done(server, "ch7/refining_forge") && done(server, "ch7/first_treasure") && !done(server, "ch7/nine_treasures"), "the forge and one treasure are noticed, but one is not nine");
+            server.runCommand("clear @p cultivation:jade_vase");
+            for (var treasure : dev.alan.cultivation.treasure.Treasure.values()) {
+                String item = server.computeOnServer(s -> BuiltInRegistries.ITEM.getKey(dev.alan.cultivation.treasure.TreasureItem.stack(treasure, 1).getItem()).toString());
+                if (item.equals("cultivation:jade_vase")) continue;
+                server.runCommand("give @p " + item);
+                context.waitTicks(2);
+                server.runCommand("clear @p " + item);
+            }
+            check(done(server, "ch7/nine_treasures"), "holding every treasure once, one after the other, finishes the collection");
+            for (String item : new String[] {"logistics:wireless_terminal", "logistics:cell_4", "combat:trinket_bag", "combat:form_seed"}) server.runCommand("clear @p " + item);
 
             // 5. The two vanilla bosses, one at a time.
             killed(server, true);

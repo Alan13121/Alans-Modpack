@@ -411,11 +411,16 @@ public final class QuestScreen extends Screen {
         for (int i = 0; i < Math.min(2, lines.size()); i++) g.text(font, lines.get(i), x, y + 17 + i * 10, INK, false);
         if (lines.size() > 2 && inside(mouseX, mouseY, x, y + 17, end - x, 20)) g.setTooltipForNextFrame(font, lines, mouseX, mouseY);
 
-        int noteY = y + 40;
+        int noteY = y + 40, noteEnd = end;
+        Component count = countText(quest);
+        if (count != null) {
+            right(g, count, end, noteY, BLUE);
+            noteEnd -= font.width(count) + 8;
+        }
         if (state == State.LOCKED) {
             Quest before = book().quest(quest.parent());
             boolean hover = overParent(mouseX, mouseY);
-            clipped(g, parentText(before), x, noteY, end - x, hover ? HEADING : BLUE);
+            clipped(g, parentText(before), x, noteY, noteEnd - x, hover ? HEADING : BLUE);
         } else if (quest.steps() > 1) {
             int met = state == State.OPEN ? Math.min(progress().of(quest).steps(), quest.steps()) : quest.steps();
             g.text(font, tr("progress", met, quest.steps()), x, noteY, state == State.OPEN ? BLUE : GREEN, false);
@@ -434,6 +439,12 @@ public final class QuestScreen extends Screen {
                 g.setTooltipForNextFrame(font, reward.label().isEmpty() ? stack.getHoverName() : Component.translatable(reward.label()), mouseX, mouseY);
             itemX += 20;
         }
+    }
+
+    /** The running total of an unfinished quest, or null when nobody counts for it. */
+    public static @Nullable Component countText(Quest quest) {
+        var entry = progress().of(quest);
+        return entry.counted() ? Component.translatable(quest.countKey(), entry.count(), entry.goal()) : null;
     }
 
     private static Component parentText(Quest before) {
@@ -469,7 +480,11 @@ public final class QuestScreen extends Screen {
             right(g, Component.literal(count + "/" + total), end, y + 3, count == total ? GREEN : FAINT);
             if (progress().claimable(p)) right(g, tr("state.claimable"), end, y + 14, GOLD);
             Quest next = progress().next(p);
-            if (next != null) clipped(g, tr("next", Component.translatable(next.titleKey())), mapX + 28, y + 14, end - mapX - 28 - 60, FAINT);
+            if (next != null) {
+                var line = tr("next", Component.translatable(next.titleKey())).copy();
+                Component sum = countText(next);
+                clipped(g, sum == null ? line : line.append("  ").append(sum), mapX + 28, y + 14, end - mapX - 28 - 60, FAINT);
+            }
         }
         clipped(g, tr("other_paths"), mapX + 7, y0 + list.size() * OVERVIEW_ROW_H - scrollY + 4, mapW - 14, FAINT);
         g.disableScissor();

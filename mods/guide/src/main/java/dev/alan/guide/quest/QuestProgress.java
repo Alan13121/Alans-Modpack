@@ -5,17 +5,33 @@ import dev.alan.guide.quest.QuestBook.Quest;
 import io.netty.buffer.ByteBuf;
 import java.util.Collections;
 import java.util.List;
+import net.minecraft.network.VarInt;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import org.jspecify.annotations.Nullable;
 
 /** How far one player is, one entry per quest in the order of {@link QuestBook#quests()}. Immutable; all the rules of the book live here. */
 public record QuestProgress(List<Entry> entries) {
-    /** @param steps how many of the quest's steps are met */
-    public record Entry(boolean done, boolean claimed, int steps) {
+    /**
+     * @param steps how many of the quest's steps are met
+     * @param count the running total of an unfinished quest, out of {@code goal}; a goal of 0 means nobody counts
+     */
+    public record Entry(boolean done, boolean claimed, int steps, int count, int goal) {
         public static final Entry NONE = new Entry(false, false, 0);
-        static final StreamCodec<ByteBuf, Entry> CODEC = ByteBufCodecs.VAR_INT.map(
-            bits -> new Entry((bits & 1) != 0, (bits & 2) != 0, bits >>> 2), e -> (e.done ? 1 : 0) | (e.claimed ? 2 : 0) | e.steps << 2);
+        public Entry(boolean done, boolean claimed, int steps) { this(done, claimed, steps, 0, 0); }
+        public boolean counted() { return goal > 0; }
+
+        /** One byte for most quests: three flags and the steps; the total and its goal only follow when there are any. */
+        static final StreamCodec<ByteBuf, Entry> CODEC = StreamCodec.of((buffer, e) -> {
+            VarInt.write(buffer, (e.done ? 1 : 0) | (e.claimed ? 2 : 0) | (e.counted() ? 4 : 0) | e.steps << 3);
+            if (!e.counted()) return;
+            VarInt.write(buffer, e.count);
+            VarInt.write(buffer, e.goal);
+        }, buffer -> {
+            int bits = VarInt.read(buffer);
+            boolean counted = (bits & 4) != 0;
+            return new Entry((bits & 1) != 0, (bits & 2) != 0, bits >>> 3, counted ? VarInt.read(buffer) : 0, counted ? VarInt.read(buffer) : 0);
+        });
     }
 
     public enum State { LOCKED, OPEN, CLAIMABLE, DONE }

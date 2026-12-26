@@ -85,6 +85,12 @@
    "stages": 4
   },
   {
+   "id": "treasure",
+   "icon": "cultivation:refining_forge",
+   "group": "cultivation",
+   "stages": 3
+  },
+  {
    "id": "beast",
    "icon": "cultivation:flame_fox_spawn_egg",
    "group": "cultivation",
@@ -102,6 +108,7 @@
    "frame": "task",
    "icon": "minecraft:grass_block",
    "steps": 1,
+   "counted": false,
    "chapter": 1,
    "exp": 5,
    "rewards": [
@@ -122,6 +129,7 @@
    "frame": "task",
    "icon": "minecraft:iron_pickaxe",
    "steps": 1,
+   "counted": false,
    "chapter": 1,
    "exp": 20,
    "rewards": []
@@ -136,6 +144,7 @@
    "frame": "task",
    "icon": "minecraft:deepslate",
    "steps": 1,
+   "counted": false,
    "chapter": 1,
    "exp": 30,
    "rewards": [
@@ -156,6 +165,7 @@
    "frame": "goal",
    "icon": "minecraft:diamond",
    "steps": 8,
+   "counted": false,
    "chapter": 1,
    "exp": 100,
    "rewards": [
@@ -181,6 +191,7 @@
    "frame": "task",
    "icon": "alchemy_backpack:backpack",
    "steps": 1,
+   "counted": false,
    "chapter": 2,
    "exp": 50,
    "rewards": [
@@ -201,6 +212,7 @@
    "frame": "task",
    "icon": "minecraft:iron_ingot",
    "steps": 1,
+   "counted": false,
    "chapter": 2,
    "exp": 30,
    "rewards": []
@@ -215,6 +227,7 @@
    "frame": "goal",
    "icon": "minecraft:enchanted_book",
    "steps": 1,
+   "counted": true,
    "chapter": 2,
    "exp": 80,
    "rewards": [
@@ -235,6 +248,7 @@
    "frame": "task",
    "icon": "minecraft:emerald",
    "steps": 1,
+   "counted": false,
    "chapter": 2,
    "exp": 50,
    "rewards": [
@@ -255,6 +269,7 @@
    "frame": "task",
    "icon": "mineworld:world_cauldron",
    "steps": 1,
+   "counted": false,
    "chapter": 3,
    "exp": 100,
    "rewards": [
@@ -275,6 +290,7 @@
    "frame": "task",
    "icon": "minecraft:deepslate_diamond_ore",
    "steps": 1,
+   "counted": false,
    "chapter": 3,
    "exp": 50,
    "rewards": [
@@ -295,6 +311,7 @@
    "frame": "goal",
    "icon": "minecraft:diamond_block",
    "steps": 3,
+   "counted": false,
    "chapter": 3,
    "exp": 150,
    "rewards": [
@@ -315,6 +332,7 @@
    "frame": "task",
    "icon": "minecraft:gold_ingot",
    "steps": 1,
+   "counted": false,
    "chapter": 5,
    "exp": 50,
    "rewards": [
@@ -335,6 +353,7 @@
    "frame": "task",
    "icon": "mineworld:gem_slime_spawn_egg",
    "steps": 1,
+   "counted": false,
    "chapter": 4,
    "exp": 80,
    "rewards": [
@@ -355,6 +374,7 @@
    "frame": "task",
    "icon": "mineworld:world_cauldron",
    "steps": 1,
+   "counted": false,
    "chapter": 3,
    "exp": 100,
    "rewards": []
@@ -369,12 +389,34 @@
    "frame": "task",
    "icon": "mineworld:bounty_proof",
    "steps": 1,
+   "counted": false,
    "chapter": 6,
    "exp": 100,
    "rewards": [
     {
      "item": "minecraft:golden_apple",
      "count": 1,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch3/abyss",
+   "page": "mineworld",
+   "stage": 2,
+   "row": 2,
+   "side": false,
+   "parent": "ch3/enter",
+   "frame": "task",
+   "icon": "minecraft:sculk",
+   "steps": 1,
+   "counted": false,
+   "chapter": 4,
+   "exp": 150,
+   "rewards": [
+    {
+     "item": "minecraft:torch",
+     "count": 32,
      "label": ""
     }
    ]
@@ -389,6 +431,7 @@
    "frame": "task",
    "icon": "logistics:controller",
    "steps": 1,
+   "counted": false,
    "chapter": 7,
    "exp": 50,
    "rewards": [
@@ -409,6 +452,7 @@
    "frame": "task",
    "icon": "logistics:terminal",
    "steps": 1,
+   "counted": false,
    "chapter": 7,
    "exp": 50,
    "rewards": [
@@ -429,6 +473,7 @@
    "frame": "task",
    "icon": "logistics:cell",
    "steps": 1,
+   "counted": false,
    "chapter": 8,
    "exp": 80,
    "rewards": [
@@ -449,6 +494,7 @@
    "frame": "task",
    "icon": "logistics:storage_interface",
    "steps": 2,
+   "counted": false,
    "chapter": 8,
    "exp": 100,
    "rewards": [
@@ -469,12 +515,34 @@
    "frame": "task",
    "icon": "logistics:autocrafter",
    "steps": 2,
+   "counted": false,
    "chapter": 8,
    "exp": 150,
    "rewards": [
     {
      "item": "minecraft:diamond",
      "count": 4,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch4/farm",
+   "page": "logistics",
+   "stage": 2,
+   "row": 1,
+   "side": true,
+   "parent": "ch4/interfaces",
+   "frame": "task",
+   "icon": "logistics:farm_interface",
+   "steps": 1,
+   "counted": false,
+   "chapter": 8,
+   "exp": 100,
+   "rewards": [
+    {
+     "item": "minecraft:bone_meal",
+     "count": 32,
      "label": ""
     }
    ]
@@ -489,12 +557,97 @@
    "frame": "goal",
    "icon": "logistics:teleporter",
    "steps": 2,
+   "counted": false,
    "chapter": 9,
    "exp": 200,
    "rewards": [
     {
      "item": "minecraft:coal",
      "count": 32,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch4/channel",
+   "page": "logistics",
+   "stage": 3,
+   "row": 1,
+   "side": false,
+   "parent": "ch4/automation",
+   "frame": "task",
+   "icon": "logistics:channel",
+   "steps": 1,
+   "counted": false,
+   "chapter": 9,
+   "exp": 100,
+   "rewards": [
+    {
+     "item": "minecraft:redstone",
+     "count": 32,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch4/remote",
+   "page": "logistics",
+   "stage": 3,
+   "row": 2,
+   "side": false,
+   "parent": "ch4/channel",
+   "frame": "task",
+   "icon": "logistics:wireless_terminal",
+   "steps": 2,
+   "counted": false,
+   "chapter": 9,
+   "exp": 150,
+   "rewards": [
+    {
+     "item": "minecraft:iron_ingot",
+     "count": 16,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch4/chunk_loader",
+   "page": "logistics",
+   "stage": 3,
+   "row": 3,
+   "side": true,
+   "parent": "ch4/automation",
+   "frame": "task",
+   "icon": "logistics:chunk_loader",
+   "steps": 1,
+   "counted": false,
+   "chapter": 9,
+   "exp": 150,
+   "rewards": [
+    {
+     "item": "minecraft:obsidian",
+     "count": 8,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch4/biggest_cell",
+   "page": "logistics",
+   "stage": 3,
+   "row": 4,
+   "side": true,
+   "parent": "ch4/automation",
+   "frame": "goal",
+   "icon": "logistics:cell_4",
+   "steps": 1,
+   "counted": false,
+   "chapter": 8,
+   "exp": 300,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 4,
      "label": ""
     }
    ]
@@ -509,6 +662,7 @@
    "frame": "task",
    "icon": "minecraft:zombie_spawn_egg",
    "steps": 1,
+   "counted": false,
    "chapter": 10,
    "exp": 30,
    "rewards": []
@@ -523,6 +677,7 @@
    "frame": "task",
    "icon": "minecraft:pig_spawn_egg",
    "steps": 1,
+   "counted": false,
    "chapter": 10,
    "exp": 50,
    "rewards": [
@@ -543,6 +698,7 @@
    "frame": "task",
    "icon": "minecraft:fire_charge",
    "steps": 1,
+   "counted": false,
    "chapter": 11,
    "exp": 50,
    "rewards": []
@@ -557,6 +713,7 @@
    "frame": "task",
    "icon": "minecraft:sculk_catalyst",
    "steps": 1,
+   "counted": true,
    "chapter": 10,
    "exp": 150,
    "rewards": [
@@ -577,6 +734,7 @@
    "frame": "goal",
    "icon": "minecraft:lectern",
    "steps": 1,
+   "counted": true,
    "chapter": 10,
    "exp": 400,
    "rewards": [
@@ -597,6 +755,7 @@
    "frame": "challenge",
    "icon": "minecraft:dragon_head",
    "steps": 1,
+   "counted": true,
    "chapter": 10,
    "exp": 1000,
    "rewards": [
@@ -617,12 +776,34 @@
    "frame": "task",
    "icon": "combat:feather_charm",
    "steps": 1,
+   "counted": false,
    "chapter": 12,
    "exp": 80,
    "rewards": [
     {
      "item": "minecraft:leather",
      "count": 4,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch6/trinket_bag",
+   "page": "combat",
+   "stage": 0,
+   "row": 1,
+   "side": true,
+   "parent": "ch6/trinket",
+   "frame": "task",
+   "icon": "combat:trinket_bag",
+   "steps": 1,
+   "counted": false,
+   "chapter": 12,
+   "exp": 80,
+   "rewards": [
+    {
+     "item": "minecraft:leather",
+     "count": 8,
      "label": ""
     }
    ]
@@ -637,6 +818,7 @@
    "frame": "task",
    "icon": "minecraft:iron_chestplate",
    "steps": 1,
+   "counted": false,
    "chapter": 13,
    "exp": 100,
    "rewards": []
@@ -651,6 +833,7 @@
    "frame": "task",
    "icon": "minecraft:bow",
    "steps": 1,
+   "counted": false,
    "chapter": 13,
    "exp": 100,
    "rewards": [
@@ -671,6 +854,7 @@
    "frame": "challenge",
    "icon": "minecraft:nether_star",
    "steps": 2,
+   "counted": false,
    "chapter": 14,
    "exp": 500,
    "rewards": [
@@ -691,6 +875,7 @@
    "frame": "challenge",
    "icon": "combat:form_core",
    "steps": 1,
+   "counted": false,
    "chapter": 14,
    "exp": 2000,
    "rewards": [
@@ -702,15 +887,37 @@
    ]
   },
   {
-   "id": "ch6/master_charm",
+   "id": "ch6/form_seed",
    "page": "combat",
    "stage": 3,
    "row": 1,
    "side": false,
    "parent": "ch6/form_king",
+   "frame": "goal",
+   "icon": "combat:form_seed",
+   "steps": 1,
+   "counted": false,
+   "chapter": 14,
+   "exp": 300,
+   "rewards": [
+    {
+     "item": "minecraft:golden_apple",
+     "count": 2,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch6/master_charm",
+   "page": "combat",
+   "stage": 3,
+   "row": 2,
+   "side": false,
+   "parent": "ch6/form_seed",
    "frame": "challenge",
    "icon": "combat:master_charm",
    "steps": 1,
+   "counted": false,
    "chapter": 14,
    "exp": 500,
    "rewards": []
@@ -725,6 +932,7 @@
    "frame": "task",
    "icon": "minecraft:iron_sword",
    "steps": 1,
+   "counted": false,
    "chapter": 15,
    "exp": 30,
    "rewards": []
@@ -739,6 +947,7 @@
    "frame": "task",
    "icon": "minecraft:diamond_sword",
    "steps": 1,
+   "counted": true,
    "chapter": 15,
    "exp": 80,
    "rewards": [
@@ -759,6 +968,7 @@
    "frame": "task",
    "icon": "minecraft:lightning_rod",
    "steps": 1,
+   "counted": false,
    "chapter": 15,
    "exp": 150,
    "rewards": [
@@ -779,6 +989,7 @@
    "frame": "task",
    "icon": "minecraft:feather",
    "steps": 1,
+   "counted": true,
    "chapter": 15,
    "exp": 150,
    "rewards": [
@@ -799,6 +1010,7 @@
    "frame": "task",
    "icon": "minecraft:gold_block",
    "steps": 1,
+   "counted": false,
    "chapter": 15,
    "exp": 300,
    "rewards": [
@@ -819,6 +1031,7 @@
    "frame": "goal",
    "icon": "minecraft:amethyst_shard",
    "steps": 1,
+   "counted": false,
    "chapter": 15,
    "exp": 600,
    "rewards": [
@@ -839,6 +1052,7 @@
    "frame": "challenge",
    "icon": "minecraft:beacon",
    "steps": 1,
+   "counted": false,
    "chapter": 15,
    "exp": 1500,
    "rewards": [
@@ -859,6 +1073,7 @@
    "frame": "goal",
    "icon": "minecraft:netherite_sword",
    "steps": 1,
+   "counted": true,
    "chapter": 15,
    "exp": 800,
    "rewards": [
@@ -879,6 +1094,7 @@
    "frame": "task",
    "icon": "minecraft:lily_pad",
    "steps": 1,
+   "counted": false,
    "chapter": 16,
    "exp": 50,
    "rewards": [
@@ -899,6 +1115,7 @@
    "frame": "task",
    "icon": "minecraft:fire_charge",
    "steps": 1,
+   "counted": false,
    "chapter": 16,
    "exp": 200,
    "rewards": [
@@ -919,6 +1136,7 @@
    "frame": "goal",
    "icon": "minecraft:nether_star",
    "steps": 1,
+   "counted": true,
    "chapter": 16,
    "exp": 500,
    "rewards": [
@@ -939,6 +1157,7 @@
    "frame": "task",
    "icon": "minecraft:blaze_powder",
    "steps": 1,
+   "counted": false,
    "chapter": 16,
    "exp": 400,
    "rewards": [
@@ -959,6 +1178,7 @@
    "frame": "goal",
    "icon": "minecraft:iron_block",
    "steps": 1,
+   "counted": false,
    "chapter": 16,
    "exp": 800,
    "rewards": [
@@ -979,6 +1199,7 @@
    "frame": "task",
    "icon": "cultivation:five_element_ding",
    "steps": 1,
+   "counted": false,
    "chapter": 17,
    "exp": 50,
    "rewards": [
@@ -999,6 +1220,7 @@
    "frame": "task",
    "icon": "cultivation:copper_cauldron",
    "steps": 1,
+   "counted": false,
    "chapter": 17,
    "exp": 100,
    "rewards": [
@@ -1019,6 +1241,7 @@
    "frame": "task",
    "icon": "cultivation:rejuvenation_pill",
    "steps": 1,
+   "counted": false,
    "chapter": 17,
    "exp": 100,
    "rewards": [
@@ -1039,6 +1262,7 @@
    "frame": "task",
    "icon": "cultivation:qi_gathering_pill",
    "steps": 1,
+   "counted": false,
    "chapter": 17,
    "exp": 200,
    "rewards": [
@@ -1059,6 +1283,7 @@
    "frame": "goal",
    "icon": "cultivation:heaven_burning_cauldron",
    "steps": 1,
+   "counted": false,
    "chapter": 17,
    "exp": 600,
    "rewards": [
@@ -1079,6 +1304,7 @@
    "frame": "challenge",
    "icon": "cultivation:nine_dragons_cauldron",
    "steps": 1,
+   "counted": false,
    "chapter": 17,
    "exp": 1500,
    "rewards": [
@@ -1099,6 +1325,7 @@
    "frame": "task",
    "icon": "cultivation:soul_banner",
    "steps": 1,
+   "counted": false,
    "chapter": 18,
    "exp": 50,
    "rewards": [
@@ -1119,6 +1346,7 @@
    "frame": "task",
    "icon": "minecraft:soul_lantern",
    "steps": 1,
+   "counted": false,
    "chapter": 18,
    "exp": 80,
    "rewards": [
@@ -1139,6 +1367,7 @@
    "frame": "task",
    "icon": "cultivation:soul_banner",
    "steps": 1,
+   "counted": false,
    "chapter": 18,
    "exp": 150,
    "rewards": [
@@ -1159,6 +1388,7 @@
    "frame": "task",
    "icon": "minecraft:soul_campfire",
    "steps": 1,
+   "counted": false,
    "chapter": 18,
    "exp": 300,
    "rewards": [
@@ -1179,6 +1409,7 @@
    "frame": "task",
    "icon": "minecraft:sculk_shrieker",
    "steps": 1,
+   "counted": false,
    "chapter": 18,
    "exp": 300,
    "rewards": [
@@ -1199,6 +1430,7 @@
    "frame": "goal",
    "icon": "minecraft:wither_skeleton_skull",
    "steps": 1,
+   "counted": false,
    "chapter": 18,
    "exp": 600,
    "rewards": [
@@ -1219,6 +1451,7 @@
    "frame": "challenge",
    "icon": "minecraft:soul_torch",
    "steps": 1,
+   "counted": false,
    "chapter": 18,
    "exp": 1000,
    "rewards": [
@@ -1239,6 +1472,7 @@
    "frame": "task",
    "icon": "minecraft:leather",
    "steps": 1,
+   "counted": false,
    "chapter": 19,
    "exp": 50,
    "rewards": [
@@ -1259,6 +1493,7 @@
    "frame": "task",
    "icon": "minecraft:magma_block",
    "steps": 1,
+   "counted": false,
    "chapter": 19,
    "exp": 100,
    "rewards": [
@@ -1279,6 +1514,7 @@
    "frame": "task",
    "icon": "minecraft:lightning_rod",
    "steps": 1,
+   "counted": false,
    "chapter": 19,
    "exp": 150,
    "rewards": [
@@ -1299,6 +1535,7 @@
    "frame": "goal",
    "icon": "minecraft:netherite_scrap",
    "steps": 1,
+   "counted": true,
    "chapter": 19,
    "exp": 400,
    "rewards": [
@@ -1319,6 +1556,7 @@
    "frame": "goal",
    "icon": "minecraft:golden_chestplate",
    "steps": 1,
+   "counted": false,
    "chapter": 19,
    "exp": 400,
    "rewards": [
@@ -1339,6 +1577,7 @@
    "frame": "task",
    "icon": "cultivation:blood_altar",
    "steps": 1,
+   "counted": false,
    "chapter": 20,
    "exp": 150,
    "rewards": [
@@ -1359,6 +1598,7 @@
    "frame": "task",
    "icon": "minecraft:redstone_block",
    "steps": 1,
+   "counted": false,
    "chapter": 20,
    "exp": 150,
    "rewards": [
@@ -1379,6 +1619,7 @@
    "frame": "task",
    "icon": "minecraft:nether_wart_block",
    "steps": 1,
+   "counted": false,
    "chapter": 20,
    "exp": 300,
    "rewards": [
@@ -1399,6 +1640,7 @@
    "frame": "goal",
    "icon": "minecraft:crying_obsidian",
    "steps": 1,
+   "counted": false,
    "chapter": 20,
    "exp": 600,
    "rewards": [
@@ -1419,6 +1661,7 @@
    "frame": "goal",
    "icon": "minecraft:armor_stand",
    "steps": 1,
+   "counted": false,
    "chapter": 20,
    "exp": 600,
    "rewards": [
@@ -1439,6 +1682,7 @@
    "frame": "challenge",
    "icon": "minecraft:wither_rose",
    "steps": 1,
+   "counted": false,
    "chapter": 20,
    "exp": 1500,
    "rewards": [
@@ -1459,6 +1703,7 @@
    "frame": "goal",
    "icon": "minecraft:netherrack",
    "steps": 1,
+   "counted": false,
    "chapter": 20,
    "exp": 600,
    "rewards": [
@@ -1479,6 +1724,7 @@
    "frame": "task",
    "icon": "cultivation:low_grade_spirit_stone",
    "steps": 1,
+   "counted": false,
    "chapter": 21,
    "exp": 50,
    "rewards": [
@@ -1499,6 +1745,7 @@
    "frame": "task",
    "icon": "cultivation:low_storage_bag",
    "steps": 1,
+   "counted": false,
    "chapter": 22,
    "exp": 100,
    "rewards": [
@@ -1519,6 +1766,7 @@
    "frame": "task",
    "icon": "cultivation:array_plate",
    "steps": 1,
+   "counted": false,
    "chapter": 21,
    "exp": 100,
    "rewards": [
@@ -1539,6 +1787,7 @@
    "frame": "task",
    "icon": "cultivation:gathering_array_1",
    "steps": 1,
+   "counted": false,
    "chapter": 21,
    "exp": 150,
    "rewards": [
@@ -1559,6 +1808,7 @@
    "frame": "goal",
    "icon": "cultivation:gathering_array_3",
    "steps": 1,
+   "counted": false,
    "chapter": 21,
    "exp": 400,
    "rewards": [
@@ -1579,7 +1829,113 @@
    "frame": "challenge",
    "icon": "cultivation:immortal_spirit_stone",
    "steps": 1,
+   "counted": false,
    "chapter": 21,
+   "exp": 1500,
+   "rewards": [
+    {
+     "item": "minecraft:diamond_block",
+     "count": 2,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/refining_forge",
+   "page": "treasure",
+   "stage": 0,
+   "row": 0,
+   "side": false,
+   "parent": "ch7/first_path",
+   "frame": "task",
+   "icon": "cultivation:refining_forge",
+   "steps": 1,
+   "counted": false,
+   "chapter": 23,
+   "exp": 100,
+   "rewards": [
+    {
+     "item": "minecraft:copper_ingot",
+     "count": 16,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/first_treasure",
+   "page": "treasure",
+   "stage": 1,
+   "row": 0,
+   "side": false,
+   "parent": "ch7/refining_forge",
+   "frame": "task",
+   "icon": "cultivation:heaven_seal",
+   "steps": 1,
+   "counted": false,
+   "chapter": 23,
+   "exp": 200,
+   "rewards": [
+    {
+     "item": "minecraft:gold_ingot",
+     "count": 8,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/grotto",
+   "page": "treasure",
+   "stage": 1,
+   "row": 1,
+   "side": false,
+   "parent": "ch7/foundation",
+   "frame": "task",
+   "icon": "minecraft:cherry_sapling",
+   "steps": 1,
+   "counted": false,
+   "chapter": 26,
+   "exp": 200,
+   "rewards": [
+    {
+     "item": "minecraft:bone_meal",
+     "count": 32,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/core_inlaid",
+   "page": "treasure",
+   "stage": 1,
+   "row": 2,
+   "side": true,
+   "parent": "ch7/first_treasure",
+   "frame": "task",
+   "icon": "cultivation:god_whip",
+   "steps": 1,
+   "counted": false,
+   "chapter": 23,
+   "exp": 200,
+   "rewards": [
+    {
+     "item": "minecraft:gold_ingot",
+     "count": 8,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/nine_treasures",
+   "page": "treasure",
+   "stage": 2,
+   "row": 0,
+   "side": false,
+   "parent": "ch7/first_treasure",
+   "frame": "challenge",
+   "icon": "cultivation:cosmos_ring",
+   "steps": 9,
+   "counted": false,
+   "chapter": 23,
    "exp": 1500,
    "rewards": [
     {
@@ -1599,6 +1955,7 @@
    "frame": "task",
    "icon": "cultivation:inner_core",
    "steps": 1,
+   "counted": false,
    "chapter": 24,
    "exp": 80,
    "rewards": [
@@ -1619,28 +1976,9 @@
    "frame": "task",
    "icon": "cultivation:flame_fox_spawn_egg",
    "steps": 1,
+   "counted": false,
    "chapter": 24,
    "exp": 150,
-   "rewards": [
-    {
-     "item": "minecraft:gold_ingot",
-     "count": 8,
-     "label": ""
-    }
-   ]
-  },
-  {
-   "id": "ch7/core_inlaid",
-   "page": "beast",
-   "stage": 0,
-   "row": 2,
-   "side": true,
-   "parent": "ch7/first_beast",
-   "frame": "task",
-   "icon": "cultivation:god_whip",
-   "steps": 1,
-   "chapter": 23,
-   "exp": 200,
    "rewards": [
     {
      "item": "minecraft:gold_ingot",
@@ -1659,6 +1997,7 @@
    "frame": "task",
    "icon": "cultivation:gate_core",
    "steps": 1,
+   "counted": false,
    "chapter": 25,
    "exp": 200,
    "rewards": [
@@ -1679,6 +2018,7 @@
    "frame": "task",
    "icon": "minecraft:lightning_rod",
    "steps": 1,
+   "counted": false,
    "chapter": 25,
    "exp": 300,
    "rewards": [
@@ -1699,6 +2039,7 @@
    "frame": "goal",
    "icon": "cultivation:mountain_bear_spawn_egg",
    "steps": 1,
+   "counted": false,
    "chapter": 24,
    "exp": 600,
    "rewards": [
@@ -1719,6 +2060,7 @@
    "frame": "goal",
    "icon": "minecraft:golden_helmet",
    "steps": 1,
+   "counted": false,
    "chapter": 25,
    "exp": 800,
    "rewards": [

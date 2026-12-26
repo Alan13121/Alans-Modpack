@@ -73,7 +73,8 @@ public final class Quests {
             int steps = 0;
             for (List<String> anyOf : holder.value().requirements().requirements())
                 if (anyOf.stream().anyMatch(name -> met(progress.getCriterion(name)))) steps++;
-            entries.add(new Entry(progress.isDone(), claimed.contains(quest.id()), steps));
+            var count = progress.isDone() ? null : QuestCounters.count(player, quest.id());
+            entries.add(new Entry(progress.isDone(), claimed.contains(quest.id()), steps, count == null ? 0 : count.value(), count == null ? 0 : count.goal()));
         }
         return new QuestProgress(entries);
     }
