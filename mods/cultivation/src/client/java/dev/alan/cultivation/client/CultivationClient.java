@@ -14,6 +14,8 @@ import dev.alan.cultivation.secret.SecretContent;
 import dev.alan.cultivation.soul.SoulBannerItem;
 import dev.alan.cultivation.soul.SoulContent;
 import dev.alan.cultivation.spell.SpellArts;
+import dev.alan.cultivation.treasure.RingEntity;
+import dev.alan.cultivation.treasure.SealEntity;
 import dev.alan.cultivation.treasure.TreasureContent;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -79,9 +81,9 @@ public final class CultivationClient implements ClientModInitializer {
         BeastRenderers.register();
         EntityRenderers.register(CultivationMod.SEAT, NoopRenderer::new);
         MenuScreens.register(TreasureContent.MENU, ForgeScreen::new);
-        EntityRenderers.register(TreasureContent.SEAL_ENTITY, context -> new ModelRenderer<>(context, "heaven_seal", seal -> seal.radius() * 2f));
+        EntityRenderers.register(TreasureContent.SEAL_ENTITY, context -> new ModelRenderer<>(context, "heaven_seal", seal -> seal.radius() * 2f, SealEntity::core));
         EntityRenderers.register(TreasureContent.BOAT_ENTITY, context -> new ModelRenderer<>(context, "flying_boat_vessel", boat -> 1f));
-        EntityRenderers.register(TreasureContent.RING_ENTITY, context -> new ModelRenderer<>(context, "cosmos_ring_thrown", ring -> 1f));
+        EntityRenderers.register(TreasureContent.RING_ENTITY, context -> new ModelRenderer<>(context, "cosmos_ring_thrown", ring -> 1f, RingEntity::core));
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, CultivationMod.id("realm"), CultivationHud::extract);
         HudElementRegistry.addLast(CultivationMod.id("soul"), CultivationHud::soul);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

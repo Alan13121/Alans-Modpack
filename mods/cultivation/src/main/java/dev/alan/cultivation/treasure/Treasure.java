@@ -13,31 +13,31 @@ import org.jspecify.annotations.Nullable;
 /** The treasures, what they are forged from and how strong they are at each quality. */
 public enum Treasure {
     BELL("soul_bell", true, stack -> stack.is(Items.BELL), Items.ECHO_SHARD, 2) {
-        @Override boolean use(ServerPlayer player, int quality) { return SoulBell.ring(player, quality); }
+        @Override boolean use(ServerPlayer player, int quality, @Nullable Inlay inlay) { return SoulBell.ring(player, quality); }
     },
     SEAL("heaven_seal", true, stack -> stack.is(Items.ANVIL), Items.OBSIDIAN, 8) {
-        @Override boolean use(ServerPlayer player, int quality) { return SealEntity.strike(player, quality); }
+        @Override boolean use(ServerPlayer player, int quality, @Nullable Inlay inlay) { return SealEntity.strike(player, quality, inlay); }
     },
     BOAT("flying_boat", false, stack -> stack.is(ItemTags.BOATS), Items.PHANTOM_MEMBRANE, 4) {
-        @Override boolean use(ServerPlayer player, int quality) { return FlyingBoat.toggle(player); }
+        @Override boolean use(ServerPlayer player, int quality, @Nullable Inlay inlay) { return FlyingBoat.toggle(player); }
     },
     VASE("jade_vase", true, stack -> stack.is(Items.GHAST_TEAR), Items.EMERALD, 8) {
-        @Override boolean use(ServerPlayer player, int quality) { return JadeVase.pour(player, quality); }
+        @Override boolean use(ServerPlayer player, int quality, @Nullable Inlay inlay) { return JadeVase.pour(player, quality); }
     },
     FAN("plantain_fan", true, stack -> stack.is(Items.BREEZE_ROD), Items.FEATHER, 16) {
-        @Override boolean use(ServerPlayer player, int quality) { return PlantainFan.wave(player, quality); }
+        @Override boolean use(ServerPlayer player, int quality, @Nullable Inlay inlay) { return PlantainFan.wave(player, quality); }
     },
     BASIN("treasure_basin", true, stack -> stack.is(Items.CAULDRON), Items.GOLD_INGOT, 16) {
-        @Override boolean use(ServerPlayer player, int quality) { return TreasureBasin.draw(player, quality); }
+        @Override boolean use(ServerPlayer player, int quality, @Nullable Inlay inlay) { return TreasureBasin.draw(player, quality); }
     },
     WHEELS("wind_fire_wheels", true, stack -> stack.is(Items.RABBIT_FOOT), Items.BLAZE_ROD, 4) {
-        @Override boolean use(ServerPlayer player, int quality) { return Wheels.toggle(player); }
+        @Override boolean use(ServerPlayer player, int quality, @Nullable Inlay inlay) { return Wheels.toggle(player); }
     },
     WHIP("god_whip", true, stack -> stack.is(Items.WITHER_SKELETON_SKULL), Items.IRON_CHAIN, 8) {
-        @Override boolean use(ServerPlayer player, int quality) { return GodWhip.sweep(player, quality); }
+        @Override boolean use(ServerPlayer player, int quality, @Nullable Inlay inlay) { return GodWhip.sweep(player, quality, inlay); }
     },
     RING("cosmos_ring", true, stack -> stack.is(Items.GOLD_BLOCK), Items.ENDER_PEARL, 4) {
-        @Override boolean use(ServerPlayer player, int quality) { return RingEntity.cast(player, quality); }
+        @Override boolean use(ServerPlayer player, int quality, @Nullable Inlay inlay) { return RingEntity.cast(player, quality, inlay); }
     };
 
     public static final int MAX_QUALITY = 5;
@@ -70,7 +70,10 @@ public enum Treasure {
     }
 
     /** What a right-click does. @return whether anything happened */
-    abstract boolean use(ServerPlayer player, int quality);
+    abstract boolean use(ServerPlayer player, int quality, @Nullable Inlay inlay);
+
+    /** Whether an inner core can be set into it: only what strikes enemies has a use for one. */
+    public boolean inlayable() { return this == SEAL || this == WHIP || this == RING; }
 
     public boolean isMain(ItemStack stack) { return main.test(stack); }
 

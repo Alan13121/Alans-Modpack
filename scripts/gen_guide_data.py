@@ -250,6 +250,8 @@ TASKS = [
      "以丹養道", "吞下一顆內丹，或用內丹煉一次丹。", "Food for the Way", "Swallow an inner core, or brew with one."),
     ("ch7/great_beast", "ch7/first_beast", "goal", "cultivation:mountain_bear_spawn_egg", impossible(), 600, [(mc("diamond"), 4)], False,
      "大妖伏誅", "打倒一隻四階以上的妖獸。", "Great Beast Slain", "Defeat a spirit beast of grade 4 or higher."),
+    ("ch7/core_inlaid", "ch7/first_beast", "task", "cultivation:god_whip", impossible(), 200, [(mc("gold_ingot"), 8)], False,
+     "寶中藏丹", "在煉器台把一顆內丹嵌進法寶。", "A Core Within", "Set an inner core into a treasure at the refining forge."),
     ("ch7/secret_realm", "ch7/first_beast", "task", "cultivation:gate_core", impossible(), 200, [(mc("torch"), 32)], False,
      "別有洞天", "在野外找到一座石門，開啟它，走進秘境。", "Another World", "Find a stone gate in the wild, open it and walk into the secret realm."),
     ("ch7/secret_trial", "ch7/secret_realm", "task", mc("lightning_rod"), impossible(), 300, [(mc("golden_apple"), 2)], False,

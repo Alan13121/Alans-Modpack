@@ -1,11 +1,16 @@
 package dev.alan.cultivation.treasure;
 
+import dev.alan.cultivation.Guide;
 import dev.alan.cultivation.array.ArrayContent;
 import dev.alan.cultivation.array.SpiritStone;
+import dev.alan.cultivation.beast.BeastContent;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -20,7 +25,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The refining forge. {@link #START} takes the materials and lights the fire, {@link #BLOW} plus 0 to 3 is one blow of the
- * hammer and how well it landed. Whoever leaves early gets what the blows so far were worth.
+ * hammer and how well it landed. Whoever leaves early gets what the blows so far were worth. With a treasure and an inner core
+ * {@link #START} sets the core into the treasure instead, without stone or hammer.
  */
 public final class ForgeMenu extends AbstractContainerMenu {
     public static final int START = 0, BLOW = 10;
@@ -42,11 +48,11 @@ public final class ForgeMenu extends AbstractContainerMenu {
         super(TreasureContent.MENU, id);
         this.access = access;
         addDataSlots(data);
-        addSlot(new Slot(items, MAIN, SLOT_X[MAIN], SLOT_Y) { @Override public boolean mayPlace(ItemStack stack) { return Treasure.byMain(stack) != null || TreasureItem.reforgeable(stack); } });
+        addSlot(new Slot(items, MAIN, SLOT_X[MAIN], SLOT_Y) { @Override public boolean mayPlace(ItemStack stack) { return Treasure.byMain(stack) != null || TreasureItem.reforgeable(stack) || stack.getItem() instanceof TreasureItem && item(SIDE).is(BeastContent.CORE); } });
         addSlot(new Slot(items, SIDE, SLOT_X[SIDE], SLOT_Y) {
             @Override public boolean mayPlace(ItemStack stack) {
                 for (Treasure treasure : Treasure.values()) if (stack.is(treasure.side)) return true;
-                return false;
+                return stack.is(BeastContent.CORE);
             }
         });
         addSlot(new Slot(items, STONE, SLOT_X[STONE], SLOT_Y) { @Override public boolean mayPlace(ItemStack stack) { return ArrayContent.stone(stack) != null; } });
@@ -64,10 +70,14 @@ public final class ForgeMenu extends AbstractContainerMenu {
     public ItemStack item(int slot) { return slots.get(slot).getItem(); }
     public boolean reforging() { return TreasureItem.reforgeable(item(MAIN)); }
 
+    /** The treasure that has a core lying beside it, whether or not it can take one; otherwise null. */
+    public @Nullable Treasure inlaying() { return item(MAIN).getItem() instanceof TreasureItem old && item(SIDE).is(BeastContent.CORE) ? old.treasure : null; }
+
     /** What the materials would become, or null. The stone is not looked at. */
     public @Nullable Treasure plan() { return item(MAIN).getItem() instanceof TreasureItem old && old.treasure.graded ? old.treasure : Treasure.of(item(MAIN), item(SIDE)); }
 
     public boolean ready() {
+        if (inlaying() != null) return work() == null && inlaying().inlayable() && item(RESULT).isEmpty();
         Treasure plan = plan();
         SpiritStone stone = ArrayContent.stone(item(STONE));
         return work() == null && plan != null && stone != null && item(RESULT).isEmpty() && (plan.graded || stone == SpiritStone.LOW);
@@ -77,7 +87,7 @@ public final class ForgeMenu extends AbstractContainerMenu {
 
     @Override public boolean clickMenuButton(Player player, int id) {
         if (player.level().isClientSide()) return false;
-        if (id == START) return start();
+        if (id == START) return inlaying() != null ? inlay(player) : start();
         int points = id - BLOW;
         if (work() == null || points < Forging.MISSED || points > Forging.PERFECT) return false;
         data.set(BLOWS, blows() + 1);
@@ -107,6 +117,23 @@ public final class ForgeMenu extends AbstractContainerMenu {
             blank = ItemStack.EMPTY;
             clang(Forging.PERFECT);
         }
+        return true;
+    }
+
+    /** Sets one core into the treasure. The old one goes back to the player. */
+    private boolean inlay(Player player) {
+        if (!ready()) return false;
+        ItemStack treasure = items.removeItem(MAIN, 1);
+        Inlay before = Inlay.of(treasure), now = Inlay.ofCore(items.removeItem(SIDE, 1));
+        treasure.set(TreasureContent.INLAY, now);
+        items.setItem(RESULT, treasure);
+        if (before != null) player.getInventory().placeItemBackInInventory(before.core(), Prediction.SERVER_ONLY);
+        sound(SoundEvents.AMETHYST_BLOCK_RESONATE, 1.2f, 1.2f);
+        sound(SoundEvents.SMITHING_TABLE_USE, 0.6f, 1.3f);
+        access.execute((level, pos) -> {
+            if (level instanceof ServerLevel server) server.sendParticles(new DustParticleOptions(now.element().color, 1.3f), pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 20, 0.25, 0.15, 0.25, 0);
+        });
+        if (player instanceof ServerPlayer server) Guide.grant(server, "ch7/core_inlaid");
         return true;
     }
 

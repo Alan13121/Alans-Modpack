@@ -17,6 +17,7 @@ import dev.alan.cultivation.beast.InnerCoreItem;
 import dev.alan.cultivation.secret.RealmLoot;
 import dev.alan.cultivation.secret.SecretContent;
 import dev.alan.cultivation.spell.Element;
+import dev.alan.cultivation.treasure.Inlay;
 import dev.alan.cultivation.treasure.Treasure;
 import dev.alan.cultivation.treasure.TreasureContent;
 import dev.alan.cultivation.treasure.TreasureItem;
@@ -41,6 +42,7 @@ public final class CultivationLookupPlugin implements LookupPlugin {
         for (Treasure treasure : Treasure.values()) views.add(refining(treasure));
         for (BeastKind kind : BeastKind.values()) views.add(drops(kind));
         for (int grade = 1; grade <= BeastGrade.MAX; grade++) views.add(core(grade));
+        for (Element element : Element.values()) views.add(inlay(element));
         for (int grade = 1; grade <= BeastGrade.MAX; grade++) {
             views.add(king(grade));
             views.add(chests(grade));
@@ -101,9 +103,28 @@ public final class CultivationLookupPlugin implements LookupPlugin {
         for (Element element : Element.values()) cores.add(InnerCoreItem.stack(element, grade, 1));
         return new RecipeView("cultivation:core", Component.translatable("cultivation.lookup.core"), InnerCoreItem.stack(Element.FIRE, 3, 1),
             List.of(new RecipeView.Slot(4, 18, cores)), List.of(), RecipeView.Decoration.NONE, null, (g, font, x, y) -> {
-                g.text(font, Component.translatable("cultivation.lookup.core.swallow", CoreEffects.cultivation(grade)), x + 28, y + 8, 0xFF404040, false);
-                g.text(font, Component.translatable("cultivation.lookup.core.brew", Grade.name(Catalyst.core(Element.FIRE, grade).limit())), x + 28, y + 22, 0xFF404040, false);
-                g.text(font, Component.translatable("cultivation.lookup.core.dissolve", CoreEffects.elements(grade)), x + 28, y + 36, 0xFF404040, false);
+                g.text(font, Component.translatable("cultivation.lookup.core.swallow", CoreEffects.cultivation(grade)), x + 28, y + 3, 0xFF404040, false);
+                g.text(font, Component.translatable("cultivation.lookup.core.brew", Grade.name(Catalyst.core(Element.FIRE, grade).limit())), x + 28, y + 16, 0xFF404040, false);
+                g.text(font, Component.translatable("cultivation.lookup.core.dissolve", CoreEffects.elements(grade)), x + 28, y + 29, 0xFF404040, false);
+                g.text(font, Component.translatable("cultivation.lookup.core.inlay"), x + 28, y + 42, 0xFF404040, false);
+            });
+    }
+
+    /** What a core of one element does in a treasure, from the first grade to the fifth. */
+    private static RecipeView inlay(Element element) {
+        var cores = new ArrayList<ItemStack>();
+        var treasures = new ArrayList<ItemStack>();
+        var amounts = new ArrayList<String>();
+        for (int grade = 1; grade <= BeastGrade.MAX; grade++) {
+            cores.add(InnerCoreItem.stack(element, grade, 1));
+            amounts.add(new Inlay(element, grade).amount());
+        }
+        for (Treasure treasure : Treasure.values()) if (treasure.inlayable()) treasures.add(TreasureItem.stack(treasure, 1));
+        return new RecipeView("cultivation:core", Component.translatable("cultivation.lookup.core"), InnerCoreItem.stack(Element.FIRE, 3, 1),
+            List.of(new RecipeView.Slot(4, 6, cores), new RecipeView.Slot(38, 6, treasures)), List.of(), RecipeView.Decoration.NONE, null, (g, font, x, y) -> {
+                g.text(font, "+", x + 27, y + 10, 0xFF606060, false);
+                g.text(font, Component.translatable("cultivation.lookup.inlay." + element.getSerializedName()), x + 4, y + 28, 0xFF404040, false);
+                g.text(font, String.join(" / ", amounts), x + 4, y + 40, 0xFF404040, false);
             });
     }
 

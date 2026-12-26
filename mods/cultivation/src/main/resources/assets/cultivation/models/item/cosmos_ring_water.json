@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cultivation:item/cosmos_ring",
+    "layer1": "cultivation:item/cosmos_ring_water"
+  }
+}

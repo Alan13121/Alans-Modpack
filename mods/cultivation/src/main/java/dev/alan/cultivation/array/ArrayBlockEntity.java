@@ -88,6 +88,9 @@ public final class ArrayBlockEntity extends BlockEntity {
     /** The player who set the array up, when they are in this world. */
     public @Nullable ServerPlayer master() { return owner != null && level instanceof ServerLevel server && server.getPlayerByUUID(owner) instanceof ServerPlayer player ? player : null; }
 
+    /** The same, but only while they are inside. */
+    public @Nullable ServerPlayer masterInside() { return master() instanceof ServerPlayer player && covers(player.position()) ? player : null; }
+
     public void setOwner(UUID owner) {
         this.owner = owner;
         setChanged();

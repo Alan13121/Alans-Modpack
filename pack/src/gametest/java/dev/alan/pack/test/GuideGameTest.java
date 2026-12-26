@@ -54,8 +54,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         }
                     }
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 89 && roots == 7 && missingTables == 0;
-            }), "89 advancements (83 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 90 && roots == 7 && missingTables == 0;
+            }), "90 advancements (84 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -355,6 +355,16 @@ public final class GuideGameTest implements FabricClientGameTest {
             context.waitTicks(5);
             check(done(server, "ch7/storage_bag"), "opening a storage bag is noticed");
             server.runCommand("clear @p cultivation:low_storage_bag");
+            check(!done(server, "ch7/core_inlaid"), "no core has been set yet");
+            server.runOnServer(s -> {
+                var player = s.getPlayerList().getPlayers().get(0);
+                var forge = new dev.alan.cultivation.treasure.ForgeMenu(0, player.getInventory());
+                forge.getSlot(dev.alan.cultivation.treasure.ForgeMenu.MAIN).set(dev.alan.cultivation.treasure.TreasureItem.stack(dev.alan.cultivation.treasure.Treasure.WHIP, 1));
+                forge.getSlot(dev.alan.cultivation.treasure.ForgeMenu.SIDE).set(dev.alan.cultivation.beast.InnerCoreItem.stack(dev.alan.cultivation.spell.Element.FIRE, 1, 1));
+                forge.clickMenuButton(player, dev.alan.cultivation.treasure.ForgeMenu.START);
+            });
+            context.waitTicks(5);
+            check(done(server, "ch7/core_inlaid"), "setting a core into a treasure is noticed");
             server.runCommand("fill 6 120 6 8 120 8 minecraft:air");
             server.runCommand("clear @p cultivation:low_grade_spirit_stone");
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);

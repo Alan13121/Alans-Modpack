@@ -205,6 +205,46 @@ write(f"{ASSETS}/models/item/cosmos_ring_thrown.json", {"textures": {"particle":
         box(7, 0.5, -0.5, 9, 4.5, 2.5, "red"), box(7, 0.5, 13.5, 9, 4.5, 16.5, "red"), box(-0.5, 0.5, 7, 2.5, 4.5, 9, "red"), box(13.5, 0.5, 7, 16.5, 4.5, 9, "red")]})
 item("cosmos_ring_thrown", "cultivation:item/cosmos_ring_thrown")
 
+# --- a core set into a treasure: glowing dots in the colour of its element, on the item and on what is thrown.
+ELEMENTS = {"wood": (111, 208, 106), "fire": (255, 122, 60), "earth": (201, 160, 90), "metal": (242, 224, 138), "water": (90, 180, 255)}
+# A dot is a bright pixel with a rim of the full colour.
+DOTS = {"god_whip": [(8, 7), (12, 3)], "cosmos_ring": [(7, 2), (12, 8), (7, 13), (2, 8)]}
+
+def overlay(color, dots):
+    px = empty()
+    for cx, cy in dots:
+        for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)): px[cy + dy][cx + dx] = list(color) + [255]
+    for cx, cy in dots: px[cy][cx] = [v + (255 - v) * 0.75 for v in color] + [255]
+    return px
+
+def orb(color):
+    return [[[v + (255 - v) * max(0, 0.8 - math.hypot(x - 7.5, y - 7.5) / 9) for v in color] + [255] for x in range(16)] for y in range(16)]
+
+def glowing(x0, y0, z0, x1, y1, z1):
+    cube = {"from": [x0, y0, z0], "to": [x1, y1, z1], "faces": {f: {"uv": [0, 0, 16, 16], "texture": "#core"} for f in FACES}, "light_emission": 15}
+    return cube
+
+def inlaid(name, model):
+    """The plain model, or one of five when there is a core. All grades look the same."""
+    cases = [{"when": [{"element": e, "grade": g} for g in range(1, 6)], "model": {"type": "minecraft:model", "model": f"{model}_{e}"}} for e in ELEMENTS]
+    write(f"{ASSETS}/items/{name}.json", {"model": {"type": "minecraft:select", "property": "minecraft:component", "component": "cultivation:inlay", "cases": cases, "fallback": {"type": "minecraft:model", "model": model}}})
+
+def with_boxes(name, boxes):
+    with open(f"{ASSETS}/models/item/{name}.json", encoding="utf-8") as f: plain = json.load(f)
+    for e in ELEMENTS:
+        write(f"{ASSETS}/models/item/{name}_{e}.json", {**plain, "textures": {**plain["textures"], "core": f"cultivation:block/inlay_{e}"}, "elements": plain["elements"] + boxes})
+    inlaid(name, f"cultivation:item/{name}")
+
+for e, color in ELEMENTS.items():
+    tex("block", f"inlay_{e}", orb(color))
+    for name, parent in (("god_whip", "handheld"), ("cosmos_ring", "generated")):
+        tex("item", f"{name}_{e}", overlay(color, DOTS[name]))
+        write(f"{ASSETS}/models/item/{name}_{e}.json", {"parent": f"minecraft:item/{parent}", "textures": {"layer0": f"cultivation:item/{name}", "layer1": f"cultivation:item/{name}_{e}"}})
+for name in DOTS: inlaid(name, f"cultivation:item/{name}")
+# One pearl in the middle of each side of the seal, and one between the paws of the beast.
+with_boxes("heaven_seal", [glowing(6, 3, -0.6, 10, 7, 0.4), glowing(6, 3, 15.6, 10, 7, 16.6), glowing(-0.6, 3, 6, 0.4, 7, 10), glowing(15.6, 3, 6, 16.6, 7, 10), glowing(6.5, 14, 5, 9.5, 17, 8)])
+with_boxes("cosmos_ring_thrown", [glowing(2, 3, 2, 5, 5.5, 5), glowing(11, 3, 2, 14, 5.5, 5), glowing(2, 3, 11, 5, 5.5, 14), glowing(11, 3, 11, 14, 5.5, 14)])
+
 # --- the forge
 write(f"{ASSETS}/models/block/refining_forge.json", {"parent": "minecraft:block/block", "textures": {"particle": "#stone", "stone": "minecraft:block/polished_deepslate", "copper": "minecraft:block/cut_copper",
         "iron": "minecraft:block/anvil", "fire": "minecraft:block/magma"},

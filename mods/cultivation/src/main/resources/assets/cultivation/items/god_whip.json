@@ -1,6 +1,153 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "cultivation:item/god_whip"
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "cultivation:inlay",
+    "cases": [
+      {
+        "when": [
+          {
+            "element": "wood",
+            "grade": 1
+          },
+          {
+            "element": "wood",
+            "grade": 2
+          },
+          {
+            "element": "wood",
+            "grade": 3
+          },
+          {
+            "element": "wood",
+            "grade": 4
+          },
+          {
+            "element": "wood",
+            "grade": 5
+          }
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "cultivation:item/god_whip_wood"
+        }
+      },
+      {
+        "when": [
+          {
+            "element": "fire",
+            "grade": 1
+          },
+          {
+            "element": "fire",
+            "grade": 2
+          },
+          {
+            "element": "fire",
+            "grade": 3
+          },
+          {
+            "element": "fire",
+            "grade": 4
+          },
+          {
+            "element": "fire",
+            "grade": 5
+          }
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "cultivation:item/god_whip_fire"
+        }
+      },
+      {
+        "when": [
+          {
+            "element": "earth",
+            "grade": 1
+          },
+          {
+            "element": "earth",
+            "grade": 2
+          },
+          {
+            "element": "earth",
+            "grade": 3
+          },
+          {
+            "element": "earth",
+            "grade": 4
+          },
+          {
+            "element": "earth",
+            "grade": 5
+          }
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "cultivation:item/god_whip_earth"
+        }
+      },
+      {
+        "when": [
+          {
+            "element": "metal",
+            "grade": 1
+          },
+          {
+            "element": "metal",
+            "grade": 2
+          },
+          {
+            "element": "metal",
+            "grade": 3
+          },
+          {
+            "element": "metal",
+            "grade": 4
+          },
+          {
+            "element": "metal",
+            "grade": 5
+          }
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "cultivation:item/god_whip_metal"
+        }
+      },
+      {
+        "when": [
+          {
+            "element": "water",
+            "grade": 1
+          },
+          {
+            "element": "water",
+            "grade": 2
+          },
+          {
+            "element": "water",
+            "grade": 3
+          },
+          {
+            "element": "water",
+            "grade": 4
+          },
+          {
+            "element": "water",
+            "grade": 5
+          }
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "cultivation:item/god_whip_water"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "cultivation:item/god_whip"
+    }
   }
 }

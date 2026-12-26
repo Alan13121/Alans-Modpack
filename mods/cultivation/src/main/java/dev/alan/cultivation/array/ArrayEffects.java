@@ -107,8 +107,11 @@ final class ArrayEffects {
             // What the array kills counts for whoever set it up.
             if (master != null) victim.setLastHurtByPlayer(master, 100);
             victim.damageCooldownTime = 0;
-            victim.hurtServer(level, level.damageSources().magic(), damage);
-            if (eye != null) eye.affect(array, array.eye(), victim);
+            if (eye == null) victim.hurtServer(level, level.damageSources().magic(), damage);
+            else {
+                eye.strike(array, array.eye(), victim, () -> victim.hurtServer(level, level.damageSources().magic(), damage));
+                eye.affect(array, array.eye(), victim);
+            }
         }
         Mob first = victims.getFirst();
         level.playSound(null, first.getX(), first.getY(), first.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.BLOCKS, 0.6f, 1.2f);
