@@ -18,9 +18,10 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** One running tribulation: clouds gather, then a ring marks the ground and lightning follows, again and again. */
-public final class Tribulation {
+public class Tribulation {
     static final int GATHER = 60;
     /** Anyone further than this from the middle of the ring is safe. */
     public static final double RADIUS = 2.5;
@@ -29,10 +30,11 @@ public final class Tribulation {
     private static final DustParticleOptions RING = new DustParticleOptions(0x9FD8FF, 1.6f);
     private static final DustParticleOptions RING_HOT = new DustParticleOptions(0xFFF2A0, 1.8f);
 
-    private final ServerPlayer player;
-    private final ServerLevel level;
+    protected final ServerPlayer player;
+    protected final ServerLevel level;
     private final int targetIndex;
-    private final Realm target;
+    /** Null when nothing is to be won but the lightning itself. */
+    private final @Nullable Realm target;
     private final Realm.Trial trial;
     private final ServerBossEvent bar;
     /** Total strikes; a defence may change it in {@code onStart}. */
@@ -46,36 +48,39 @@ public final class Tribulation {
     private Vec3 lastPosition;
     private Vec3 movement = Vec3.ZERO;
 
-    Tribulation(ServerPlayer player, int targetIndex, Realm target, Stage stage) {
+    Tribulation(ServerPlayer player, int targetIndex, Realm target, Stage stage) { this(player, targetIndex, target, target.trial(), stage.lightning); }
+
+    /** Lightning without a realm behind it: it follows the same rules, but the caller has to run it, and decides what comes of it. */
+    protected Tribulation(ServerPlayer player, Realm.Trial trial) { this(player, -1, null, trial, 1); }
+
+    private Tribulation(ServerPlayer player, int targetIndex, @Nullable Realm target, Realm.Trial trial, float factor) {
         this.targetIndex = targetIndex;
         this.player = player;
         this.level = player.level();
         this.target = target;
-        this.trial = target.trial();
+        this.trial = trial;
         this.strikes = trial.strikes();
-        this.damageFactor = stage.lightning;
+        this.damageFactor = factor;
         this.lastPosition = player.position();
         this.bar = new ServerBossEvent(java.util.UUID.randomUUID(), Component.empty(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
     }
 
     public ServerPlayer player() { return player; }
-    /** The realm a success leads to. */
-    public Realm target() { return target; }
     /** Strikes that have already landed. */
     public int struck() { return struck; }
     /** Calls the whole thing off; only useful in {@code onStart}. */
     public void cancel() { cancelled = true; }
     boolean cancelled() { return cancelled; }
-    boolean finished() { return struck >= strikes; }
+    protected boolean finished() { return struck >= strikes; }
 
-    void begin() {
+    protected void begin() {
         updateBar();
         bar.addPlayer(player);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.WEATHER, 2f, 0.5f);
     }
 
     /** @return false once the tribulation can no longer go on (the player left the world it started in) */
-    boolean tick() {
+    protected boolean tick() {
         if (player.level() != level || player.isRemoved()) return false;
         movement = player.position().subtract(lastPosition);
         lastPosition = player.position();
@@ -139,8 +144,13 @@ public final class Tribulation {
         if (damage <= 0) return;
         // A mob's hit a moment ago must not shield the player from heaven.
         player.damageCooldownTime = 0;
-        Tribulations.strike(player, damage);
+        smite(damage);
     }
+
+    /** The strike itself. */
+    protected void smite(float damage) { Tribulations.strike(player, damage); }
+
+    protected Component title() { return Component.translatable(target.translationKey()); }
 
     /** Lightning is a pillar: only the horizontal distance counts. */
     public static boolean hits(Vec3 position, Vec3 ring) {
@@ -166,7 +176,7 @@ public final class Tribulation {
     }
 
     private void updateBar() {
-        bar.setName(Component.translatable("cultivation.tribulation.bar", Component.translatable(target.translationKey()), strikes - struck));
+        bar.setName(Component.translatable("cultivation.tribulation.bar", title(), strikes - struck));
         bar.setProgress(strikes == 0 ? 0 : Math.clamp((strikes - struck) / (float) strikes, 0f, 1f));
     }
 
@@ -175,7 +185,7 @@ public final class Tribulation {
         return success;
     }
 
-    void end() {
+    protected void end() {
         bar.removeAllPlayers();
         // Give the player the weather of wherever they are now.
         sky(player.level().getRainLevel(1), player.level().getThunderLevel(1));

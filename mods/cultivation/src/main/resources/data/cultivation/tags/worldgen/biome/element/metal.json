@@ -21,6 +21,7 @@
     {
       "id": "mineworld:deep_dark",
       "required": false
-    }
+    },
+    "cultivation:secret_realm_metal"
   ]
 }

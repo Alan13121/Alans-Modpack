@@ -42,6 +42,9 @@ public final class SoulKind {
 
     public static double health(EntityType<?> type) { return Math.max(1, attribute(type, Attributes.MAX_HEALTH)); }
 
+    /** Whether this very creature is a boss: a beast king is of the same type as any other beast. */
+    public static boolean boss(net.minecraft.world.entity.Entity entity) { return is(entity.getType(), BOSS) || entity instanceof dev.alan.cultivation.beast.Beast beast && beast.isKing(); }
+
     /** Bosses and mighty creatures: a single soul makes a main soul. */
     public static boolean great(EntityType<?> type) { return is(type, BOSS) || health(type) >= MIGHTY; }
 

@@ -130,6 +130,11 @@ public final class CauldronSkills {
         cast.sound(SoundEvents.BEACON_ACTIVATE, 1f, 0.5f);
     }
 
+    /** Whether it can be captured at all, however weak it is. */
+    public static boolean capturable(LivingEntity target) {
+        return !(target instanceof Player || target instanceof Npc || target.is(BOSSES) || target.is(KEPT) || target instanceof Beast beast && beast.isKing() || target instanceof OwnableEntity pet && pet.getOwnerReference() != null);
+    }
+
     /** Pulls one creature in and refines it. Bosses, villagers, players and anyone's pets stay out; the strong have to be weakened first. */
     private static void capture(Cast cast) {
         LivingEntity target = cast.target();
@@ -138,7 +143,7 @@ public final class CauldronSkills {
             player.sendOverlayMessage(Component.translatable("cultivation.message.capture_hint"));
             return;
         }
-        if (target instanceof Player || target instanceof Npc || target.is(BOSSES) || target.is(KEPT) || target instanceof OwnableEntity pet && pet.getOwnerReference() != null) {
+        if (!capturable(target)) {
             player.sendOverlayMessage(Component.translatable("cultivation.message.uncapturable", target.getDisplayName()));
             return;
         }
@@ -154,7 +159,7 @@ public final class CauldronSkills {
         cast.sound(SoundEvents.ENDERMAN_TELEPORT, 1f, 0.5f);
         target.discard();
         ElementStore.add(player, essence);
-        if (target instanceof Beast beast) Brewing.give(player, beast.core());
+        if (target instanceof Beast beast && !beast.conjured()) Brewing.give(player, beast.core());
         if (herb != null) Brewing.give(player, new ItemStack(AlchemyContent.HERBS.get(herb)));
         player.sendOverlayMessage(Component.translatable("cultivation.message.captured", target.getDisplayName()));
     }

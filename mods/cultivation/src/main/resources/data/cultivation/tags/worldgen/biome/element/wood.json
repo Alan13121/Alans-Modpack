@@ -10,6 +10,7 @@
     {
       "id": "mineworld:lush_cave",
       "required": false
-    }
+    },
+    "cultivation:secret_realm_wood"
   ]
 }

@@ -120,7 +120,7 @@ public final class SoulArts implements Path.Arts {
             return;
         }
         EntityType<?> type = dead.getType();
-        int worth = SoulStore.worth(dead.getMaxHealth(), !(dead instanceof Enemy), dead.getMaxHealth() >= SoulKind.MIGHTY, SoulKind.is(type, SoulKind.BOSS));
+        int worth = SoulStore.worth(dead.getMaxHealth(), !(dead instanceof Enemy), dead.getMaxHealth() >= SoulKind.MIGHTY, SoulKind.boss(dead));
         add(player, type, 1, worth);
         player.sendOverlayMessage(Component.translatable("cultivation.message.gathered_soul", type.getDescription(), worth, store(player).pending()).withStyle(ChatFormatting.DARK_AQUA));
         Guide.grant(player, "ch7/first_soul");

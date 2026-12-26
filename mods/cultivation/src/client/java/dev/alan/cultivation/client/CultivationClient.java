@@ -10,6 +10,7 @@ import dev.alan.cultivation.array.ArrayContent;
 import dev.alan.cultivation.array.ArrayMenu;
 import dev.alan.cultivation.bag.BagContent;
 import dev.alan.cultivation.demon.BloodAltarBlock;
+import dev.alan.cultivation.secret.SecretContent;
 import dev.alan.cultivation.soul.SoulBannerItem;
 import dev.alan.cultivation.soul.SoulContent;
 import dev.alan.cultivation.spell.SpellArts;
@@ -73,6 +74,8 @@ public final class CultivationClient implements ClientModInitializer {
             helper.register(new DemonFormLayer(avatar));
             helper.register(new GoldenBodyLayer(avatar));
         });
+        MenuScreens.register(SecretContent.MENU, GateScreen::new);
+        BlockEntityRenderers.register(SecretContent.CORE_ENTITY, GateRenderer::new);
         BeastRenderers.register();
         EntityRenderers.register(CultivationMod.SEAT, NoopRenderer::new);
         MenuScreens.register(TreasureContent.MENU, ForgeScreen::new);

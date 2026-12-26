@@ -64,7 +64,7 @@ public final class Arrays {
 
     // --- who is an enemy
 
-    public static boolean boss(Entity entity) { return SoulKind.is(entity.getType(), SoulKind.BOSS); }
+    public static boolean boss(Entity entity) { return SoulKind.boss(entity); }
 
     public static boolean mighty(LivingEntity entity) { return entity.getMaxHealth() >= SoulKind.MIGHTY; }
 

@@ -14,6 +14,8 @@ import dev.alan.cultivation.beast.BeastGrade;
 import dev.alan.cultivation.beast.BeastKind;
 import dev.alan.cultivation.beast.CoreEffects;
 import dev.alan.cultivation.beast.InnerCoreItem;
+import dev.alan.cultivation.secret.RealmLoot;
+import dev.alan.cultivation.secret.SecretContent;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.treasure.Treasure;
 import dev.alan.cultivation.treasure.TreasureContent;
@@ -26,6 +28,7 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Cards for brewing pills, forging cauldrons, refining treasures, and what beasts leave behind. Loaded only when the Lookup mod is installed. */
 public final class CultivationLookupPlugin implements LookupPlugin {
@@ -38,6 +41,10 @@ public final class CultivationLookupPlugin implements LookupPlugin {
         for (Treasure treasure : Treasure.values()) views.add(refining(treasure));
         for (BeastKind kind : BeastKind.values()) views.add(drops(kind));
         for (int grade = 1; grade <= BeastGrade.MAX; grade++) views.add(core(grade));
+        for (int grade = 1; grade <= BeastGrade.MAX; grade++) {
+            views.add(king(grade));
+            views.add(chests(grade));
+        }
         return views;
     }
 
@@ -98,6 +105,36 @@ public final class CultivationLookupPlugin implements LookupPlugin {
                 g.text(font, Component.translatable("cultivation.lookup.core.brew", Grade.name(Catalyst.core(Element.FIRE, grade).limit())), x + 28, y + 22, 0xFF404040, false);
                 g.text(font, Component.translatable("cultivation.lookup.core.dissolve", CoreEffects.elements(grade)), x + 28, y + 36, 0xFF404040, false);
             });
+    }
+
+    /** What everybody who fought the king of a secret realm receives. */
+    private static RecipeView king(int grade) {
+        var cores = new ArrayList<ItemStack>();
+        for (Element element : Element.values()) cores.add(InnerCoreItem.stack(element, grade, RealmLoot.CORES));
+        var treasures = new ArrayList<ItemStack>();
+        for (Treasure treasure : Treasure.values()) treasures.add(TreasureItem.stack(treasure, grade));
+        var cauldrons = new ArrayList<ItemStack>();
+        for (CauldronType type : RealmLoot.cauldrons(grade)) cauldrons.add(new ItemStack(AlchemyContent.CAULDRONS.get(type)));
+        return new RecipeView("cultivation:beast_king", Component.translatable("cultivation.lookup.king"), new ItemStack(SecretContent.CORE_ITEM),
+            List.of(new RecipeView.Slot(4, 10, List.of(new ItemStack(SecretContent.CORE_ITEM)), List.of(Component.translatable("cultivation.lookup.king.where", BeastGrade.name(grade)).withStyle(ChatFormatting.GRAY)))),
+            List.of(new RecipeView.Slot(44, 10, cores), new RecipeView.Slot(64, 10, List.of(RealmLoot.crown(grade))),
+                new RecipeView.Slot(84, 10, treasures, chance(RealmLoot.TREASURE)), new RecipeView.Slot(104, 10, cauldrons, chance(RealmLoot.CAULDRON))),
+            RecipeView.Decoration.NONE, Component.translatable("cultivation.lookup.king.each", BeastGrade.name(grade)), (g, font, x, y) -> g.text(font, "→", x + 28, y + 14, 0xFF606060, false));
+    }
+
+    private static List<Component> chance(int percent) { return List.of(Component.translatable("cultivation.lookup.chance", percent).withStyle(ChatFormatting.GRAY)); }
+
+    /** What lies in the chests of a secret realm. */
+    private static RecipeView chests(int grade) {
+        var herbs = new ArrayList<ItemStack>();
+        for (Herb herb : RealmLoot.herbs(grade)) herbs.add(new ItemStack(AlchemyContent.HERBS.get(herb)));
+        var pills = new ArrayList<ItemStack>();
+        for (Pill pill : Pill.values()) pills.add(PillItem.stack(pill, RealmLoot.alchemy(grade), 1));
+        return new RecipeView("cultivation:realm_chest", Component.translatable("cultivation.lookup.realm_chest"), new ItemStack(Items.CHEST),
+            List.of(new RecipeView.Slot(4, 10, List.of(new ItemStack(SecretContent.CORE_ITEM)), List.of(Component.translatable("cultivation.lookup.king.where", BeastGrade.name(grade)).withStyle(ChatFormatting.GRAY)))),
+            List.of(new RecipeView.Slot(44, 10, herbs), new RecipeView.Slot(64, 10, pills), new RecipeView.Slot(84, 10, List.of(RealmLoot.stones(grade, 1))),
+                new RecipeView.Slot(104, 10, List.of(new ItemStack(SecretContent.JADE_SLIP)), List.of(Component.translatable("cultivation.lookup.realm_chest.slip").withStyle(ChatFormatting.GRAY)))),
+            RecipeView.Decoration.NONE, Component.translatable("cultivation.lookup.realm_chest.more", BeastGrade.name(grade)), (g, font, x, y) -> g.text(font, "→", x + 28, y + 14, 0xFF606060, false));
     }
 
     private static RecipeView refining(Treasure treasure) {

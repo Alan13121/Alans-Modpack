@@ -1735,6 +1735,90 @@ Hold right-click. Sneak to swallow one after another; it stops by itself when th
 - A single soul of a beast is enough for a main soul.
 - Nobody can shapeshift into a beast.""",
      ["ch7/first_beast", "ch7/core_used", "ch7/great_beast"]),
+    ("cultivation:gate_core", "秘境", "Secret Realms",
+     """# 石門
+主世界的地面上，大約每六百格就有一座半塌的石門。晚上它會射出一道光柱，很遠就看得到：沒開過的是淡青色，開過的是秘境屬性的顏色。
+- 右鍵橫樑中間的核心，選一到五階，按「開啟」。門裡出現漩渦後走進去，不限境界，不用門票。
+- 核心上亮幾格就是幾階。屬性、試煉和島嶼每次隨機。
+- 同一座石門永遠通往同一座秘境，拿過的東西不會再長。打開石門按「重開」就換一座全新的，也可以換階數；裡面的東西會全部消失，所以要按兩次。
+- 用鎬子挖下核心，整座石門會收成一個物品，秘境跟著它走。放在地上就重新立起來，洞天裡也可以。需要寬 9、高 7、深 3 的空地。
+- 有人在裡面時，不能重開，也不能挖走。
+# 裡面有什麼
+八到十二座浮空島，用橋連著，每座都走得到；想飛、想傳送、想挖都可以。
+- 入口：回程的漩渦。掉進虛空會回到這裡，不會受傷。
+- 妖獸島四到六座：每座二到四隻同階妖獸，七成是秘境的屬性。
+- 藥圃一到兩座：成熟的靈草，有一隻妖獸看守。
+- 試煉一座：通過後出現寶箱。
+- 前輩洞府：一半的機會有，箱子裡有傳承玉簡。
+- 主殿一座：妖王鎮守。
+五種景觀：金是劍塚、木是古林、水是寒潭、火是熔谷、土是石林。
+# 三種試煉
+右鍵試煉碑開始。失敗沒有懲罰，馬上可以再試。
+- 劍廊：從一頭走到另一頭，碰到飛劍就回到起點，不會受傷。兩排劍之間是安全的。
+- 雷池：碰了石碑後，待在圈裡撐過 10 道天雷。每道 6／8／10／14／20 點傷害（一到五階），躲避和各種擋雷的方法都有用，體修照樣能雷淬。離開圈子或生命快歸零就算失敗，失去的生命會還給你。渡劫丹在這裡沒有作用，也不會被用掉。
+- 守碑：三波妖獸（2、2、3 隻）來撞石碑，石碑的血條歸零就算失敗。牠們會打人，但不掉內丹。
+# 妖王
+原版動物的三倍大，會用自己的招式，還有從別種妖獸學來的一招。
+- 一到五階的生命是 60／140／300／600／1000，攻擊是 6／12／20／30／45。
+- 生命剩一半時狂暴，出招更密、跑得更快。
+- 一次攻擊最多打掉 5% 生命。
+- 每多一個人，生命多 50%，最高 1000。五階已經到頂，改成一次最多打掉 4%／3%／2.5%（兩人、三人、四人以上）。
+- 所有人離開主殿，牠就回到王座，生命全滿。
+- 不能收妖，困陣和幻陣對牠的效果和其他 Boss 一樣。牠的靈魂可以凝成主魂。
+# 寶物
+打過妖王的每個人各拿一份，直接進背包；當時死了或離線，回來就會收到。
+- 同階內丹 3 顆，同階靈石 4 顆（五階是仙品靈石 1 顆）。
+- 25%：一件隨機法寶，品質等於階數。
+- 25%：一座隨機丹爐，一到五階是二／四／六／七／八品。
+路上和試煉的寶箱有靈草、丹藥、靈石、煉器和丹爐的材料。
+# 傳承玉簡
+拿著按右鍵：得到目前境界所需修為的一半，還有前輩的一句話。丹修改為學會煉成一種自己品級的丹藥。
+# 小事
+- 在秘境裡死掉，東西留在原地，不會消失，也不怕岩漿和虛空，回去撿就好。
+- 秘境裡可以按 U 回洞天，再按一次回到原來的位置。離開時秘境被重開了，就回到石門旁邊。
+- 秘境裡不能渡劫，傳送陣也不通秘境。""",
+     """# Gates
+About every six hundred blocks a half-ruined stone gate stands on the ground of the Overworld. At night a pillar of light rises from it: pale while nobody has opened it, later in the colour of its realm.
+- Right-click the core in the middle of the lintel, choose a grade from 1 to 5 and press Open. Walk into the vortex that appears. There is no required realm and no ticket.
+- The core shows as many lit marks as the realm has grades. Element, trial and islands are left to chance.
+- A gate always leads to the same realm, and what you took does not grow back. Open Anew replaces it with a new one, of another grade if you like. Everything inside is lost, so it takes two clicks.
+- Mine the core with a pickaxe and the whole gate becomes one item that keeps its realm. Place it to raise the gate again, in your grotto as well. It needs a space 9 wide, 7 high and 3 deep.
+- While someone is inside, the gate can neither be opened anew nor mined.
+# What is inside
+Eight to twelve floating islands joined by bridges; every one can be walked to. Flying, teleporting and digging are all allowed.
+- Entrance: the vortex back. Whoever falls into the void lands here, unhurt.
+- Four to six beast islands: two to four beasts of the realm's grade each, seven in ten of its element.
+- One or two herb gardens: ripe herbs with a beast on guard.
+- One trial: a chest appears when you pass.
+- An elder's cave, half of the time: its chest holds a jade slip.
+- One palace with the beast king.
+Five landscapes: sword graves for metal, an ancient forest for wood, cold pools for water, a molten valley for fire and a stone forest for earth.
+# Three trials
+Right-click the stele to begin. Failing costs nothing and you may try again at once.
+- Sword Gallery: walk from one end to the other. A sword that touches you sends you back to the start, unhurt. Between two rows you are safe.
+- Thunder Pool: touch the stele and stay in the ring for 10 strikes of 6/8/10/14/20 damage (grades 1 to 5). Dodging and every kind of shelter work, and body cultivators are tempered. Leaving the ring or running out of health ends it, and the health you lost comes back. Tribulation pills do nothing here and are not used up.
+- Guarding the Stele: three waves of beasts (2, 2, 3) attack the stele; when its bar is empty you have failed. They fight back but leave no cores.
+# The beast king
+Three times as large as the vanilla animal, with its own move and one it learned from another kind.
+- Health for grades 1 to 5: 60/140/300/600/1000. Attack: 6/12/20/30/45.
+- At half health it is enraged: faster, with less rest between moves.
+- One hit takes 5% of its health at most.
+- Every further player adds 50% health, up to 1000. Grade 5 is already there; instead one hit takes 4%/3%/2.5% at most (two, three, four or more players).
+- When everybody leaves the palace it returns to its throne with full health.
+- It cannot be captured, and binding and illusion arrays treat it like any other boss. Its soul can become a main soul.
+# The hoard
+Everyone who hit the king gets a share of their own, straight into the inventory; whoever is dead or offline receives it on their return.
+- 3 cores and 4 spirit stones of its grade (1 immortal stone for grade 5).
+- 25%: a random treasure whose quality equals the grade.
+- 25%: a random cauldron of grade 2/4/6/7/8 for realms of grade 1 to 5.
+Chests along the way and from the trial hold herbs, pills, spirit stones and materials for treasures and cauldrons.
+# Jade slips
+Right-click with one in your hand: half the cultivation your current realm needs, and a few words from the elder. An alchemist instead learns a kind of pill of their own grade.
+# Good to know
+- If you die inside, your things stay where they fell. They never vanish, and neither lava nor the void takes them.
+- Press U in a realm to visit your grotto and again to return to the same spot. If the realm was opened anew meanwhile, you arrive beside its gate.
+- No tribulations inside, and teleport arrays do not reach into a realm.""",
+     ["ch7/secret_realm", "ch7/secret_trial", "ch7/beast_king"]),
 
     ("minecraft:cherry_sapling", "洞天", "Grotto-Heaven",
      """# 洞天是什麼
@@ -1855,7 +1939,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - /cultivation souls <生物> <數量>：加入靈魂和對應的魂力。
 - /cultivation avatar：直接煉出分身（要先入魔）。用 path 指令也能入魔或離開魔修。
 - /cultivation tempering <0～1000>：設定五種淬體。thunder <0～36>：設定雷淬層數。
-- /cultivation beast <種類> <1～5>：在前方召喚妖獸。core <屬性> <1～5> [數量]：取得內丹。
+- /cultivation beast <種類> <1～5>：在前方召喚妖獸。king <種類> <1～5> [借招的種類]：召喚妖王。secret <屬性> <1～5> <gallery／thunder／stele>：開啟附近的石門，沒有就立一座。core <屬性> <1～5> [數量]：取得內丹。
 - /cultivation mains：把最強的靈魂凝成主魂，直到境界的上限。
 - /cultivation alchemist <1～9>：設定煉丹紀錄和本命丹爐，足以渡到下一品。
 - /cultivation tribulation：開始渡劫。/cultivation grotto：進出洞天。/cultivation reset：重設成凡人。
@@ -1905,7 +1989,7 @@ These need operator rights (cheats on in single-player).
 - /cultivation souls <creature> <number>: add souls and their power.
 - /cultivation avatar: make the avatar at once (demonic path only). The path command can also make you fall or leave the demonic path.
 - /cultivation tempering <0-1000>: set all five temperings. thunder <0-36>: set the thunder tempering.
-- /cultivation beast <kind> <1-5>: summon a spirit beast ahead of you. core <element> <1-5> [number]: get inner cores.
+- /cultivation beast <kind> <1-5>: summon a spirit beast ahead of you. king <kind> <1-5> [kind it borrows from]: summon a beast king. secret <element> <1-5> <gallery|thunder|stele>: open the gate nearby, or raise one. core <element> <1-5> [number]: get inner cores.
 - /cultivation mains: condense the strongest souls into main souls, up to what your realm allows.
 - /cultivation alchemist <1-9>: set your alchemy record and bound cauldron, enough for the next grade's tribulation.
 - /cultivation tribulation: start a tribulation. /cultivation grotto: enter or leave the grotto. /cultivation reset: back to a mortal.

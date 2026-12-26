@@ -107,7 +107,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
     @Override public void runTest(ClientGameTestContext context) {
         this.context = context;
         net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save = null;
-        // CULTIVATION_PART=sword, =spell, =pill, =soul, =body, =demon, =array, =bag, =treasure, =beast or =grotto runs one path only while working on it.
+        // CULTIVATION_PART=sword, =spell, =pill, =soul, =body, =demon, =array, =bag, =treasure, =beast, =grotto or =realm runs one path only while working on it.
         String part = System.getenv("CULTIVATION_PART");
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             server = world.getServer();
@@ -254,6 +254,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
         }
         // A world of its own: walking other paths would undo what the demonic part left behind.
         if (part == null || part.equals("grotto")) grotto();
+        if (part == null || part.equals("realm")) new RealmTests(context, FAILURES).run();
         if (!FAILURES.isEmpty()) throw new AssertionError("Failed: " + String.join("; ", FAILURES));
     }
 

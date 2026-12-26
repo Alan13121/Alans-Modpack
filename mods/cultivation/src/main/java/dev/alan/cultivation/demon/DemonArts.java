@@ -198,7 +198,7 @@ public final class DemonArts implements Path.Arts {
 
     private static void devour(LivingEntity dead) {
         if (!(dead.level() instanceof ServerLevel level) || !SoulArts.hasSoul(dead)) return;
-        boolean boss = SoulKind.is(dead.getType(), SoulKind.BOSS), mighty = dead.getMaxHealth() >= SoulKind.MIGHTY;
+        boolean boss = SoulKind.boss(dead), mighty = dead.getMaxHealth() >= SoulKind.MIGHTY;
         int soul = SoulStore.worth(dead.getMaxHealth(), !(dead instanceof Enemy), mighty, boss);
         Entity killer = dead.getKillCredit();
         for (ServerPlayer player : List.copyOf(level.players())) {
