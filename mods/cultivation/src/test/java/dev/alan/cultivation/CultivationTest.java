@@ -135,6 +135,7 @@ class CultivationTest {
         for (var skill : dev.alan.cultivation.soul.SoulSkill.values()) assertTrue(lang("en_us").contains(skill.translationKey()));
         for (var kind : dev.alan.cultivation.beast.BeastKind.values()) assertTrue(lang("en_us").containsAll(List.of("entity.cultivation." + kind.key(), "item.cultivation." + kind.key() + "_spawn_egg")));
         for (int grade = 1; grade <= dev.alan.cultivation.beast.BeastGrade.MAX; grade++) assertTrue(lang("en_us").contains("cultivation.beast.grade." + grade));
+        for (Element element : Element.values()) assertTrue(lang("en_us").containsAll(List.of("cultivation.inlay." + element.getSerializedName(), "cultivation.lookup.inlay." + element.getSerializedName())));
         for (int rank = 0; rank < 5; rank++) assertTrue(lang("en_us").contains("item.cultivation.soul_banner." + rank));
         for (Realm realm : LADDER) assertTrue(lang("en_us").contains(realm.translationKey()));
         for (Stage stage : Stage.values()) assertTrue(lang("en_us").contains(stage.translationKey()));

@@ -5,6 +5,7 @@ import dev.alan.cultivation.array.ArrayContent;
 import dev.alan.cultivation.array.SpiritStone;
 import dev.alan.cultivation.treasure.ForgeMenu;
 import dev.alan.cultivation.treasure.Forging;
+import dev.alan.cultivation.treasure.Inlay;
 import dev.alan.cultivation.treasure.Treasure;
 import dev.alan.cultivation.treasure.TreasureItem;
 import java.util.ArrayList;
@@ -80,7 +81,7 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
     private void update() {
         start.visible = menu.work() == null;
         start.active = menu.ready();
-        start.setMessage(Component.translatable(menu.reforging() ? "cultivation.forge.again" : "cultivation.forge.start"));
+        start.setMessage(Component.translatable(menu.inlaying() != null ? "cultivation.forge.inlay" : menu.reforging() ? "cultivation.forge.again" : "cultivation.forge.start"));
         if (menu.work() != null == working) return;
         working = menu.work() != null;
         struck = 0;
@@ -206,9 +207,22 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
         }
     }
 
+    /** What setting the core into the treasure would do, or why it cannot be done. */
+    private List<Component> inlay(Treasure treasure) {
+        if (!treasure.inlayable()) return List.of(Component.translatable("cultivation.forge.inlay.never", nameOf(treasure)).withStyle(ChatFormatting.RED), Component.translatable("cultivation.forge.inlay.which").withStyle(ChatFormatting.GRAY));
+        var core = Inlay.ofCore(menu.item(ForgeMenu.SIDE));
+        Inlay before = Inlay.of(menu.item(ForgeMenu.MAIN));
+        var lines = new ArrayList<Component>();
+        lines.add(Component.translatable("cultivation.forge.inlay.ready", core.core().getHoverName(), nameOf(treasure)));
+        lines.add(core.description().copy().withColor(core.element().color));
+        lines.add((before == null ? Component.translatable("cultivation.forge.inlay.free") : Component.translatable("cultivation.forge.inlay.swap", before.core().getHoverName())).withStyle(ChatFormatting.GRAY));
+        return lines;
+    }
+
     private List<Component> hint() {
+        if (menu.inlaying() != null) return inlay(menu.inlaying());
         Treasure plan = menu.plan();
-        if (plan == null) return List.of(Component.translatable("cultivation.forge.hint"), Component.translatable("cultivation.forge.hint.again").withStyle(ChatFormatting.GRAY));
+        if (plan == null) return List.of(Component.translatable("cultivation.forge.hint"), Component.translatable("cultivation.forge.hint.again").withStyle(ChatFormatting.GRAY), Component.translatable("cultivation.forge.hint.inlay").withStyle(ChatFormatting.GRAY));
         SpiritStone stone = ArrayContent.stone(menu.item(ForgeMenu.STONE));
         Component name = nameOf(plan);
         if (!plan.graded) return List.of(Component.translatable("cultivation.forge.plain", name), stone == null || stone == SpiritStone.LOW ? Component.empty() : Component.translatable("cultivation.forge.plain.stone").withStyle(ChatFormatting.RED));
@@ -232,6 +246,7 @@ public final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
         lines.add(Component.translatable("cultivation.forge.main", treasure == Treasure.BOAT ? Component.translatable("cultivation.forge.any_boat") : treasure.mains().getFirst().getHoverName()));
         lines.add(Component.translatable("cultivation.forge.side", new ItemStack(treasure.side).getHoverName(), treasure.sideCount));
         lines.add(Component.translatable(treasure.graded ? "cultivation.forge.any_stone" : "cultivation.forge.low_stone"));
+        if (treasure.inlayable()) lines.add(Component.translatable("cultivation.forge.inlayable").withStyle(ChatFormatting.GRAY));
         g.setComponentTooltipForNextFrame(font, lines, mx, my);
     }
 }

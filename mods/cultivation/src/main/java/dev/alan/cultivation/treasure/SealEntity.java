@@ -5,6 +5,7 @@ import dev.alan.cultivation.Targets;
 import dev.alan.cultivation.array.ArrayBlockEntity;
 import dev.alan.cultivation.array.ArrayEye;
 import dev.alan.cultivation.array.Arrays;
+import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.Spells;
 import java.util.HashMap;
 import java.util.Map;
@@ -42,11 +43,16 @@ public final class SealEntity extends Entity {
     private static final int FALL = 10, REST = 10;
     private static final double HEIGHT = 16, RANGE = 32;
     private static final EntityDataAccessor<Integer> RADIUS = SynchedEntityData.defineId(SealEntity.class, EntityDataSerializers.INT);
+    /** Element of the core set into it plus one, or 0; the client only shows its colour. */
+    private static final EntityDataAccessor<Integer> CORE = SynchedEntityData.defineId(SealEntity.class, EntityDataSerializers.INT);
     /** The last seal of each player; the next one waits until it has landed. */
     private static final Map<UUID, SealEntity> THROWN = new HashMap<>();
 
     private @Nullable ServerPlayer owner;
-    private boolean ofArray;
+    /** The array it belongs to, if any. */
+    private @Nullable ArrayBlockEntity array;
+    /** As it was when the seal was thrown. */
+    private @Nullable Inlay inlay;
     /** What was looked at; it is hit even when it is no enemy. */
     private @Nullable LivingEntity aimed;
     private Vec3 ground = Vec3.ZERO;
@@ -60,11 +66,12 @@ public final class SealEntity extends Entity {
 
     static void clear() { THROWN.clear(); }
 
-    private static SealEntity drop(ServerLevel level, Vec3 ground, int radius, float damage, @Nullable ServerPlayer owner) {
+    private static SealEntity drop(ServerLevel level, Vec3 ground, int radius, float damage, @Nullable Inlay inlay, @Nullable ServerPlayer owner) {
         var seal = new SealEntity(TreasureContent.SEAL_ENTITY, level);
         seal.entityData.set(RADIUS, radius);
         seal.ground = ground;
-        seal.damage = damage;
+        seal.damage = damage * Inlay.factor(inlay);
+        seal.set(inlay);
         seal.owner = owner;
         seal.snapTo(ground.x, ground.y + HEIGHT, ground.z, 0, 0);
         level.addFreshEntity(seal);
@@ -72,12 +79,12 @@ public final class SealEntity extends Entity {
         return seal;
     }
 
-    static boolean strike(ServerPlayer player, int quality) {
+    static boolean strike(ServerPlayer player, int quality, @Nullable Inlay inlay) {
         SealEntity last = THROWN.get(player.getUUID());
         if (last != null && last.falling()) return false;
         var aim = Spells.aim(player, 1, 1, RANGE);
         Vec3 ground = aim.target() != null ? aim.target().position() : Spells.floor(aim, aim.aim());
-        var seal = drop(player.level(), ground, Treasure.sealRadius(quality), Treasure.sealDamage(quality) + (float) Cultivations.attackBonus(player), player);
+        var seal = drop(player.level(), ground, Treasure.sealRadius(quality), Treasure.sealDamage(quality) + (float) Cultivations.attackBonus(player), inlay, player);
         seal.aimed = aim.target();
         THROWN.put(player.getUUID(), seal);
         return true;
@@ -85,10 +92,18 @@ public final class SealEntity extends Entity {
 
     public int radius() { return entityData.get(RADIUS); }
 
+    private void set(@Nullable Inlay inlay) {
+        this.inlay = inlay;
+        entityData.set(CORE, inlay == null ? 0 : inlay.element().ordinal() + 1);
+    }
+
+    /** The element of the core set into it, on both sides. */
+    public @Nullable Element core() { return entityData.get(CORE) == 0 ? null : Element.values()[entityData.get(CORE) - 1]; }
+
     private boolean falling() { return !isRemoved() && tickCount < FALL; }
 
     private boolean harms(LivingEntity victim) {
-        if (ofArray) return Arrays.hostile(victim);
+        if (array != null) return Arrays.hostile(victim);
         return owner != null && (victim == aimed ? Targets.canHit(owner, victim) : Targets.isEnemy(owner, victim));
     }
 
@@ -107,12 +122,13 @@ public final class SealEntity extends Entity {
 
     private void land(ServerLevel level) {
         int r = radius();
+        LivingEntity healed = array != null ? array.masterInside() : owner;
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new AABB(ground, ground).inflate(r, r, r),
             e -> harms(e) && e.position().subtract(ground).horizontalDistance() <= r + e.getBbWidth() / 2)) {
             // What an array kills counts for whoever set it up.
-            if (ofArray && owner != null) victim.setLastHurtByPlayer(owner, 100);
+            if (array != null && owner != null) victim.setLastHurtByPlayer(owner, 100);
             victim.damageCooldownTime = 0;
-            victim.hurtServer(level, ofArray ? level.damageSources().magic() : level.damageSources().indirectMagic(this, owner), damage);
+            Inlay.strike(inlay, level, victim, healed, () -> victim.hurtServer(level, array != null ? level.damageSources().magic() : level.damageSources().indirectMagic(this, owner), damage));
             if (Arrays.boss(victim)) continue;
             victim.setDeltaMovement(victim.getDeltaMovement().multiply(0.3, 0, 0.3).add(0, 0.35, 0));
             victim.syncVelocity = true;
@@ -143,12 +159,12 @@ public final class SealEntity extends Entity {
                     middle = enemy;
                 }
             }
-            if (middle != null) drop(level, middle.position(), r, Treasure.sealEyeDamage(quality), array.master()).ofArray = true;
+            if (middle != null) drop(level, middle.position(), r, Treasure.sealEyeDamage(quality), Inlay.of(eye), array.master()).array = array;
         }
     };
 
     @Override protected InterpolationHandler createInterpolationHandler() { return LinearInterpolationHandler.create(this, 1); }
-    @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(RADIUS, 3); }
+    @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(RADIUS, 3).define(CORE, 0); }
     @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) { return false; }
     @Override protected void readAdditionalSaveData(ValueInput input) {}
     @Override protected void addAdditionalSaveData(ValueOutput output) {}

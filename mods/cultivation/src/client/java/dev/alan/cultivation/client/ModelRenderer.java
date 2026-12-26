@@ -3,6 +3,10 @@ package dev.alan.cultivation.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.alan.cultivation.CultivationMod;
+import dev.alan.cultivation.spell.Element;
+import dev.alan.cultivation.treasure.Inlay;
+import dev.alan.cultivation.treasure.TreasureContent;
+import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -31,13 +35,18 @@ final class ModelRenderer<T extends Entity> extends EntityRenderer<T, ModelRende
     /** Made when it is first needed: renderers exist before items know their components. */
     private @Nullable ItemStack look;
     private final ToDoubleFunction<T> size;
+    /** The element of the core set into it, or null. */
+    private final Function<T, @Nullable Element> core;
+
+    ModelRenderer(EntityRendererProvider.Context context, String model, ToDoubleFunction<T> size) { this(context, model, size, entity -> null); }
 
     /** @param size how many blocks one block of the model is wide */
-    ModelRenderer(EntityRendererProvider.Context context, String model, ToDoubleFunction<T> size) {
+    ModelRenderer(EntityRendererProvider.Context context, String model, ToDoubleFunction<T> size, Function<T, @Nullable Element> core) {
         super(context);
         items = context.getItemModelResolver();
         this.model = model;
         this.size = size;
+        this.core = core;
     }
 
     @Override public State createRenderState() { return new State(); }
@@ -50,6 +59,9 @@ final class ModelRenderer<T extends Entity> extends EntityRenderer<T, ModelRende
             look = new ItemStack(Items.STICK);
             look.set(DataComponents.ITEM_MODEL, CultivationMod.id(model));
         }
+        Element element = core.apply(entity);
+        // The grade does not show.
+        look.set(TreasureContent.INLAY, element == null ? null : new Inlay(element, 1));
         items.updateForNonLiving(state.item, look, ItemDisplayContext.NONE, entity);
         state.yaw = entity.getYRot(partialTicks);
         state.size = (float) size.applyAsDouble(entity);

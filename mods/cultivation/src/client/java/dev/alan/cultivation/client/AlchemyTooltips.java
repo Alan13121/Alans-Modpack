@@ -18,6 +18,7 @@ import dev.alan.cultivation.alchemy.PillItem;
 import dev.alan.cultivation.beast.BeastContent;
 import dev.alan.cultivation.beast.CoreEffects;
 import dev.alan.cultivation.beast.InnerCoreItem;
+import dev.alan.cultivation.treasure.Inlay;
 import java.util.List;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
@@ -67,6 +68,7 @@ final class AlchemyTooltips {
             Component extra = player == null ? null : CoreEffects.extraLine(player, element, grade);
             if (extra != null) lines.add(extra.copy().withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("cultivation.tooltip.core_brewing", Grade.name(Catalyst.core(element, grade).limit()), Component.translatable(element.translationKey())).withStyle(ChatFormatting.DARK_GRAY));
+            lines.add(Component.translatable("cultivation.tooltip.core_inlay", new Inlay(element, grade).description()).withStyle(ChatFormatting.DARK_GRAY));
         } else for (Herb herb : Herb.values()) if (stack.is(AlchemyContent.HERBS.get(herb).asItem())) {
             lines.add(Component.translatable("cultivation.tooltip.herb", Grade.name(herb.limit)).withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("cultivation.tooltip." + herb.key()).withStyle(ChatFormatting.DARK_GRAY));

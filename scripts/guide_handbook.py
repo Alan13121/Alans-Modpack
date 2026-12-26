@@ -1602,7 +1602,18 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 # 乾坤圈
 - 材料：金磚、終界珍珠 ×4。
 - 右鍵丟出，最遠 24 格，在敵人之間彈跳，最多打 2／3／4／6／8 個，再飛回手上。傷害 6／8／11／14／18，再加上境界的攻擊力。飛回來才能再丟。
-- 陣眼：只對殺陣有用。殺陣每次攻擊會彈到附近 1／1／2／3／4 個敵人，傷害一半。""",
+- 陣眼：只對殺陣有用。殺陣每次攻擊會彈到附近 1／1／2／3／4 個敵人，傷害一半。
+# 嵌丹
+- 番天印、打神鞭、乾坤圈可以各嵌一顆妖獸的內丹，其他法寶不行。
+- 在煉器台把法寶放主材格、內丹放輔材格，按「嵌丹」。不用靈石，也不用鍛打。
+- 換上新的，舊的會還給你。重煉時，嵌著的內丹會保留。
+- 打中敵人就生效，放在陣眼也一樣。乾坤圈在陣眼時，彈到的敵人才算。沒有造成傷害就沒有效果。
+- 強弱只看內丹的階數（一到五階），和法寶的品質無關：
+- 金：傷害 +10／15／20／30／40%。
+- 木：回復造成傷害的 5／8／12／16／20%。放在陣眼時回復布陣的人，人要在陣裡。
+- 水：緩速 II，2／2.5／3／3.5／4 秒。
+- 火：點燃 3／4／5／6／8 秒。
+- 土：定住 0.5／0.75／1／1.25／1.5 秒，對 Boss 與妖王沒有作用。""",
      """# The refining forge
 - Crafting: copper ingot, low-grade spirit stone, copper ingot / copper ingot, blast furnace, copper ingot / three cobbled deepslate.
 - Right-click it, put in the main material, the second material and one spirit stone, and light the fire. Point at a treasure at the top right to see what it needs. Anyone can refine and use treasures.
@@ -1658,8 +1669,19 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 # Cosmos Ring
 - Materials: gold block, 4 ender pearls.
 - Right-click to throw it up to 24 blocks. It leaps between enemies, strikes up to 2 / 3 / 4 / 6 / 8 of them and returns. 6 / 8 / 11 / 14 / 18 damage plus the attack of your realm. The next throw waits until it is back.
-- Array eye: only for killing arrays. Each strike leaps on to 1 / 1 / 2 / 3 / 4 enemies nearby for half the damage.""",
-     []),
+- Array eye: only for killing arrays. Each strike leaps on to 1 / 1 / 2 / 3 / 4 enemies nearby for half the damage.
+# Setting a core
+- The Heaven-Turning Seal, the God-Striking Whip and the Cosmos Ring each take one inner core of a beast. The others take none.
+- At the forge, put the treasure in as the main material and the core as the second, and press "Set the core". No spirit stone, no hammering.
+- Set another and the old core comes back to you. Hammering again keeps the core.
+- It works on every enemy you hit, and in the eye of an array as well; there, the ring only counts for the enemies it leaps to. A hit that does no damage adds nothing.
+- Only the grade of the core matters (1 to 5), not the quality of the treasure:
+- Metal: 10 / 15 / 20 / 30 / 40% more damage.
+- Wood: heals you by 5 / 8 / 12 / 16 / 20% of the damage done. In an array it heals whoever set it up, while they are inside.
+- Water: Slowness II for 2 / 2.5 / 3 / 3.5 / 4 seconds.
+- Fire: burns for 3 / 4 / 5 / 6 / 8 seconds.
+- Earth: holds for 0.5 / 0.75 / 1 / 1.25 / 1.5 seconds; not bosses or beast kings.""",
+     ["ch7/core_inlaid"]),
 
     ("cultivation:flame_fox_spawn_egg", "妖獸與內丹", "Beasts and Cores",
      """# 妖獸
@@ -1694,6 +1716,8 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 - 內丹自己的屬性不用再付元素：用火內丹煉渡劫丹，只要付金和土。
 - 不是丹修，最高還是三品。
 - 放進五行鼎，換成該屬性的元素 16、48、128、320、768。內丹不能換成 EMC。
+# 嵌進法寶
+- 番天印、打神鞭、乾坤圈可以在煉器台嵌一顆內丹，打中敵人時多一個效果：金加傷害、木回血、水緩速、火點燃、土定身。數值見「煉器與法寶」。
 # 其他
 - 丹修的「收妖」收進妖獸，除了元素還會留下內丹。
 - 妖獸的靈魂只要一個就能凝成主魂。
@@ -1730,6 +1754,8 @@ Hold right-click. Sneak to swallow one after another; it stops by itself when th
 - The core's own element costs nothing: with a fire core a Tribulation Pill takes only metal and earth.
 - Without the alchemy path grade 3 is still the limit.
 - In the Five-Element Ding a core becomes 16, 48, 128, 320, 768 of its element. It cannot be turned into EMC.
+# Setting them into treasures
+- At the refining forge the Heaven-Turning Seal, the God-Striking Whip and the Cosmos Ring take one core, which adds to every hit: metal more damage, wood healing, water slowness, fire burning, earth a short hold. The numbers are under "Refining and Treasures".
 # More
 - An alchemist's Capture leaves the core as well as the elements.
 - A single soul of a beast is enough for a main soul.

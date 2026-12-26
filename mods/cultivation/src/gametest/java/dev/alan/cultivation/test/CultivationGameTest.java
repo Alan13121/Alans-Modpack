@@ -72,6 +72,7 @@ import dev.alan.cultivation.sword.SwordIntent;
 import dev.alan.cultivation.treasure.FlyingBoat;
 import dev.alan.cultivation.treasure.ForgeMenu;
 import dev.alan.cultivation.treasure.Forging;
+import dev.alan.cultivation.treasure.Inlay;
 import dev.alan.cultivation.treasure.Treasure;
 import dev.alan.cultivation.treasure.TreasureContent;
 import dev.alan.cultivation.treasure.TreasureItem;
@@ -217,6 +218,10 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 windFireWheels();
                 godWhip();
                 cosmosRing();
+                inlaying();
+                inlaidHands();
+                inlaidEyes();
+                set("path cultivation:sword");
             }
             if (part == null || part.equals("bag")) {
                 server.runCommand("clear @p");
@@ -4077,6 +4082,344 @@ public final class CultivationGameTest implements FabricClientGameTest {
         check(lost >= 32 && lost <= 48, "in a killing array every strike leaps on: 4 and twice 2 a second (" + lost + " in five seconds)");
         noArrays();
         server.runCommand("clear @p");
+    }
+
+    // --- cores set into treasures
+
+    private static final Treasure[] TAKING = {Treasure.SEAL, Treasure.WHIP, Treasure.RING};
+
+    private static net.minecraft.world.item.ItemStack inlaid(Treasure treasure, int quality, Inlay inlay) {
+        var stack = TreasureItem.stack(treasure, quality);
+        stack.set(TreasureContent.INLAY, inlay);
+        return stack;
+    }
+
+    private void giveInlaid(Treasure treasure, int quality, Inlay inlay) {
+        server.runCommand("clear @p");
+        server.runOnServer(s -> player(s).getInventory().setItem(0, inlaid(treasure, quality, inlay)));
+        hold(0);
+        context.waitTicks(5);
+    }
+
+    private Inlay inlayOf(Treasure treasure) {
+        return server.computeOnServer(s -> {
+            for (var stack : player(s).getInventory().getNonEquipmentItems()) if (stack.is(TreasureContent.ITEMS.get(treasure))) return Inlay.of(stack);
+            return null;
+        });
+    }
+
+    /** Puts these into the forge by shift-clicking them one after another. */
+    private void fillForge(net.minecraft.world.item.ItemStack... items) {
+        openForge();
+        for (var item : items) {
+            server.runOnServer(s -> player(s).getInventory().setItem(9, item.copy()));
+            shiftClick(id(item));
+        }
+        context.waitTicks(2);
+    }
+
+    private boolean forgeButton(String key) {
+        String text = context.computeOnClient(mc -> net.minecraft.network.chat.Component.translatable(key).getString());
+        return context.computeOnClient(mc -> mc.gui.screen().children().stream().anyMatch(c -> c instanceof net.minecraft.client.gui.components.Button b && b.visible && b.active && b.getMessage().getString().equals(text)));
+    }
+
+    private void inlaying() {
+        var stones = new net.minecraft.world.item.ItemStack(ArrayContent.STONES.get(SpiritStone.LOW), 2);
+        fillForge(TreasureItem.stack(Treasure.WHIP, 2), InnerCoreItem.stack(Element.FIRE, 3, 3), stones);
+        check(forgeButton("cultivation.forge.inlay"), "a treasure and a core offer to set the core");
+        context.takeScreenshot("cultivation-inlay");
+        click("cultivation.forge.inlay");
+        context.waitTicks(3);
+        check(forge(m -> m.item(ForgeMenu.RESULT).is(TreasureContent.ITEMS.get(Treasure.WHIP)) && new Inlay(Element.FIRE, 3).equals(Inlay.of(m.item(ForgeMenu.RESULT))) && TreasureItem.quality(m.item(ForgeMenu.RESULT)) == 2 ? 1 : 0) == 1, "the core is in the whip, whose quality stays");
+        check(forge(m -> m.work() == null && m.item(ForgeMenu.MAIN).isEmpty() ? 1 : 0) == 1 && forge(m -> m.item(ForgeMenu.SIDE).getCount()) == 2 && forge(m -> m.item(ForgeMenu.STONE).getCount()) == 2, "it takes one core, no stone and no hammering");
+        closeScreen();
+        check(inlayOf(Treasure.WHIP) != null && coreCount(Element.FIRE, 3) == 2 && count("cultivation:low_grade_spirit_stone") == 2, "closing gives everything back");
+        check(server.computeOnServer(s -> {
+            var ops = s.registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+            var saved = net.minecraft.world.item.ItemStack.CODEC.encodeStart(ops, inlaid(Treasure.RING, 4, new Inlay(Element.WATER, 5))).getOrThrow();
+            return new Inlay(Element.WATER, 5).equals(Inlay.of(net.minecraft.world.item.ItemStack.CODEC.parse(ops, saved).getOrThrow()));
+        }), "a core survives saving");
+        // Another core: the old one comes back.
+        fillForge(inlaid(Treasure.WHIP, 2, new Inlay(Element.FIRE, 3)), InnerCoreItem.stack(Element.WATER, 5, 1));
+        context.takeScreenshot("cultivation-inlay-swap");
+        click("cultivation.forge.inlay");
+        context.waitTicks(3);
+        check(coreCount(Element.FIRE, 3) == 1 && forge(m -> m.item(ForgeMenu.SIDE).isEmpty() ? 1 : 0) == 1, "the old core goes back into the inventory");
+        closeScreen();
+        check(new Inlay(Element.WATER, 5).equals(inlayOf(Treasure.WHIP)), "and the new one is in its place");
+        // Nowhere to put it.
+        fillForge(inlaid(Treasure.SEAL, 1, new Inlay(Element.WOOD, 2)), InnerCoreItem.stack(Element.METAL, 1, 1));
+        server.runOnServer(s -> {
+            var inventory = player(s).getInventory();
+            for (int i = 0; i < 36; i++) inventory.setItem(i, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT, 64));
+        });
+        click("cultivation.forge.inlay");
+        context.waitTicks(3);
+        check(server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.ITEM, e -> e.isAlive() && e.getItem().is(BeastContent.CORE) && InnerCoreItem.element(e.getItem()) == Element.WOOD && InnerCoreItem.grade(e.getItem()) == 2
+            && e.distanceTo(player(s)) < 4).size()) == 1, "with a full inventory the old core lies at the feet");
+        server.runCommand("clear @p minecraft:dirt");
+        closeScreen();
+        // Those that hurt nobody.
+        for (Treasure treasure : Treasure.values()) {
+            if (treasure.inlayable()) continue;
+            fillForge(InnerCoreItem.stack(Element.FIRE, 1, 1), TreasureItem.stack(treasure, 1));
+            check(forge(m -> m.inlaying() == treasure && !m.ready() ? 1 : 0) == 1 && !forgeButton("cultivation.forge.inlay"), "no core goes into the " + treasure.key);
+            server.runOnServer(s -> player(s).containerMenu.clickMenuButton(player(s), ForgeMenu.START));
+            check(forge(m -> m.item(ForgeMenu.RESULT).isEmpty() && m.item(ForgeMenu.SIDE).getCount() == 1 ? 1 : 0) == 1, "not even when asked behind the screen's back");
+            if (treasure == Treasure.BELL) context.takeScreenshot("cultivation-inlay-never");
+            closeScreen();
+        }
+        // Hammering keeps the core.
+        fillForge(inlaid(Treasure.SEAL, 1, new Inlay(Element.EARTH, 4)), new net.minecraft.world.item.ItemStack(ArrayContent.STONES.get(SpiritStone.ofStar(5))));
+        click("cultivation.forge.again");
+        context.waitTicks(3);
+        closeScreen();
+        check(quality(Treasure.SEAL) == 3 && new Inlay(Element.EARTH, 4).equals(inlayOf(Treasure.SEAL)), "hammering again for a better quality keeps the core (" + quality(Treasure.SEAL) + ", " + inlayOf(Treasure.SEAL) + ")");
+        // How it looks.
+        noArrays();
+        server.runCommand("clear @p");
+        server.runOnServer(s -> {
+            int slot = 9;
+            for (Treasure treasure : TAKING) {
+                player(s).getInventory().setItem(slot, TreasureItem.stack(treasure, 3));
+                for (Element element : Element.values()) player(s).getInventory().setItem(slot + 1 + element.ordinal(), inlaid(treasure, 3, new Inlay(element, 5)));
+                slot += 9;
+            }
+        });
+        context.waitTicks(3);
+        check(context.computeOnClient(mc -> {
+            for (int slot = 0; slot < 3; slot++) for (Element element : Element.values()) {
+                var stack = mc.player.getInventory().getItem(9 + slot * 9 + 1 + element.ordinal());
+                var lines = stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level), mc.player, net.minecraft.world.item.TooltipFlag.NORMAL).stream().map(net.minecraft.network.chat.Component::getString).toList();
+                var inlay = new Inlay(element, 5);
+                if (lines.stream().noneMatch(l -> l.contains(inlay.core().getHoverName().getString()) && l.contains(inlay.description().getString()))) return false;
+            }
+            return true;
+        }), "the tooltip names the core and what it does");
+        context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+        context.getInput().setCursorPos(2, 2);
+        context.waitTicks(3);
+        context.takeScreenshot("cultivation-inlay-icons");
+        int[] corner = context.computeOnClient(mc -> new int[] {(mc.gui.screen().width - 176) / 2 + 8 + 2 * 18 + 8, (mc.gui.screen().height - 166) / 2 + 84 + 18 + 8, mc.getWindow().getGuiScale()});
+        context.getInput().setCursorPos(corner[0] * corner[2], corner[1] * corner[2]);
+        context.waitTicks(2);
+        context.takeScreenshot("cultivation-inlay-items");
+        context.setScreen(() -> null);
+        server.runCommand("clear @p");
+    }
+
+    /** What one hit did to the only creature of a kind: health lost, ticks of slowness (0 unless of the second level), ticks on fire, whether it is held, and the player's gain. */
+    private record Hit(float lost, int slow, int fire, boolean held, float gained) {}
+
+    /** Does something and looks again as soon as the creature is hurt, or after a second. */
+    private Hit hit(EntityType<? extends LivingEntity> type, Runnable deed) {
+        server.runOnServer(s -> player(s).setHealth(5));
+        float before = health(type);
+        deed.run();
+        for (int i = 0; i < 20 && health(type) == before; i++) context.waitTick();
+        return look(type, before);
+    }
+
+    private Hit look(EntityType<? extends LivingEntity> type, float before) {
+        return server.computeOnServer(s -> {
+            float gained = player(s).getHealth() - 5;
+            var victim = s.overworld().getEntities(type, LivingEntity::isAlive).stream().findFirst().orElse(null);
+            if (victim == null) return new Hit(before, 0, 0, false, gained);
+            var slow = victim.getEffect(net.minecraft.world.effect.MobEffects.SLOWNESS);
+            return new Hit(before - victim.getHealth(), slow == null || slow.getAmplifier() != 1 ? 0 : slow.getDuration(), Math.max(0, victim.getRemainingFireTicks()), Arrays.sealed(victim), gained);
+        });
+    }
+
+    /** Whether a hit did what this core promises and nothing else. The effects may have run for a few ticks. */
+    private static boolean fits(Hit hit, Inlay inlay, float damage) {
+        int power = inlay.power(), late = 8;
+        return near(hit.lost, damage * Inlay.factor(inlay))
+            && near(hit.gained, inlay.element() == Element.WOOD ? hit.lost * power / 100 : 0)
+            && (inlay.element() == Element.WATER ? hit.slow <= power && hit.slow >= power - late : hit.slow == 0)
+            && (inlay.element() == Element.FIRE ? hit.fire <= power && hit.fire >= power - late : hit.fire == 0)
+            && hit.held == (inlay.element() == Element.EARTH);
+    }
+
+    private static final Inlay[] INLAYS = {new Inlay(Element.METAL, 5), new Inlay(Element.WOOD, 4), new Inlay(Element.WATER, 1), new Inlay(Element.FIRE, 3), new Inlay(Element.EARTH, 5)};
+
+    private void inlaidHands() {
+        // A mortal: no attack of a realm, and nothing that heals on its own.
+        set("reset");
+        noArrays();
+        for (Treasure treasure : TAKING) for (Inlay inlay : INLAYS) for (boolean left : treasure == Treasure.WHIP ? new boolean[] {true, false} : new boolean[] {false}) {
+            giveInlaid(treasure, 1, inlay);
+            place();
+            server.runCommand("summon minecraft:ravager 0 120 -3 {NoAI:1b}");
+            context.waitTicks(20);
+            Hit hit = hit(EntityTypes.RAVAGER, () -> context.getInput().pressMouse(left ? InputConstants.MOUSE_BUTTON_LEFT : InputConstants.MOUSE_BUTTON_RIGHT));
+            float damage = treasure == Treasure.SEAL ? 12 : treasure == Treasure.WHIP ? 8 : 6;
+            check(fits(hit, inlay, damage), treasure.key + (left ? " (blow)" : "") + " with " + inlay + ": " + hit);
+            if (left) {
+                context.waitTicks(3);
+                context.takeScreenshot("cultivation-inlaid-hit-" + inlay.element().getSerializedName());
+            }
+            if (inlay.element() == Element.EARTH) {
+                context.waitTicks(40);
+                check(server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.RAVAGER, Arrays::sealed).isEmpty()), "and it is free again soon");
+            }
+            if (treasure == Treasure.RING) context.waitTicks(30);
+            clear();
+        }
+        // Every enemy the ring reaches, not only the first.
+        giveInlaid(Treasure.RING, 5, new Inlay(Element.WATER, 5));
+        place();
+        for (int x : new int[] {0, 3, 6}) server.runCommand("summon minecraft:ravager " + x + " 120 -7 {NoAI:1b}");
+        context.waitTicks(5);
+        use();
+        context.takeScreenshot("cultivation-inlaid-ring");
+        context.waitTicks(20);
+        check(server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.RAVAGER, r -> r.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS)).size()) == 3, "every leap of the ring counts");
+        context.waitTicks(30);
+        clear();
+        // What was thrown stays what it was.
+        giveInlaid(Treasure.SEAL, 1, new Inlay(Element.FIRE, 1));
+        place();
+        context.waitTicks(20);
+        server.runCommand("summon minecraft:ravager 0 120 -7 {NoAI:1b}");
+        context.waitTicks(5);
+        Hit thrown = hit(EntityTypes.RAVAGER, () -> {
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(3);
+            server.runOnServer(s -> player(s).getInventory().setItem(0, inlaid(Treasure.SEAL, 5, new Inlay(Element.METAL, 5))));
+            context.waitTicks(2);
+            check(context.computeOnClient(mc -> {
+                for (var entity : mc.level.entitiesForRendering()) if (entity instanceof dev.alan.cultivation.treasure.SealEntity seal) return seal.core() == Element.FIRE;
+                return false;
+            }), "the falling seal shows its fire core");
+            context.takeScreenshot("cultivation-inlaid-seal");
+        });
+        check(fits(thrown, new Inlay(Element.FIRE, 1), 12), "a seal keeps the core it was thrown with: " + thrown);
+        context.takeScreenshot("cultivation-inlaid-seal-hit");
+        // From further away, for the lights on its sides.
+        giveInlaid(Treasure.SEAL, 5, new Inlay(Element.WOOD, 5));
+        server.runCommand("tp @e[type=minecraft:ravager] 0 120 -16");
+        context.waitTicks(15);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(10);
+        context.takeScreenshot("cultivation-inlaid-seal-far");
+        context.waitTicks(1);
+        context.takeScreenshot("cultivation-inlaid-seal-down");
+        context.waitTicks(20);
+        // A longer fire goes on.
+        server.runOnServer(s -> s.overworld().getEntities(EntityTypes.RAVAGER, r -> true).getFirst().setRemainingFireTicks(400));
+        giveInlaid(Treasure.WHIP, 1, new Inlay(Element.FIRE, 1));
+        server.runCommand("tp @e[type=minecraft:ravager] 0 120 -3");
+        context.waitTicks(15);
+        use();
+        check(look(EntityTypes.RAVAGER, 0).fire > 300, "a longer fire is not cut short (" + look(EntityTypes.RAVAGER, 0) + ")");
+        clear();
+        // More than there was to lose.
+        giveInlaid(Treasure.WHIP, 5, new Inlay(Element.WOOD, 5));
+        for (boolean left : new boolean[] {true, false}) {
+            place();
+            server.runCommand("summon minecraft:ravager 0 120 -3 {NoAI:1b,Health:3f}");
+            context.waitTicks(20);
+            Hit last = hit(EntityTypes.RAVAGER, () -> context.getInput().pressMouse(left ? InputConstants.MOUSE_BUTTON_LEFT : InputConstants.MOUSE_BUTTON_RIGHT));
+            check(near(last.gained, 0.6f), "wood drinks only the three hearts' worth that were left: " + last);
+            clear();
+        }
+        // Nothing done, nothing added.
+        for (Inlay inlay : INLAYS) for (boolean left : new boolean[] {true, false}) {
+            giveInlaid(Treasure.WHIP, 5, inlay);
+            place();
+            server.runCommand("summon minecraft:ravager 0 120 -3 {NoAI:1b,Invulnerable:1b}");
+            context.waitTicks(20);
+            Hit none = hit(EntityTypes.RAVAGER, () -> context.getInput().pressMouse(left ? InputConstants.MOUSE_BUTTON_LEFT : InputConstants.MOUSE_BUTTON_RIGHT));
+            check(none.equals(new Hit(0, 0, 0, false, 0)), "a hit that does no harm adds nothing (" + inlay + "): " + none);
+            clear();
+        }
+        // Bosses.
+        for (boolean left : new boolean[] {true, false}) {
+            for (Inlay inlay : new Inlay[] {new Inlay(Element.METAL, 5), new Inlay(Element.EARTH, 5)}) {
+                giveInlaid(Treasure.WHIP, 1, inlay);
+                place();
+                server.runCommand("summon minecraft:warden 0 120 -3 {NoAI:1b}");
+                context.waitTicks(20);
+                Hit boss = hit(EntityTypes.WARDEN, () -> context.getInput().pressMouse(left ? InputConstants.MOUSE_BUTTON_LEFT : InputConstants.MOUSE_BUTTON_RIGHT));
+                check(near(boss.lost, 8 * 1.5f * Inlay.factor(inlay)) && !boss.held, "bosses take half as much again on top, and are never held (" + inlay + "): " + boss);
+                clear();
+            }
+        }
+        for (Inlay inlay : new Inlay[] {new Inlay(Element.METAL, 5), new Inlay(Element.WOOD, 5), new Inlay(Element.EARTH, 5)}) for (boolean left : new boolean[] {true, false}) {
+            giveInlaid(Treasure.WHIP, 5, inlay);
+            place();
+            set("king mountain_bear 3");
+            server.runOnServer(s -> beastList(s).forEach(b -> {
+                b.setNoAi(true);
+                b.snapTo(0.5, 120, -3.5);
+            }));
+            context.waitTicks(20);
+            Hit king = hit(BeastContent.TYPES.get(BeastKind.MOUNTAIN_BEAR), () -> context.getInput().pressMouse(left ? InputConstants.MOUSE_BUTTON_LEFT : InputConstants.MOUSE_BUTTON_RIGHT));
+            check(near(king.lost, 15) && !king.held && near(king.gained, inlay.element() == Element.WOOD ? 3 : 0), "a beast king still loses 15 at most and is never held (" + inlay + "): " + king);
+            clear();
+        }
+        server.runCommand("clear @p");
+        set("reset");
+    }
+
+    private void inlaidEye(Treasure treasure, Inlay inlay) { server.runOnServer(s -> array(s, PLATE).items().setItem(ArrayBlockEntity.EYE, inlay == null ? net.minecraft.world.item.ItemStack.EMPTY : inlaid(treasure, 1, inlay))); }
+
+    private void inlaidEyes() {
+        noArrays();
+        server.runCommand("clear @p");
+        for (Treasure treasure : TAKING) {
+            // Only the seal does anything in an array that does not kill.
+            array(PLATE, treasure == Treasure.SEAL ? ArrayType.DEFENSE : ArrayType.KILLING, 1);
+            // Four a second; the whip makes it a fifth more, the ring passes half of it on.
+            float damage = treasure == Treasure.SEAL ? 10 : treasure == Treasure.WHIP ? 4 * 1.2f : 2;
+            for (Inlay inlay : INLAYS) for (boolean inside : inlay.element() == Element.WOOD ? new boolean[] {true, false} : new boolean[] {true}) {
+                server.runCommand(inside ? "tp @p 0 120 6 180 15" : "tp @p 0 120 14 180 15");
+                server.runOnServer(s -> player(s).setHealth(5));
+                inlaidEye(treasure, null);
+                // One tick after a strike, so that the next one is a second away.
+                server.runCommand("summon minecraft:ravager 0 120 -4 {NoAI:1b,Tags:[\"at0\"]}");
+                if (treasure == Treasure.RING) server.runCommand("summon minecraft:ravager 4 120 -3 {NoAI:1b,Tags:[\"at2\"]}");
+                context.waitTicks(2);
+                inlaidEye(treasure, inlay);
+                float[] before = ravagers();
+                int waited = 0;
+                while (ravagers()[0] == before[0] && waited++ < 220) context.waitTick();
+                float lost = before[0] - ravagers()[0];
+                Hit hit = look(EntityTypes.RAVAGER, before[0]);
+                // The ring: struck once itself, and once by the leap from its neighbour.
+                float expected = treasure == Treasure.RING ? 4 + damage * Inlay.factor(inlay) : damage * Inlay.factor(inlay);
+                float drunk = inlay.element() != Element.WOOD || !inside ? 0 : damage * (treasure == Treasure.RING ? 2 : 1) * inlay.power() / 100;
+                boolean others = (inlay.element() == Element.WATER) == hit.slow > 0 && (inlay.element() == Element.FIRE) == hit.fire > 0 && (inlay.element() == Element.EARTH) == hit.held;
+                check(near(lost, expected) && near(hit.gained, drunk) && others, treasure.key + " in the eye with " + inlay + (inside ? "" : ", its master outside") + ": " + hit + ", expected " + expected + " and " + drunk);
+                inlaidEye(treasure, null);
+                clear();
+            }
+            if (treasure == Treasure.RING) {
+                server.runCommand("summon minecraft:ravager 0 120 -4 {NoAI:1b}");
+                inlaidEye(treasure, new Inlay(Element.WATER, 5));
+                context.waitTicks(45);
+                Hit alone = look(EntityTypes.RAVAGER, 100);
+                check(alone.lost >= 8 && alone.slow == 0, "the strikes of the array itself are not the ring's (" + alone + ")");
+                clear();
+            }
+            if (treasure == Treasure.WHIP) {
+                server.runCommand("summon minecraft:warden 0 120 -4 {NoAI:1b}");
+                context.waitTicks(1);
+                float whole = health(EntityTypes.WARDEN);
+                inlaidEye(treasure, new Inlay(Element.METAL, 5));
+                for (int i = 0; i < 25 && health(EntityTypes.WARDEN) == whole; i++) context.waitTick();
+                check(near(whole - health(EntityTypes.WARDEN), 4.8f * 1.5f * 1.4f), "bosses in it take half as much again on top (" + (whole - health(EntityTypes.WARDEN)) + ")");
+                clear();
+                server.runCommand("summon minecraft:ravager 0 120 -4 {NoAI:1b,Invulnerable:1b}");
+                inlaidEye(treasure, new Inlay(Element.WATER, 5));
+                context.waitTicks(45);
+                check(look(EntityTypes.RAVAGER, 100).slow == 0, "strikes that do no harm add nothing in an array either");
+                clear();
+            }
+            noArrays();
+        }
+        server.runCommand("clear @p");
+        fullHealth();
     }
 
     /** One blow of the player's own that kills whatever is summoned. */

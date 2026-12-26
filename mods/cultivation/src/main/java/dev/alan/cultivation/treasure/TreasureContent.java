@@ -31,6 +31,8 @@ public final class TreasureContent {
     /** From 1 to 5. */
     public static final DataComponentType<Integer> QUALITY = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, CultivationMod.id("quality"),
         DataComponentType.<Integer>builder().persistent(Codec.intRange(1, Treasure.MAX_QUALITY)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    public static final DataComponentType<Inlay> INLAY = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, CultivationMod.id("inlay"),
+        DataComponentType.<Inlay>builder().persistent(Inlay.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(Inlay.CODEC)).build());
     public static final Map<Treasure, TreasureItem> ITEMS = new EnumMap<>(Treasure.class);
     public static final ForgeBlock FORGE;
 

@@ -6,6 +6,7 @@ import dev.alan.cultivation.array.ArrayBlockEntity;
 import dev.alan.cultivation.array.ArrayEye;
 import dev.alan.cultivation.array.ArrayType;
 import dev.alan.cultivation.array.Arrays;
+import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.Spells;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -13,7 +14,11 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,6 +45,8 @@ public final class RingEntity extends Entity {
     private static final double SPEED = 1.6, RANGE = 24, BOUNCE = 10, ARRAY_BOUNCE = 8;
     /** It always comes back, but should something go wrong it does not fly forever. */
     private static final int LIFE = 300;
+    /** Element of the core set into it plus one, or 0; the client only shows its colour. */
+    private static final EntityDataAccessor<Integer> CORE = SynchedEntityData.defineId(RingEntity.class, EntityDataSerializers.INT);
     private static final Map<UUID, RingEntity> THROWN = new HashMap<>();
 
     private @Nullable ServerPlayer owner;
@@ -51,6 +58,8 @@ public final class RingEntity extends Entity {
     private double flown;
     private float damage;
     private int left, returning;
+    /** As it was when the ring was thrown. */
+    private @Nullable Inlay inlay;
 
     public RingEntity(EntityType<? extends RingEntity> type, Level level) {
         super(type, level);
@@ -60,14 +69,23 @@ public final class RingEntity extends Entity {
 
     static void clear() { THROWN.clear(); }
 
-    static boolean cast(ServerPlayer player, int quality) {
+    private void set(@Nullable Inlay inlay) {
+        this.inlay = inlay;
+        entityData.set(CORE, inlay == null ? 0 : inlay.element().ordinal() + 1);
+    }
+
+    /** The element of the core set into it, on both sides. */
+    public @Nullable Element core() { return entityData.get(CORE) == 0 ? null : Element.values()[entityData.get(CORE) - 1]; }
+
+    static boolean cast(ServerPlayer player, int quality, @Nullable Inlay inlay) {
         RingEntity last = THROWN.get(player.getUUID());
         if (last != null && !last.isRemoved()) return false;
         var ring = new RingEntity(TreasureContent.RING_ENTITY, player.level());
         ring.owner = player;
         ring.aimed = ring.target = Spells.aim(player, 1, 1, RANGE).target();
         ring.way = player.getLookAngle();
-        ring.damage = Treasure.ringDamage(quality) + (float) Cultivations.attackBonus(player);
+        ring.damage = (Treasure.ringDamage(quality) + (float) Cultivations.attackBonus(player)) * Inlay.factor(inlay);
+        ring.set(inlay);
         ring.left = Treasure.ringTargets(quality);
         Vec3 from = player.getEyePosition().add(ring.way).add(0, -0.3, 0);
         ring.snapTo(from.x, from.y, from.z, 0, 0);
@@ -85,11 +103,13 @@ public final class RingEntity extends Entity {
             return;
         }
         setYRot(getYRot() + 40);
-        level.sendParticles(ParticleTypes.WAX_ON, getX(), getY(), getZ(), 1, 0.1, 0.1, 0.1, 0);
+        level.sendParticles(trail(inlay), getX(), getY(), getZ(), 1, 0.1, 0.1, 0.1, 0);
         if (returning > 0) comeBack(level);
         else if (target != null) chase(level);
         else fly(level);
     }
+
+    private static ParticleOptions trail(@Nullable Inlay inlay) { return inlay == null ? ParticleTypes.WAX_ON : new DustParticleOptions(inlay.element().color, 0.9f); }
 
     /** Straight ahead, until something is in the way. */
     private void fly(ServerLevel level) {
@@ -124,7 +144,7 @@ public final class RingEntity extends Entity {
         struck.add(victim.getId());
         left--;
         victim.damageCooldownTime = 0;
-        victim.hurtServer(level, level.damageSources().indirectMagic(this, owner), damage);
+        Inlay.strike(inlay, level, victim, owner, () -> victim.hurtServer(level, level.damageSources().indirectMagic(this, owner), damage));
         level.sendParticles(ParticleTypes.CRIT, getX(), getY(), getZ(), 12, 0.3, 0.3, 0.3, 0.3);
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.5f, 1.3f);
         next(level);
@@ -154,19 +174,21 @@ public final class RingEntity extends Entity {
         @Override public void affect(ArrayBlockEntity array, ItemStack eye, LivingEntity victim) {
             if (array.type() != ArrayType.KILLING || !(array.getLevel() instanceof ServerLevel level)) return;
             var master = array.master();
+            Inlay inlay = Inlay.of(eye);
+            float damage = ArrayType.damage(array.star()) / 2 * Inlay.factor(inlay);
             level.getEntitiesOfClass(Mob.class, victim.getBoundingBox().inflate(ARRAY_BOUNCE), e -> e != victim && Arrays.hostile(e) && array.covers(e.position()))
                 .stream().sorted(Comparator.comparingDouble(e -> e.distanceToSqr(victim))).limit(Treasure.ringEyeTargets(TreasureItem.quality(eye))).forEach(other -> {
                     if (master != null) other.setLastHurtByPlayer(master, 100);
                     other.damageCooldownTime = 0;
-                    other.hurtServer(level, level.damageSources().magic(), ArrayType.damage(array.star()) / 2);
+                    Inlay.strike(inlay, level, other, array.masterInside(), () -> other.hurtServer(level, level.damageSources().magic(), damage));
                     Vec3 from = victim.getBoundingBox().getCenter(), way = other.getBoundingBox().getCenter().subtract(from);
-                    for (int i = 1; i <= 6; i++) level.sendParticles(ParticleTypes.WAX_ON, from.x + way.x * i / 6, from.y + way.y * i / 6, from.z + way.z * i / 6, 1, 0, 0, 0, 0);
+                    for (int i = 1; i <= 6; i++) level.sendParticles(trail(inlay), from.x + way.x * i / 6, from.y + way.y * i / 6, from.z + way.z * i / 6, 1, 0, 0, 0, 0);
                 });
         }
     };
 
     @Override protected InterpolationHandler createInterpolationHandler() { return LinearInterpolationHandler.create(this, 1); }
-    @Override protected void defineSynchedData(SynchedEntityData.Builder data) {}
+    @Override protected void defineSynchedData(SynchedEntityData.Builder data) { data.define(CORE, 0); }
     @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) { return false; }
     @Override protected void readAdditionalSaveData(ValueInput input) {}
     @Override protected void addAdditionalSaveData(ValueOutput output) {}

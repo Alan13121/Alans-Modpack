@@ -44,7 +44,7 @@ public final class TreasureItem extends Item {
     }
 
     /** On top of what the weapon and the realm do already. */
-    @Override public float getAttackDamageBonus(Entity victim, float damage, DamageSource source) { return treasure == Treasure.WHIP && Arrays.boss(victim) ? damage * (GodWhip.BOSS - 1) : 0; }
+    @Override public float getAttackDamageBonus(Entity victim, float damage, DamageSource source) { return treasure == Treasure.WHIP ? damage * (GodWhip.times(victim, source.getWeaponItem()) - 1) : 0; }
 
     public static Component qualityName(int quality) { return Component.translatable("cultivation.quality." + quality).withStyle(COLORS[Math.clamp(quality, 1, COLORS.length) - 1]); }
 
@@ -58,7 +58,8 @@ public final class TreasureItem extends Item {
         if (player.isSpectator()) return InteractionResult.PASS;
         // Swings only when something happened, which only the server knows.
         if (!(player instanceof ServerPlayer server)) return InteractionResult.CONSUME;
-        return treasure.use(server, quality(player.getItemInHand(hand))) ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
+        var stack = player.getItemInHand(hand);
+        return treasure.use(server, quality(stack), Inlay.of(stack)) ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
     }
 
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
@@ -77,7 +78,7 @@ public final class TreasureItem extends Item {
             case BOAT -> {}
             case VASE -> {
                 held = new Object[] {JadeVase.RANGE, (int) Treasure.vaseHeal(q)};
-                eye = new Object[] {number(Treasure.vaseEyeHeal(q))};
+                eye = new Object[] {Inlay.number(Treasure.vaseEyeHeal(q))};
             }
             case FAN -> {
                 held = new Object[] {(int) Treasure.fanDistance(q)};
@@ -99,9 +100,11 @@ public final class TreasureItem extends Item {
         }
         lines.accept(Component.translatable(key + ".held", held).withStyle(ChatFormatting.GRAY));
         lines.accept(Component.translatable(key + ".eye", eye).withStyle(ChatFormatting.DARK_AQUA));
+        Inlay inlay = Inlay.of(stack);
+        if (inlay != null) lines.accept(Component.translatable("cultivation.inlay", inlay.core().getHoverName(), inlay.description()).withColor(inlay.element().color));
+        else if (treasure.inlayable()) lines.accept(Component.translatable("cultivation.inlay.none").withStyle(ChatFormatting.DARK_GRAY));
     }
 
-    private static String seconds(int ticks) { return number(ticks / 20.0); }
-    private static String number(double value) { return value == Math.rint(value) ? String.valueOf((int) value) : String.valueOf(value); }
+    private static String seconds(int ticks) { return Inlay.number(ticks / 20.0); }
     private static int percent(double share) { return (int) Math.round(share * 100); }
 }

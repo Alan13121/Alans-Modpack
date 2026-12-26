@@ -71,6 +71,13 @@ public final class PackClientGameTest implements FabricClientGameTest {
             context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(3);
             context.takeScreenshot("10d-core-card");
+            // On its next pages: what a core does in a treasure.
+            for (int page = 1; page <= 3; page++) {
+                context.runOnClient(mc -> mc.gui.screen().children().stream().filter(c -> c instanceof net.minecraft.client.gui.components.Button b && b.active && b.getMessage().getString().equals(">"))
+                    .findFirst().ifPresent(c -> ((net.minecraft.client.gui.components.Button) c).onPress(new net.minecraft.client.input.KeyEvent(0, 0, 0))));
+                context.waitTicks(2);
+                context.takeScreenshot("10e-core-inlay-card-" + page);
+            }
             check(hasUse(context, dev.alan.mineworld.mob.Mobs.GEM_SLIME_EGG, "shapeshift:form"), "shapeshift plugin lists the gem slime form");
             show(context, dev.alan.mineworld.mob.Mobs.ORE_GOLEM_EGG, "10-mineworld-creature-card");
             var server = world.getServer();

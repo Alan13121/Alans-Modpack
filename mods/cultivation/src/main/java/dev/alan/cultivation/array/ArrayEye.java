@@ -2,6 +2,7 @@ package dev.alan.cultivation.array;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -16,6 +17,8 @@ public interface ArrayEye {
     default void tick(ArrayBlockEntity array, ItemStack eye) {}
     /** Before a killing array strikes. @return the damage to deal */
     default float modifyDamage(ArrayBlockEntity array, ItemStack eye, LivingEntity victim, float damage) { return damage; }
+    /** Around each strike of a killing array. @param blow deals the damage and tells whether it counted @return the same */
+    default boolean strike(ArrayBlockEntity array, ItemStack eye, LivingEntity victim, BooleanSupplier blow) { return blow.getAsBoolean(); }
     /** After a killing array struck, or when another array first takes hold of an enemy this second. */
     default void affect(ArrayBlockEntity array, ItemStack eye, LivingEntity victim) {}
 
