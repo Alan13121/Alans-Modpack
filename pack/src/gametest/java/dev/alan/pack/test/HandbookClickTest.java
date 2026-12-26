@@ -9,7 +9,7 @@ public final class HandbookClickTest implements FabricClientGameTest {
     @Override public void runTest(ClientGameTestContext context) {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
-            context.runOnClient(mc -> dev.alan.guide.GuideMod.openHandbook.run());
+            context.setScreen(() -> new dev.alan.guide.client.HandbookScreen(null, 0));
             context.waitTicks(5);
             // Row 3 of the list: x inside the side panel, y = top + 8 + 2 * 22 + 11 (GUI units), see HandbookScreen.
             double[] cursor = context.computeOnClient(mc -> {

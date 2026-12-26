@@ -40,21 +40,17 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 80 tasks, seven tabs, and every reward table exists.
+            // 1. Everything the book promises loads: 84 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
                 int missingTables = 0;
-                for (var holder : all)
-                    for (var table : holder.value().rewards().loot()) {
-                        try {
-                            if (table.value() == LootTable.EMPTY) missingTables++;
-                        } catch (RuntimeException unbound) {
-                            missingTables++;
-                        }
-                    }
+                for (var quest : dev.alan.guide.quest.QuestBook.get().quests())
+                    if (!quest.rewards().isEmpty() && s.reloadableRegistries().getLootTable(net.minecraft.resources.ResourceKey.create(Registries.LOOT_TABLE,
+                        Identifier.fromNamespaceAndPath("guide", "rewards/" + quest.id()))) == LootTable.EMPTY) missingTables++;
+                boolean paysByItself = all.stream().anyMatch(h -> h.value().rewards().experience() != 0 || !h.value().rewards().loot().equals(net.minecraft.core.HolderSet.empty()));
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 90 && roots == 7 && missingTables == 0;
+                return all.size() == 90 && dev.alan.guide.quest.QuestBook.get().quests().size() == 84 && roots == 7 && missingTables == 0 && !paysByItself;
             }), "90 advancements (84 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
@@ -62,9 +58,9 @@ public final class GuideGameTest implements FabricClientGameTest {
             server.runCommand("execute as @p run guidebook");
             check(books(server) == 0, "/guidebook hands out no book");
             context.waitTicks(5);
-            check(context.computeOnClient(mc -> mc.gui.screen() instanceof dev.alan.guide.client.HandbookScreen), "/guidebook opens the handbook on the client");
+            check(context.computeOnClient(mc -> mc.gui.screen() instanceof dev.alan.guide.client.QuestScreen), "/guidebook opens the quest book on the client");
             context.setScreen(() -> null);
-            // The inventory button opens the handbook and closing it returns to the inventory.
+            // The inventory button opens the quest book and closing it returns to the inventory.
             context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
             context.waitTicks(3);
             context.takeScreenshot("guide-handbook-button");
@@ -76,10 +72,10 @@ public final class GuideGameTest implements FabricClientGameTest {
             context.waitTicks(2);
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(3);
-            check(context.computeOnClient(mc -> mc.gui.screen() instanceof dev.alan.guide.client.HandbookScreen), "the inventory button opens the handbook");
+            check(context.computeOnClient(mc -> mc.gui.screen() instanceof dev.alan.guide.client.QuestScreen), "the inventory button opens the quest book");
             context.getInput().pressKey(InputConstants.KEY_ESCAPE);
             context.waitTicks(3);
-            check(context.computeOnClient(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen), "closing the handbook returns to the inventory");
+            check(context.computeOnClient(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen), "closing the quest book returns to the inventory");
             context.setScreen(() -> null);
 
             // 1c. The handbook screen: the first chapter, the last chapters (the chapter list scrolls to keep the selection
@@ -116,13 +112,14 @@ public final class GuideGameTest implements FabricClientGameTest {
             server.runCommand("fill -2 -11 -2 2 -7 2 minecraft:air");
             server.runCommand("tp @p 0 -10 0");
             context.waitTicks(40);   // the location trigger only looks once a second
-            check(done(server, "ch1/deep") && count(server, Items.TORCH) == 16, "digging below Y 0 is noticed and pays 16 torches");
+            check(done(server, "ch1/deep") && count(server, Items.TORCH) == 0, "digging below Y 0 is noticed and pays nothing by itself");
+            check(claim(server, "ch1/deep") && count(server, Items.TORCH) == 16, "claiming it pays 16 torches");
             server.runCommand("tp @p 0 120 0");
             for (String ore : new String[] {"coal", "raw_copper", "iron_ingot", "raw_gold", "redstone", "lapis_lazuli", "diamond", "emerald"})
                 server.runCommand("give @p minecraft:" + ore);
             context.waitTicks(10);
-            check(count(server, Items.BREAD) == 8, "the welcome entry paid 8 bread");
-            check(done(server, "ch1/eight_ores") && count(server, Items.LEATHER) == 5 && count(server, Items.CHEST) == 1,
+            check(claim(server, "ch1/start") && count(server, Items.BREAD) == 8, "the welcome entry pays 8 bread");
+            check(done(server, "ch1/eight_ores") && claim(server, "ch1/eight_ores") && count(server, Items.LEATHER) == 5 && count(server, Items.CHEST) == 1,
                 "the eight ores (raw copper and gold count) finish the chapter step and pay leather and a chest");
 
             // 3. Chapter 3's harvest pays an efficiency II pickaxe.
@@ -130,7 +127,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             server.runCommand("give @p minecraft:emerald 16");
             server.runCommand("give @p minecraft:redstone 64");
             context.waitTicks(3);
-            check(done(server, "ch3/harvest") && server.computeOnServer(s -> {
+            check(done(server, "ch3/harvest") && claim(server, "ch3/harvest") && server.computeOnServer(s -> {
                 var enchantment = s.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.EFFICIENCY);
                 var player = player(s);
                 for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
@@ -542,6 +539,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             });
             context.waitTicks(10);
             check(books(server) == 0, "respawning does not hand out a book");
+            check(!claim(server, "ch1/start") && count(server, Items.BREAD) == 0, "after dying a claimed quest still counts as claimed");
         }
     }
 
@@ -562,6 +560,10 @@ public final class GuideGameTest implements FabricClientGameTest {
             var holder = s.getAdvancements().get(Identifier.fromNamespaceAndPath("guide", path));
             return holder != null && player(s).getAdvancements().getOrStartProgress(holder).isDone();
         });
+    }
+
+    private static boolean claim(TestServerContext server, String quest) {
+        return server.computeOnServer(s -> dev.alan.guide.quest.Quests.claim(player(s), quest));
     }
 
     private static int books(TestServerContext server) {
