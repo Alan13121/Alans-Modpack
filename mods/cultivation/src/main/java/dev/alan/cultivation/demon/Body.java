@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.alan.cultivation.Cultivation;
 import dev.alan.cultivation.alchemy.AlchemyRecord;
+import dev.alan.cultivation.body.Tempering;
 import dev.alan.cultivation.soul.SoulStore;
 import dev.alan.cultivation.spell.SpellBook;
 import net.minecraft.core.registries.Registries;
@@ -15,12 +16,13 @@ import net.minecraft.world.phys.Vec3;
  * The one of two bodies that is not being used: what it has reached, and where it sits. Inventory, experience and the bound cauldron are shared,
  * so they are not in here. Immutable.
  */
-public record Body(Cultivation cultivation, SpellBook spells, SoulStore souls, AlchemyRecord alchemy, ResourceKey<Level> dimension, Vec3 position, float yaw, float health) {
+public record Body(Cultivation cultivation, SpellBook spells, SoulStore souls, AlchemyRecord alchemy, Tempering tempering, ResourceKey<Level> dimension, Vec3 position, float yaw, float health) {
     public static final Codec<Body> CODEC = RecordCodecBuilder.create(i -> i.group(
         Cultivation.CODEC.optionalFieldOf("cultivation", Cultivation.MORTAL).forGetter(Body::cultivation),
         SpellBook.CODEC.optionalFieldOf("spells", SpellBook.EMPTY).forGetter(Body::spells),
         SoulStore.CODEC.optionalFieldOf("souls", SoulStore.EMPTY).forGetter(Body::souls),
         AlchemyRecord.CODEC.optionalFieldOf("alchemy", AlchemyRecord.EMPTY).forGetter(Body::alchemy),
+        Tempering.CODEC.optionalFieldOf("tempering", Tempering.NONE).forGetter(Body::tempering),
         ResourceKey.codec(Registries.DIMENSION).fieldOf("dimension").forGetter(Body::dimension),
         Vec3.CODEC.fieldOf("position").forGetter(Body::position),
         Codec.FLOAT.optionalFieldOf("yaw", 0f).forGetter(Body::yaw),

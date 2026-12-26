@@ -9,7 +9,9 @@ import dev.alan.cultivation.Path;
 import dev.alan.cultivation.PathProgress;
 import dev.alan.cultivation.Realm;
 import dev.alan.cultivation.alchemy.AlchemyRecord;
+import dev.alan.cultivation.body.Tempering;
 import dev.alan.cultivation.soul.SoulStore;
+import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.SpellBook;
 import java.util.HashMap;
 import java.util.List;
@@ -22,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 
 class DemonTest {
-    private static final Path A = path("a", Realm.COMMON, 3), B = path("b", Realm.COMMON, 3), C = path("c", Realm.ALCHEMIST, 5), D = path("d", Realm.COMMON, 3), DEMON = path("demon", Realm.DEMON, 3);
+    private static final Path A = path("a", Realm.COMMON, 3), B = path("b", Realm.COMMON, 3), C = path("c", Realm.ALCHEMIST, 5), D = path("d", Realm.COMMON, 3), E = path("e", Realm.COMMON, 3), DEMON = path("demon", Realm.DEMON, 3);
 
     private static final ResourceKey<net.minecraft.world.level.Level> NETHER = ResourceKey.create(Registries.DIMENSION, Identifier.withDefaultNamespace("the_nether"));
 
@@ -59,7 +61,8 @@ class DemonTest {
         assertEquals(0, DemonState.heavenly(at(A, 3, C, 5), DEMON));
         assertEquals(30, DemonState.heavenly(at(A, 3, B, 3, C, 5), DEMON));
         assertEquals(60, DemonState.heavenly(at(A, 3, B, 3, C, 5, D, 3), DEMON));
-        assertEquals(100, DemonState.heavenly(at(A, 3, B, 4, C, 5, D, 3), DEMON), "all four and one deity complete it");
+        assertEquals(60, DemonState.heavenly(at(A, 3, B, 4, C, 5, D, 3), DEMON), "a deity no longer stands in for the fifth path");
+        assertEquals(100, DemonState.heavenly(at(A, 3, B, 3, C, 5, D, 3, E, 3), DEMON), "all five complete it");
         assertEquals(30, DemonState.heavenly(at(A, 4, B, 4, C, 5), DEMON));
     }
 
@@ -82,7 +85,7 @@ class DemonTest {
     }
 
     @Test void stateSurvivesSavingAndSwaps() {
-        var body = new Body(at(A, 2), SpellBook.EMPTY, SoulStore.EMPTY, AlchemyRecord.EMPTY, NETHER, new Vec3(1.5, 64, -3), 90, 12);
+        var body = new Body(at(A, 2), SpellBook.EMPTY, SoulStore.EMPTY, AlchemyRecord.EMPTY, new Tempering(Map.of(Element.FIRE, 40), 3, true), NETHER, new Vec3(1.5, 64, -3), 90, 12);
         var state = new DemonState(false, 321, Optional.of(DemonMove.WAVE), Optional.of(body));
         assertEquals(state, DemonState.CODEC.parse(JsonOps.INSTANCE, DemonState.CODEC.encodeStart(JsonOps.INSTANCE, state).getOrThrow()).getOrThrow());
         assertEquals(DemonState.NONE, DemonState.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseString("{}")).getOrThrow());

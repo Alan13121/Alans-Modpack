@@ -13,7 +13,20 @@ import net.minecraft.server.level.ServerPlayer;
 /** Starts, runs and settles tribulations; at most one per player. Failing never costs realm or cultivation. */
 public final class Tribulations {
     private static final Map<UUID, Tribulation> RUNNING = new HashMap<>();
+    /** Set while heaven strikes, so that whoever is hit can tell it from ordinary lightning. */
+    private static boolean striking;
     private Tribulations() {}
+
+    public static boolean striking() { return striking; }
+
+    static void strike(ServerPlayer player, float damage) {
+        striking = true;
+        try {
+            player.hurtServer(player.level(), player.level().damageSources().lightningBolt(), damage);
+        } finally {
+            striking = false;
+        }
+    }
 
     public static boolean active(ServerPlayer player) { return RUNNING.containsKey(player.getUUID()); }
 

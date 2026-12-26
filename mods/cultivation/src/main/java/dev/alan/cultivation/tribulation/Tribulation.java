@@ -139,7 +139,7 @@ public final class Tribulation {
         if (damage <= 0) return;
         // A mob's hit a moment ago must not shield the player from heaven.
         player.damageCooldownTime = 0;
-        player.hurtServer(level, level.damageSources().lightningBolt(), damage);
+        Tribulations.strike(player, damage);
     }
 
     /** Lightning is a pillar: only the horizontal distance counts. */

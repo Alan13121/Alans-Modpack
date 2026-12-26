@@ -30,6 +30,8 @@ import dev.alan.cultivation.bag.BagStore;
 import dev.alan.cultivation.bag.BagTier;
 import dev.alan.cultivation.bag.Bags;
 import dev.alan.cultivation.bag.StorageBagItem;
+import dev.alan.cultivation.body.BodyArts;
+import dev.alan.cultivation.body.Tempering;
 import dev.alan.cultivation.client.AlchemyScreen;
 import dev.alan.cultivation.client.ArrayScreen;
 import dev.alan.cultivation.client.BloodAltarScreen;
@@ -107,7 +109,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 "fill -24 119 -24 24 119 24 minecraft:grass_block", "fill -24 120 -24 24 135 24 minecraft:air", "give @p minecraft:diamond_sword",
             }) server.runCommand(command);
             place();
-            // CULTIVATION_PART=sword, =spell, =pill, =soul, =demon, =array, =bag, =treasure or =grotto runs one path only while working on it.
+            // CULTIVATION_PART=sword, =spell, =pill, =soul, =body, =demon, =array, =bag, =treasure or =grotto runs one path only while working on it.
             String part = System.getenv("CULTIVATION_PART");
             if (part == null || part.equals("sword")) {
                 paths();
@@ -151,6 +153,19 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 warSoul();
                 nightParade();
                 soulEnds();
+            }
+            // Before the demonic part: from there no way leads back to the other paths.
+            if (part == null || part.equals("body")) {
+                // Nothing may end up in the empty hand.
+                server.runCommand("gamerule mob_drops false");
+                server.runCommand("clear @p");
+                clear();
+                bareHands();
+                beingHurt();
+                horseStance();
+                thunderTempering();
+                bodyMoves();
+                server.runCommand("gamerule mob_drops true");
             }
             if (part == null || part.equals("demon")) {
                 server.runCommand("clear @p");
@@ -1549,6 +1564,401 @@ public final class CultivationGameTest implements FabricClientGameTest {
         context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
     }
 
+    // --- the body path
+
+    private Tempering tempering() { return server.computeOnServer(s -> BodyArts.tempering(player(s))); }
+
+    private float life() { return server.computeOnServer(s -> player(s).getHealth()); }
+
+    /** Hurts the player at full health and out of any cooldown. @return the health it cost */
+    private float hurt(java.util.function.Function<ServerPlayer, net.minecraft.world.damagesource.DamageSource> source, float amount) {
+        return server.computeOnServer(s -> {
+            var player = player(s);
+            player.setHealth(player.getMaxHealth());
+            player.damageCooldownTime = 0;
+            player.hurtServer(player.level(), source.apply(player), amount);
+            return player.getMaxHealth() - player.getHealth();
+        });
+    }
+
+    /** Of the ravager closest to a spot on the line ahead. */
+    private float ravager(int z) {
+        return server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.RAVAGER, LivingEntity::isAlive).stream()
+            .filter(e -> Math.abs(e.getZ() - z) < 1.5).findFirst().map(LivingEntity::getHealth).orElse(0f));
+    }
+
+    private void bareHands() {
+        press(CultivationClient.MENU);
+        context.clickScreenButton("cultivation.path.cultivation.body");
+        context.waitTicks(5);
+        context.setScreen(() -> null);
+        check(server.computeOnServer(s -> BodyArts.is(player(s))), "the screen button starts the body path");
+        for (String command : new String[] {"realm 0", "progress 0", "tempering 0", "thunder 0"}) set(command);
+        place();
+        for (int z : new int[] {-2, -5}) server.runCommand("summon minecraft:ravager 0 120 " + z + " {NoAI:1b}");
+        context.getInput().lookAt(180, 10);
+        context.waitTicks(20);
+        swing();
+        check(near(ravager(-2), 94), "an iron fist does 6 (" + ravager(-2) + ")");
+        check(near(ravager(-5), 100 - 3.6f), "its wind does 60% to whoever stands behind (" + ravager(-5) + ")");
+        check(progress().cultivation() == 23 * 2, "both hits are practice (" + progress() + ")");
+        swingNow();
+        check(near(ravager(-5), 100 - 3.6f), "a punch without charge has no wind (" + ravager(-5) + ")");
+        // Holding back.
+        press(CultivationClient.ARTS[BodyArts.RESTRAINT]);
+        check(tempering().restrained() && context.computeOnClient(mc -> BodyArts.tempering(mc.player).restrained()), "the key holds back, and the client knows");
+        float before = ravager(-2), behind = ravager(-5);
+        int practised = progress().cultivation();
+        swing();
+        check(near(before - ravager(-2), 1) && near(behind, ravager(-5)), "a restrained punch does 1 and has no wind (" + (before - ravager(-2)) + ")");
+        check(progress().cultivation() == practised + 23, "but is practice all the same");
+        press(CultivationClient.ARTS[BodyArts.RESTRAINT]);
+        check(!tempering().restrained(), "the same key lets go");
+        // Weapons teach nothing, and get nothing from the fists.
+        server.runCommand("item replace entity @p weapon.mainhand with minecraft:diamond_sword");
+        before = ravager(-2);
+        behind = ravager(-5);
+        practised = progress().cultivation();
+        context.waitTicks(20);
+        swing();
+        check(near(before - ravager(-2), 7 + 1) && near(behind, ravager(-5)), "a sword does what it always does (" + (before - ravager(-2)) + ")");
+        check(progress().cultivation() == practised, "and is no practice");
+        server.runCommand("item replace entity @p weapon.mainhand with minecraft:air");
+        clear();
+    }
+
+    private void beingHurt() {
+        set("realm 0");
+        set("progress 0");
+        set("tempering 0");
+        check(near(hurt(p -> p.damageSources().generic(), 4), 4) && progress().cultivation() == 4, "damage is cultivation (" + progress() + ")");
+        server.runOnServer(s -> {
+            var player = player(s);
+            player.setHealth(player.getMaxHealth());
+            player.damageCooldownTime = 0;
+            for (float amount : new float[] {4, 3, 6}) player.hurtServer(player.level(), player.damageSources().generic(), amount);
+        });
+        check(progress().cultivation() == 10, "what the hurt cooldown swallows does not count (" + progress() + ")");
+        server.runCommand("item replace entity @p armor.chest with minecraft:netherite_chestplate");
+        context.waitTicks(3);
+        set("progress 0");
+        set("tempering 0");
+        server.runCommand("summon minecraft:husk 6 120 6 {NoAI:1b}");
+        context.waitTicks(3);
+        java.util.function.Function<ServerPlayer, net.minecraft.world.damagesource.DamageSource> husk = p -> p.damageSources().mobAttack(p.level().getEntities(EntityTypes.HUSK, LivingEntity::isAlive).getFirst());
+        float armoured = hurt(husk, 10);
+        check(armoured < 9 && progress().cultivation() == 10 && tempering().points(Element.METAL) == 10, "armour hurts less but teaches as much (" + armoured + ", " + progress() + ", " + tempering() + ")");
+        server.runCommand("item replace entity @p armor.chest with minecraft:air");
+        context.waitTicks(3);
+        hurt(p -> p.damageSources().cactus(), 2);
+        hurt(p -> p.damageSources().drown(), 2);
+        hurt(p -> p.damageSources().lava(), 4);
+        hurt(p -> p.damageSources().fall(), 3);
+        var lessons = tempering();
+        check(lessons.points(Element.WOOD) == 8 && lessons.points(Element.WATER) == 8 && lessons.points(Element.FIRE) == 4 && lessons.points(Element.EARTH) == 3, "every harm has its element (" + lessons + ")");
+        int before = progress().cultivation();
+        hurt(p -> p.damageSources().starve(), 2);
+        hurt(p -> p.damageSources().fellOutOfWorld(), 2);
+        server.runCommand("effect give @p minecraft:fire_resistance 100 0 true");
+        check(near(hurt(p -> p.damageSources().lava(), 4), 0), "a potion protects from lava");
+        check(progress().cultivation() == before && tempering().equals(lessons), "hunger, the void and what never hurt teach nothing (" + progress() + ")");
+        set("tempering 1000");
+        hurt(p -> p.damageSources().lava(), 4);
+        check(progress().cultivation() == before, "not even once fire is mastered (" + progress() + ")");
+        server.runCommand("effect clear @p");
+        context.waitTicks(20);
+        // Mastered.
+        before = progress().cultivation();
+        check(near(hurt(p -> p.damageSources().lava(), 4), 0) && near(hurt(p -> p.damageSources().drown(), 4), 0) && near(hurt(p -> p.damageSources().wither(), 4), 0), "fire, water and wood are mastered");
+        check(progress().cultivation() > before, "and still teach (" + progress() + ")");
+        check(near(hurt(p -> p.damageSources().fall(), 50), 0), "so is falling");
+        check(near(hurt(p -> p.damageSources().magic(), 10), 5), "magic is halved");
+        check(near(hurt(p -> p.damageSources().explosion(null, null), 10), 5), "so are blasts");
+        check(near(hurt(husk, 10), 7), "metal takes 30% off a blow (" + hurt(husk, 10) + ")");
+        set("tempering 500");
+        check(near(hurt(p -> p.damageSources().lava(), 4), 2), "half way there is half the protection");
+        set("tempering 999");
+        hurt(p -> p.damageSources().lava(), 4);
+        check(tempering().full(Element.FIRE) && !tempering().full(Element.WATER), "the last lesson completes an element (" + tempering() + ")");
+        clear();
+    }
+
+    private void horseStance() {
+        set("realm 0");
+        set("progress 0");
+        set("tempering 0");
+        place();
+        press(CultivationClient.MEDITATE);
+        check(server.computeOnServer(s -> BodyArts.stands(player(s))) && context.computeOnClient(mc -> BodyArts.stands(mc.player)), "the key takes the horse stance");
+        context.getInput().holdKeyFor(o -> o.keyUp, 15);
+        context.getInput().holdKeyFor(o -> o.keyJump, 5);
+        double moved = server.computeOnServer(s -> player(s).position().distanceTo(new Vec3(0.5, 120, 0.5)));
+        check(moved < 0.1, "nothing moves it (" + moved + ")");
+        context.getInput().holdKeyFor(o -> o.keyShift, 4);
+        context.waitTicks(3);
+        check(!server.computeOnServer(s -> BodyArts.stands(player(s))), "sneaking ends it");
+        context.getInput().holdKeyFor(o -> o.keyUp, 10);
+        check(server.computeOnServer(s -> player(s).position().subtract(0.5, 0, 0.5).horizontalDistance()) > 0.8, "and the legs work again");
+        // A bath in lava.
+        server.runCommand("fill -2 118 -2 2 118 2 minecraft:stone");
+        server.runCommand("fill -1 119 -1 1 119 1 minecraft:lava");
+        server.runOnServer(s -> player(s).setHealth(player(s).getMaxHealth()));
+        server.runCommand("tp @p 0 119 0 180 0");
+        context.waitTicks(3);
+        press(CultivationClient.MEDITATE);
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        float lowest = 100;
+        for (int i = 0; i < 40; i++) {
+            context.waitTicks(5);
+            lowest = Math.min(lowest, life());
+            if (i == 20) context.takeScreenshot("cultivation-horse-stance");
+        }
+        int points = tempering().points(Element.FIRE), gained = progress().cultivation();
+        check(lowest >= 1 && lowest < 5, "ten seconds of lava do not kill (" + lowest + ")");
+        check(points >= 60 && points <= 100 && gained >= 60, "about eight points a second (" + points + ", " + gained + ")");
+        // Everything else around it, too.
+        for (int i = 0; i < 2; i++) check(near(server.computeOnServer(s -> player(s).getMaxHealth()) - hurt(p -> p.damageSources().fall(), 100), 1), "a deadly fall leaves 1");
+        check(near(server.computeOnServer(s -> player(s).getMaxHealth()) - hurt(p -> p.damageSources().explosion(p, p), 100), 1), "one's own explosives as well");
+        // Out of the pit first: whoever wakes up inside it does not get anywhere.
+        press(CultivationClient.MEDITATE);
+        server.runCommand("fill -2 118 -2 2 118 2 minecraft:air");
+        server.runCommand("fill -2 119 -2 2 119 2 minecraft:grass_block");
+        server.runCommand("fill -4 120 -4 4 124 4 minecraft:air");
+        place();
+        server.runOnServer(s -> player(s).clearFire());
+        press(CultivationClient.MEDITATE);
+        server.runCommand("summon minecraft:husk 6 120 6 {NoAI:1b}");
+        context.waitTicks(3);
+        check(server.computeOnServer(s -> BodyArts.stands(player(s))), "the stance once more");
+        hurt(p -> p.damageSources().mobAttack(p.level().getEntities(EntityTypes.HUSK, LivingEntity::isAlive).getFirst()), 100);
+        context.waitTicks(20);
+        check(server.computeOnServer(s -> player(s).isAlive() && player(s).getY() > 119.9 && !BodyArts.stands(player(s))), "but creatures kill, and that ends the stance (" + server.computeOnServer(s -> player(s).position() + " " + player(s).isAlive() + " " + BodyArts.stands(player(s))) + ")");
+        check(tempering().points(Element.FIRE) >= points, "death takes no tempering");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        clear();
+        // It mends.
+        set("tempering 0");
+        place();
+        press(CultivationClient.MEDITATE);
+        server.runOnServer(s -> player(s).setHealth(5));
+        context.waitTicks(60);
+        check(near(life(), 5 + 3 * 22 * 0.08f), "8% a second (" + life() + ")");
+        press(CultivationClient.MEDITATE);
+        check(!server.computeOnServer(s -> BodyArts.stands(player(s))), "the same key ends it");
+    }
+
+    private void thunderTempering() {
+        set("realm 0");
+        set("progress 0");
+        set("tempering 0");
+        set("thunder 0");
+        place();
+        server.runCommand("summon minecraft:lightning_bolt 0 120 0");
+        context.waitTicks(30);
+        check(tempering().thunder() == 1 && near(server.computeOnServer(s -> player(s).getMaxHealth()), 23), "a bolt out of the sky is one layer and one health (" + tempering() + ")");
+        server.runCommand("fill -4 120 -4 4 122 4 minecraft:air");
+        server.runOnServer(s -> player(s).clearFire());
+        set("thunder 36");
+        context.waitTicks(20);
+        hurt(p -> p.damageSources().lightningBolt(), 5);
+        check(tempering().thunder() == 36 && near(server.computeOnServer(s -> player(s).getMaxHealth()), 22 + 36), "36 at most");
+        // Another path leaves it all behind, but not for good.
+        set("tempering 1000");
+        set("path cultivation:sword");
+        check(near(server.computeOnServer(s -> player(s).getMaxHealth()), server.computeOnServer(s -> (float) (20 + CultivationMod.SWORD.realms().get(Cultivations.progress(player(s)).realm()).health()))), "other paths do not get the health");
+        check(near(hurt(p -> p.damageSources().lava(), 4), 4), "nor the skin");
+        set("path cultivation:body");
+        check(near(server.computeOnServer(s -> player(s).getMaxHealth()), 22 + 36) && near(hurt(p -> p.damageSources().lava(), 4), 0), "coming back brings both back");
+
+        // A whole tribulation taken standing.
+        set("thunder 0");
+        set("tempering 0");
+        set("progress 500");
+        place();
+        server.runOnServer(s -> player(s).setHealth(player(s).getMaxHealth()));
+        press(CultivationClient.TRIBULATION);
+        waitForEnd();
+        check(progress().equals(new PathProgress(1, 0, 0)) && tempering().thunder() == 3, "three strikes, three layers, and nothing else learned from them (" + progress() + ", " + tempering() + ")");
+        // Fists break half of it, on any path; what is left still tempers.
+        set("realm 0");
+        set("progress 500");
+        float cost = punched();
+        check(near(cost, 2.4f), "a punch halves the strike (" + cost + ")");
+        check(tempering().thunder() == 6, "and it still counts (" + tempering() + ")");
+        set("path cultivation:sword");
+        set("realm 0");
+        set("progress 500");
+        cost = punched();
+        check(near(cost, 2.4f), "swordsmen have fists, too (" + cost + ")");
+        set("path cultivation:body");
+        // The stance is no shelter from heaven.
+        set("realm 2");
+        set("progress 0");
+        place();
+        press(CultivationClient.TRIBULATION);
+        press(CultivationClient.MEDITATE);
+        check(server.computeOnServer(s -> BodyArts.stands(player(s)) && Tribulations.active(player(s))), "the stance can be taken in a tribulation");
+        for (int i = 0; i < 300 && server.computeOnServer(s -> Tribulations.active(player(s))); i++) {
+            server.runOnServer(s -> { if (player(s).isAlive()) player(s).setHealth(2); });
+            context.waitTick();
+        }
+        context.waitTicks(20);
+        check(progress().realm() == 2 && tempering().thunder() == 7, "heaven kills in the horse stance, and the last strike tempers as well (" + progress() + ", " + tempering() + ")");
+    }
+
+    /** Goes through a tribulation with swinging fists. @return what the first strike cost */
+    private float punched() {
+        place();
+        context.getInput().lookAt(180, -40);
+        server.runOnServer(s -> player(s).setHealth(player(s).getMaxHealth()));
+        float full = life(), cost = 0;
+        press(CultivationClient.TRIBULATION);
+        while (server.computeOnServer(s -> Tribulations.active(player(s)))) {
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(4);
+            if (cost == 0) cost = full - life();
+        }
+        return cost;
+    }
+
+    private void bodyMoves() {
+        set("tempering 0");
+        set("thunder 0");
+        set("realm 0");
+        place();
+        press(CultivationClient.ARTS[BodyArts.CHARGE]);
+        context.waitTicks(15);
+        check(server.computeOnServer(s -> player(s).position().subtract(0.5, 0, 0.5).horizontalDistance()) < 0.5, "qi condensation cannot charge");
+        double single = steps();
+        set("realm 1");
+        server.runOnServer(s -> player(s).setHealth(player(s).getMaxHealth()));
+        double many = steps();
+        check(single < 1.5 && many > 4, "steps on thin air go on and on (" + single + ", " + many + ")");
+        context.waitTicks(30);
+        check(server.computeOnServer(s -> player(s).onGround() && player(s).getHealth() == player(s).getMaxHealth()), "and the landing is soft (" + life() + ")");
+
+        // Iron mountain charge.
+        place();
+        for (int z : new int[] {-4, -8}) server.runCommand("summon minecraft:ravager 0 120 " + z + " {NoAI:1b}");
+        server.runCommand("summon minecraft:cow 0 120 -6 {NoAI:1b}");
+        context.waitTicks(3);
+        press(CultivationClient.ARTS[BodyArts.CHARGE]);
+        context.waitTicks(2);
+        context.takeScreenshot("cultivation-iron-charge");
+        context.waitTicks(15);
+        double z = server.computeOnServer(s -> player(s).getZ());
+        check(z < -9 && z > -11, "the charge goes 10 blocks (" + z + ")");
+        check(near(health(EntityTypes.COW), 10) && server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.RAVAGER, LivingEntity::isAlive).stream().allMatch(e -> near(e.getHealth(), 88))), "12 to everything hostile on the way, once ("
+            + server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.RAVAGER, LivingEntity::isAlive).stream().map(LivingEntity::getHealth).toList()) + ")");
+        clear();
+        server.runCommand("fill -2 120 -5 2 123 -5 minecraft:stone");
+        place();
+        press(CultivationClient.ARTS[BodyArts.CHARGE]);
+        context.waitTicks(25);
+        z = server.computeOnServer(s -> player(s).getZ());
+        check(z > -4 && z < -3, "a wall stops it (" + z + ")");
+        server.runCommand("fill -2 120 -5 2 123 -5 minecraft:air");
+        server.runCommand("item replace entity @p weapon.mainhand with minecraft:stick");
+        place();
+        press(CultivationClient.ARTS[BodyArts.CHARGE]);
+        context.waitTicks(15);
+        check(server.computeOnServer(s -> player(s).position().subtract(0.5, 0, 0.5).horizontalDistance()) < 0.5, "moves need an empty hand");
+        server.runCommand("item replace entity @p weapon.mainhand with minecraft:air");
+
+        // Golden body.
+        set("realm 2");
+        place();
+        press(CultivationClient.ARTS[BodyArts.GOLDEN]);
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
+        context.waitTicks(10);
+        context.takeScreenshot("cultivation-golden-body");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        check(context.computeOnClient(mc -> BodyArts.shining(mc.player)), "the golden body shines");
+        check(near(hurt(p -> p.damageSources().generic(), 10), 5), "halves damage");
+        check(server.computeOnServer(s -> player(s).getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE)) >= 1, "and stands firm");
+        press(CultivationClient.ARTS[BodyArts.GOLDEN]);
+        check(!server.computeOnServer(s -> BodyArts.shining(player(s))) && near(hurt(p -> p.damageSources().generic(), 10), 10)
+            && server.computeOnServer(s -> player(s).getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE)) < 0.01, "until the key is pressed again");
+
+        // Regrowth and earthshaker.
+        set("realm 3");
+        server.runOnServer(s -> player(s).setHealth(10));
+        context.waitTicks(40);
+        check(near(life(), 10 + 2 * 60 * 0.04f), "4% come back every second (" + life() + ")");
+        place();
+        server.runOnServer(s -> player(s).setHealth(player(s).getMaxHealth()));
+        for (String at : new String[] {"0 120 -4", "7 120 0", "0 120 13"}) server.runCommand("summon minecraft:ravager " + at + " {NoAI:1b,Tags:[\"q\"]}");
+        server.runCommand("summon minecraft:cow -3 120 0 {NoAI:1b}");
+        context.waitTicks(3);
+        press(CultivationClient.ARTS[BodyArts.QUAKE]);
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        double top = 0;
+        boolean seen = false;
+        for (int i = 0; i < 40; i++) {
+            context.waitTick();
+            top = Math.max(top, server.computeOnServer(s -> player(s).getY()));
+            if (!seen && ravager(-4) < 100) {
+                seen = true;
+                context.takeScreenshot("cultivation-quake");
+            }
+        }
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        check(top > 122, "a leap (" + top + ")");
+        check(near(ravager(-4), 50) && near(ravager(0), 50) && near(ravager(13), 100) && near(health(EntityTypes.COW), 10), "then 50 to every enemy within 8 (" + ravager(-4) + ", " + ravager(0) + ", " + ravager(13) + ")");
+        check(near(life(), 60), "and the landing does not hurt (" + life() + ")");
+        clear();
+        server.runCommand("summon minecraft:ravager 0 120 -5");
+        place();
+        press(CultivationClient.ARTS[BodyArts.QUAKE]);
+        int held = 0;
+        for (int i = 0; i < 60; i++) {
+            context.waitTick();
+            if (server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.RAVAGER, Arrays::sealed).size()) > 0) held++;
+        }
+        check(held >= 15 && held <= 25, "whoever is hit stands still for a second (" + held + ")");
+        clear();
+
+        // The last fist.
+        set("realm 4");
+        place();
+        String giant = " {NoAI:1b,Health:500f,attributes:[{id:\"minecraft:max_health\",base:500}]}";
+        for (int at : new int[] {-10, -20, -30, -38}) server.runCommand("summon minecraft:ravager 0 120 " + at + giant);
+        context.getInput().lookAt(180, 1);
+        context.waitTicks(5);
+        press(CultivationClient.ARTS[BodyArts.VOID_FIST]);
+        context.waitTicks(4);
+        context.takeScreenshot("cultivation-void-fist");
+        context.waitTicks(20);
+        check(near(ravager(-10), 285) && near(ravager(-20), 285) && near(ravager(-30), 285) && near(ravager(-38), 500), "215 to everyone within 32 blocks (" + ravager(-10) + ", " + ravager(-20) + ", " + ravager(-30) + ", " + ravager(-38) + ")");
+        clear();
+        set("tempering 640");
+        set("thunder 24");
+        press(CultivationClient.ARTS[BodyArts.GOLDEN]);
+        context.waitTicks(40);
+        context.takeScreenshot("cultivation-hud-body");
+        press(CultivationClient.MENU);
+        context.waitTicks(3);
+        context.takeScreenshot("cultivation-screen-body");
+        context.setScreen(() -> null);
+        server.runCommand("kill @p");
+        context.waitTicks(20);
+        check(!server.computeOnServer(s -> BodyArts.shining(player(s))) && tempering().thunder() == 24 && tempering().points(Element.EARTH) == 640, "death puts the light out and keeps the tempering");
+    }
+
+    /** Jumps, then presses again and again in the air. @return how high it went */
+    private double steps() {
+        place();
+        double top = 0;
+        for (int i = 0; i < 8; i++) {
+            context.getInput().holdKeyFor(o -> o.keyJump, 2);
+            for (int tick = 0; tick < 4; tick++) {
+                context.waitTick();
+                top = Math.max(top, context.computeOnClient(mc -> mc.player.getY()) - 120);
+            }
+        }
+        return top;
+    }
+
     // --- the demonic path
 
     private DemonState demon() { return server.computeOnServer(s -> DemonContent.state(player(s))); }
@@ -1758,7 +2168,33 @@ public final class CultivationGameTest implements FabricClientGameTest {
         check(pillCount(Pill.REJUVENATION, 3) == 3, "but no further");
         server.runCommand("clear @p");
         clear();
+        // Two of the body path's moves: 60% of (1 + 6 + 8).
+        place();
+        server.runCommand("summon minecraft:ravager 0 120 -4 {NoAI:1b}");
+        context.getInput().lookAt(180, 5);
+        context.waitTicks(3);
+        choose(DemonMove.BURST);
+        press(CultivationClient.ARTS[DemonArts.CAST]);
+        check(near(health(EntityTypes.RAVAGER), 100 - 5.4f), "a borrowed fist does 60% of 60% (" + health(EntityTypes.RAVAGER) + ")");
+        choose(DemonMove.CHARGE);
+        press(CultivationClient.ARTS[DemonArts.CAST]);
+        context.waitTicks(15);
+        check(near(health(EntityTypes.RAVAGER), 100 - 5.4f - 10.8f) && server.computeOnServer(s -> player(s).getZ()) < -9, "a borrowed charge 60% of 120% (" + health(EntityTypes.RAVAGER) + ")");
+        check(tempering().equals(Tempering.NONE), "but demons learn nothing from being hurt");
+        clear();
     }
+
+    /** Lets the avatar reach a realm of another path, and comes back. */
+    private void nascent(String path, int realm) {
+        press(CultivationClient.SWAP);
+        context.waitTicks(20);
+        set("path cultivation:" + path);
+        set("realm " + realm);
+        press(CultivationClient.SWAP);
+        context.waitTicks(20);
+    }
+
+    private static PathProgress progress(net.minecraft.server.MinecraftServer s) { return Cultivations.progress(player(s)); }
 
     private void ownMoves() {
         set("realm 0");
@@ -1851,6 +2287,16 @@ public final class CultivationGameTest implements FabricClientGameTest {
         check(progress().equals(PathProgress.START), "from the very start (" + progress() + ")");
         server.runOnServer(s -> Cultivations.practise(player(s), 10, 10));
         check(progress().equals(new PathProgress(0, 20, 20)), "twice as fast (" + progress() + ")");
+        set("path cultivation:body");
+        hurt(p -> p.damageSources().lava(), 4);
+        check(progress().cultivation() == 8 && tempering().points(Element.FIRE) == 8, "its skin learns twice as fast, too (" + progress() + ", " + tempering() + ")");
+        press(CultivationClient.SWAP);
+        context.waitTicks(20);
+        check(tempering().equals(Tempering.NONE), "the demon's own skin knows nothing of it");
+        press(CultivationClient.SWAP);
+        context.waitTicks(20);
+        check(tempering().points(Element.FIRE) == 8, "the avatar's remembers");
+        set("path cultivation:sword");
         // Across dimensions.
         server.runCommand("execute in minecraft:the_nether run fill -3 99 -3 3 99 3 minecraft:stone");
         server.runCommand("execute in minecraft:the_nether run fill -3 100 -3 3 103 3 minecraft:air");
@@ -1903,8 +2349,17 @@ public final class CultivationGameTest implements FabricClientGameTest {
         press(CultivationClient.SWAP);
         context.waitTicks(20);
         check(progress().cultivation() == 30, "a third path at the sixth grade is the middle stage (" + progress() + ")");
+        nascent("soul", 4);
+        check(progress().cultivation() == 60, "a fourth is the late stage, even at deity (" + progress() + ")");
+        nascent("body", 3);
+        check(progress().cultivation() == 100, "all five complete the heavenly demon (" + progress() + ")");
+        // A save from when four paths and a deity were enough.
+        nascent("body", 0);
+        server.runOnServer(s -> player(s).setAttached(CultivationMod.CULTIVATION, Cultivations.of(player(s)).with(CultivationMod.DEMON.id(), new PathProgress(4, 100, progress(s).mastery()))));
+        server.runOnServer(s -> DemonArts.follow(player(s)));
+        check(progress().cultivation() == 60, "older saves fall back to the late stage (" + progress() + ")");
         slay("minecraft:ravager");
-        check(progress().cultivation() == 30, "killing adds nothing any more");
+        check(progress().cultivation() == 60, "killing adds nothing any more");
         press(CultivationClient.MENU);
         context.takeScreenshot("cultivation-screen-heavenly");
         context.setScreen(() -> null);

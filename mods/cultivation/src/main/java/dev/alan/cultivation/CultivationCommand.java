@@ -12,6 +12,8 @@ import dev.alan.cultivation.alchemy.Elements;
 import dev.alan.cultivation.alchemy.Grade;
 import dev.alan.cultivation.alchemy.NativeCauldron;
 import dev.alan.cultivation.alchemy.Pill;
+import dev.alan.cultivation.body.BodyArts;
+import dev.alan.cultivation.body.Tempering;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonContent;
@@ -19,6 +21,7 @@ import dev.alan.cultivation.grotto.Grottos;
 import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.soul.SoulContent;
 import dev.alan.cultivation.soul.SoulKind;
+import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.SpellArts;
 import dev.alan.cultivation.tribulation.Tribulations;
 import java.util.EnumSet;
@@ -32,7 +35,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 
-/** {@code /cultivation path|realm|progress|mastery|energy|elements|alchemist|souls|mains|avatar|tribulation|grotto|reset}: set your own cultivation, for testing and fixing saves. */
+/** {@code /cultivation path|realm|progress|mastery|energy|elements|alchemist|souls|mains|tempering|thunder|avatar|tribulation|grotto|reset}: set your own cultivation, for testing and fixing saves. */
 final class CultivationCommand {
     private CultivationCommand() {}
 
@@ -81,6 +84,21 @@ final class CultivationCommand {
                 c.getSource().sendSuccess(() -> Component.translatable("cultivation.message.mains_set", count), false);
                 return count;
             }))
+            .then(Commands.literal("tempering").then(Commands.argument("value", IntegerArgumentType.integer(0, Tempering.FULL)).executes(c -> {
+                BodyArts.update(c.getSource().getPlayerOrException(), t -> {
+                    for (Element element : Element.values()) t = t.set(element, value(c));
+                    return t;
+                });
+                c.getSource().sendSuccess(() -> Component.translatable("cultivation.message.tempering_set", value(c)), false);
+                return 1;
+            })))
+            .then(Commands.literal("thunder").then(Commands.argument("value", IntegerArgumentType.integer(0, Tempering.MAX_THUNDER)).executes(c -> {
+                var player = c.getSource().getPlayerOrException();
+                BodyArts.update(player, t -> t.withThunder(value(c)));
+                Cultivations.applyRealm(player);
+                c.getSource().sendSuccess(() -> Component.translatable("cultivation.message.thunder_set", value(c)), false);
+                return 1;
+            })))
             .then(Commands.literal("alchemist").then(Commands.argument("value", IntegerArgumentType.integer(1, Grade.MAX)).executes(c -> {
                 alchemist(c.getSource().getPlayerOrException(), value(c));
                 c.getSource().sendSuccess(() -> Component.translatable("cultivation.message.alchemist_set", value(c)), false);
@@ -154,6 +172,7 @@ final class CultivationCommand {
         player.removeAttached(DemonContent.STATE);
         player.removeAttached(CultivationMod.SPELL_BOOK);
         player.removeAttached(SoulContent.SOULS);
+        player.removeAttached(BodyArts.TEMPERING);
         player.removeAttached(AlchemyContent.RECORD);
         player.removeAttached(AlchemyContent.NATIVE);
         player.setAttached(CultivationMod.CULTIVATION, Cultivation.MORTAL);

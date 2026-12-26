@@ -2,6 +2,7 @@ package dev.alan.cultivation.demon;
 
 import com.mojang.serialization.Codec;
 import dev.alan.cultivation.PathProgress;
+import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.spell.Spell;
 import dev.alan.cultivation.sword.SwordIntent;
 import java.util.Locale;
@@ -12,7 +13,8 @@ import org.jspecify.annotations.Nullable;
 public enum DemonMove implements StringRepresentable {
     GOLDEN_NEEDLES(Spell.GOLDEN_NEEDLES), VINES(Spell.VINES), TIDE(Spell.TIDE), FIREBALL(Spell.FIREBALL), STONE_WALL(Spell.STONE_WALL),
     SWORD_FLIGHT(SwordIntent.SWORD_FLIGHT, 0xD6E4F0), MYRIAD_SWORDS(SwordIntent.MYRIAD_SWORDS, 0xD6E4F0),
-    FUSE("cultivation.art.fuse", 1, 0xE8C04A), WAVE("cultivation.art.wave", 1, 0x7FE8F0);
+    FUSE("cultivation.art.fuse", 1, 0xE8C04A), WAVE("cultivation.art.wave", 1, 0x7FE8F0),
+    BURST("cultivation.art.burst", 0, 0xE09A5A), CHARGE("cultivation.art.iron_charge", BodyArts.CHARGE_REALM, 0xE09A5A);
 
     public static final Codec<DemonMove> CODEC = StringRepresentable.fromEnum(DemonMove::values);
 

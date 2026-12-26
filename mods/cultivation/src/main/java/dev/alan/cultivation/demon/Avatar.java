@@ -10,6 +10,8 @@ import dev.alan.cultivation.alchemy.AlchemyRecord;
 import dev.alan.cultivation.alchemy.Brewing;
 import dev.alan.cultivation.alchemy.ElementStore;
 import dev.alan.cultivation.alchemy.Elements;
+import dev.alan.cultivation.body.BodyArts;
+import dev.alan.cultivation.body.Tempering;
 import dev.alan.cultivation.soul.SoulContent;
 import dev.alan.cultivation.soul.SoulStore;
 import dev.alan.cultivation.spell.SeatEntity;
@@ -73,7 +75,7 @@ public final class Avatar {
         var alchemy = AlchemyContent.record(player).forged() ? AlchemyRecord.EMPTY.forge() : AlchemyRecord.EMPTY;
         var side = player.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, player.getYRot() + 90).scale(1.5));
         var at = player.level().noCollision(player.getBoundingBox().move(side.subtract(player.position()))) ? side : player.position();
-        player.setAttached(DemonContent.STATE, state.withOther(new Body(Cultivation.MORTAL, SpellBook.EMPTY, SoulStore.EMPTY, alchemy, player.level().dimension(), at, player.getYRot(), 20)));
+        player.setAttached(DemonContent.STATE, state.withOther(new Body(Cultivation.MORTAL, SpellBook.EMPTY, SoulStore.EMPTY, alchemy, Tempering.NONE, player.level().dimension(), at, player.getYRot(), 20)));
         figure(player);
         player.sendSystemMessage(Component.translatable("cultivation.message.avatar_made", Component.keybind("key.cultivation.swap_body")).withStyle(ChatFormatting.GOLD));
         burst(player.level(), at);
@@ -98,13 +100,14 @@ public final class Avatar {
         var state = DemonContent.state(player);
         Body next = state.other().orElseThrow();
         Body resting = new Body(Cultivations.of(player), player.getAttachedOrElse(CultivationMod.SPELL_BOOK, SpellBook.EMPTY), player.getAttachedOrElse(SoulContent.SOULS, SoulStore.EMPTY),
-            AlchemyContent.record(player), player.level().dimension(), player.position(), player.getYRot(), Math.max(1, player.getHealth()));
+            AlchemyContent.record(player), BodyArts.tempering(player), player.level().dimension(), player.position(), player.getYRot(), Math.max(1, player.getHealth()));
         burst(player.level(), player.position());
         discard(player);
         player.setAttached(CultivationMod.CULTIVATION, next.cultivation());
         player.setAttached(CultivationMod.SPELL_BOOK, next.spells());
         player.setAttached(SoulContent.SOULS, next.souls());
         player.setAttached(AlchemyContent.RECORD, next.alchemy());
+        player.setAttached(BodyArts.TEMPERING, next.tempering());
         player.setAttached(DemonContent.STATE, state.swap(resting));
         // Without its world (a mod that is gone) the body is simply here.
         ServerLevel level = player.level().getServer().getLevel(next.dimension());

@@ -69,7 +69,9 @@ public final class CultivationClient implements ClientModInitializer {
         SoulBannerItem.open = () -> Minecraft.getInstance().gui.setScreen(new SoulBannerScreen());
         BloodAltarBlock.open = pos -> Minecraft.getInstance().gui.setScreen(new BloodAltarScreen(pos));
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
-            if (renderer instanceof AvatarRenderer<?> avatar) helper.register(new DemonFormLayer(avatar));
+            if (!(renderer instanceof AvatarRenderer<?> avatar)) return;
+            helper.register(new DemonFormLayer(avatar));
+            helper.register(new GoldenBodyLayer(avatar));
         });
         EntityRenderers.register(CultivationMod.SEAT, NoopRenderer::new);
         MenuScreens.register(TreasureContent.MENU, ForgeScreen::new);

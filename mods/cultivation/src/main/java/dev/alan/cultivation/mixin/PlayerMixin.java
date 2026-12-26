@@ -1,26 +1,42 @@
 package dev.alan.cultivation.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.alan.cultivation.bag.Refill;
+import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.treasure.FlyingBoat;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-/** Storage bags refill what has been given to a creature; sneaking in a flying boat steers it down instead of getting off. */
+/** Storage bags refill what has been given to a creature; bare fists and the horse stance of the body path; sneaking in a flying boat steers it down instead of getting off. */
 @Mixin(Player.class)
 abstract class PlayerMixin {
     @WrapMethod(method = "interactOn")
     private InteractionResult cultivation$interact(Entity entity, InteractionHand hand, Vec3 location, Operation<InteractionResult> original) {
         return (Object) this instanceof ServerPlayer player ? Refill.watch(player, hand, () -> original.call(entity, hand, location)) : original.call(entity, hand, location);
     }
+
+    /** Iron fists, or fists that hold back. */
+    @ModifyExpressionValue(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;getAttributeValue(Lnet/minecraft/core/Holder;)D"))
+    private double cultivation$punch(double damage) { return (Object) this instanceof ServerPlayer player ? BodyArts.punch(player, damage) : damage; }
+
+    /** The horse stance keeps a last breath. */
+    @ModifyArg(method = "actuallyHurt", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setHealth(F)V"))
+    private float cultivation$lastBreath(float health, @Local(argsOnly = true) DamageSource source) { return BodyArts.floor((Player) (Object) this, source, health); }
+
+    @ModifyReturnValue(method = "getSpeed", at = @At("RETURN"))
+    private float cultivation$rooted(float speed) { return BodyArts.stands((Player) (Object) this) ? 0 : speed; }
 
     @ModifyReturnValue(method = "wantsToStopRiding", at = @At("RETURN"))
     private boolean cultivation$aboard(boolean wants) { return wants && !FlyingBoat.keepsAboard((Player) (Object) this); }

@@ -13,6 +13,8 @@ import dev.alan.cultivation.alchemy.Grade;
 import dev.alan.cultivation.alchemy.Pill;
 import dev.alan.cultivation.alchemy.PillArts;
 import dev.alan.cultivation.alchemy.PillItem;
+import dev.alan.cultivation.body.BodyArts;
+import dev.alan.cultivation.body.Tempering;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonContent;
@@ -23,6 +25,7 @@ import dev.alan.cultivation.spell.Spell;
 import dev.alan.cultivation.spell.SpellArts;
 import dev.alan.cultivation.sword.SwordIntent;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -105,6 +108,7 @@ public final class CultivationScreen extends Screen {
         if (path == CultivationMod.SWORD) y = intent(g, x, y, progress.mastery());
         if (path == CultivationMod.PILL) y = alchemy(g, x, y, progress.realm());
         if (path == CultivationMod.DEMON) y = demon(g, x, y, progress);
+        if (path == CultivationMod.BODY) y = body(g, x, y, progress.realm());
         if (path == CultivationMod.SOUL) y = souls(g, x, y, progress.realm());
         if (progress.atLastRealm(path.realms())) {
             g.text(font, Component.translatable("cultivation.message.last_realm"), x, top + HEIGHT - 40, GOLD, false);
@@ -181,6 +185,27 @@ public final class CultivationScreen extends Screen {
         if (Avatar.made(minecraft.player)) g.text(font, Component.translatable("cultivation.screen.avatar", CultivationClient.SWAP.getTranslatedKeyMessage(), nascent()), x, y, GREEN, false);
         else g.text(font, Component.translatable("cultivation.screen.no_avatar"), x, y, GREY, false);
         return y + 11;
+    }
+
+    /** What the skin has learned, and what the keys do. */
+    private int body(GuiGraphicsExtractor g, int x, int y, int realm) {
+        var tempering = BodyArts.tempering(minecraft.player);
+        g.text(font, Component.translatable("cultivation.screen.tempering", CultivationClient.MEDITATE.getTranslatedKeyMessage(), tempering.thunder(), Tempering.MAX_THUNDER), x, y, WHITE, true);
+        y += 12;
+        int cell = (WIDTH - LIST - 20) / 5, at = x;
+        for (Element element : List.of(Element.METAL, Element.WOOD, Element.WATER, Element.FIRE, Element.EARTH)) {
+            int points = tempering.points(element);
+            g.text(font, Component.translatable(element.translationKey()), at, y, points > 0 ? 0xFF000000 | element.color : GREY, false);
+            g.text(font, Integer.toString(points), at, y + 10, points > 0 ? WHITE : GREY, false);
+            CultivationHud.bar(g, at, y + 20, cell - 5, 2, points / (float) Tempering.FULL, 0xFF000000 | element.color);
+            at += cell;
+        }
+        y += 26;
+        g.text(font, Component.translatable(tempering.restrained() ? "cultivation.screen.restrained" : "cultivation.screen.unrestrained", Component.translatable("cultivation.body_title." + realm), CultivationClient.ARTS[BodyArts.RESTRAINT].getTranslatedKeyMessage()), x, y, GREEN, false);
+        y = art(g, x, y + 11, realm, BodyArts.CHARGE_REALM, BodyArts.CHARGE, "cultivation.art.iron_charge");
+        y = art(g, x, y, realm, BodyArts.GOLDEN_REALM, BodyArts.GOLDEN, "cultivation.art.golden_body");
+        y = art(g, x, y, realm, BodyArts.QUAKE_REALM, BodyArts.QUAKE, "cultivation.art.quake");
+        return art(g, x, y, realm, BodyArts.VOID_REALM, BodyArts.VOID_FIST, "cultivation.art.void_fist");
     }
 
     /** What the banner holds, and what the keys do. */

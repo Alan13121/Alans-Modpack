@@ -6,6 +6,7 @@ import dev.alan.cultivation.Guide;
 import dev.alan.cultivation.Path;
 import dev.alan.cultivation.SafeFall;
 import dev.alan.cultivation.ShapeshiftLink;
+import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.sword.SwordArts;
 import dev.alan.cultivation.sword.SwordFlight;
 import net.minecraft.ChatFormatting;
@@ -171,13 +172,16 @@ public final class SpellArts implements Path.Arts {
 
     /** The client already jumped; here the fall starts over and everyone sees the puff. */
     public static void airJump(ServerPlayer player) {
-        if (Cultivations.path(player) != CultivationMod.SPELL || ShapeshiftLink.transformed(player) || player.onGround() || player.isSpectator()) return;
-        player.resetFallDistance();
+        boolean steps = BodyArts.steps(player);
+        if (!steps && Cultivations.path(player) != CultivationMod.SPELL || ShapeshiftLink.transformed(player) || player.onGround() || player.isSpectator()) return;
+        if (steps) SafeFall.grant(player);
+        else player.resetFallDistance();
         player.level().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(), player.getZ(), 10, 0.25, 0.05, 0.25, 0.02);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_JUMP, SoundSource.PLAYERS, 0.4f, 1.4f);
     }
 
-    static void launch(ServerPlayer player, double speed) {
+    /** Throws someone into the air; the landing does not hurt. */
+    public static void launch(ServerPlayer player, double speed) {
         var motion = player.getDeltaMovement();
         player.setDeltaMovement(motion.x, speed, motion.z);
         player.syncVelocity = true;
