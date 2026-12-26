@@ -1,6 +1,7 @@
 package dev.alan.cultivation.client;
 
 import dev.alan.cultivation.alchemy.AlchemyContent;
+import dev.alan.cultivation.alchemy.Catalyst;
 import dev.alan.cultivation.alchemy.CauldronType;
 import dev.alan.cultivation.alchemy.Grade;
 import dev.alan.cultivation.alchemy.Herb;
@@ -8,6 +9,11 @@ import dev.alan.cultivation.alchemy.Pill;
 import dev.alan.cultivation.alchemy.PillItem;
 import dev.alan.cultivation.array.ArrayContent;
 import dev.alan.cultivation.array.SpiritStone;
+import dev.alan.cultivation.beast.BeastContent;
+import dev.alan.cultivation.beast.BeastGrade;
+import dev.alan.cultivation.beast.BeastKind;
+import dev.alan.cultivation.beast.CoreEffects;
+import dev.alan.cultivation.beast.InnerCoreItem;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.treasure.Treasure;
 import dev.alan.cultivation.treasure.TreasureContent;
@@ -21,7 +27,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
-/** Cards for brewing pills, forging cauldrons and refining treasures. Loaded only when the Lookup mod is installed. */
+/** Cards for brewing pills, forging cauldrons, refining treasures, and what beasts leave behind. Loaded only when the Lookup mod is installed. */
 public final class CultivationLookupPlugin implements LookupPlugin {
     @Override public void register(LookupRegistry registry) { registry.views(CultivationLookupPlugin::views); }
 
@@ -30,18 +36,24 @@ public final class CultivationLookupPlugin implements LookupPlugin {
         for (Pill pill : Pill.values()) for (int grade = 1; grade <= Grade.MAX; grade++) views.add(brewing(pill, grade));
         for (CauldronType type : CauldronType.values()) views.add(forging(type));
         for (Treasure treasure : Treasure.values()) views.add(refining(treasure));
+        for (BeastKind kind : BeastKind.values()) views.add(drops(kind));
+        for (int grade = 1; grade <= BeastGrade.MAX; grade++) views.add(core(grade));
         return views;
     }
 
     private static RecipeView brewing(Pill pill, int grade) {
         var herbs = new ArrayList<ItemStack>();
         for (Herb herb : Herb.values()) if (herb.limit >= grade) herbs.add(new ItemStack(AlchemyContent.HERBS.get(herb)));
+        for (Element element : Element.values()) for (int core = 1; core <= BeastGrade.MAX; core++) {
+            var catalyst = Catalyst.core(element, core);
+            if (catalyst.limit() >= grade) herbs.add(catalyst.stack());
+        }
         var ding = new RecipeView.Slot(24, 10, List.of(new ItemStack(AlchemyContent.DING)),
             List.of(Component.translatable("cultivation.lookup.elements"), AlchemyScreen.list(pill.cost(grade))));
         var cauldrons = new ArrayList<ItemStack>();
         for (CauldronType type : CauldronType.values()) if (type.grade >= grade) cauldrons.add(new ItemStack(AlchemyContent.CAULDRONS.get(type)));
         return new RecipeView("cultivation:brewing", Component.translatable("cultivation.lookup.brewing"), new ItemStack(AlchemyContent.CAULDRONS.get(CauldronType.COPPER)),
-            List.of(new RecipeView.Slot(4, 10, herbs), ding, new RecipeView.Slot(44, 10, cauldrons, List.of(Component.translatable("cultivation.lookup.cauldron").withStyle(ChatFormatting.GRAY)))),
+            List.of(new RecipeView.Slot(4, 10, herbs, List.of(Component.translatable("cultivation.lookup.core_spares").withStyle(ChatFormatting.GRAY))), ding, new RecipeView.Slot(44, 10, cauldrons, List.of(Component.translatable("cultivation.lookup.cauldron").withStyle(ChatFormatting.GRAY)))),
             List.of(new RecipeView.Slot(92, 10, List.of(PillItem.stack(pill, grade, 1)))), RecipeView.Decoration.NONE, null,
             (g, font, x, y) -> {
                 g.text(font, "→", x + 72, y + 14, 0xFF606060, false);
@@ -51,14 +63,41 @@ public final class CultivationLookupPlugin implements LookupPlugin {
 
     /** The proportions of the recipe; the exact amounts are in the ding's tooltip. */
     private static void recipe(net.minecraft.client.gui.GuiGraphicsExtractor g, net.minecraft.client.gui.Font font, int x, int y, Pill pill) {
-        int at = x + 4;
+        int at = x + 4, line = y + 34;
         for (Element element : Element.values()) {
             long part = pill.recipe.get(element);
             if (part == 0) continue;
             var text = Component.translatable("cultivation.alchemy.amount", Component.translatable(element.translationKey()), part);
-            g.text(font, text, at, y + 38, 0xFF404040, false);
+            // Five of them do not fit into one line in English.
+            if (at + font.width(text) > x + 130) {
+                at = x + 4;
+                line += 10;
+            }
+            g.text(font, text, at, line, 0xFF404040, false);
             at += font.width(text) + 4;
         }
+    }
+
+    /** A beast stands for itself as its spawn egg. */
+    private static RecipeView drops(BeastKind kind) {
+        var cores = new ArrayList<ItemStack>();
+        for (int grade = 1; grade <= BeastGrade.MAX; grade++) cores.add(InnerCoreItem.stack(kind.element, grade, 1));
+        return new RecipeView("cultivation:beasts", Component.translatable("cultivation.lookup.beasts"), new ItemStack(BeastContent.EGGS.get(BeastKind.FLAME_FOX)),
+            List.of(new RecipeView.Slot(24, 10, List.of(new ItemStack(BeastContent.EGGS.get(kind))), List.of(Component.translatable("cultivation.lookup.beasts.where").withStyle(ChatFormatting.GRAY)))),
+            List.of(new RecipeView.Slot(92, 10, cores)), RecipeView.Decoration.NONE, Component.translatable("cultivation.lookup.beasts.always"),
+            (g, font, x, y) -> g.text(font, "→", x + 62, y + 14, 0xFF606060, false));
+    }
+
+    /** What a core of one grade is good for; the details per path are in its tooltip. */
+    private static RecipeView core(int grade) {
+        var cores = new ArrayList<ItemStack>();
+        for (Element element : Element.values()) cores.add(InnerCoreItem.stack(element, grade, 1));
+        return new RecipeView("cultivation:core", Component.translatable("cultivation.lookup.core"), InnerCoreItem.stack(Element.FIRE, 3, 1),
+            List.of(new RecipeView.Slot(4, 18, cores)), List.of(), RecipeView.Decoration.NONE, null, (g, font, x, y) -> {
+                g.text(font, Component.translatable("cultivation.lookup.core.swallow", CoreEffects.cultivation(grade)), x + 28, y + 8, 0xFF404040, false);
+                g.text(font, Component.translatable("cultivation.lookup.core.brew", Grade.name(Catalyst.core(Element.FIRE, grade).limit())), x + 28, y + 22, 0xFF404040, false);
+                g.text(font, Component.translatable("cultivation.lookup.core.dissolve", CoreEffects.elements(grade)), x + 28, y + 36, 0xFF404040, false);
+            });
     }
 
     private static RecipeView refining(Treasure treasure) {

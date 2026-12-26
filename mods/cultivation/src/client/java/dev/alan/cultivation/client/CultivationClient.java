@@ -73,6 +73,7 @@ public final class CultivationClient implements ClientModInitializer {
             helper.register(new DemonFormLayer(avatar));
             helper.register(new GoldenBodyLayer(avatar));
         });
+        BeastRenderers.register();
         EntityRenderers.register(CultivationMod.SEAT, NoopRenderer::new);
         MenuScreens.register(TreasureContent.MENU, ForgeScreen::new);
         EntityRenderers.register(TreasureContent.SEAL_ENTITY, context -> new ModelRenderer<>(context, "heaven_seal", seal -> seal.radius() * 2f));

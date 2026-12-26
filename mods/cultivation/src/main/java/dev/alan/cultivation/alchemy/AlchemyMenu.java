@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  * Buttons are numbers: {@link BrewOrder} codes, {@link #STOP} plus the needle's place, {@link #FORGE} plus the kind of cauldron.
  */
 public final class AlchemyMenu extends AbstractContainerMenu {
-    public static final int STOP = 10000, FORGE = 20000;
+    public static final int STOP = 100_000, FORGE = 200_000;
     /** The needle runs from 0 to this. */
     public static final int SCALE = 1000;
     public static final int WIDTH = 248, HEIGHT = 226, INVENTORY_TOP = 142, DISSOLVE_X = 199, DISSOLVE_Y = 156;
@@ -104,7 +104,7 @@ public final class AlchemyMenu extends AbstractContainerMenu {
         CauldronType type = cauldron();
         if (order == null || type == null || pending != null) return false;
         double chance = Grade.chance(type.grade, order.grade());
-        if (chance < 1) order = new BrewOrder(order.pill(), order.herb(), order.grade(), 1);
+        if (chance < 1) order = new BrewOrder(order.pill(), order.catalyst(), order.grade(), 1);
         if (!Brewing.pay(server, order)) return false;
         if (chance == 1) {
             result(order.pill(), order.grade(), Brewing.finish(server, type, order.pill(), order.grade(), order.count(), true), false);

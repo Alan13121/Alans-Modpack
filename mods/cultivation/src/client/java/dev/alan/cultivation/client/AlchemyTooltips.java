@@ -1,6 +1,9 @@
 package dev.alan.cultivation.client;
 
+import dev.alan.cultivation.CultivationMod;
+import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.alchemy.AlchemyContent;
+import dev.alan.cultivation.alchemy.Catalyst;
 import dev.alan.cultivation.alchemy.Elements;
 import dev.alan.cultivation.alchemy.ElementDingItem;
 import dev.alan.cultivation.alchemy.Grade;
@@ -12,6 +15,9 @@ import dev.alan.cultivation.bag.StorageBagItem;
 import dev.alan.cultivation.alchemy.Pill;
 import dev.alan.cultivation.alchemy.PillEffects;
 import dev.alan.cultivation.alchemy.PillItem;
+import dev.alan.cultivation.beast.BeastContent;
+import dev.alan.cultivation.beast.CoreEffects;
+import dev.alan.cultivation.beast.InnerCoreItem;
 import java.util.List;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.ChatFormatting;
@@ -51,6 +57,16 @@ final class AlchemyTooltips {
         } else if (ArrayBlock.gatheringStar(stack) > 0) {
             lines.add(Component.translatable("cultivation.array.self").withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("cultivation.array.carries", stars(ArrayBlock.gatheringStar(stack))).withStyle(ChatFormatting.DARK_GRAY));
+        } else if (stack.is(BeastContent.CORE)) {
+            var element = InnerCoreItem.element(stack);
+            int grade = InnerCoreItem.grade(stack);
+            var player = net.minecraft.client.Minecraft.getInstance().player;
+            boolean alchemist = player != null && Cultivations.path(player) == CultivationMod.PILL;
+            lines.add(alchemist ? Component.translatable("cultivation.message.core_for_brewing").withStyle(ChatFormatting.GRAY)
+                : Component.translatable("cultivation.tooltip.core", CoreEffects.cultivation(grade)).withStyle(ChatFormatting.GRAY));
+            Component extra = player == null ? null : CoreEffects.extraLine(player, element, grade);
+            if (extra != null) lines.add(extra.copy().withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("cultivation.tooltip.core_brewing", Grade.name(Catalyst.core(element, grade).limit()), Component.translatable(element.translationKey())).withStyle(ChatFormatting.DARK_GRAY));
         } else for (Herb herb : Herb.values()) if (stack.is(AlchemyContent.HERBS.get(herb).asItem())) {
             lines.add(Component.translatable("cultivation.tooltip.herb", Grade.name(herb.limit)).withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("cultivation.tooltip." + herb.key()).withStyle(ChatFormatting.DARK_GRAY));

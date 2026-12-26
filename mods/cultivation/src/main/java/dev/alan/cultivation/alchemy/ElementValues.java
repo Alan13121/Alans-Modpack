@@ -2,6 +2,9 @@ package dev.alan.cultivation.alchemy;
 
 import static dev.alan.cultivation.spell.Element.*;
 
+import dev.alan.cultivation.beast.BeastContent;
+import dev.alan.cultivation.beast.CoreEffects;
+import dev.alan.cultivation.beast.InnerCoreItem;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -83,6 +86,7 @@ public final class ElementValues {
 
     /** Elements in one item of the stack, or none when it must not be dissolved: alchemy goods, and anything with something inside. */
     public static Elements of(ItemStack stack) {
+        if (stack.is(BeastContent.CORE)) return Elements.of(InnerCoreItem.element(stack), CoreEffects.elements(InnerCoreItem.grade(stack)));
         if (stack.isEmpty() || stack.has(AlchemyContent.GRADE) || stack.has(AlchemyContent.ELEMENTS) || stack.getItem() instanceof dev.alan.cultivation.bag.StorageBagItem || AlchemyContent.typeOf(stack) != null) return Elements.NONE;
         var container = stack.get(DataComponents.CONTAINER);
         if (container != null && container.nonEmptyItemCopyStream().findAny().isPresent()) return Elements.NONE;

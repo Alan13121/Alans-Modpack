@@ -3,6 +3,7 @@ package dev.alan.cultivation.alchemy;
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.Guide;
+import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,45 +22,50 @@ public final class Brewing {
 
     static boolean alchemist(Player player) { return Cultivations.path(player) == CultivationMod.PILL; }
 
-    /** The best pill a player may try, whatever cauldron and herb they use. */
+    /** The best pill a player may try, whatever cauldron and catalyst they use. */
     public static int limit(Player player) { return alchemist(player) ? Grade.MAX : Grade.LAYMAN; }
 
-    public static int count(Player player, Item item) {
+    public static int count(Player player, Item item) { return count(player, (ItemStack stack) -> stack.is(item)); }
+
+    public static int count(Player player, Predicate<ItemStack> wanted) {
         int count = 0;
         var inventory = player.getInventory();
-        for (int i = 0; i < inventory.getContainerSize(); i++) if (inventory.getItem(i).is(item)) count += inventory.getItem(i).getCount();
+        for (int i = 0; i < inventory.getContainerSize(); i++) if (wanted.test(inventory.getItem(i))) count += inventory.getItem(i).getCount();
         return count;
     }
 
-    public static void take(ServerPlayer player, Item item, int count) {
+    public static void take(ServerPlayer player, Item item, int count) { take(player, (ItemStack stack) -> stack.is(item), count); }
+
+    static void take(ServerPlayer player, Predicate<ItemStack> wanted, int count) {
         var inventory = player.getInventory();
         for (int i = 0; i < inventory.getContainerSize() && count > 0; i++) {
             ItemStack stack = inventory.getItem(i);
-            if (!stack.is(item)) continue;
+            if (!wanted.test(stack)) continue;
             int part = Math.min(count, stack.getCount());
             stack.shrink(part);
             count -= part;
         }
     }
 
-    private static boolean allowed(Player player, Herb herb, int grade) {
-        return grade <= Math.min(herb.limit, limit(player));
+    private static boolean allowed(Player player, Catalyst catalyst, int grade) {
+        return grade <= Math.min(catalyst.limit(), limit(player));
     }
 
     /** How many brews of this kind the player can pay for, at most {@link BrewOrder#MAX_COUNT}. */
-    public static int possible(Player player, Pill pill, Herb herb, int grade, boolean free) {
-        if (!allowed(player, herb, grade)) return 0;
+    public static int possible(Player player, Pill pill, Catalyst catalyst, int grade, boolean free) {
+        if (!allowed(player, catalyst, grade)) return 0;
         if (free) return BrewOrder.MAX_COUNT;
-        return (int) Math.min(BrewOrder.MAX_COUNT, Math.min(count(player, AlchemyContent.HERBS.get(herb).asItem()), ElementStore.total(player).times(pill.cost(grade))));
+        return (int) Math.min(BrewOrder.MAX_COUNT, Math.min(count(player, catalyst::matches), ElementStore.total(player).times(catalyst.cost(pill, grade))));
     }
 
-    /** Takes herbs and elements for an order. @return false, with nothing taken, when it cannot be paid or is not allowed */
+    /** Takes the catalyst and elements for an order. @return false, with nothing taken, when it cannot be paid or is not allowed */
     static boolean pay(ServerPlayer player, BrewOrder order) {
         boolean free = CauldronSkills.creating(player);
-        if (order.count() > possible(player, order.pill(), order.herb(), order.grade(), free)) return false;
+        if (order.count() > possible(player, order.pill(), order.catalyst(), order.grade(), free)) return false;
         if (free) return true;
         if (!ElementStore.spend(player, order.cost())) return false;
-        take(player, AlchemyContent.HERBS.get(order.herb()).asItem(), order.count());
+        take(player, order.catalyst()::matches, order.count());
+        if (order.catalyst().herb() == null) Guide.grant(player, "ch7/core_used");
         return true;
     }
 

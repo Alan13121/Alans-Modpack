@@ -1,0 +1,300 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "cultivation:core_element",
+    "cases": [
+      {
+        "when": "wood",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:component",
+          "component": "cultivation:core_grade",
+          "cases": [
+            {
+              "when": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_wood_1"
+              }
+            },
+            {
+              "when": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_wood_2"
+              }
+            },
+            {
+              "when": 3,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_wood_3"
+              }
+            },
+            {
+              "when": 4,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_wood_4"
+              }
+            },
+            {
+              "when": 5,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_wood_5"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cultivation:item/inner_core_wood_1"
+          }
+        }
+      },
+      {
+        "when": "fire",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:component",
+          "component": "cultivation:core_grade",
+          "cases": [
+            {
+              "when": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_fire_1"
+              }
+            },
+            {
+              "when": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_fire_2"
+              }
+            },
+            {
+              "when": 3,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_fire_3"
+              }
+            },
+            {
+              "when": 4,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_fire_4"
+              }
+            },
+            {
+              "when": 5,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_fire_5"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cultivation:item/inner_core_fire_1"
+          }
+        }
+      },
+      {
+        "when": "earth",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:component",
+          "component": "cultivation:core_grade",
+          "cases": [
+            {
+              "when": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_earth_1"
+              }
+            },
+            {
+              "when": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_earth_2"
+              }
+            },
+            {
+              "when": 3,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_earth_3"
+              }
+            },
+            {
+              "when": 4,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_earth_4"
+              }
+            },
+            {
+              "when": 5,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_earth_5"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cultivation:item/inner_core_earth_1"
+          }
+        }
+      },
+      {
+        "when": "metal",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:component",
+          "component": "cultivation:core_grade",
+          "cases": [
+            {
+              "when": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_metal_1"
+              }
+            },
+            {
+              "when": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_metal_2"
+              }
+            },
+            {
+              "when": 3,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_metal_3"
+              }
+            },
+            {
+              "when": 4,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_metal_4"
+              }
+            },
+            {
+              "when": 5,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_metal_5"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cultivation:item/inner_core_metal_1"
+          }
+        }
+      },
+      {
+        "when": "water",
+        "model": {
+          "type": "minecraft:select",
+          "property": "minecraft:component",
+          "component": "cultivation:core_grade",
+          "cases": [
+            {
+              "when": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_water_1"
+              }
+            },
+            {
+              "when": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_water_2"
+              }
+            },
+            {
+              "when": 3,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_water_3"
+              }
+            },
+            {
+              "when": 4,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_water_4"
+              }
+            },
+            {
+              "when": 5,
+              "model": {
+                "type": "minecraft:model",
+                "model": "cultivation:item/inner_core_water_5"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "cultivation:item/inner_core_water_1"
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:select",
+      "property": "minecraft:component",
+      "component": "cultivation:core_grade",
+      "cases": [
+        {
+          "when": 1,
+          "model": {
+            "type": "minecraft:model",
+            "model": "cultivation:item/inner_core_metal_1"
+          }
+        },
+        {
+          "when": 2,
+          "model": {
+            "type": "minecraft:model",
+            "model": "cultivation:item/inner_core_metal_2"
+          }
+        },
+        {
+          "when": 3,
+          "model": {
+            "type": "minecraft:model",
+            "model": "cultivation:item/inner_core_metal_3"
+          }
+        },
+        {
+          "when": 4,
+          "model": {
+            "type": "minecraft:model",
+            "model": "cultivation:item/inner_core_metal_4"
+          }
+        },
+        {
+          "when": 5,
+          "model": {
+            "type": "minecraft:model",
+            "model": "cultivation:item/inner_core_metal_5"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "cultivation:item/inner_core_metal_1"
+      }
+    }
+  }
+}

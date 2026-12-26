@@ -133,6 +133,8 @@ class CultivationTest {
         for (var skill : dev.alan.cultivation.alchemy.CauldronSkill.values()) assertTrue(lang("en_us").containsAll(List.of(skill.translationKey(), skill.translationKey() + ".desc")));
         for (var type : dev.alan.cultivation.alchemy.CauldronType.values()) assertTrue(lang("en_us").contains("block.cultivation." + type.key()));
         for (var skill : dev.alan.cultivation.soul.SoulSkill.values()) assertTrue(lang("en_us").contains(skill.translationKey()));
+        for (var kind : dev.alan.cultivation.beast.BeastKind.values()) assertTrue(lang("en_us").containsAll(List.of("entity.cultivation." + kind.key(), "item.cultivation." + kind.key() + "_spawn_egg")));
+        for (int grade = 1; grade <= dev.alan.cultivation.beast.BeastGrade.MAX; grade++) assertTrue(lang("en_us").contains("cultivation.beast.grade." + grade));
         for (int rank = 0; rank < 5; rank++) assertTrue(lang("en_us").contains("item.cultivation.soul_banner." + rank));
         for (Realm realm : LADDER) assertTrue(lang("en_us").contains(realm.translationKey()));
         for (Stage stage : Stage.values()) assertTrue(lang("en_us").contains(stage.translationKey()));
