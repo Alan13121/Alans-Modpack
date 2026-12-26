@@ -28,6 +28,7 @@ REWARD_NAMES = {
     "minecraft:bone": ("骨頭", "bones"),
     "minecraft:cooked_beef": ("牛排", "steak"),
     "minecraft:gold_block": ("金方塊", "gold blocks"),
+    "minecraft:bone_meal": ("骨粉", "bone meal"),
     "minecraft:copper_ingot": ("銅錠", "copper ingots"),
 }
 
@@ -48,11 +49,12 @@ BOOK = [
 - F8：作弊者模式選單，直接進入想玩的玩法（有權限才能用，見「指令與問答」）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 84 個任務。
+- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 96 個任務。
 - 總覽：每個模組一列，寫著目前在哪一階段和下一步，點一下就跳到那一頁。修仙只列出已經開始的路線。
 - 左邊選模組（點「修仙」展開各條路線），右邊是任務節點，由左到右是一個個階段。拖曳或滾輪可以移動。
 - 節點：灰色是還沒輪到，藍框是現在可以做，金框閃爍加「!」是可以領獎，綠色打勾是領過了。標「支線」的任務不影響階段。
 - 點節點看內容。「看說明」會打開這本說明書的對應章節；還沒輪到的任務會寫出前置任務，點了就跳過去。
+- 要累積的任務（形態、劍意、背包學會的物品、五行法術、淬體）會在節點內容右側顯示目前數字，總覽的下一步也看得到。
 - 獎勵要自己領：點「領取獎勵」，或用左下角的「全部領取」一次領完。不會過期；背包滿了會掉在腳邊。
 - 任務只是引導，不會鎖住任何內容。還沒輪到的任務先做完也算數。
 # 建議順序
@@ -81,11 +83,12 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - F8: cheat menu that puts you straight into any gameplay (if allowed, see Commands & FAQ).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 84 quests.
+- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 96 quests.
 - Overview: one row per module with the stage you are in and what to do next; click a row to go to its page. Of Cultivation only the paths you have started are listed.
 - Pick a module on the left (click Cultivation to unfold its paths). On the right are its quests as nodes, stage by stage from left to right. Drag or use the wheel to move around.
 - Nodes: grey is not your turn yet, a blue border is ready to do, a flashing gold border with "!" has a reward waiting, green with a tick is claimed. Side quests do not hold a stage back.
 - Click a node to read it. Read more opens the matching chapter of this handbook; a quest that is not your turn yet names the one before it, and clicking that takes you there.
+- Quests that add up (forms, sword intent, items your backpack learned, the five spells, tempering) show your total on the right, and in the overview when they are next.
 - Rewards are yours to collect: click Claim, or Claim all in the bottom-left corner. They never expire; what does not fit in your inventory drops at your feet.
 - Quests only guide you and never lock anything. Doing one before its turn still counts.
 # Suggested order
@@ -269,7 +272,7 @@ A mine world is mostly solid rock, but mining breaks into large caves now and th
 - Ore golem: a rare giant in ore nests with 100 health and iron golem damage, but it never strikes first. Drops 8-16 raw ores of any of the eight kinds.
 - Ore worm: only in a mine world and only in survival, mining an ore block has about a 1 in 30 chance to release one. It attacks you and drops 2 of the ore you just mined.
 - With the shapeshift mod, killing each of the four unlocks its rare form (chapter 11).""",
-     ["ch3/creatures"]),
+     ["ch3/creatures", "ch3/abyss"]),
 
     ("minecraft:lantern", "城市與交易", "Cities & trade",
      """# 怪物城市
@@ -495,7 +498,7 @@ Virtual space without chests; put one on the network and it stores.
 - Place it right above farmland. It looks after the 9×9 area below, three layers deep: ripe crops are harvested and replanted, and the harvest goes into the warehouse.
 - Ordinary crops (nether wart too) are replanted; sugar cane, cactus and bamboo keep their base; melons and pumpkins are picked, stems stay.
 - Turn on "Use bone meal" to take bone meal from the warehouse. It only works on a working network.""",
-     ["ch4/cell", "ch4/interfaces", "ch4/automation"]),
+     ["ch4/cell", "ch4/interfaces", "ch4/automation", "ch4/farm", "ch4/biggest_cell"]),
 
     ("logistics:teleporter", "頻道與傳送", "Channels",
      """# 頻道
@@ -564,7 +567,7 @@ The same energy as the alchemy backpack. Teleporters use it; terminals do not. T
 - Recipe: top obsidian, ender eye, obsidian; middle ender eye, controller, ender eye; bottom obsidian, diamond, obsidian.
 - On a network it keeps the 3×3 chunks around it loaded, free of energy cost. One per network.
 - Use it so generators, auto crafters and farms keep running and channel energy keeps building while you are away.""",
-     ["ch4/power_and_teleport"]),
+     ["ch4/power_and_teleport", "ch4/channel", "ch4/remote", "ch4/chunk_loader"]),
 
     ("minecraft:zombie_spawn_egg", "變身", "Shapeshift",
      """# 解鎖形態
@@ -753,7 +756,7 @@ Most are a cross: one item in the middle with four of another above, below and t
 - Mine world digging: night vision charm, magnet, feather charm.
 - Boss fights: blast ward, fire ring, regeneration charm, swift buckle.
 - Shapeshifting: the skill charm, later the master's charm.""",
-     ["ch6/trinket"]),
+     ["ch6/trinket", "ch6/trinket_bag"]),
 
     ("minecraft:anvil", "鐵砧強化", "Anvil upgrades",
      """# 盔甲強化
@@ -885,7 +888,7 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
 - Blast ward (ghast, creeper), fire ring (blaze, ghast), thorns ring (enderman ambushes).
 - Swift buckle and spring insole to dodge fangs and fireballs; regeneration charm for the long fight.
 - Diamond armour upgrades for health to survive blasts; an upgraded bow for range (explosive arrows are capped per hit too).""",
-     ["ch6/vanilla_bosses", "ch6/form_king", "ch6/master_charm"]),
+     ["ch6/vanilla_bosses", "ch6/form_king", "ch6/form_seed", "ch6/master_charm"]),
 
     ("minecraft:diamond_sword", "修仙", "Cultivation",
      """# 修仙是什麼
@@ -1687,7 +1690,7 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 - Water: Slowness II for 2 / 2.5 / 3 / 3.5 / 4 seconds.
 - Fire: burns for 3 / 4 / 5 / 6 / 8 seconds.
 - Earth: holds for 0.5 / 0.75 / 1 / 1.25 / 1.5 seconds; not bosses or beast kings.""",
-     ["ch7/core_inlaid"]),
+     ["ch7/refining_forge", "ch7/first_treasure", "ch7/core_inlaid", "ch7/nine_treasures"]),
 
     ("cultivation:flame_fox_spawn_egg", "妖獸與內丹", "Beasts and Cores",
      """# 妖獸
@@ -1891,7 +1894,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - Nobody can stay in somebody else's grotto, except operators.
 - Teleport arrays in your grotto can only be seen and used by you. Reaching them from outside takes four stars.
 - There is no locator bar in the grotto.""",
-     []),
+     ["ch7/grotto"]),
 
     ("minecraft:spyglass", "查詢", "Lookup",
      """# 物品清單

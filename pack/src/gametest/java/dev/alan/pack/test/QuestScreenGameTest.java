@@ -109,6 +109,46 @@ public final class QuestScreenGameTest implements FabricClientGameTest {
             server.runCommand("kill @e[type=item]");
             context.waitTicks(3);
 
+            // Running totals from the other mods.
+            check(total(context, "ch7/sword_flight").equals("0/1000") && total(context, "ch2/scholar").equals("0/20"), "totals start at nothing");
+            check(total(context, "ch3/harvest").equals("0/0"), "a quest nobody counts for has no total");
+            server.runOnServer(s -> {
+                var bag = new ItemStack(dev.alchemy.AlchemyMod.BACKPACK);
+                bag.set(dev.alchemy.AlchemyMod.DATA, new dev.alchemy.BagData(5, java.util.stream.IntStream.range(0, 12).mapToObj(i -> "test:item_" + i).toList()));
+                player(s).getInventory().add(bag);
+            });
+            server.runOnServer(s -> dev.alan.shapeshift.api.FormsApi.collectable().subList(0, 3).forEach(id -> dev.alan.shapeshift.api.FormsApi.unlock(player(s), id)));
+            server.runCommand("execute as @p run cultivation path cultivation:sword");
+            server.runCommand("execute as @p run cultivation mastery 640");
+            server.runCommand("execute as @p run cultivation tempering 250");
+            context.waitTicks(8);
+            check(total(context, "ch2/scholar").equals("12/20"), "the backpack tells how much it has learned");
+            check(total(context, "ch5/ten_forms").equals("3/10") && total(context, "ch5/thirty_forms").equals("3/30"), "unlocked forms are counted");
+            check(total(context, "ch5/all_forms").equals("3/" + server.computeOnServer(s -> dev.alan.shapeshift.api.FormsApi.collectable().size())), "all forms counts to as many as there are");
+            check(total(context, "ch7/sword_flight").equals("640/1000") && total(context, "ch7/full_tempering").equals("250/1000"), "sword intent and tempering are counted");
+            server.runCommand("execute as @p run cultivation path cultivation:spell");
+            server.runCommand("execute as @p run cultivation realm 2");
+            context.waitTicks(8);
+            check(total(context, "ch7/sword_flight").equals("640/1000"), "sword intent stays on another path");
+            check(total(context, "ch7/five_elements").equals("0/5"), "no spell is learned yet");
+            server.runCommand("advancement grant @p only guide:ch7/sword_flight");
+            context.waitTicks(8);
+            check(total(context, "ch7/sword_flight").equals("0/0"), "a finished quest shows no total");
+            server.runCommand("advancement revoke @p only guide:ch7/sword_flight");
+
+            // The two quests about going somewhere.
+            check(state(context, "ch3/abyss") != State.CLAIMABLE && state(context, "ch7/grotto") != State.CLAIMABLE, "neither place has been visited");
+            server.runCommand("execute at @p run fillbiome ~-8 ~-2 ~-8 ~8 ~8 ~8 mineworld:deep_dark");
+            context.waitTicks(40);   // the location trigger only looks once a second
+            check(state(context, "ch3/abyss") == State.CLAIMABLE, "walking into the deep dark is noticed");
+            server.runCommand("execute as @p run cultivation grotto");
+            context.waitTicks(60);
+            check(state(context, "ch7/grotto") == State.CLAIMABLE, "entering the grotto is noticed");
+            server.runCommand("execute as @p run cultivation grotto");
+            context.waitTicks(40);
+            open(context, "realm", "ch7/sword_flight");
+            context.takeScreenshot("quest-07-total");
+
             // Pictures: every page, in both languages.
             server.runCommand("advancement grant @p only guide:ch4/cell");
             server.runCommand("advancement grant @p only guide:ch7/core_used");
@@ -165,6 +205,9 @@ public final class QuestScreenGameTest implements FabricClientGameTest {
 
     private static QuestBook.Quest quest(String id) { return QuestBook.get().quest(id); }
     private static State state(ClientGameTestContext context, String id) { return context.computeOnClient(mc -> ClientQuests.progress().state(quest(id))); }
+    private static String total(ClientGameTestContext context, String id) {
+        return context.computeOnClient(mc -> ClientQuests.progress().of(quest(id)).count() + "/" + ClientQuests.progress().of(quest(id)).goal());
+    }
     private static int stage(ClientGameTestContext context, String page) { return context.computeOnClient(mc -> ClientQuests.progress().stage(QuestBook.get().page(page))); }
     private static String shown(ClientGameTestContext context) { return context.computeOnClient(mc -> QuestScreen.shownPage()); }
     private static ServerPlayer player(net.minecraft.server.MinecraftServer s) { return s.getPlayerList().getPlayers().get(0); }

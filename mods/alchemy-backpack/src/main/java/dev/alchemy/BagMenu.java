@@ -13,6 +13,8 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public final class BagMenu extends AbstractContainerMenu {
+    /** Items a backpack has to learn for the quest "scholar". */
+    static final int SCHOLAR = 20;
     private final Inventory inventory;
     private final SimpleContainer input = new SimpleContainer(1);
     private final DataSlot bagSlot = DataSlot.standalone();
@@ -101,7 +103,7 @@ public final class BagMenu extends AbstractContainerMenu {
             inventory.setChanged();
             if (inventory.player instanceof net.minecraft.server.level.ServerPlayer owner) {
                 Guide.grant(owner, "ch2/first_deposit");
-                if (next.learned().size() >= 20) Guide.grant(owner, "ch2/scholar");
+                if (next.learned().size() >= SCHOLAR) Guide.grant(owner, "ch2/scholar");
             }
         } catch (ArithmeticException overflow) {
             // Keep the input untouched if the long energy balance would overflow.

@@ -3,6 +3,7 @@ package dev.alan.guide.quest;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.JsonParser;
+import dev.alan.guide.api.QuestCounterPlugin.Count;
 import dev.alan.guide.quest.QuestBook.Page;
 import dev.alan.guide.quest.QuestBook.Quest;
 import dev.alan.guide.quest.QuestProgress.Entry;
@@ -58,6 +59,7 @@ class QuestBookTest {
                 for (Quest quest : BOOK.quests()) {
                     keys.add(quest.titleKey());
                     keys.add(quest.descriptionKey());
+                    if (quest.counted()) keys.add(quest.countKey());
                     keys.add("handbook.guide.entry." + (quest.chapter() + 1) + ".title");
                     quest.rewards().stream().map(QuestBook.Reward::label).filter(l -> !l.isEmpty()).forEach(keys::add);
                 }
@@ -99,9 +101,16 @@ class QuestBookTest {
         assertNull(QuestProgress.EMPTY.next(BOOK.page("spell")), "its first quest waits for a page before it");
     }
 
+    @Test void aTotalStaysWithinItsGoal() {
+        assertEquals(new Count(10, 10), new Count(37, 10));
+        assertEquals(new Count(0, 1), new Count(-5, 0));
+        assertFalse(Entry.NONE.counted());
+    }
+
     @Test void progressSurvivesTheNetworkAndAnotherVersion() {
         List<Entry> entries = new ArrayList<>(with("ch1/start", "!ch1/deep").entries());
         entries.set(5, new Entry(false, false, 7));
+        entries.set(6, new Entry(false, true, 3, 11999, 12000));
         QuestProgress sent = new QuestProgress(entries);
         var buffer = Unpooled.buffer();
         QuestProgress.CODEC.encode(buffer, sent);

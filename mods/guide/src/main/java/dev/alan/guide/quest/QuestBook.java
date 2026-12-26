@@ -31,12 +31,15 @@ public final class QuestBook {
      * @param parent  the quest before this one, or ""
      * @param side    does not count towards finishing its stage
      * @param steps   how many separate things the quest asks for
+     * @param counted whether a mod may provide a running total for it
      * @param chapter the handbook chapter that explains it
      */
-    public record Quest(String id, String page, int stage, int row, boolean side, String parent, String frame, String icon, int steps, int chapter,
+    public record Quest(String id, String page, int stage, int row, boolean side, String parent, String frame, String icon, int steps, boolean counted, int chapter,
                         int exp, List<Reward> rewards) {
         public String titleKey() { return "advancement.guide." + id.replace('/', '.') + ".title"; }
         public String descriptionKey() { return "advancement.guide." + id.replace('/', '.') + ".desc"; }
+        /** Takes the total and the goal. */
+        public String countKey() { return "quest.guide.count." + id.replace('/', '.'); }
     }
 
     private record Data(List<Group> groups, List<Page> pages, List<Quest> quests) {}

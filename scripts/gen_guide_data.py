@@ -48,6 +48,17 @@ def below_zero():
         "type": "minecraft:entity_properties", "entity": "this",
         "predicate": {"minecraft:location": {"position": {"y": {"max": -0.5}}}}}}}}, None
 
+def in_dimension(dimension):
+    return {"enter": {"trigger": "minecraft:location", "conditions": {"player": {
+        "type": "minecraft:entity_properties", "entity": "this",
+        "predicate": {"minecraft:location": {"dimension": dimension}}}}}}, None
+
+def both(first, second):
+    """Everything two triggers ask for."""
+    assert not first[0].keys() & second[0].keys()
+    groups = lambda t: t[1] if t[1] is not None else [[name] for name in t[0]]
+    return {**first[0], **second[0]}, groups(first) + groups(second)
+
 # Every biome of a mine world: the old single biome and the six cave ecosystems.
 MINE_WORLD_BIOMES = ["mineworld:mine", "mineworld:crystal_cave", "mineworld:lush_cave", "mineworld:dripstone_cave", "mineworld:ore_nest", "mineworld:sulfur_cave", "mineworld:deep_dark"]
 
@@ -70,6 +81,8 @@ def killed(*types, any_of=False):
 BACKGROUND = {"ch1": "stone", "ch2": "husbandry", "ch3": "adventure", "ch4": "nether", "ch5": "husbandry", "ch6": "end", "ch7": "adventure"}
 EIGHT_ORES = [mc("coal"), [mc("copper_ingot"), mc("raw_copper")], [mc("iron_ingot"), mc("raw_iron")], [mc("gold_ingot"), mc("raw_gold")],
               mc("redstone"), mc("lapis_lazuli"), mc("diamond"), mc("emerald")]
+TREASURES = ["cultivation:" + t for t in ("soul_bell", "heaven_seal", "flying_boat", "jade_vase", "plantain_fan", "treasure_basin", "wind_fire_wheels",
+                                          "god_whip", "cosmos_ring")]
 CELLS = ["logistics:cell", "logistics:cell_2", "logistics:cell_3", "logistics:cell_4"]
 
 TASKS = [
@@ -115,6 +128,8 @@ TASKS = [
      killed("mineworld:glow_bat", "mineworld:gem_slime", "mineworld:ore_golem", "mineworld:ore_worm", any_of=True), 80, [(mc("emerald"), 4)], False,
      "礦世界的住民", "打倒任一種礦世界生物：螢光蝠、寶石史萊姆、礦石魔像或礦蟲。",
      "Mine World Natives", "Defeat any mine world creature: a glow bat, gem slime, ore golem or ore worm."),
+    ("ch3/abyss", "ch3/enter", "task", mc("sculk"), in_biome("mineworld:deep_dark"), 150, [(mc("torch"), 32)], False,
+     "深淵", "在礦世界裡找到深淵，走進去。", "The Deep Dark", "Find the deep dark of a mine world and walk in."),
 
     # Chapter 4: logistics
     ("ch4/controller", None, "task", "logistics:controller", placed(["logistics:controller"]), 50, [(mc("redstone"), 16)], False,
@@ -132,6 +147,17 @@ TASKS = [
     ("ch4/power_and_teleport", "ch4/automation", "goal", "logistics:teleporter",
      placed(["logistics:solar_generator", "logistics:coal_generator"], ["logistics:teleporter"]), 200, [(mc("coal"), 32)], False,
      "能源與傳送", "放下一台發電機，並放下傳送裝置。", "Power and Teleport", "Place a generator and a teleporter."),
+    ("ch4/farm", "ch4/interfaces", "task", "logistics:farm_interface", placed(["logistics:farm_interface"]), 100, [(mc("bone_meal"), 32)], False,
+     "農場", "放下農場介面，讓倉庫自動收割與補種。", "Farmhand", "Place a farm interface and let the warehouse harvest and replant."),
+    ("ch4/channel", "ch4/automation", "task", "logistics:channel", placed(["logistics:channel"]), 100, [(mc("redstone"), 32)], False,
+     "頻道", "放下頻道方塊，替這個網路開一個頻道。", "On the Air", "Place a channel block and open a channel for the network."),
+    ("ch4/remote", "ch4/channel", "task", "logistics:wireless_terminal", both(placed(["logistics:antenna"]), has(("logistics:wireless_terminal", 1))), 150,
+     [(mc("iron_ingot"), 16)], False,
+     "遠端倉庫", "放下天線，並取得無線終端。", "Remote Access", "Place an antenna and get a wireless terminal."),
+    ("ch4/chunk_loader", "ch4/automation", "task", "logistics:chunk_loader", placed(["logistics:chunk_loader"]), 150, [(mc("obsidian"), 8)], False,
+     "常駐運轉", "放下區塊載入器，離開後倉庫也繼續運作。", "Always Running", "Place a chunk loader so the warehouse keeps working while you are away."),
+    ("ch4/biggest_cell", "ch4/automation", "goal", "logistics:cell_4", has(("logistics:cell_4", 1)), 300, [(mc("diamond"), 4)], False,
+     "最大單元", "取得第四級儲存單元。", "Biggest Cell", "Get a storage cell of the fourth tier."),
 
     # Chapter 5: shapeshift
     ("ch5/first_form", None, "task", mc("zombie_spawn_egg"), impossible(), 30, [], False,
@@ -150,6 +176,8 @@ TASKS = [
     # Chapter 6: the endgame
     ("ch6/trinket", None, "task", "combat:feather_charm", has((["combat:" + t for t in TRINKETS], 1)), 80, [(mc("leather"), 4)], False,
      "第一個飾品", "取得任一種飾品，按 K 打開飾品欄裝上。", "First Trinket", "Get any trinket and press K to wear it."),
+    ("ch6/trinket_bag", "ch6/trinket", "task", "combat:trinket_bag", has(("combat:trinket_bag", 1)), 80, [(mc("leather"), 8)], False,
+     "飾品袋", "取得飾品袋，把用不到的飾品收在一起。", "Trinket Bag", "Get a trinket bag to keep your spare trinkets together."),
     ("ch6/armor_upgrade", "ch6/trinket", "task", mc("iron_chestplate"), impossible(), 100, [], False,
      "鐵砧淬煉", "在鐵砧用礦物強化一件盔甲。", "Anvil Tempering", "Strengthen a piece of armor with an ore at an anvil."),
     ("ch6/bow_upgrade", "ch6/armor_upgrade", "task", mc("bow"), impossible(), 100, [(mc("arrow"), 64)], False,
@@ -160,8 +188,10 @@ TASKS = [
      "The Two Bosses", "Defeat the Wither and the Ender Dragon. The form altar asks for a nether star and a dragon's breath."),
     ("ch6/form_king", "ch6/vanilla_bosses", "challenge", "combat:form_core", impossible(), 2000, [(mc("diamond_block"), 3)], True,
      "形態之王", "集齊所有一般形態，在形態祭壇擊敗形態之王，拿到形態碎片。", "The Form King", "Collect every common form (rare ones are not needed) and defeat the Form King at the form altar for form shards."),
-    ("ch6/master_charm", "ch6/form_king", "challenge", "combat:master_charm", has(("combat:master_charm", 1)), 500, [], True,
-     "終局護符", "用形態碎片做出形態之種，召喚並擊敗真・形態之王，用掉落的形態核心做出終局護符。", "Master's Charm", "Make a form seed from shards, defeat the True Form King, and craft the master's charm from its form core."),
+    ("ch6/form_seed", "ch6/form_king", "goal", "combat:form_seed", has(("combat:form_seed", 1)), 300, [(mc("golden_apple"), 2)], False,
+     "形態之種", "用形態碎片做出形態之種，它能召喚真・形態之王。", "Form Seed", "Craft a form seed from form shards. It calls the True Form King."),
+    ("ch6/master_charm", "ch6/form_seed", "challenge", "combat:master_charm", has(("combat:master_charm", 1)), 500, [], True,
+     "終局護符", "用形態之種召喚並擊敗真・形態之王，再用形態核心做出終局護符。", "Master's Charm", "Call the True Form King with a form seed, defeat it, and craft the master's charm from its form core."),
 
     # Chapter 7: cultivation
     ("ch7/first_path", None, "task", mc("iron_sword"), impossible(), 30, [], False,
@@ -250,7 +280,15 @@ TASKS = [
      "以丹養道", "吞下一顆內丹，或用內丹煉一次丹。", "Food for the Way", "Swallow an inner core, or brew with one."),
     ("ch7/great_beast", "ch7/first_beast", "goal", "cultivation:mountain_bear_spawn_egg", impossible(), 600, [(mc("diamond"), 4)], False,
      "大妖伏誅", "打倒一隻四階以上的妖獸。", "Great Beast Slain", "Defeat a spirit beast of grade 4 or higher."),
-    ("ch7/core_inlaid", "ch7/first_beast", "task", "cultivation:god_whip", impossible(), 200, [(mc("gold_ingot"), 8)], False,
+    ("ch7/refining_forge", "ch7/first_path", "task", "cultivation:refining_forge", placed(["cultivation:refining_forge"]), 100, [(mc("copper_ingot"), 16)], False,
+     "煉器台", "放下煉器台，在上面鍛打法寶。", "The Refining Forge", "Place a refining forge, where treasures are hammered out."),
+    ("ch7/first_treasure", "ch7/refining_forge", "task", "cultivation:heaven_seal", has((TREASURES, 1)), 200, [(mc("gold_ingot"), 8)], False,
+     "第一件法寶", "取得任一件法寶。", "First Treasure", "Get any one of the nine treasures."),
+    ("ch7/grotto", "ch7/foundation", "task", mc("cherry_sapling"), in_dimension("cultivation:grotto"), 200, [(mc("bone_meal"), 32)], False,
+     "洞天", "築基後按 U，走進只屬於你的浮空島。", "Grotto-Heaven", "From Foundation on, press U and step onto an island of your own."),
+    ("ch7/nine_treasures", "ch7/first_treasure", "challenge", "cultivation:cosmos_ring", has(*[(t, 1) for t in TREASURES]), 1500, [(mc("diamond_block"), 2)], True,
+     "九寶齊聚", "九件法寶都拿到過一次。", "All Nine", "Have held each of the nine treasures."),
+    ("ch7/core_inlaid", "ch7/first_treasure", "task", "cultivation:god_whip", impossible(), 200, [(mc("gold_ingot"), 8)], False,
      "寶中藏丹", "在煉器台把一顆內丹嵌進法寶。", "A Core Within", "Set an inner core into a treasure at the refining forge."),
     ("ch7/secret_realm", "ch7/first_beast", "task", "cultivation:gate_core", impossible(), 200, [(mc("torch"), 32)], False,
      "別有洞天", "在野外找到一座石門，開啟它，走進秘境。", "Another World", "Find a stone gate in the wild, open it and walk into the secret realm."),
@@ -366,13 +404,16 @@ for page_id, icon, group, zt, et, stages in guide_quest_map.PAGES:
             _, parent, frame, quest_icon, (criteria, requirements), exp, items = TASK_BY_ID[tid][:7]
             quests.append({"id": tid, "page": page_id, "stage": column, "row": row, "side": side,
                            "parent": "" if parent is None or parent in HEADER_IDS else parent, "frame": frame, "icon": quest_icon,
-                           "steps": len(requirements) if requirements is not None else len(criteria), "chapter": CHAPTER_OF[tid], "exp": exp,
+                           "steps": len(requirements) if requirements is not None else len(criteria), "counted": tid in guide_quest_map.COUNTERS, "chapter": CHAPTER_OF[tid], "exp": exp,
                            "rewards": [{"item": entry[0], "count": entry[1], "label": "quest.guide.reward." + tid.replace("/", ".") if len(entry) > 2 else ""}
                                        for entry in items]})
             for entry in items:   # an enchanted reward is not described by its item name
                 if len(entry) > 2:
                     zh["quest.guide.reward." + tid.replace("/", ".")], en["quest.guide.reward." + tid.replace("/", ".")] = REWARD_NAMES[entry[0]]
 assert sorted(q["id"] for q in quests) == sorted(t[0] for t in TASKS if t[0] not in HEADER_IDS), "every quest sits in exactly one stage"
+assert guide_quest_map.COUNTERS.keys() <= TASK_BY_ID.keys()
+for tid, (zt, et) in guide_quest_map.COUNTERS.items():
+    zh["quest.guide.count." + tid.replace("/", ".")], en["quest.guide.count." + tid.replace("/", ".")] = zt + " %s／%s", et + " %s/%s"
 for gid, (icon, zt, et) in guide_quest_map.GROUPS.items():
     zh["quest.guide.group." + gid], en["quest.guide.group." + gid] = zt, et
 for key, (zt, et) in guide_quest_map.UI.items():
