@@ -109,9 +109,14 @@ public final class SwordArts implements Path.Arts {
     }
 
     private static void gain(ServerPlayer player, int amount) {
-        int before = Cultivations.progress(player).mastery();
         // A demon only learns the moves this way; its cultivation has to be taken from others.
-        Cultivations.practise(player, DemonArts.is(player) ? 0 : amount, amount);
+        learn(player, DemonArts.is(player) ? 0 : amount, amount);
+    }
+
+    /** Adds cultivation and sword intent, and announces the layers reached with it. */
+    public static void learn(ServerPlayer player, int cultivation, int intent) {
+        int before = Cultivations.progress(player).mastery();
+        Cultivations.practise(player, cultivation, intent);
         announce(player, before, Cultivations.progress(player).mastery());
     }
 

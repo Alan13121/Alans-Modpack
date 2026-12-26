@@ -8,6 +8,7 @@ import dev.alan.cultivation.array.ArrayShelter;
 import dev.alan.cultivation.array.Arrays;
 import dev.alan.cultivation.bag.BagContent;
 import dev.alan.cultivation.bag.Bags;
+import dev.alan.cultivation.beast.BeastContent;
 import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
@@ -132,6 +133,7 @@ public final class CultivationMod implements ModInitializer {
         TribulationDefense.register(id("fist_parry"), new FistParry());
         AlchemyContent.register();
         SoulContent.register();
+        BeastContent.register();
         DemonContent.register();
         ArrayContent.register();
         BagContent.register();

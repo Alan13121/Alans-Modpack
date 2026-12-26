@@ -47,6 +47,10 @@
     {
       "id": "minecraft:zombie_nautilus",
       "required": false
+    },
+    {
+      "id": "cultivation:darkwater_turtle",
+      "required": false
     }
   ]
 }

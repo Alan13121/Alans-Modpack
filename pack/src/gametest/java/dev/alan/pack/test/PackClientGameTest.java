@@ -60,6 +60,17 @@ public final class PackClientGameTest implements FabricClientGameTest {
             check(hasUse(context, dev.alan.mineworld.mob.Mobs.ORE_GOLEM_EGG, "mineworld:mob") && context.computeOnClient(mc ->
                 RecipeIndex.producing(Items.RAW_GOLD).stream().anyMatch(v -> v.categoryKey().equals("mineworld:mob"))),
                 "creature cards show from the spawn egg and the drops");
+            // Spirit beasts: what they drop, what a core is for, and no form for any of them.
+            var foxEgg = dev.alan.cultivation.beast.BeastContent.EGGS.get(dev.alan.cultivation.beast.BeastKind.FLAME_FOX);
+            check(hasUse(context, foxEgg, "cultivation:beasts") && !hasUse(context, foxEgg, "shapeshift:form"), "a beast has a card for its drops and no form");
+            check(hasUse(context, dev.alan.cultivation.beast.BeastContent.CORE, "cultivation:core") && hasUse(context, dev.alan.cultivation.beast.BeastContent.CORE, "cultivation:brewing"), "cores show what they are for");
+            show(context, foxEgg, "10b-beast-card");
+            show(context, dev.alan.cultivation.beast.BeastContent.CORE, "10c-core-brewing-card");
+            // Its second tab.
+            context.getInput().setCursorPos(335, 80);
+            context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            context.takeScreenshot("10d-core-card");
             check(hasUse(context, dev.alan.mineworld.mob.Mobs.GEM_SLIME_EGG, "shapeshift:form"), "shapeshift plugin lists the gem slime form");
             show(context, dev.alan.mineworld.mob.Mobs.ORE_GOLEM_EGG, "10-mineworld-creature-card");
             var server = world.getServer();

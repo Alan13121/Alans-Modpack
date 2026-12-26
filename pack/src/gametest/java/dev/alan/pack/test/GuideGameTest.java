@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 77 tasks, seven tabs, and every reward table exists.
+            // 1. Everything the book promises loads: 80 tasks, seven tabs, and every reward table exists.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -54,8 +54,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         }
                     }
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 83 && roots == 7 && missingTables == 0;
-            }), "83 advancements (77 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 86 && roots == 7 && missingTables == 0;
+            }), "86 advancements (80 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -400,7 +400,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 var player = player(s);
                 dev.alan.cultivation.alchemy.AlchemyMenu.open(player, dev.alan.cultivation.alchemy.CauldronType.COPPER, p -> true);
-                player.containerMenu.clickMenuButton(player, new dev.alan.cultivation.alchemy.BrewOrder(dev.alan.cultivation.alchemy.Pill.VAJRA, dev.alan.cultivation.alchemy.Herb.SPIRIT_GRASS, 1, 1).encode());
+                player.containerMenu.clickMenuButton(player, new dev.alan.cultivation.alchemy.BrewOrder(dev.alan.cultivation.alchemy.Pill.VAJRA, dev.alan.cultivation.alchemy.Catalyst.of(dev.alan.cultivation.alchemy.Herb.SPIRIT_GRASS), 1, 1).encode());
                 player.closeContainer();
             });
             context.waitTicks(2);

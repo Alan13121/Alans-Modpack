@@ -48,7 +48,7 @@ BOOK = [
 - F8：作弊者模式選單，直接進入想玩的玩法（有權限才能用，見「指令與問答」）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 按 L 打開，有七個分頁、77 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
+- 按 L 打開，有七個分頁、80 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
 - 每個分頁內前一個任務完成，下一個才會出現；分頁之間互不影響，想先玩哪一塊都可以。
 - 完成任務會自動發經驗和物品，不用另外領。任務只是引導，不會鎖住任何內容。
 # 建議順序
@@ -78,7 +78,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - F8: cheat menu that puts you straight into any gameplay (if allowed, see Commands & FAQ).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Press L: seven tabs and 77 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
+- Press L: seven tabs and 80 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
 - Inside a tab the next quest shows once the one before it is done; tabs do not depend on each other, so start wherever you like.
 - Finishing a quest pays experience and items by itself. Quests only guide you and never lock anything.
 # Suggested order
@@ -1087,7 +1087,7 @@ Press N to grow four times as tall: faster, higher jumps, longer reach, spells t
 - 聚靈草：森林和平原，最高煉到三品。血參：地獄，最高六品。雷紋花：高山，稀有，最高九品。
 - 採下的靈草可以直接種回去，幾乎什麼地面都能種，不用光也不用水，骨粉有效。成熟時採收得 2～3 個以上，時運有效。
 # 煉丹
-把丹爐放在地上，右鍵打開，選丹藥、靈草和品級。一份用 1 個靈草，加上「配方 × 倍數」的元素，倍數（一到九品）是 4、8、16、24、36、50、70、95、128。
+把丹爐放在地上，右鍵打開，選丹藥、靈草和品級，靈草也能用妖獸的內丹代替。一份用 1 個靈草，加上「配方 × 倍數」的元素，倍數（一到九品）是 4、8、16、24、36、50、70、95、128。
 - 聚氣丹：五行各 1。漲修為（一到九品）60、150、400、800、1500、2500、4000、7000、12000。
 - 回春丹：木 2 水 1。立刻回血 6、10、16、24、34、46、60、80、200。
 - 金剛丹：金 1 土 1。每一品減傷 10%，最高 90%。
@@ -1149,7 +1149,7 @@ Use the Forge tab of the ding. It never fails, and you do not need the grade bef
 - Spirit Grass: forests and plains, up to grade 3. Blood Ginseng: the Nether, up to grade 6. Thunder Blossom: high mountains, rare, up to grade 9.
 - Plant the herb itself, on nearly any ground, without light or water; bone meal works. A ripe plant drops 2-3 or more, and Fortune helps.
 # Brewing
-Place a cauldron, right-click it and pick a pill, a herb and a grade. One brew takes 1 herb and the recipe times (grade 1 to 9) 4, 8, 16, 24, 36, 50, 70, 95, 128 in elements.
+Place a cauldron, right-click it and pick a pill, a herb and a grade; the inner core of a beast can take the place of the herb. One brew takes 1 herb and the recipe times (grade 1 to 9) 4, 8, 16, 24, 36, 50, 70, 95, 128 in elements.
 - Qi Gathering: 1 of each element. Cultivation (grade 1 to 9) +60, 150, 400, 800, 1500, 2500, 4000, 7000, 12000.
 - Rejuvenation: 2 wood, 1 water. Heals 6, 10, 16, 24, 34, 46, 60, 80, 200 at once.
 - Vajra: 1 metal, 1 earth. Damage taken -10% per grade, at most 90%.
@@ -1661,6 +1661,81 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 - Array eye: only for killing arrays. Each strike leaps on to 1 / 1 / 2 / 3 / 4 enemies nearby for half the damage.""",
      []),
 
+    ("cultivation:flame_fox_spawn_egg", "妖獸與內丹", "Beasts and Cores",
+     """# 妖獸
+野外遊蕩的敵人，五行各一種，分一到五階。名牌寫著階數，階數越高，體型越大、身上的光紋越亮。還沒修仙也能打。
+- 平均十分鐘出現一隻，在你周圍 24～48 格，日夜都有；附近同時最多一隻。洞天和礦世界裡沒有。
+- 還沒修仙的人附近只有一階。
+- 主世界：一階 70%、二階 25%、三階 5%。地獄：二階 50%、三階 40%、四階 10%。終界：三階 40%、四階 45%、五階 15%。
+- 生命（一到五階）30、70、150、300、500；攻擊 4、8、13、20、30。
+- 靠近 16 格內才會注意到你，不攻擊村民和動物，招式不破壞也不點燃方塊。
+# 五種妖獸
+每種都有一招，出招前會停下來準備，看到就躲開。
+- 裂金狼（金）：連續撲咬，再揮出一道金色爪風。
+- 纏藤蛛（木）：吐出藤蔓，纏住你 2 秒。
+- 玄水龜（水）：縮進殼裡減傷 70%，再推出一道水浪。
+- 赤焰狐（火）：拋出三團狐火，抗火藥水有效。
+- 搬山熊（土）：站起來拍地，石刺往前方竄出。
+# 內丹
+打倒妖獸必定掉一顆內丹，屬性和階數跟牠一樣。同屬性同階的可以疊在一起。
+# 吞服
+手持按住右鍵。蹲下時連續吞，沒有用處時自己停下，不會浪費。
+- 修為（一到五階）：50、150、400、1000、2500，剛好是同階境界所需的十分之一。
+- 法修：多得該屬性的靈氣 20、40、60、90、120。
+- 劍修：多得和修為一樣多的劍意。
+- 煉魂：帶著魂幡時，多得 1～5 個該種妖獸的靈魂。
+- 體修：該屬性的淬體多 20、50、100、200、400。
+- 魔修：算吞丹藥；成為天魔後沒有用處。
+- 丹修：不能吞，拿去煉丹。
+- 分身得到兩倍的修為。
+# 煉丹
+- 內丹可以代替靈草。在煉丹畫面點靈草右邊的內丹格，選屬性和階數。
+- 一到五階最高煉到三、五、六、八、九品。
+- 內丹自己的屬性不用再付元素：用火內丹煉渡劫丹，只要付金和土。
+- 不是丹修，最高還是三品。
+- 放進五行鼎，換成該屬性的元素 16、48、128、320、768。內丹不能換成 EMC。
+# 其他
+- 丹修的「收妖」收進妖獸，除了元素還會留下內丹。
+- 妖獸的靈魂只要一個就能凝成主魂。
+- 妖獸不能變身。""",
+     """# Spirit beasts
+Enemies that roam the wild, one for each element, in five grades. The name tells the grade; the higher it is, the larger the beast and the brighter its markings. You can fight them without cultivating.
+- One appears every ten minutes on average, 24 to 48 blocks from you, day or night, and never two near each other. There are none in the grotto or the Mine World.
+- Around players who do not cultivate only grade 1 appears.
+- Overworld: grade 1 70%, 2 25%, 3 5%. Nether: grade 2 50%, 3 40%, 4 10%. End: grade 3 40%, 4 45%, 5 15%.
+- Health (grade 1 to 5) 30, 70, 150, 300, 500; attack 4, 8, 13, 20, 30.
+- They notice you within 16 blocks, leave villagers and animals alone, and never break or burn blocks.
+# The five kinds
+Each has one move and stops to prepare it. That is the time to step aside.
+- Goldrend Wolf (metal): pounces again and again, then sends a golden claw wind.
+- Vine Spider (wood): spits a vine that holds you for 2 seconds.
+- Darkwater Turtle (water): hides in its shell, taking 70% less damage, then pushes out a wave.
+- Flame Fox (fire): throws three balls of fox fire; fire resistance helps.
+- Mountain Bear (earth): stands up and slams the ground, and spikes run ahead of it.
+# Inner cores
+Every beast leaves one core of its own element and grade. Cores of the same element and grade stack.
+# Swallowing
+Hold right-click. Sneak to swallow one after another; it stops by itself when there is nothing left to gain.
+- Cultivation (grade 1 to 5): 50, 150, 400, 1000, 2500, a tenth of what the realm of that grade needs.
+- Spell path: also 20, 40, 60, 90, 120 spirit energy of the element.
+- Sword path: as much sword intent as cultivation.
+- Soul path: with a banner on you, 1 to 5 souls of that beast.
+- Body path: 20, 50, 100, 200, 400 tempering of the element.
+- Demonic path: counts as a pill; of no use to a Heavenly Demon.
+- Alchemy path: cannot swallow them. Brew with them instead.
+- An avatar gains twice the cultivation.
+# Brewing
+- A core can take the place of the herb. Click the core slot right of the herbs and pick an element and grade.
+- Grades 1 to 5 reach pills of grade 3, 5, 6, 8, 9.
+- The core's own element costs nothing: with a fire core a Tribulation Pill takes only metal and earth.
+- Without the alchemy path grade 3 is still the limit.
+- In the Five-Element Ding a core becomes 16, 48, 128, 320, 768 of its element. It cannot be turned into EMC.
+# More
+- An alchemist's Capture leaves the core as well as the elements.
+- A single soul of a beast is enough for a main soul.
+- Nobody can shapeshift into a beast.""",
+     ["ch7/first_beast", "ch7/core_used", "ch7/great_beast"]),
+
     ("minecraft:cherry_sapling", "洞天", "Grotto-Heaven",
      """# 洞天是什麼
 一座只屬於你的浮空島，隨時隨地都能進去。裡面永遠是白天，不會自然生怪，可以蓋房子、種田、放箱子、布陣。
@@ -1780,6 +1855,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - /cultivation souls <生物> <數量>：加入靈魂和對應的魂力。
 - /cultivation avatar：直接煉出分身（要先入魔）。用 path 指令也能入魔或離開魔修。
 - /cultivation tempering <0～1000>：設定五種淬體。thunder <0～36>：設定雷淬層數。
+- /cultivation beast <種類> <1～5>：在前方召喚妖獸。core <屬性> <1～5> [數量]：取得內丹。
 - /cultivation mains：把最強的靈魂凝成主魂，直到境界的上限。
 - /cultivation alchemist <1～9>：設定煉丹紀錄和本命丹爐，足以渡到下一品。
 - /cultivation tribulation：開始渡劫。/cultivation grotto：進出洞天。/cultivation reset：重設成凡人。
@@ -1829,6 +1905,7 @@ These need operator rights (cheats on in single-player).
 - /cultivation souls <creature> <number>: add souls and their power.
 - /cultivation avatar: make the avatar at once (demonic path only). The path command can also make you fall or leave the demonic path.
 - /cultivation tempering <0-1000>: set all five temperings. thunder <0-36>: set the thunder tempering.
+- /cultivation beast <kind> <1-5>: summon a spirit beast ahead of you. core <element> <1-5> [number]: get inner cores.
 - /cultivation mains: condense the strongest souls into main souls, up to what your realm allows.
 - /cultivation alchemist <1-9>: set your alchemy record and bound cauldron, enough for the next grade's tribulation.
 - /cultivation tribulation: start a tribulation. /cultivation grotto: enter or leave the grotto. /cultivation reset: back to a mortal.

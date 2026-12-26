@@ -4,6 +4,7 @@ import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.SafeFall;
 import dev.alan.cultivation.Targets;
+import dev.alan.cultivation.beast.Beast;
 import dev.alan.cultivation.spell.Binding;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.SpellEntity;
@@ -153,13 +154,14 @@ public final class CauldronSkills {
         cast.sound(SoundEvents.ENDERMAN_TELEPORT, 1f, 0.5f);
         target.discard();
         ElementStore.add(player, essence);
+        if (target instanceof Beast beast) Brewing.give(player, beast.core());
         if (herb != null) Brewing.give(player, new ItemStack(AlchemyContent.HERBS.get(herb)));
         player.sendOverlayMessage(Component.translatable("cultivation.message.captured", target.getDisplayName()));
     }
 
     /** As much as its max health; what it is made of depends on where it lives. */
     static Elements essence(LivingEntity target) {
-        Element element = target.fireImmune() ? Element.FIRE : target.is(EntityTypeTags.AQUATIC) ? Element.WATER
+        Element element = target instanceof Beast beast ? beast.kind().element : target.fireImmune() ? Element.FIRE : target.is(EntityTypeTags.AQUATIC) ? Element.WATER
             : target.is(EntityTypeTags.UNDEAD) ? Element.EARTH : target instanceof Animal ? Element.WOOD : Element.METAL;
         return Elements.of(element, Math.max(1, (long) target.getMaxHealth()));
     }

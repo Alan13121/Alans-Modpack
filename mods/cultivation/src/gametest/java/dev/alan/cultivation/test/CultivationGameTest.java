@@ -7,6 +7,7 @@ import dev.alan.cultivation.PathProgress;
 import dev.alan.cultivation.alchemy.AlchemyContent;
 import dev.alan.cultivation.alchemy.AlchemyMenu;
 import dev.alan.cultivation.alchemy.BrewOrder;
+import dev.alan.cultivation.alchemy.Catalyst;
 import dev.alan.cultivation.alchemy.CauldronSkill;
 import dev.alan.cultivation.alchemy.CauldronType;
 import dev.alan.cultivation.alchemy.ElementStore;
@@ -30,6 +31,12 @@ import dev.alan.cultivation.bag.BagStore;
 import dev.alan.cultivation.bag.BagTier;
 import dev.alan.cultivation.bag.Bags;
 import dev.alan.cultivation.bag.StorageBagItem;
+import dev.alan.cultivation.beast.Beast;
+import dev.alan.cultivation.beast.BeastContent;
+import dev.alan.cultivation.beast.BeastGrade;
+import dev.alan.cultivation.beast.BeastKind;
+import dev.alan.cultivation.beast.BeastSpawner;
+import dev.alan.cultivation.beast.InnerCoreItem;
 import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.body.Tempering;
 import dev.alan.cultivation.client.AlchemyScreen;
@@ -100,6 +107,8 @@ public final class CultivationGameTest implements FabricClientGameTest {
     @Override public void runTest(ClientGameTestContext context) {
         this.context = context;
         net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save = null;
+        // CULTIVATION_PART=sword, =spell, =pill, =soul, =body, =demon, =array, =bag, =treasure, =beast or =grotto runs one path only while working on it.
+        String part = System.getenv("CULTIVATION_PART");
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             server = world.getServer();
             world.getConnection().waitForChunksRender();
@@ -109,8 +118,6 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 "fill -24 119 -24 24 119 24 minecraft:grass_block", "fill -24 120 -24 24 135 24 minecraft:air", "give @p minecraft:diamond_sword",
             }) server.runCommand(command);
             place();
-            // CULTIVATION_PART=sword, =spell, =pill, =soul, =body, =demon, =array, =bag, =treasure or =grotto runs one path only while working on it.
-            String part = System.getenv("CULTIVATION_PART");
             if (part == null || part.equals("sword")) {
                 paths();
                 practice();
@@ -224,6 +231,12 @@ public final class CultivationGameTest implements FabricClientGameTest {
                 save = world.getWorldSave();
             }
         }
+        // Its own world as well: it walks every path, the demonic one last.
+        if (part == null || part.equals("beast")) try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            server = world.getServer();
+            world.getConnection().waitForChunksRender();
+            beasts();
+        }
         // Out of the world and back in: both bodies have to be where they were.
         if (save != null) try (TestSingleplayerContext world = save.open()) {
             server = world.getServer();
@@ -235,7 +248,6 @@ public final class CultivationGameTest implements FabricClientGameTest {
             }
         }
         // The test world is flat; ores need a real one.
-        String part = System.getenv("CULTIVATION_PART");
         if (part == null || part.equals("array")) try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).create()) {
             server = world.getServer();
             naturalOres();
@@ -874,10 +886,10 @@ public final class CultivationGameTest implements FabricClientGameTest {
         context.takeScreenshot("cultivation-alchemy-brew");
         clickAlchemy(12 + 22, 34);
         clickAlchemy(172 + 22, 34);
-        check(chosen("pill") == Pill.values()[1] && chosen("herb") == Herb.values()[1], "a click picks a pill and a herb (" + chosen("pill") + ", " + chosen("herb") + ")");
+        check(chosen("pill") == Pill.values()[1] && chosen("catalyst") == Catalyst.of(Herb.values()[1]), "a click picks a pill and a herb (" + chosen("pill") + ", " + chosen("catalyst") + ")");
         clickAlchemy(12, 34);
         clickAlchemy(172, 34);
-        check(chosen("pill") == Pill.QI_GATHERING && chosen("herb") == Herb.SPIRIT_GRASS, "and the first ones again");
+        check(chosen("pill") == Pill.QI_GATHERING && chosen("catalyst") == Catalyst.of(Herb.SPIRIT_GRASS), "and the first ones again");
         long wood = elements(Element.WOOD);
         click("cultivation.alchemy.start", 1);
         context.waitTicks(5);
@@ -1133,8 +1145,8 @@ public final class CultivationGameTest implements FabricClientGameTest {
         context.setScreen(() -> null);
         server.runCommand("clear @p");
         server.runCommand("give @p cultivation:thunder_blossom 5");
-        check(server.computeOnServer(s -> dev.alan.cultivation.alchemy.Brewing.possible(player(s), Pill.VAJRA, Herb.THUNDER_BLOSSOM, 4, false) == 0
-            && dev.alan.cultivation.alchemy.Brewing.possible(player(s), Pill.VAJRA, Herb.THUNDER_BLOSSOM, 3, false) == 5), "other paths brew up to grade 3");
+        check(server.computeOnServer(s -> dev.alan.cultivation.alchemy.Brewing.possible(player(s), Pill.VAJRA, Catalyst.of(Herb.THUNDER_BLOSSOM), 4, false) == 0
+            && dev.alan.cultivation.alchemy.Brewing.possible(player(s), Pill.VAJRA, Catalyst.of(Herb.THUNDER_BLOSSOM), 3, false) == 5), "other paths brew up to grade 3");
     }
 
     private void world() {
@@ -1226,8 +1238,10 @@ public final class CultivationGameTest implements FabricClientGameTest {
         return context.computeOnClient(mc -> mc.player.containerMenu instanceof AlchemyMenu menu && test.test(menu));
     }
 
-    private boolean order(Pill pill, Herb herb, int grade, int count) {
-        boolean done = server.computeOnServer(s -> player(s).containerMenu.clickMenuButton(player(s), new BrewOrder(pill, herb, grade, count).encode()));
+    private boolean order(Pill pill, Herb herb, int grade, int count) { return order(pill, Catalyst.of(herb), grade, count); }
+
+    private boolean order(Pill pill, Catalyst catalyst, int grade, int count) {
+        boolean done = server.computeOnServer(s -> player(s).containerMenu.clickMenuButton(player(s), new BrewOrder(pill, catalyst, grade, count).encode()));
         context.waitTicks(3);
         return done;
     }
@@ -4087,6 +4101,418 @@ public final class CultivationGameTest implements FabricClientGameTest {
 
     private void possess(String kind) { order(SoulArts.Order.VESSEL, kind); }
 
+    // --- spirit beasts and their cores
+
+    private void beasts() {
+        for (String command : new String[] {
+            "gamerule spawn_mobs false", "gamerule advance_time false", "gamerule natural_health_regeneration false", "gamerule keep_inventory true",
+            "gamerule immediate_respawn true", "difficulty normal", "time set noon", "weather clear", "gamemode survival @p", "setworldspawn 0 120 0",
+            // Wide enough for beasts that appear 48 blocks away.
+            "fill -52 119 -52 52 119 52 minecraft:grass_block", "fill -24 120 -24 24 130 24 minecraft:air",
+        }) server.runCommand(command);
+        place();
+        beastGrades();
+        beastMoves();
+        beastSpawns();
+        coresSwallowed();
+        coresBrewed();
+        beastCaptured();
+        beastSouls();
+        demonCores();
+    }
+
+    private static List<Beast> beastList(net.minecraft.server.MinecraftServer s) {
+        var found = new ArrayList<Beast>();
+        for (var type : BeastContent.TYPES.values()) found.addAll(s.overworld().getEntities(type, LivingEntity::isAlive));
+        return found;
+    }
+
+    private <T> T beast(java.util.function.Function<Beast, T> value) { return server.computeOnServer(s -> value.apply(beastList(s).getFirst())); }
+
+    private void fullHealth() { server.runOnServer(s -> player(s).setHealth(player(s).getMaxHealth())); }
+
+    private int coreCount(Element element, int grade) {
+        return server.computeOnServer(s -> {
+            int count = 0;
+            for (var stack : player(s).getInventory().getNonEquipmentItems())
+                if (stack.is(BeastContent.CORE) && InnerCoreItem.element(stack) == element && InnerCoreItem.grade(stack) == grade) count += stack.getCount();
+            return count;
+        });
+    }
+
+    private void beastGrades() {
+        for (int grade = 1; grade <= BeastGrade.MAX; grade++) {
+            int wanted = grade;
+            set("beast mountain_bear " + grade);
+            check(beast(b -> b.grade() == wanted && b.getMaxHealth() == BeastGrade.health(wanted) && b.getHealth() == b.getMaxHealth()
+                && b.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) == BeastGrade.attack(wanted)), "the command summons a bear of grade " + grade);
+            clear();
+        }
+        check(server.computeOnServer(s -> BeastContent.TYPES.values().stream().allMatch(t -> dev.alan.cultivation.soul.SoulKind.health(t) == 150)), "by its kind every beast has 150 health");
+        // All five side by side, in all five grades.
+        int x = -8;
+        for (BeastKind kind : BeastKind.values()) {
+            server.runCommand("summon cultivation:" + kind.key() + " " + x + " 120 -9 {NoAI:1b,grade:" + (kind.ordinal() + 1) + "}");
+            x += 4;
+        }
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        context.waitTicks(10);
+        check(server.computeOnServer(s -> beastList(s).size() == 5 && beastList(s).stream().allMatch(b -> b.grade() == b.kind().ordinal() + 1 && b.getHealth() == BeastGrade.health(b.grade()))), "summon with a grade gives full health of that grade");
+        check(context.computeOnClient(mc -> {
+            int named = 0;
+            for (var entity : mc.level.entitiesForRendering()) if (entity instanceof Beast b && b.grade() == b.kind().ordinal() + 1 && b.shouldShowName()
+                && b.getDisplayName().getString().contains(BeastGrade.name(b.grade()).getString())) named++;
+            return named;
+        }) == 5, "the client knows their grades and shows them in the name");
+        context.takeScreenshot("cultivation-beasts-day");
+        server.runCommand("time set midnight");
+        context.waitTicks(10);
+        context.takeScreenshot("cultivation-beasts-night");
+        server.runCommand("time set noon");
+        // Saving and loading, as data does with the whole creature.
+        server.runCommand("data merge entity @e[type=cultivation:mountain_bear,limit=1] {Health:123f}");
+        check(server.computeOnServer(s -> beastList(s).stream().anyMatch(b -> b.kind() == BeastKind.MOUNTAIN_BEAR && b.grade() == 5 && b.getHealth() == 123 && b.getMaxHealth() == 500)), "grade and wounds survive saving");
+        server.runCommand("data merge entity @e[type=cultivation:mountain_bear,limit=1] {grade:2}");
+        check(server.computeOnServer(s -> beastList(s).stream().anyMatch(b -> b.kind() == BeastKind.MOUNTAIN_BEAR && b.grade() == 2 && b.getHealth() == 70 && b.getMaxHealth() == 70)), "a changed grade changes everything that goes with it");
+        clear();
+        // Every kind leaves its core, whatever killed it.
+        server.runCommand("clear @p");
+        for (BeastKind kind : BeastKind.values()) {
+            int grade = kind.ordinal() + 1;
+            server.runCommand("summon cultivation:" + kind.key() + " 0 120 -2 {NoAI:1b,grade:" + grade + "}");
+            context.waitTicks(2);
+            server.runOnServer(s -> beastList(s).forEach(b -> {
+                if (grade % 2 == 0) b.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 10000);
+                else b.kill(s.overworld());
+            }));
+            context.waitTicks(3);
+            var drops = server.computeOnServer(s -> s.overworld().getEntities(EntityTypes.ITEM, e -> e.isAlive()).stream().map(e -> e.getItem().copy()).toList());
+            check(drops.size() == 1 && drops.getFirst().is(BeastContent.CORE) && drops.getFirst().getCount() == 1 && InnerCoreItem.element(drops.getFirst()) == kind.element && InnerCoreItem.grade(drops.getFirst()) == grade,
+                kind.key() + " leaves one core of its element and grade (" + drops + ")");
+            clear();
+        }
+        check(server.computeOnServer(s -> player(s).getAttachedOrElse(ShapeshiftMod.UNLOCKS, dev.alan.shapeshift.Unlocks.EMPTY).ids().stream().noneMatch(id -> id.startsWith("cultivation:"))), "killing them unlocks no form");
+        // The egg.
+        server.runCommand("give @p cultivation:flame_fox_spawn_egg");
+        hold("cultivation:flame_fox_spawn_egg");
+        context.getInput().lookAt(180, 45);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(5);
+        check(server.computeOnServer(s -> beastList(s).size() == 1 && beastList(s).getFirst().kind() == BeastKind.FLAME_FOX && beastList(s).getFirst().grade() == 1 && beastList(s).getFirst().getHealth() == 30), "a spawn egg hatches the first grade");
+        clear();
+        server.runCommand("clear @p");
+    }
+
+    /** Lets one beast use its move on the player. @return the first loss of health, with a picture taken when it happens */
+    private float suffer(BeastKind kind, int distance) {
+        clear();
+        place();
+        fullHealth();
+        float before = health();
+        server.runCommand("summon cultivation:" + kind.key() + " 0 120 " + -distance);
+        boolean pictured = false;
+        for (int i = 0; i < 200; i++) {
+            context.waitTicks(1);
+            if (!pictured && server.computeOnServer(s -> !beastList(s).isEmpty() && beastList(s).getFirst().readying())) {
+                context.waitTicks(kind == BeastKind.MOUNTAIN_BEAR || kind == BeastKind.DARKWATER_TURTLE ? 8 : 0);
+                context.takeScreenshot("cultivation-beast-" + kind.key().replace('_', '-') + "-ready");
+                pictured = true;
+            }
+            if (health() < before) {
+                context.takeScreenshot("cultivation-beast-" + kind.key().replace('_', '-'));
+                check(pictured, kind.key() + " gives a warning before its move");
+                return before - health();
+            }
+        }
+        return 0;
+    }
+
+    private void beastMoves() {
+        // A path that neither mends nor wards by itself.
+        set("path cultivation:sword");
+        set("realm 4");
+        float wolf = suffer(BeastKind.GOLDREND_WOLF, 7);
+        check(near(wolf, 4), "the wolf pounces for its attack (" + wolf + ")");
+        float spider = suffer(BeastKind.VINE_SPIDER, 9);
+        check(near(spider, 4), "the spider's vine hits (" + spider + ")");
+        check(attribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) == 0, "and holds");
+        server.runCommand("kill @e[type=cultivation:vine_spider]");
+        context.waitTicks(45);
+        check(attribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) > 0, "for two seconds");
+        float turtle = suffer(BeastKind.DARKWATER_TURTLE, 6);
+        check(near(turtle, 5), "the turtle's wave does 125% (" + turtle + ")");
+        float fox = suffer(BeastKind.FLAME_FOX, 12);
+        check(near(fox, 4) && server.computeOnServer(s -> player(s).getLastDamageSource() != null && player(s).getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.FIREBALL)), "fox fire burns (" + fox + ")");
+        check(blocks(Blocks.FIRE) == 0 && server.computeOnServer(s -> player(s).getRemainingFireTicks()) <= 0, "but sets nothing on fire");
+        float bear = suffer(BeastKind.MOUNTAIN_BEAR, 7);
+        check(near(bear, 6), "the bear's spikes do 150% (" + bear + ")");
+        clear();
+        check(server.computeOnServer(s -> {
+            for (int x = -12; x <= 12; x++) for (int z = -12; z <= 12; z++)
+                if (s.overworld().getBlockState(new BlockPos(x, 119, z)).isAir() || !s.overworld().getBlockState(new BlockPos(x, 120, z)).isAir()) return false;
+            return true;
+        }), "none of them changes a block");
+        // In its shell.
+        place();
+        server.runCommand("summon cultivation:darkwater_turtle 0 120 -6 {grade:5}");
+        for (int i = 0; i < 60 && !beast(Beast::readying); i++) context.waitTicks(1);
+        server.runOnServer(s -> beastList(s).getFirst().hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 100));
+        check(near(beast(LivingEntity::getHealth), 470), "the shell keeps 70% off (" + beast(LivingEntity::getHealth) + ")");
+        clear();
+        // Bystanders.
+        server.runCommand("gamemode creative @p");
+        place();
+        server.runCommand("summon minecraft:villager 0 120 -7 {NoAI:1b}");
+        server.runCommand("summon minecraft:cow 2 120 -7 {NoAI:1b}");
+        server.runCommand("summon cultivation:goldrend_wolf 0 120 -9");
+        context.waitTicks(120);
+        check(health(EntityTypes.VILLAGER) == 20 && health(EntityTypes.COW) == 10 && beast(b -> b.getTarget() == null), "villagers, animals and players in creative mode are left alone");
+        server.runCommand("gamemode survival @p");
+        clear();
+        // Noticed from 16 blocks, not from further away.
+        server.runCommand("summon cultivation:mountain_bear 0 120 -22 {NoAI:1b}");
+        server.runCommand("data merge entity @e[type=cultivation:mountain_bear,limit=1] {NoAI:0b}");
+        context.waitTicks(20);
+        check(beast(b -> b.getTarget() == null || b.distanceTo(b.getTarget()) <= 16), "nobody is noticed from 22 blocks");
+        clear();
+        fullHealth();
+    }
+
+    private void beastSpawns() {
+        set("reset");
+        var mortal = wildBeasts(40);
+        check(mortal.size() == 40 && mortal.stream().allMatch(b -> b[0] == 1), "near a mortal only the first grade appears (" + mortal.size() + ")");
+        check(mortal.stream().allMatch(b -> b[1] >= 22 && b[1] <= 50), "24 to 48 blocks away");
+        check(mortal.stream().map(b -> b[2]).distinct().count() >= 4, "of different kinds");
+        set("path cultivation:sword");
+        var cultivator = wildBeasts(60);
+        check(cultivator.stream().anyMatch(b -> b[0] > 1) && cultivator.stream().allMatch(b -> b[0] <= 3), "a cultivator also meets better ones, up to the third grade in the overworld");
+        check(server.computeOnServer(s -> BeastSpawner.spawnNear(player(s)) == null), "none appear without the game rule");
+        server.runCommand("gamerule spawn_mobs true");
+        check(server.computeOnServer(s -> {
+            Beast first = null;
+            for (int i = 0; i < 20 && first == null; i++) first = BeastSpawner.spawnNear(player(s));
+            boolean alone = first != null;
+            for (int i = 0; i < 20; i++) alone &= BeastSpawner.spawnNear(player(s)) == null;
+            return alone;
+        }), "never two at the same time");
+        server.runCommand("gamerule spawn_mobs false");
+        clear();
+    }
+
+    /** Lets this many appear one after the other: grade, distance and kind of each. */
+    private List<int[]> wildBeasts(int count) {
+        place();
+        server.runCommand("gamerule spawn_mobs true");
+        var found = server.computeOnServer(s -> {
+            var list = new ArrayList<int[]>();
+            for (int i = 0; i < count * 5 && list.size() < count; i++) {
+                Beast beast = BeastSpawner.spawnNear(player(s));
+                if (beast == null) continue;
+                list.add(new int[] {beast.grade(), (int) Math.sqrt(beast.position().multiply(1, 0, 1).distanceToSqr(player(s).position().multiply(1, 0, 1))), beast.kind().ordinal()});
+                beast.discard();
+            }
+            return list;
+        });
+        server.runCommand("gamerule spawn_mobs false");
+        clear();
+        return found;
+    }
+
+    private void giveCore(Element element, int grade, int count) {
+        server.runCommand("clear @p cultivation:inner_core");
+        server.runOnServer(s -> player(s).getInventory().setItem(player(s).getInventory().getSelectedSlot(), InnerCoreItem.stack(element, grade, count)));
+        context.waitTicks(3);
+    }
+
+    /** Eats while sneaking. */
+    private void eatAll() {
+        context.getInput().holdKey(mc -> mc.keyShift);
+        context.waitTicks(3);
+        eat();
+        context.getInput().releaseKey(mc -> mc.keyShift);
+        context.waitTicks(3);
+    }
+
+    private void walk(String path, int realm) {
+        set("path cultivation:" + path);
+        set("realm " + realm);
+        set("mastery 0");
+        fullHealth();
+    }
+
+    private void coresSwallowed() {
+        server.runCommand("clear @p");
+        place();
+        hold(0);
+        set("reset");
+        giveCore(Element.FIRE, 1, 2);
+        eat();
+        check(coreCount(Element.FIRE, 1) == 2, "a mortal cannot use a core");
+
+        walk("spell", 0);
+        set("energy 0");
+        eat();
+        check(progress().cultivation() == 50 && energy(Element.FIRE) == 20 && energy(Element.WOOD) == 0 && coreCount(Element.FIRE, 1) == 1, "spell path: 50 cultivation and 20 fire energy (" + progress() + ", " + energy(Element.FIRE) + ")");
+        giveCore(Element.METAL, 1, 20);
+        eatAll();
+        check(progress().cultivation() == 500 && energy(Element.METAL) == 180 && coreCount(Element.METAL, 1) == 11, "sneaking swallows until nothing is left to gain (" + progress() + ", " + energy(Element.METAL) + ", " + coreCount(Element.METAL, 1) + ")");
+        eat();
+        check(coreCount(Element.METAL, 1) == 11, "at the peak a core is not wasted");
+        giveCore(Element.WATER, 5, 1);
+        eat();
+        check(progress().cultivation() == 500 && server.computeOnServer(s -> SpellArts.book(player(s)).gathered(Element.WATER)), "unless there is energy to gain: grade 5 is enough for the spell");
+
+        walk("sword", 1);
+        giveCore(Element.METAL, 2, 2);
+        eatAll();
+        check(progress().equals(new PathProgress(1, 300, 300)), "sword path: as much sword intent as cultivation (" + progress() + ")");
+
+        walk("body", 2);
+        set("tempering 0");
+        giveCore(Element.EARTH, 3, 1);
+        eat();
+        check(progress().cultivation() == 400 && tempering().points(Element.EARTH) == 100 && tempering().points(Element.METAL) == 0, "body path: 100 points of earth tempering (" + tempering() + ")");
+
+        walk("soul", 3);
+        giveCore(Element.FIRE, 4, 1);
+        eat();
+        check(progress().cultivation() == 1000 && souls().total() == 0, "soul path: cultivation only without a banner (" + progress() + ")");
+        server.runCommand("item replace entity @p weapon.offhand with cultivation:soul_banner");
+        giveCore(Element.FIRE, 4, 1);
+        eat();
+        check(progress().cultivation() == 2000 && souls().count(CultivationMod.id("flame_fox")) == 4 && souls().pending() == 0, "with one four fox souls as well (" + souls() + ")");
+
+        walk("pill", 0);
+        giveCore(Element.WOOD, 1, 1);
+        int before = progress().cultivation();
+        eat();
+        check(coreCount(Element.WOOD, 1) == 1 && progress().cultivation() == before, "alchemists do not swallow cores");
+        server.runCommand("clear @p");
+        for (Element element : Element.values()) for (int grade = 1; grade <= 5; grade++) {
+            var stack = InnerCoreItem.stack(element, grade, grade);
+            server.runOnServer(s -> player(s).getInventory().add(stack.copy()));
+        }
+        for (BeastKind kind : BeastKind.values()) server.runCommand("give @p cultivation:" + kind.key() + "_spawn_egg");
+        context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+        context.waitTicks(3);
+        context.takeScreenshot("cultivation-core-items");
+        context.setScreen(() -> null);
+        server.runCommand("clear @p");
+    }
+
+    private void coresBrewed() {
+        set("alchemist 9");
+        set("realm 8");
+        set("elements 5000");
+        set("core fire 1 4");
+        set("core fire 5 2");
+        check(coreCount(Element.FIRE, 1) == 4 && coreCount(Element.FIRE, 5) == 2, "the command hands out cores");
+        server.runCommand("give @p cultivation:spirit_grass 2");
+        press(CultivationClient.ARTS[PillArts.OPEN]);
+        context.waitTicks(3);
+        clickAlchemy(147, 34);
+        context.takeScreenshot("cultivation-alchemy-cores");
+        // Fire is the second row; the first grade the first cell.
+        clickAlchemy(70, 73);
+        check(chosen("catalyst") == Catalyst.core(Element.FIRE, 1), "a click picks a core (" + chosen("catalyst") + ")");
+        clickAlchemy(12 + 4 * 22, 34);
+        context.waitTicks(2);
+        context.takeScreenshot("cultivation-alchemy-core-brew");
+        long fire = elements(Element.FIRE), metal = elements(Element.METAL), wood = elements(Element.WOOD);
+        click("cultivation.alchemy.start", 1);
+        context.waitTicks(5);
+        check(pillCount(Pill.TRIBULATION, 1) >= 9 && coreCount(Element.FIRE, 1) == 3 && coreCount(Element.FIRE, 5) == 2, "it takes that one core");
+        check(elements(Element.FIRE) == fire && elements(Element.METAL) == metal - 4 && elements(Element.WOOD) == wood, "and no fire");
+        check(!order(Pill.TRIBULATION, Catalyst.core(Element.FIRE, 1), 4, 1), "a first grade core only reaches grade 3");
+        check(order(Pill.TRIBULATION, Catalyst.core(Element.FIRE, 5), 9, 2) && pillCount(Pill.TRIBULATION, 9) >= 18 && coreCount(Element.FIRE, 5) == 0, "a fifth grade core reaches grade 9");
+        check(!order(Pill.TRIBULATION, Catalyst.core(Element.FIRE, 5), 9, 1), "no core, no pill");
+        check(order(Pill.VAJRA, Herb.SPIRIT_GRASS, 3, 2) && count("cultivation:spirit_grass") == 0, "herbs work as before");
+        fire = elements(Element.FIRE);
+        shiftClick("cultivation:inner_core");
+        check(coreCount(Element.FIRE, 1) == 0 && elements(Element.FIRE) == fire + 3 * 16, "cores dissolve into their own element (" + (elements(Element.FIRE) - fire) + ")");
+        clickAlchemy(172, 34);
+        clickAlchemy(12, 34);
+        context.setScreen(() -> null);
+        set("path cultivation:spell");
+        check(server.computeOnServer(s -> {
+            player(s).getInventory().add(InnerCoreItem.stack(Element.FIRE, 5, 3));
+            return dev.alan.cultivation.alchemy.Brewing.possible(player(s), Pill.VAJRA, Catalyst.core(Element.FIRE, 5), 4, false) == 0
+                && dev.alan.cultivation.alchemy.Brewing.possible(player(s), Pill.VAJRA, Catalyst.core(Element.FIRE, 5), 3, false) == 3;
+        }), "other paths still brew up to grade 3");
+        server.runCommand("clear @p");
+    }
+
+    private void beastCaptured() {
+        set("path cultivation:pill");
+        clear();
+        long earth = elements(Element.EARTH), metal = elements(Element.METAL);
+        skill(CauldronSkill.CAPTURE, "cultivation:mountain_bear 0 120 -5 {NoAI:1b,grade:2}", 1);
+        context.waitTicks(3);
+        check(health(BeastContent.TYPES.get(BeastKind.MOUNTAIN_BEAR)) == 0 && elements(Element.EARTH) == earth + 70 && elements(Element.METAL) == metal, "a captured beast becomes its own element (" + (elements(Element.EARTH) - earth) + ")");
+        check(coreCount(Element.EARTH, 2) == 1, "and leaves its core");
+        clear();
+        skill(CauldronSkill.CAPTURE, "cultivation:mountain_bear 0 120 -5 {NoAI:1b,grade:5}", 1);
+        context.waitTicks(3);
+        check(health(BeastContent.TYPES.get(BeastKind.MOUNTAIN_BEAR)) == 500 && coreCount(Element.EARTH, 5) == 0, "a strong one has to be weakened first");
+        clear();
+        server.runCommand("clear @p");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+    }
+
+    private void beastSouls() {
+        set("path cultivation:soul");
+        set("realm 2");
+        server.runCommand("give @p cultivation:soul_banner");
+        int before = souls().pending();
+        server.runCommand("summon cultivation:vine_spider 0 120 -2 {NoAI:1b,grade:2}");
+        context.waitTicks(3);
+        server.runOnServer(s -> beastList(s).getFirst().hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 1000));
+        context.waitTicks(25);
+        check(souls().count(CultivationMod.id("vine_spider")) == 1 && souls().pending() == before + 70, "a beast's soul brings power by its own health (" + (souls().pending() - before) + ")");
+        server.runOnServer(s -> SoulArts.order(player(s), SoulArts.Order.MAIN, CultivationMod.id("vine_spider")));
+        context.waitTicks(4);
+        check(souls().mains().contains(CultivationMod.id("vine_spider")), "one soul is enough for a main soul (" + souls() + ")");
+        place();
+        press(CultivationClient.ARTS[SoulArts.WAVE]);
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        context.waitTicks(20);
+        check(ghosts(SoulEntity.Role.MAIN) == 1, "which comes when called");
+        context.takeScreenshot("cultivation-beast-soul");
+        press(CultivationClient.ARTS[SoulArts.WAVE]);
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        clear();
+        server.runCommand("clear @p");
+    }
+
+    private void demonCores() {
+        // Without a past there is no nourishment to fill this realm by itself.
+        set("reset");
+        set("path cultivation:demon");
+        set("realm 0");
+        hold(0);
+        giveCore(Element.WOOD, 1, 2);
+        int before = progress().cultivation();
+        eat();
+        check(progress().cultivation() == before + 50 && coreCount(Element.WOOD, 1) == 1, "demonic path: a core counts as a pill (" + progress() + ")");
+        set("realm 3");
+        set("avatar");
+        press(CultivationClient.SWAP);
+        context.waitTicks(15);
+        set("path cultivation:spell");
+        set("energy 0");
+        giveCore(Element.WOOD, 1, 1);
+        eat();
+        check(server.computeOnServer(s -> Avatar.active(player(s))) && progress().cultivation() == 100 && energy(Element.WOOD) == 40, "an avatar gains twice as much (" + progress() + ", " + energy(Element.WOOD) + ")");
+        press(CultivationClient.SWAP);
+        context.waitTicks(15);
+        set("realm 4");
+        giveCore(Element.WOOD, 5, 1);
+        eat();
+        check(coreCount(Element.WOOD, 5) == 1 && progress().cultivation() == 0, "a heavenly demon gains nothing and keeps the core (" + progress() + ")");
+        set("reset");
+    }
+
     // --- helpers
 
     private void waitForEnd() {
@@ -4128,6 +4554,9 @@ public final class CultivationGameTest implements FabricClientGameTest {
     private void clear() {
         server.runCommand("kill @e[type=!minecraft:player]");
         context.waitTicks(25);
+        // What the killed ones dropped.
+        server.runCommand("kill @e[type=minecraft:item]");
+        context.waitTicks(1);
     }
 
     private PathProgress progress() { return server.computeOnServer(s -> Cultivations.progress(player(s))); }

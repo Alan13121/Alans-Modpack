@@ -2,16 +2,22 @@ package dev.alan.cultivation;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.alan.cultivation.alchemy.AlchemyContent;
 import dev.alan.cultivation.alchemy.AlchemyRecord;
+import dev.alan.cultivation.alchemy.Brewing;
 import dev.alan.cultivation.alchemy.CauldronType;
 import dev.alan.cultivation.alchemy.ElementStore;
 import dev.alan.cultivation.alchemy.Elements;
 import dev.alan.cultivation.alchemy.Grade;
 import dev.alan.cultivation.alchemy.NativeCauldron;
 import dev.alan.cultivation.alchemy.Pill;
+import dev.alan.cultivation.beast.BeastGrade;
+import dev.alan.cultivation.beast.BeastKind;
+import dev.alan.cultivation.beast.BeastSpawner;
+import dev.alan.cultivation.beast.InnerCoreItem;
 import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.body.Tempering;
 import dev.alan.cultivation.demon.Avatar;
@@ -24,7 +30,9 @@ import dev.alan.cultivation.soul.SoulKind;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.SpellArts;
 import dev.alan.cultivation.tribulation.Tribulations;
+import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.Locale;
 import java.util.function.UnaryOperator;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -33,9 +41,11 @@ import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
+import net.minecraft.world.phys.Vec3;
 
-/** {@code /cultivation path|realm|progress|mastery|energy|elements|alchemist|souls|mains|tempering|thunder|avatar|tribulation|grotto|reset}: set your own cultivation, for testing and fixing saves. */
+/** {@code /cultivation path|realm|progress|mastery|energy|elements|alchemist|souls|mains|tempering|thunder|avatar|tribulation|grotto|beast|core|reset}: set your own cultivation, for testing and fixing saves. */
 final class CultivationCommand {
     private CultivationCommand() {}
 
@@ -112,6 +122,13 @@ final class CultivationCommand {
                 c.getSource().sendFailure(Component.translatable(Tribulations.active(player) ? "cultivation.grotto.busy" : "cultivation.grotto.too_weak"));
                 return 0;
             }))
+            .then(Commands.literal("beast").then(Commands.argument("kind", StringArgumentType.word())
+                .suggests((context, builder) -> SharedSuggestionProvider.suggest(Arrays.stream(BeastKind.values()).map(BeastKind::key), builder))
+                .then(Commands.argument("value", IntegerArgumentType.integer(1, BeastGrade.MAX)).executes(CultivationCommand::beast))))
+            .then(Commands.literal("core").then(Commands.argument("element", StringArgumentType.word())
+                .suggests((context, builder) -> SharedSuggestionProvider.suggest(Arrays.stream(Element.values()).map(Element::getSerializedName), builder))
+                .then(Commands.argument("value", IntegerArgumentType.integer(1, BeastGrade.MAX)).executes(c -> core(c, 1))
+                    .then(Commands.argument("count", IntegerArgumentType.integer(1, 64)).executes(c -> core(c, IntegerArgumentType.getInteger(c, "count")))))))
             .then(Commands.literal("reset").executes(c -> {
                 var player = c.getSource().getPlayerOrException();
                 if (Tribulations.active(player)) {
@@ -139,6 +156,35 @@ final class CultivationCommand {
     }
 
     /** Already walking the path counts as done. */
+    /** The constant a word names, or null after telling the player that there is none. */
+    private static <T extends Enum<T>> @org.jspecify.annotations.Nullable T constant(CommandContext<CommandSourceStack> context, Class<T> type, String argument) {
+        String word = StringArgumentType.getString(context, argument);
+        for (T value : type.getEnumConstants()) if (value.name().equals(word.toUpperCase(Locale.ROOT))) return value;
+        context.getSource().sendFailure(Component.translatable("cultivation.message.no_such", word));
+        return null;
+    }
+
+    /** Puts a beast three blocks in front of the player. */
+    private static int beast(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var player = context.getSource().getPlayerOrException();
+        var kind = constant(context, BeastKind.class, "kind");
+        if (kind == null) return 0;
+        var beast = BeastSpawner.spawn(player.level(), player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(3)), kind, value(context), EntitySpawnReason.COMMAND);
+        context.getSource().sendSuccess(() -> Component.translatable("cultivation.message.beast_summoned", beast.getDisplayName()), false);
+        return 1;
+    }
+
+    private static int core(CommandContext<CommandSourceStack> context, int count) throws CommandSyntaxException {
+        var player = context.getSource().getPlayerOrException();
+        var element = constant(context, Element.class, "element");
+        if (element == null) return 0;
+        var stack = InnerCoreItem.stack(element, value(context), count);
+        var name = stack.getHoverName();
+        Brewing.give(player, stack);
+        context.getSource().sendSuccess(() -> Component.translatable("cultivation.message.cores_given", name, count), false);
+        return count;
+    }
+
     private static int walk(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var player = context.getSource().getPlayerOrException();
         var id = IdentifierArgument.getId(context, "path");

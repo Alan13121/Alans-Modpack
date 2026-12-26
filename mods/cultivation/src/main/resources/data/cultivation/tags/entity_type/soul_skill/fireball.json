@@ -19,6 +19,10 @@
     {
       "id": "minecraft:happy_ghast",
       "required": false
+    },
+    {
+      "id": "cultivation:flame_fox",
+      "required": false
     }
   ]
 }

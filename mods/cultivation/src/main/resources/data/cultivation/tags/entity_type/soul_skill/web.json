@@ -11,6 +11,10 @@
     {
       "id": "minecraft:mooshroom",
       "required": false
+    },
+    {
+      "id": "cultivation:vine_spider",
+      "required": false
     }
   ]
 }

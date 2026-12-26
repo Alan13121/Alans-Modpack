@@ -39,6 +39,10 @@
     {
       "id": "mineworld:ore_worm",
       "required": false
+    },
+    {
+      "id": "cultivation:mountain_bear",
+      "required": false
     }
   ]
 }

@@ -658,7 +658,7 @@ def read_png(data):
             a = line[i - bpp] if i >= bpp else 0
             b, c = prev[i], prev[i - bpp] if i >= bpp else 0
             line[i] = (line[i] + [0, a, b, (a + b) // 2,
-                                  a if abs(b - c) <= abs(a - c) and abs(a + b - 2 * c) >= abs(b - c) and abs(a + b - 2 * c) >= abs(a - c)
+                                  a if abs(b - c) <= abs(a - c) and abs(a + b - 2 * c) >= abs(b - c)
                                   else (b if abs(a - c) <= abs(a + b - 2 * c) else c)][f]) & 255
         rows.append(line)
         prev = line
@@ -710,10 +710,11 @@ def glow_bat(x, y, p):
 
 
 def glow_bat_glow(x, y, p):
-    # Additive layer: black is invisible, so only the specks and the bright eyes light up.
+    # The eyes render type blends by alpha (not additively): anything that should not glow must be fully transparent,
+    # opaque black would paint over the body.
     if speck(x, y, 3, 6):
         return [120, 255, 240, 255] if speck(x, y, 5, 2) else [210, 140, 255, 255]
-    return [0, 0, 0, 255]
+    return [0, 0, 0, 0]
 
 
 def gem_slime(x, y, p):

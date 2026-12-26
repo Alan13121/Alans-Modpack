@@ -60,10 +60,29 @@ class AlchemyTest {
 
     @Test void ordersFitTheButtonNumbers() {
         assertTrue(BrewOrder.CODES <= AlchemyMenu.STOP);
+        assertTrue(AlchemyMenu.STOP + AlchemyMenu.SCALE < AlchemyMenu.FORGE);
         for (int code = 0; code < BrewOrder.CODES; code++) assertEquals(code, BrewOrder.decode(code).encode());
         assertNull(BrewOrder.decode(-1));
         assertNull(BrewOrder.decode(BrewOrder.CODES));
-        assertEquals(new BrewOrder(Pill.TRIBULATION, Herb.THUNDER_BLOSSOM, 9, 64), BrewOrder.decode(BrewOrder.CODES - 1));
+        assertEquals(new BrewOrder(Pill.TRIBULATION, Catalyst.core(Element.WATER, 5), 9, 64), BrewOrder.decode(BrewOrder.CODES - 1));
+        for (Herb herb : Herb.values()) for (Pill pill : Pill.values()) {
+            var order = new BrewOrder(pill, Catalyst.of(herb), herb.limit, 8);
+            assertEquals(order, BrewOrder.decode(order.encode()));
+            assertEquals(pill.cost(herb.limit).times(8), order.cost());
+        }
+    }
+
+    @Test void coresAreCatalystsThatSpareTheirElement() {
+        assertEquals(Herb.values().length + 25, Catalyst.ALL.size());
+        for (int i = 0; i < Catalyst.ALL.size(); i++) assertEquals(i, Catalyst.ALL.get(i).index());
+        for (Element element : Element.values()) {
+            assertEquals(List.of(3, 5, 6, 8, 9), java.util.stream.IntStream.rangeClosed(1, 5).mapToObj(g -> Catalyst.core(element, g).limit()).toList());
+            for (int grade = 1; grade <= 5; grade++) assertEquals(new Catalyst(null, element, grade), Catalyst.core(element, grade));
+        }
+        // Fire is free, the rest is paid as usual; an element the pill does not need spares nothing.
+        assertEquals(Elements.of(Element.METAL, 4, Element.EARTH, 4), Catalyst.core(Element.FIRE, 1).cost(Pill.TRIBULATION, 1));
+        assertEquals(Pill.VAJRA.cost(2), Catalyst.core(Element.WOOD, 2).cost(Pill.VAJRA, 2));
+        assertEquals(Elements.of(Element.WATER, 16 * 3), new BrewOrder(Pill.REJUVENATION, Catalyst.core(Element.WOOD, 1), 3, 3).cost());
     }
 
     @Test void nineGradesOneStrikeEach() {

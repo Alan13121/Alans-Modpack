@@ -77,7 +77,8 @@ public final class Meditation {
         return true;
     }
 
-    private static void absorb(ServerPlayer player, Element element, int amount) {
+    /** Adds energy of an element, twice as much for an avatar, and says so when it is enough for the spell. */
+    public static void absorb(ServerPlayer player, Element element, int amount) {
         int gathered = dev.alan.cultivation.demon.Avatar.active(player) ? amount * dev.alan.cultivation.demon.Avatar.SPEED : amount;
         SpellBook before = SpellArts.book(player), after = before.gather(element, gathered);
         player.setAttached(CultivationMod.SPELL_BOOK, after);

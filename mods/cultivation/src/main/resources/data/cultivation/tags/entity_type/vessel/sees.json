@@ -63,6 +63,18 @@
     {
       "id": "mineworld:ore_worm",
       "required": false
+    },
+    {
+      "id": "cultivation:goldrend_wolf",
+      "required": false
+    },
+    {
+      "id": "cultivation:flame_fox",
+      "required": false
+    },
+    {
+      "id": "cultivation:vine_spider",
+      "required": false
     }
   ]
 }

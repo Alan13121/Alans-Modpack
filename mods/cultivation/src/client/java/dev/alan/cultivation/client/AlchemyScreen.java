@@ -5,6 +5,7 @@ import dev.alan.cultivation.alchemy.AlchemyContent;
 import dev.alan.cultivation.alchemy.AlchemyMenu;
 import dev.alan.cultivation.alchemy.Brewing;
 import dev.alan.cultivation.alchemy.BrewOrder;
+import dev.alan.cultivation.alchemy.Catalyst;
 import dev.alan.cultivation.alchemy.CauldronType;
 import dev.alan.cultivation.alchemy.ElementStore;
 import dev.alan.cultivation.alchemy.ElementValues;
@@ -13,6 +14,7 @@ import dev.alan.cultivation.alchemy.Grade;
 import dev.alan.cultivation.alchemy.Herb;
 import dev.alan.cultivation.alchemy.Pill;
 import dev.alan.cultivation.alchemy.PillItem;
+import dev.alan.cultivation.beast.BeastGrade;
 import dev.alan.cultivation.spell.Element;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +39,9 @@ public final class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
     /** Milliseconds the needle takes from one end to the other. */
     private static final int SWEEP = 850;
     private static Pill pill = Pill.QI_GATHERING;
-    private static Herb herb = Herb.SPIRIT_GRASS;
+    private static Catalyst catalyst = Catalyst.of(Herb.SPIRIT_GRASS);
+    /** The core offered in the slot next to the herbs: the last one picked. */
+    private static Catalyst core = Catalyst.core(Element.WOOD, 1);
     private static int grade = 1;
     private static CauldronType kind = CauldronType.COPPER;
 
@@ -46,6 +50,8 @@ public final class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
     private @org.jspecify.annotations.Nullable Boolean picked;
     private Button brewTab, forgeTab, one, eight, all, stop, forge;
     private long needleSince = -1;
+    /** Whether the table of all cores is open. It takes the place of everything below the pills. */
+    private boolean choosing;
 
     public AlchemyScreen(AlchemyMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, AlchemyMenu.WIDTH, AlchemyMenu.HEIGHT);
@@ -75,15 +81,16 @@ public final class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
 
     private boolean forging() { return picked != null ? picked : menu.cauldron() == null; }
     private double chance() { return menu.cauldron() == null ? 0 : Grade.chance(menu.cauldron().grade, grade); }
-    private int limit() { return Math.min(herb.limit, Brewing.limit(player)); }
-    private int possible() { return Brewing.possible(player, pill, herb, grade, menu.free()); }
+    private int limit() { return Math.min(catalyst.limit(), Brewing.limit(player)); }
+    private int possible() { return Brewing.possible(player, pill, catalyst, grade, menu.free()); }
 
     private void update() {
         boolean needle = menu.needleRuns();
         if (needle && needleSince < 0) needleSince = Util.getMillis();
         if (!needle) needleSince = -1;
         grade = Math.clamp(grade, 1, limit());
-        boolean brewing = !forging() && !needle, certain = chance() == 1;
+        if (forging() || needle) choosing = false;
+        boolean brewing = !forging() && !needle && !choosing, certain = chance() == 1;
         int possible = menu.cauldron() == null ? 0 : possible();
         brewTab.active = forging() && menu.cauldron() != null && !needle;
         forgeTab.active = !forging() && !needle;
@@ -99,7 +106,7 @@ public final class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
     }
 
     private void send(int id) { minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id); }
-    private void brew(int count) { if (count > 0) send(new BrewOrder(pill, herb, grade, count).encode()); }
+    private void brew(int count) { if (count > 0) send(new BrewOrder(pill, catalyst, grade, count).encode()); }
 
     private int needle() {
         long time = (Util.getMillis() - needleSince) % (SWEEP * 2L);
@@ -122,6 +129,9 @@ public final class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
 
     private static int pillX(int i) { return LEFT + i * 22; }
     private static int herbX(int i) { return 172 + i * 22; }
+    private static final int CORE_X = 147;
+    private static int coreX(int grade) { return 70 + (grade - 1) * 34; }
+    private static int coreY(Element element) { return 56 + element.ordinal() * 17; }
     private static int gradeX(int i) { return LEFT + i * 25; }
     private static int kindX(int i) { return LEFT + i % 7 * 22; }
     private static int kindY(int i) { return BODY + i / 7 * 22; }
@@ -147,11 +157,25 @@ public final class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
                     return true;
                 }
                 for (Herb h : Herb.values()) if (over(x, y, herbX(h.ordinal()), BODY, 20, 20)) {
-                    herb = h;
+                    catalyst = Catalyst.of(h);
+                    choosing = false;
                     update();
                     return true;
                 }
-                for (int i = 0; i < Grade.MAX; i++) if (i < limit() && over(x, y, gradeX(i), 58, 23, 13)) {
+                if (menu.cauldron() != null && over(x, y, CORE_X, BODY, 20, 20)) {
+                    choosing = !choosing;
+                    update();
+                    return true;
+                }
+                if (choosing) {
+                    Catalyst picked = coreAt(x, y);
+                    if (picked != null) {
+                        catalyst = core = picked;
+                        choosing = false;
+                        update();
+                        return true;
+                    }
+                } else for (int i = 0; i < Grade.MAX; i++) if (i < limit() && over(x, y, gradeX(i), 58, 23, 13)) {
                     grade = i + 1;
                     update();
                     return true;
@@ -159,6 +183,13 @@ public final class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
             }
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    /** The core under the mouse while the table is open, or null. */
+    private @org.jspecify.annotations.Nullable Catalyst coreAt(double mx, double my) {
+        for (Element element : Element.values()) for (int g = 1; g <= BeastGrade.MAX; g++)
+            if (over(mx, my, coreX(g), coreY(element), 33, 16)) return Catalyst.core(element, g);
+        return null;
     }
 
     // --- drawing
@@ -226,8 +257,15 @@ public final class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
         for (Herb h : Herb.values()) {
             var item = AlchemyContent.HERBS.get(h).asItem();
             int count = Brewing.count(player, item);
-            box(g, herbX(h.ordinal()), BODY, h == herb, new ItemStack(item), count == 0 && !menu.free());
+            box(g, herbX(h.ordinal()), BODY, catalyst.herb() == h, new ItemStack(item), count == 0 && !menu.free());
             g.itemDecorations(font, new ItemStack(item), herbX(h.ordinal()) + 2, BODY + 2, shorten(count));
+        }
+        int cores = Brewing.count(player, core::matches);
+        box(g, CORE_X, BODY, catalyst == core || choosing, core.stack(), cores == 0 && !menu.free());
+        g.itemDecorations(font, core.stack(), CORE_X + 2, BODY + 2, shorten(cores));
+        if (choosing) {
+            coreTable(g);
+            return;
         }
         for (int i = 0; i < Grade.MAX; i++) {
             boolean open = i < limit(), picked = i + 1 == grade;
@@ -236,7 +274,7 @@ public final class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
             g.centeredText(font, Component.translatable("cultivation.grade.short", i + 1), gradeX(i) + 12, 61, !open ? 0xFF5A5250 : i + 1 <= cauldron.grade ? GREEN : GOLD);
         }
         g.text(font, PillItem.stack(pill, grade, 1).getHoverName(), LEFT, 74, WHITE, false);
-        cost(g, pill.cost(grade), 85, menu.free());
+        cost(g, catalyst.cost(pill, grade), 85, menu.free());
         double chance = chance();
         Component line = chance == 1 ? Component.translatable("cultivation.alchemy.certain", Math.round(Grade.doubling(cauldron.grade) * 100))
             : Component.translatable("cultivation.alchemy.chance", percent(chance), Grade.name(cauldron.grade));
@@ -256,6 +294,22 @@ public final class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
             g.text(font, Component.translatable("cultivation.alchemy.free"), LEFT, 108, GOLD, false);
         } else if (Brewing.limit(player) < Grade.MAX) {
             g.text(font, Component.translatable("cultivation.alchemy.layman", Grade.name(Grade.LAYMAN)), LEFT, 108, GREY, false);
+        }
+    }
+
+    /** Every core by element and grade, with how many the player has. */
+    private void coreTable(GuiGraphicsExtractor g) {
+        for (Element element : Element.values()) {
+            g.text(font, Component.translatable("cultivation.alchemy.core_row", Component.translatable(element.translationKey())), LEFT, coreY(element) + 4, element.color | 0xFF000000, false);
+            for (int grade = 1; grade <= BeastGrade.MAX; grade++) {
+                Catalyst each = Catalyst.core(element, grade);
+                int x = coreX(grade), y = coreY(element), count = Brewing.count(player, each::matches);
+                g.fill(x, y, x + 33, y + 16, each == catalyst ? 0xFF5A3A20 : 0xFF17100D);
+                g.outline(x, y, 33, 16, each == catalyst ? GOLD : 0xFF5A4A40);
+                g.fakeItem(each.stack(), x + 1, y);
+                g.text(font, shorten(count), x + 19, y + 4, count > 0 ? WHITE : 0xFF5A5250, false);
+                if (count == 0 && !menu.free()) g.fill(x + 1, y + 1, x + 18, y + 15, 0x88171010);
+            }
         }
     }
 
@@ -318,6 +372,9 @@ public final class AlchemyScreen extends AbstractContainerScreen<AlchemyMenu> {
         } else if (menu.cauldron() != null) {
             for (Pill p : Pill.values()) if (over(mx, my, pillX(p.ordinal()), BODY, 20, 20)) g.setTooltipForNextFrame(font, PillItem.stack(p, grade, 1), mx, my);
             for (Herb h : Herb.values()) if (over(mx, my, herbX(h.ordinal()), BODY, 20, 20)) g.setTooltipForNextFrame(font, new ItemStack(AlchemyContent.HERBS.get(h)), mx, my);
+            if (over(mx, my, CORE_X, BODY, 20, 20)) g.setTooltipForNextFrame(font, Component.translatable("cultivation.alchemy.pick_core"), mx, my);
+            Catalyst hovered = choosing ? coreAt(mx, my) : null;
+            if (hovered != null) g.setTooltipForNextFrame(font, hovered.stack(), mx, my);
         }
     }
 

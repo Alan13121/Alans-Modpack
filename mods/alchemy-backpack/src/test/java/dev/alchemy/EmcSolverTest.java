@@ -146,7 +146,7 @@ class EmcSolverTest {
         assertEquals(v.get("minecraft:gold_ingot"), v.get("minecraft:nether_gold_ore"));
         assertEquals(v.get("minecraft:copper_ingot") * 3, v.get("minecraft:copper_ore"));
         // What has to be refined or brewed cannot be bought, and spirit stone ores are worth what drops from them.
-        for (String made : new String[] {"soul_bell", "flying_boat", "cosmos_ring", "iron_cauldron", "void_cauldron", "tribulation_pill"}) assertEquals(0, v.get("cultivation:" + made), made);
+        for (String made : new String[] {"soul_bell", "flying_boat", "cosmos_ring", "iron_cauldron", "void_cauldron", "tribulation_pill", "inner_core", "flame_fox_spawn_egg"}) assertEquals(0, v.get("cultivation:" + made), made);
         long low = v.get("cultivation:low_grade_spirit_stone"), mid = low * 4 + v.get("minecraft:gold_ingot"), high = mid * 4 + v.get("minecraft:blaze_rod");
         assertEquals(low, v.get("cultivation:low_grade_spirit_stone_ore"));
         assertEquals(mid, v.get("cultivation:mid_grade_spirit_stone_ore"));

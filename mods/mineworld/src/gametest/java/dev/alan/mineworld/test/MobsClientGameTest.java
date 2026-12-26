@@ -187,6 +187,13 @@ public final class MobsClientGameTest implements FabricClientGameTest {
         server.runCommand("effect clear @p minecraft:night_vision");
         context.waitTicks(10);
         context.takeScreenshot("mobs-02-dark-glow");
+        // Close-up of the glow bat, dark and lit: the body colour has to show between the glowing specks.
+        server.runCommand(in + "tp @p -5.5 130 -29.3 180 -15");
+        context.waitTicks(20);
+        context.takeScreenshot("mobs-03-glow-bat-dark");
+        server.runCommand("effect give @p minecraft:night_vision infinite 0 true");
+        context.waitTicks(10);
+        context.takeScreenshot("mobs-04-glow-bat-lit");
         world.close();
     }
 
