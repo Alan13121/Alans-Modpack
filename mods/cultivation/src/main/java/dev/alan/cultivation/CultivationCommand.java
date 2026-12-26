@@ -47,6 +47,7 @@ import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.phys.Vec3;
@@ -175,11 +176,18 @@ final class CultivationCommand {
         return null;
     }
 
+    /** In a peaceful world a beast would be gone at once. Says so, in the words of /summon. */
+    private static boolean peaceful(CommandContext<CommandSourceStack> context) {
+        if (context.getSource().getLevel().getDifficulty() != Difficulty.PEACEFUL) return false;
+        context.getSource().sendFailure(Component.translatable("commands.summon.failed.peaceful"));
+        return true;
+    }
+
     /** Puts a beast three blocks in front of the player. */
     private static int beast(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var player = context.getSource().getPlayerOrException();
         var kind = constant(context, BeastKind.class, "kind");
-        if (kind == null) return 0;
+        if (kind == null || peaceful(context)) return 0;
         var beast = BeastSpawner.spawn(player.level(), player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(3)), kind, value(context), EntitySpawnReason.COMMAND);
         context.getSource().sendSuccess(() -> Component.translatable("cultivation.message.beast_summoned", beast.getDisplayName()), false);
         return 1;
@@ -193,7 +201,7 @@ final class CultivationCommand {
         var kind = constant(context, BeastKind.class, "kind");
         if (kind == null) return 0;
         var borrowed = argument == null ? BeastKind.values()[(kind.ordinal() + 1) % BeastKind.values().length] : constant(context, BeastKind.class, argument);
-        if (borrowed == null) return 0;
+        if (borrowed == null || peaceful(context)) return 0;
         var beast = BeastSpawner.spawn(player.level(), player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(6)), kind, value(context), EntitySpawnReason.COMMAND);
         beast.crown(borrowed);
         context.getSource().sendSuccess(() -> Component.translatable("cultivation.message.beast_summoned", beast.getDisplayName()), false);
@@ -210,7 +218,10 @@ final class CultivationCommand {
             context.getSource().sendFailure(Component.translatable("cultivation.gate.not_here"));
             return 0;
         }
-        return SecretRealms.command(player, element, value(context), trial) ? 1 : 0;
+        var problem = SecretRealms.command(player, element, value(context), trial);
+        if (problem == null) return 1;
+        context.getSource().sendFailure(problem);
+        return 0;
     }
 
     private static int core(CommandContext<CommandSourceStack> context, int count) throws CommandSyntaxException {
