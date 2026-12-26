@@ -42,10 +42,16 @@ public final class HandbookScreen extends Screen {
         this(null);
     }
 
-    /** {@code parent} (the inventory, when opened from its button) is shown again on close. */
+    /** {@code parent} (the quest book, when opened from there) is shown again on close. */
     public HandbookScreen(Screen parent) {
         super(Component.translatable("item.guide.handbook"));
         this.parent = parent;
+    }
+
+    /** Opens at a chapter, counted from 0. */
+    public HandbookScreen(Screen parent, int chapter) {
+        this(parent);
+        selected = chapter;
     }
 
     @Override public void onClose() {

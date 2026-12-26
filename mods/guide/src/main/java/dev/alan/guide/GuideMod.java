@@ -1,5 +1,6 @@
 package dev.alan.guide;
 
+import dev.alan.guide.quest.Quests;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -24,13 +25,14 @@ public final class GuideMod implements ModInitializer {
     public static Identifier id(String name) { return Identifier.fromNamespaceAndPath(MOD_ID, name); }
     public static final Item HANDBOOK = Registry.register(BuiltInRegistries.ITEM, id("handbook"),
         new HandbookItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id("handbook"))).stacksTo(1).rarity(Rarity.UNCOMMON)));
-    /** Set by the client entrypoint to open the handbook screen; does nothing on a dedicated server. */
+    /** Set by the client entrypoint to open the quest book screen; does nothing on a dedicated server. */
     public static volatile Runnable openHandbook = () -> {};
 
     @Override public void onInitialize() {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> entries.accept(HANDBOOK));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Handbook.onJoin(handler.getPlayer()));
         PayloadTypeRegistry.clientboundPlay().register(OpenHandbook.TYPE, OpenHandbook.CODEC);
+        Quests.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) ->
             dispatcher.register(Commands.literal("guidebook").executes(c -> {
                 ServerPlayNetworking.send(c.getSource().getPlayerOrException(), new OpenHandbook());

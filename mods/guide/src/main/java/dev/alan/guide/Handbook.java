@@ -5,7 +5,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-/** The handbook opens from a button in the inventory screen; the item is kept only for books players already carry. */
+/** The quest book opens from a button in the inventory screen; the item is kept only for books players already carry. */
 public final class Handbook {
     /** Entity tag that remembers the player has seen the first-join hint (and, in older worlds, was given a book). */
     static final String GIVEN_TAG = "guide_handbook_given";
@@ -26,7 +26,7 @@ public final class Handbook {
         return false;
     }
 
-    /** On join: the first time only, tell the player where the handbook is. */
+    /** On join: the first time only, tell the player where the quest book is. */
     public static void onJoin(ServerPlayer player) {
         if (player.entityTags().contains(GIVEN_TAG)) return;
         player.addTag(GIVEN_TAG);

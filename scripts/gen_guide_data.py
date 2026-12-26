@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates the quest book (guide mod): advancements, reward loot tables and language files.
+"""Generates the quest book (guide mod): advancements, reward loot tables, the quest screen's layout and language files.
 The task list lives in docs/mods/guide.md; this script is its machine-readable twin.
 Always rewrites everything under the guide mod's data and lang files."""
 import json, os
@@ -339,11 +339,8 @@ for (tid, parent, frame, icon, trigger, exp, items, announce, zt, zd, et, ed) in
     advancement = {"display": display, "criteria": criteria}
     if parent is not None: advancement["parent"] = "guide:" + parent
     if requirements is not None: advancement["requirements"] = requirements
-    rewards = {"experience": exp}
-    if items:
-        rewards["loot"] = ["guide:rewards/" + tid]
+    if items:   # paid by dev.alan.guide.quest.Quests when the player claims it, not by the advancement
         write(os.path.join(DATA, "loot_table", "rewards", tid + ".json"), json.dumps(reward_loot(items)) + "\n")
-    advancement["rewards"] = rewards
     write(os.path.join(DATA, "advancement", tid + ".json"), json.dumps(advancement) + "\n")
     zh[key + ".title"], zh[key + ".desc"] = zt, zd
     en[key + ".title"], en[key + ".desc"] = et, ed
@@ -351,10 +348,42 @@ for (tid, parent, frame, icon, trigger, exp, items, announce, zt, zd, et, ed) in
 for i, (icon, zt, et, zb, eb) in enumerate(BOOK, 1):
     zh["handbook.guide.entry.%d.title" % i], en["handbook.guide.entry.%d.title" % i] = zt, et
     zh["handbook.guide.entry.%d.body" % i], en["handbook.guide.entry.%d.body" % i] = zb, eb
+# --- the quest book screen: pages, stages and the node positions (scripts/guide_quest_map.py)
+import guide_quest_map
+
+CHAPTER_OF = {tid: i for i, entry in enumerate(guide_handbook.BOOK) for tid in entry[5]}
+quests, pages = [], []
+for page_id, icon, group, zt, et, stages in guide_quest_map.PAGES:
+    assert group is None or group in guide_quest_map.GROUPS, group
+    pages.append({"id": page_id, "icon": icon, "group": group or "", "stages": len(stages)})
+    zh["quest.guide.page." + page_id], en["quest.guide.page." + page_id] = zt, et
+    for column, (sz, se, ids) in enumerate(stages):
+        assert any(not tid.startswith("~") for tid in ids), "%s stage %d has a main quest" % (page_id, column + 1)
+        key = "quest.guide.stage.%s.%d" % (page_id, column + 1)
+        zh[key], en[key] = sz, se
+        for row, tid in enumerate(ids):
+            side, tid = tid.startswith("~"), tid.lstrip("~")
+            _, parent, frame, quest_icon, (criteria, requirements), exp, items = TASK_BY_ID[tid][:7]
+            quests.append({"id": tid, "page": page_id, "stage": column, "row": row, "side": side,
+                           "parent": "" if parent is None or parent in HEADER_IDS else parent, "frame": frame, "icon": quest_icon,
+                           "steps": len(requirements) if requirements is not None else len(criteria), "chapter": CHAPTER_OF[tid], "exp": exp,
+                           "rewards": [{"item": entry[0], "count": entry[1], "label": "quest.guide.reward." + tid.replace("/", ".") if len(entry) > 2 else ""}
+                                       for entry in items]})
+            for entry in items:   # an enchanted reward is not described by its item name
+                if len(entry) > 2:
+                    zh["quest.guide.reward." + tid.replace("/", ".")], en["quest.guide.reward." + tid.replace("/", ".")] = REWARD_NAMES[entry[0]]
+assert sorted(q["id"] for q in quests) == sorted(t[0] for t in TASKS if t[0] not in HEADER_IDS), "every quest sits in exactly one stage"
+for gid, (icon, zt, et) in guide_quest_map.GROUPS.items():
+    zh["quest.guide.group." + gid], en["quest.guide.group." + gid] = zt, et
+for key, (zt, et) in guide_quest_map.UI.items():
+    zh["quest.guide." + key], en["quest.guide." + key] = zt, et
+write(os.path.join(ROOT, "assets", "guide", "quests.json"), json.dumps({
+    "groups": [{"id": gid, "icon": g[0]} for gid, g in guide_quest_map.GROUPS.items()], "pages": pages, "quests": quests}, indent=1) + "\n")
+
 zh["item.guide.handbook"], en["item.guide.handbook"] = "Alan's Modpack 手冊", "Alan's Modpack Handbook"
 zh["handbook.guide.close"], en["handbook.guide.close"] = "關閉", "Close"
-zh["guide.handbook.button"], en["guide.handbook.button"] = "手冊", "Handbook"
-zh["guide.handbook.hint"], en["guide.handbook.hint"] = "按背包左上角的「手冊」按鈕可以打開使用手冊（也可以輸入 /guidebook）。", "Open your inventory and click the Handbook button in the top-left corner for the manual (or type /guidebook)."
+zh["guide.handbook.button"], en["guide.handbook.button"] = "任務書", "Quests"
+zh["guide.handbook.hint"], en["guide.handbook.hint"] = "按背包左上角的「任務書」按鈕看現在可以做什麼、領取獎勵（也可以輸入 /guidebook）。", "Open your inventory and click the Quests button in the top-left corner to see what to do next and to claim rewards (or type /guidebook)."
 write(os.path.join(ROOT, "assets", "guide", "handbook.json"), json.dumps([{"icon": e[0]} for e in BOOK]) + "\n")
 write(os.path.join(ROOT, "assets", "guide", "items", "handbook.json"), json.dumps({"model": {"type": "minecraft:model", "model": "guide:item/handbook"}}) + "\n")
 write(os.path.join(ROOT, "assets", "guide", "models", "item", "handbook.json"),

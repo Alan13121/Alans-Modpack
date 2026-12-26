@@ -40,7 +40,7 @@ BOOK = [
 - 滑鼠在右邊時，滾輪捲動內容；上下鍵、Page Up／Page Down、Home／End 也可以。
 - 滑鼠在左邊目錄上時，滾輪捲動目錄。
 # 按鍵總表
-- L：任務書（原版進度畫面）。
+- 背包左上角的「任務書」按鈕：任務書。L：原版進度畫面，也看得到同樣的任務。
 - V：變身選單。R（在世界裡）：使用形態技能。
 - K：飾品欄。
 - H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐；煉魂是查看魂幡、揮幡、附魂、戰魂、百鬼夜行；體修是鐵山靠、金身、撼地、破空拳、收力；魔修是魔功輪盤（按住）、施展魔功、血遁、奪元魔手、天魔降世。B：打坐（法修、煉魂、魔修）或扎馬步（體修）。Y：切換本體和分身（魔修）。I：打開儲物袋。U：進出洞天（築基以後）。
@@ -48,9 +48,13 @@ BOOK = [
 - F8：作弊者模式選單，直接進入想玩的玩法（有權限才能用，見「指令與問答」）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 按 L 打開，有七個分頁、80 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
-- 每個分頁內前一個任務完成，下一個才會出現；分頁之間互不影響，想先玩哪一塊都可以。
-- 完成任務會自動發經驗和物品，不用另外領。任務只是引導，不會鎖住任何內容。
+- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 84 個任務。
+- 總覽：每個模組一列，寫著目前在哪一階段和下一步，點一下就跳到那一頁。修仙只列出已經開始的路線。
+- 左邊選模組（點「修仙」展開各條路線），右邊是任務節點，由左到右是一個個階段。拖曳或滾輪可以移動。
+- 節點：灰色是還沒輪到，藍框是現在可以做，金框閃爍加「!」是可以領獎，綠色打勾是領過了。標「支線」的任務不影響階段。
+- 點節點看內容。「看說明」會打開這本說明書的對應章節；還沒輪到的任務會寫出前置任務，點了就跳過去。
+- 獎勵要自己領：點「領取獎勵」，或用左下角的「全部領取」一次領完。不會過期；背包滿了會掉在腳邊。
+- 任務只是引導，不會鎖住任何內容。還沒輪到的任務先做完也算數。
 # 建議順序
 - 起步：挖礦，湊齊八種礦。
 - 煉金：做煉金背包，把多餘的東西換成能量。
@@ -59,10 +63,9 @@ BOOK = [
 - 變身：一路上擊殺生物，收集形態。
 - 終局：飾品、鐵砧強化，最後挑戰形態之王。
 - 修仙：有一把劍或一雙拳頭就能開始，隨時可以穿插著練。
-# 怎麼打開手冊
-- 打開背包，點左上角的「手冊」按鈕；關掉手冊會回到背包。
-- 也可以在聊天輸入 /guidebook，所有人都能用。
-- 舊版發的手冊物品還是能右鍵打開，但新的世界不會再發書。""",
+# 怎麼打開說明書
+- 在任務書右下角點「說明書」，或在任務上點「看說明」；關掉會回到任務書。
+- 舊版發的手冊物品右鍵會打開任務書，但新的世界不會再發書。""",
      """# Welcome to Alan's Modpack
 This handbook is the manual for the modpack: each chapter covers one topic, from how to make and use things to the numbers behind them. The quests that go with a chapter are listed at its end.
 # Reading this book
@@ -70,7 +73,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - With the mouse on the right, the wheel scrolls the text; so do Up/Down, Page Up/Page Down and Home/End.
 - With the mouse over the chapter list, the wheel scrolls the list.
 # Keys
-- L: quest book (the vanilla advancements screen).
+- The Quests button in the top-left corner of your inventory: the quest book. L: the vanilla advancements screen, which lists the same quests.
 - V: shapeshift menu. R (in the world): use your form's skill.
 - K: trinket slots.
 - H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. Soul: banner, wave, possession, war soul, night parade. Body: iron mountain charge, golden body, earthshaker, void-breaking fist, hold back. Demonic: demon wheel (hold), borrowed move, blood escape, demon hand, demon descent. B: meditate (Spell, Soul, Demonic) or horse stance (Body). Y: swap between demon and avatar. I: open your storage bag. U: enter and leave your grotto-heaven (from foundation).
@@ -78,9 +81,13 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - F8: cheat menu that puts you straight into any gameplay (if allowed, see Commands & FAQ).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Press L: seven tabs and 80 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
-- Inside a tab the next quest shows once the one before it is done; tabs do not depend on each other, so start wherever you like.
-- Finishing a quest pays experience and items by itself. Quests only guide you and never lock anything.
+- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 84 quests.
+- Overview: one row per module with the stage you are in and what to do next; click a row to go to its page. Of Cultivation only the paths you have started are listed.
+- Pick a module on the left (click Cultivation to unfold its paths). On the right are its quests as nodes, stage by stage from left to right. Drag or use the wheel to move around.
+- Nodes: grey is not your turn yet, a blue border is ready to do, a flashing gold border with "!" has a reward waiting, green with a tick is claimed. Side quests do not hold a stage back.
+- Click a node to read it. Read more opens the matching chapter of this handbook; a quest that is not your turn yet names the one before it, and clicking that takes you there.
+- Rewards are yours to collect: click Claim, or Claim all in the bottom-left corner. They never expire; what does not fit in your inventory drops at your feet.
+- Quests only guide you and never lock anything. Doing one before its turn still counts.
 # Suggested order
 - Getting started: mine the eight ores.
 - Alchemy: make the alchemy backpack and turn spare items into energy.
@@ -90,9 +97,8 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - Endgame: trinkets, anvil upgrades and finally the Form King.
 - Cultivation: all it takes is a sword, so train whenever you like.
 # Opening the handbook
-- Open your inventory and click the Handbook button in the top-left corner; closing the handbook returns to the inventory.
-- You can also type /guidebook in chat. Everyone can use it.
-- Handbook items from older versions still open it on right-click, but new worlds no longer hand out a book.""",
+- Click Handbook in the bottom-right corner of the quest book, or Read more on a quest; closing it returns to the quest book.
+- Handbook items from older versions open the quest book on right-click, but new worlds no longer hand out a book.""",
      []),
 
     ("minecraft:iron_pickaxe", "起步", "Getting started",
@@ -1938,7 +1944,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 
     ("minecraft:writable_book", "指令與問答", "Commands & FAQ",
      """# 所有人都能用的指令
-- /guidebook：打開手冊。
+- /guidebook：打開任務書。
 # 作弊者模式
 創造模式、單人世界的擁有者或管理員按 F8 打開選單，單人世界不用開啟作弊。
 - 左邊選分頁，右邊點一下就執行，選單會關閉；按住 Shift 點擊可以連續按。再按一次 F8 或 Esc 關閉。
@@ -1988,7 +1994,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - 召喚不了形態之王？右鍵祭壇看缺什麼：一般形態、下界之星、龍息，或者祭壇還在冷卻。
 - 多人遊戲：伺服器和所有玩家必須使用相同版本的模組。""",
      """# Commands for everyone
-- /guidebook: open the handbook.
+- /guidebook: open the quest book.
 # Cheat menu
 In creative, as the owner of a single-player world or as an operator, press F8. A single-player world does not need cheats on.
 - Pick a tab on the left and click an entry on the right to run it; the menu closes. Shift-click keeps it open. F8 again or Esc closes it.
