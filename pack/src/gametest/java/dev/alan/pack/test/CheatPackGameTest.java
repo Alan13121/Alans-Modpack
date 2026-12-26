@@ -8,8 +8,10 @@ import dev.alan.cheat.client.CheatScreen;
 import dev.alan.combat.Trinkets;
 import dev.alan.combat.boss.FormKingFights;
 import dev.alan.cultivation.Cultivations;
+import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.grotto.Grottos;
+import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.tribulation.Tribulations;
 import dev.alan.logistics.Network;
 import dev.alan.mineworld.city.City;
@@ -117,10 +119,11 @@ public final class CheatPackGameTest implements FabricClientGameTest {
 
     private void cultivation() {
         String[] realms = {"qi_condensation", "foundation", "golden_core", "nascent_soul", "deity"};
-        for (String path : new String[] {"spell", "sword", "soul"}) for (int i = 0; i < realms.length; i++) {
+        for (String path : new String[] {"spell", "sword", "soul", "body"}) for (int i = 0; i < realms.length; i++) {
             run("cultivation", path, realms[i]);
             walks(path, i);
         }
+        check(is(p -> BodyArts.tempering(p).thunder() == 36 && BodyArts.tempering(p).full(Element.FIRE) && p.getMaxHealth() == 20 + 80 + 36), "a deity's body is fully tempered");
         check(owned("cultivation:soul_banner") == 1, "one banner, however often it is asked for");
         for (int grade = 1; grade <= 9; grade++) {
             run("cultivation", "pill", "grade_" + grade);
@@ -142,7 +145,7 @@ public final class CheatPackGameTest implements FabricClientGameTest {
         }
         check(is(Avatar::made), "the demon has an avatar");
         run("cultivation", "reset");
-        check(is(p -> Cultivations.path(p) == null && !Avatar.made(p) && p.getMaxHealth() == 20), "a mortal again");
+        check(is(p -> Cultivations.path(p) == null && !Avatar.made(p) && p.getMaxHealth() == 20 && BodyArts.tempering(p).thunder() == 0), "a mortal again");
 
         clear();
         run("cultivation", "arrays");
