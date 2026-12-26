@@ -208,6 +208,16 @@ TASKS = [
      "戰魂降世", "元嬰後按 N，把所有主魂融合成巨大的戰魂。", "The War Soul", "With a Nascent Soul, press N to fuse all main souls into a giant."),
     ("ch7/night_parade", "ch7/war_soul", "challenge", "minecraft:soul_torch", impossible(), 1000, [(mc("diamond_block"), 1)], False,
      "百鬼夜行", "化神後按 M，放出所有靈魂橫掃四方。", "Night Parade", "As a Deity, press M and let every soul loose at once."),
+    ("ch7/iron_fist", "ch7/first_path", "task", mc("leather"), impossible(), 50, [(mc("cooked_beef"), 16)], False,
+     "鐵拳", "走體修，空手打中一隻生物。", "Iron Fist", "Walk the body path and hit a creature with your bare hands."),
+    ("ch7/horse_stance", "ch7/iron_fist", "task", mc("magma_block"), impossible(), 100, [(mc("iron_ingot"), 8)], False,
+     "扎馬步", "按 B 扎馬步，在岩漿、仙人掌或水裡讓身體受傷。", "Horse Stance", "Press B for the horse stance and let lava, cactus or water harden you."),
+    ("ch7/thunder_tempering", "ch7/iron_fist", "task", mc("lightning_rod"), impossible(), 150, [(mc("copper_ingot"), 32)], False,
+     "雷淬", "走體修，硬扛一道天雷或閃電。", "Thunder Tempering", "On the body path, take a bolt of lightning head on."),
+    ("ch7/full_tempering", "ch7/horse_stance", "goal", mc("netherite_scrap"), impossible(), 400, [(mc("diamond"), 4)], False,
+     "百煉成鋼", "把任何一種淬體練到 1000 點。", "Forged by Harm", "Bring any one tempering to 1000 points."),
+    ("ch7/golden_body", "ch7/horse_stance", "goal", mc("golden_chestplate"), impossible(), 400, [(mc("gold_block"), 2)], False,
+     "金身", "修到金丹後按 X，讓全身泛起金光。", "Golden Body", "At Golden Core, press X and let your body shine."),
     ("ch7/demon", "ch7/first_path", "task", "cultivation:blood_altar", impossible(), 150, [(mc("redstone"), 32)], False,
      "一念入魔", "做一座血祭壇，獻上自己的血，種下魔種。入魔後不能轉修。", "The Fall", "Build a blood altar, give your own blood and plant a demon seed. There is no changing paths afterwards."),
     ("ch7/blood_sacrifice", "ch7/demon", "task", "minecraft:redstone_block", impossible(), 150, [(mc("leather"), 16)], False,
@@ -253,7 +263,7 @@ HEADERS = {
     "ch4": ("logistics:controller", "第四章：物流", "倉庫、終端與自動化。", "Chapter 4: Logistics", "Warehouses, terminals and automation."),
     "ch5": (mc("zombie_spawn_egg"), "第五章：變身", "收集形態並變身。", "Chapter 5: Shapeshift", "Collect forms and transform."),
     "ch6": ("combat:feather_charm", "第六章：終局", "飾品、鐵砧強化與 Boss。", "Chapter 6: Endgame", "Trinkets, anvil upgrades and bosses."),
-    "ch7": (mc("iron_sword"), "第七章：修仙", "修煉、渡劫、劍意、法術、煉丹、煉魂與入魔。", "Chapter 7: Cultivation", "Training, tribulations, sword intent, spells, alchemy, souls and the demonic path."),
+    "ch7": (mc("iron_sword"), "第七章：修仙", "修煉、渡劫、劍意、法術、煉丹、煉魂、煉體與入魔。", "Chapter 7: Cultivation", "Training, tribulations, sword intent, spells, alchemy, souls, bare fists and the demonic path."),
 }
 HEADER_IDS = {c + "/intro" for c in HEADERS}
 TASKS = [t for c, h in sorted(HEADERS.items()) for t in [(c + "/intro", None, "goal", h[0], tick(), 0, [], False, h[1], h[2], h[3], h[4])]] + [

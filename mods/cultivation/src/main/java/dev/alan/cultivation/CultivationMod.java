@@ -8,6 +8,7 @@ import dev.alan.cultivation.array.ArrayShelter;
 import dev.alan.cultivation.array.Arrays;
 import dev.alan.cultivation.bag.BagContent;
 import dev.alan.cultivation.bag.Bags;
+import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonContent;
@@ -29,6 +30,7 @@ import dev.alan.cultivation.sword.SwordFlight;
 import dev.alan.cultivation.sword.SwordQi;
 import dev.alan.cultivation.treasure.TreasureContent;
 import dev.alan.cultivation.tribulation.CauldronShelter;
+import dev.alan.cultivation.tribulation.FistParry;
 import dev.alan.cultivation.tribulation.PillShelter;
 import dev.alan.cultivation.tribulation.SwordParry;
 import dev.alan.cultivation.tribulation.TribulationDefense;
@@ -112,6 +114,7 @@ public final class CultivationMod implements ModInitializer {
     public static final Path SWORD = Path.register(new Path(id("sword"), Realm.COMMON, true, SwordArts.INSTANCE));
     public static final Path PILL = Path.register(new Path(id("pill"), Realm.ALCHEMIST, true, PillArts.INSTANCE));
     public static final Path SOUL = Path.register(new Path(id("soul"), Realm.COMMON, true, SoulArts.INSTANCE));
+    public static final Path BODY = Path.register(new Path(id("body"), Realm.COMMON, true, BodyArts.INSTANCE));
     public static final Path DEMON = Path.register(new Path(id("demon"), Realm.DEMON, true, DemonArts.INSTANCE));
 
     private static <T extends Entity> EntityType<T> entity(String name, EntityType.Builder<T> builder) {
@@ -126,6 +129,7 @@ public final class CultivationMod implements ModInitializer {
         TribulationDefense.register(id("cauldron_shelter"), new CauldronShelter());
         TribulationDefense.register(id("pill_shelter"), new PillShelter());
         TribulationDefense.register(id("array_shelter"), new ArrayShelter());
+        TribulationDefense.register(id("fist_parry"), new FistParry());
         AlchemyContent.register();
         SoulContent.register();
         DemonContent.register();
@@ -136,6 +140,7 @@ public final class CultivationMod implements ModInitializer {
         FabricDefaultAttributeRegistry.register(TREE_SPIRIT, IronGolem.createAttributes());
         SwordArts.register();
         SpellArts.register();
+        BodyArts.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> CultivationCommand.register(dispatcher));
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -157,12 +162,15 @@ public final class CultivationMod implements ModInitializer {
             // Whoever left in mid-air, flying or as a soul, falls from there without harm.
             if (Cultivations.path(handler.player) != null) SafeFall.grant(handler.player);
             Cultivations.applyRealm(handler.player);
+            // What counts as complete may have changed since the save was made.
+            DemonArts.follow(handler.player);
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             SoulWalk.discardBody(handler.player);
             Avatar.discard(handler.player);
             Cultivations.stopArts(handler.player);
             Tribulations.abandon(handler.player);
+            BodyArts.forget(handler.player);
         });
         // A respawned player is a new entity: put the realm's health back and start with it full.
         // Attachments are copied by Fabric's own listener of this very event, so ours has to run in a later phase.
@@ -183,6 +191,7 @@ public final class CultivationMod implements ModInitializer {
             CauldronSkills.clear();
             SoulArts.clear();
             DemonArts.clear();
+            BodyArts.clear();
             Arrays.clear();
             SafeFall.clear();
             Tribulations.clear();

@@ -126,21 +126,26 @@ public final class SwordArts implements Path.Arts {
 
     // --- swinging
 
+    /** What {@link #fullSwing} says about a swing that was not charged, and about one that hit nothing. */
+    public static final int WEAK = -2, MISS = -1;
+
+    /** Which creature the swing going on right now hit, if it was a full one. Only full swings count, like the vanilla sweep; digging is not practice. */
+    public static int fullSwing(ServerPlayer player) {
+        State state = state(player);
+        boolean hit = player.level().getGameTime() - state.chargedHit <= 1;
+        state.chargedHit = Long.MIN_VALUE / 2;
+        return hit ? state.hitEntity : player.getAttackStrengthScale(0.5f) > 0.9f ? MISS : WEAK;
+    }
+
     /** Called for every main-hand swing the client reports, before the attack charge is reset. */
     public static void onSwing(ServerPlayer player) {
         ItemStack held = player.getMainHandItem();
         if (!isSword(held) || player.isSpectator()) return;
-        State state = state(player);
-        long now = player.level().getGameTime();
-        state.lastSwing = now;
-        boolean hit = now - state.chargedHit <= 1;
-        // Only full swings count, like the vanilla sweep; digging with a sword is not practice.
-        if (!hit && player.getAttackStrengthScale(0.5f) <= 0.9f) return;
-        if (!swordsman(player)) return;
-        if (!hit) gain(player, SwordIntent.AIR_GAIN);
-        if (learned(player, SwordIntent.SWORD_QI) && !ShapeshiftLink.transformed(player))
-            SwordQi.release(player, held.copy(), hit ? state.hitEntity : -1);
-        state.chargedHit = Long.MIN_VALUE / 2;
+        state(player).lastSwing = player.level().getGameTime();
+        int hit = fullSwing(player);
+        if (hit == WEAK || !swordsman(player)) return;
+        if (hit == MISS) gain(player, SwordIntent.AIR_GAIN);
+        if (learned(player, SwordIntent.SWORD_QI) && !ShapeshiftLink.transformed(player)) SwordQi.release(player, held.copy(), hit);
     }
 
     /** Whether a sword was swung in the last few ticks and is still in hand; any path can parry lightning this way. */

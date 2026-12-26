@@ -1,5 +1,6 @@
 package dev.alan.cultivation;
 
+import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonContent;
@@ -21,7 +22,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Reads and changes a player's cultivation. Everything that changes state runs on the server. */
 public final class Cultivations {
-    private static final Identifier MODIFIER = CultivationMod.id("realm");
+    private static final Identifier MODIFIER = CultivationMod.id("realm"), THUNDER = CultivationMod.id("thunder");
     private Cultivations() {}
 
     public static Cultivation of(Player player) { return player.getAttachedOrElse(CultivationMod.CULTIVATION, Cultivation.MORTAL); }
@@ -148,16 +149,17 @@ public final class Cultivations {
     public static void applyRealm(ServerPlayer player) {
         Path path = path(player);
         Realm realm = path == null ? null : progress(player).realm(path.realms());
-        modifier(player, Attributes.MAX_HEALTH, realm == null ? 0 : realm.health());
-        modifier(player, Attributes.ATTACK_DAMAGE, realm == null ? 0 : realm.attack());
+        modifier(player, Attributes.MAX_HEALTH, MODIFIER, realm == null ? 0 : realm.health());
+        modifier(player, Attributes.ATTACK_DAMAGE, MODIFIER, realm == null ? 0 : realm.attack());
+        modifier(player, Attributes.MAX_HEALTH, THUNDER, path == CultivationMod.BODY ? BodyArts.tempering(player).thunder() : 0);
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
     }
 
-    private static void modifier(ServerPlayer player, Holder<Attribute> attribute, double amount) {
+    private static void modifier(ServerPlayer player, Holder<Attribute> attribute, Identifier id, double amount) {
         var instance = player.getAttribute(attribute);
         if (instance == null) return;
-        if (amount == 0) instance.removeModifier(MODIFIER);
-        else instance.addOrReplacePermanentModifier(new AttributeModifier(MODIFIER, amount, AttributeModifier.Operation.ADD_VALUE));
+        if (amount == 0) instance.removeModifier(id);
+        else instance.addOrReplacePermanentModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_VALUE));
     }
 
     private static void grantRealm(ServerPlayer player) {

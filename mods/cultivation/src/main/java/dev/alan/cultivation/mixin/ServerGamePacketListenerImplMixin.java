@@ -1,5 +1,6 @@
 package dev.alan.cultivation.mixin;
 
+import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.sword.SwordArts;
 import net.minecraft.network.protocol.game.ServerboundPunchPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,5 +17,8 @@ abstract class ServerGamePacketListenerImplMixin {
     @Shadow public ServerPlayer player;
 
     @Inject(method = "handlePunch", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;resetLastActionTime()V"))
-    private void cultivation$onSwing(ServerboundPunchPacket packet, CallbackInfo info) { SwordArts.onSwing(player); }
+    private void cultivation$onSwing(ServerboundPunchPacket packet, CallbackInfo info) {
+        SwordArts.onSwing(player);
+        BodyArts.onSwing(player);
+    }
 }

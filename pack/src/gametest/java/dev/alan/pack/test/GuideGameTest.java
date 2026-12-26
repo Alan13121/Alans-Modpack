@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 72 tasks, seven tabs, and every reward table exists.
+            // 1. Everything the book promises loads: 77 tasks, seven tabs, and every reward table exists.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -54,8 +54,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         }
                     }
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 78 && roots == 7 && missingTables == 0;
-            }), "78 advancements (72 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 83 && roots == 7 && missingTables == 0;
+            }), "83 advancements (77 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -447,6 +447,35 @@ public final class GuideGameTest implements FabricClientGameTest {
             context.waitTicks(3);
             check(done(server, "ch7/war_soul") && done(server, "ch7/night_parade"), "the war soul and the night parade are noticed");
 
+            // The body path: punch, stand, be struck, shine, be done.
+            server.runCommand("kill @e[type=!minecraft:player]");
+            server.runCommand("clear @p");
+            server.runCommand("execute as @p run cultivation path cultivation:body");
+            server.runCommand("summon minecraft:zombie 3 120 -3 {NoAI:1b}");
+            context.waitTicks(3);
+            server.runOnServer(s -> {
+                for (var zombie : s.overworld().getEntities(net.minecraft.world.entity.EntityTypes.ZOMBIE, e -> true)) zombie.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 1f);
+            });
+            check(done(server, "ch7/iron_fist") && !done(server, "ch7/horse_stance"), "practice with bare hands is noticed");
+            server.runCommand("kill @e[type=!minecraft:player]");
+            server.runCommand("execute as @p run cultivation tempering 0");
+            context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.MEDITATE);
+            context.waitTicks(3);
+            harm(server, s -> s.overworld().damageSources().cactus());
+            check(done(server, "ch7/horse_stance") && !done(server, "ch7/thunder_tempering"), "being hurt in the horse stance is noticed");
+            context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.MEDITATE);
+            context.waitTicks(3);
+            harm(server, s -> s.overworld().damageSources().lightningBolt());
+            check(done(server, "ch7/thunder_tempering") && !done(server, "ch7/full_tempering"), "a bolt taken head on is noticed");
+            server.runCommand("execute as @p run cultivation tempering 999");
+            harm(server, s -> s.overworld().damageSources().cactus());
+            check(done(server, "ch7/full_tempering") && !done(server, "ch7/golden_body"), "mastering an element is noticed");
+            server.runCommand("execute as @p run cultivation realm 2");
+            context.waitTicks(3);
+            context.getInput().pressKey(dev.alan.cultivation.client.CultivationClient.ARTS[1]);
+            context.waitTicks(3);
+            check(done(server, "ch7/golden_body"), "the golden body is noticed");
+
             // The demonic path: fall, grab, ripen, sacrifice, make an avatar, descend.
             server.runCommand("kill @e[type=!minecraft:player]");
             server.runCommand("execute as @p run cultivation path cultivation:demon");
@@ -507,6 +536,16 @@ public final class GuideGameTest implements FabricClientGameTest {
     }
 
     private static ServerPlayer player(MinecraftServer s) { return s.getPlayerList().getPlayers().get(0); }
+
+    /** Hurts the player a little, past any cooldown. */
+    private static void harm(TestServerContext server, java.util.function.Function<MinecraftServer, net.minecraft.world.damagesource.DamageSource> source) {
+        server.runOnServer(s -> {
+            var player = player(s);
+            player.setHealth(player.getMaxHealth());
+            player.damageCooldownTime = 0;
+            player.hurtServer(player.level(), source.apply(s), 2);
+        });
+    }
 
     private static boolean done(TestServerContext server, String path) {
         return server.computeOnServer(s -> {

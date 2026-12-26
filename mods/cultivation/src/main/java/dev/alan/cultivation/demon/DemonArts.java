@@ -15,6 +15,7 @@ import dev.alan.cultivation.alchemy.ElementStore;
 import dev.alan.cultivation.alchemy.Elements;
 import dev.alan.cultivation.alchemy.PillArts;
 import dev.alan.cultivation.alchemy.PillEffects;
+import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.soul.SoulContent;
 import dev.alan.cultivation.soul.SoulKind;
@@ -123,6 +124,7 @@ public final class DemonArts implements Path.Arts {
         var id = CultivationMod.DEMON.id();
         player.setAttached(CultivationMod.CULTIVATION, new Cultivation(Optional.of(id), Map.of(id, new PathProgress(0, 0, intent))));
         player.setAttached(CultivationMod.SPELL_BOOK, SpellBook.EMPTY);
+        player.removeAttached(BodyArts.TEMPERING);
         player.setAttached(SoulContent.SOULS, new SoulStore(souls.souls(), 0, List.of(), Optional.empty(), souls.sight()));
         player.setAttached(DemonContent.STATE, new DemonState(false, nourishment, Optional.empty(), Optional.empty()));
         Cultivations.applyRealm(player);
@@ -279,6 +281,8 @@ public final class DemonArts implements Path.Arts {
         else if (move.spell != null) SpellArts.cast(player, move.spell);
         else if (move.layer != null) SwordArts.INSTANCE.use(player, move.layer.slot);
         else if (move == DemonMove.FUSE) PillArts.fuse(player);
+        else if (move == DemonMove.BURST) BodyArts.borrowBurst(player);
+        else if (move == DemonMove.CHARGE) BodyArts.borrowCharge(player);
         else SoulArts.INSTANCE.use(player, SoulArts.WAVE);
     }
 
@@ -436,7 +440,7 @@ public final class DemonArts implements Path.Arts {
     }
 
     /** The heavenly demon has no cultivation of its own: how far it is only depends on the avatar. */
-    static void follow(ServerPlayer player) {
+    public static void follow(ServerPlayer player) {
         if (!is(player) || Cultivations.progress(player).realm() < HEAVENLY) return;
         int value = DemonState.heavenly(Avatar.cultivation(player), CultivationMod.DEMON);
         Cultivations.update(player, p -> new PathProgress(p.realm(), value, p.mastery()));

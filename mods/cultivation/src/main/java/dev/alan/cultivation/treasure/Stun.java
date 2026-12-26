@@ -10,13 +10,13 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Creeper;
 
 /** Creatures that stand still for a moment. Like sealed ones they neither think nor hurt anyone, but they can be pushed. */
-final class Stun {
+public final class Stun {
     /** Until when, in game time. */
     private static final Map<Mob, Long> STUNNED = new WeakHashMap<>();
     private Stun() {}
 
     /** Bosses shrug it off. @return whether it took hold */
-    static boolean hold(Mob mob, int ticks) {
+    public static boolean hold(Mob mob, int ticks) {
         if (Arrays.boss(mob)) return false;
         STUNNED.merge(mob, mob.level().getGameTime() + ticks, Math::max);
         Arrays.seal(mob, ticks);

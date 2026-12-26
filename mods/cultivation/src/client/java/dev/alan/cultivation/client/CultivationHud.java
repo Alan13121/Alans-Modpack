@@ -4,6 +4,7 @@ import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.Path;
 import dev.alan.cultivation.alchemy.PillArts;
+import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonMove;
@@ -87,6 +88,17 @@ final class CultivationHud {
                 int bit = on == DemonMove.SWORD_FLIGHT ? DemonArts.FLIGHT_ON : on == DemonMove.MYRIAD_SWORDS ? DemonArts.MYRIAD_ON : on == DemonMove.WAVE ? DemonArts.WAVE_ON : -1;
                 if (bit >= 0 && (active >> bit & 1) != 0) right(g, Component.translatable("cultivation.hud.running", Component.translatable(on.translationKey())), right, y -= 10, 0xFF7CFFB2);
             }
+            return;
+        }
+        if (path == CultivationMod.BODY) {
+            int realm = progress.realm();
+            if (realm >= BodyArts.VOID_REALM) plain(g, right, y -= 10, BodyArts.VOID_FIST, "cultivation.art.void_fist");
+            if (realm >= BodyArts.QUAKE_REALM) plain(g, right, y -= 10, BodyArts.QUAKE, "cultivation.art.quake");
+            if (realm >= BodyArts.GOLDEN_REALM) art(g, right, y -= 10, BodyArts.GOLDEN, Component.translatable("cultivation.art.golden_body"), active);
+            if (realm >= BodyArts.CHARGE_REALM) plain(g, right, y -= 10, BodyArts.CHARGE, "cultivation.art.iron_charge");
+            boolean restrained = BodyArts.tempering(mc.player).restrained();
+            right(g, key(BodyArts.RESTRAINT).append(Component.translatable(restrained ? "cultivation.hud.restrained" : "cultivation.hud.unrestrained")), right, y -= 10, restrained ? 0xFFFFD27A : 0xFFC8C8C8);
+            if (BodyArts.stands(mc.player)) right(g, Component.translatable("cultivation.hud.stance", CultivationClient.MEDITATE.getTranslatedKeyMessage()), right, y - 10, 0xFF7CFFB2);
             return;
         }
         if (path != CultivationMod.SWORD) return;

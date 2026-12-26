@@ -75,14 +75,7 @@ public record DemonState(boolean avatar, int nourishment, Optional<DemonMove> mo
 
     /** Cultivation of the heavenly demon, in percent: it only follows the avatar's paths. */
     public static int heavenly(Cultivation avatar, Path demon) {
-        int count = nascent(avatar, demon), others = 0;
-        boolean deity = false;
-        for (Path path : Path.all()) {
-            if (path == demon) continue;
-            others++;
-            deity |= avatar.on(path.id()).atLastRealm(path.realms());
-        }
-        if (count >= FOR_PEAK || others < FOR_PEAK && count == others && deity) return 100;
-        return count >= 4 ? 60 : count == 3 ? 30 : 0;
+        int count = nascent(avatar, demon);
+        return count >= FOR_PEAK ? 100 : count == 4 ? 60 : count == 3 ? 30 : 0;
     }
 }

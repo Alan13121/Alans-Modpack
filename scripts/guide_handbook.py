@@ -26,6 +26,8 @@ REWARD_NAMES = {
     "minecraft:diamond_block": ("鑽石方塊", "diamond blocks"),
     "minecraft:coal": ("煤炭", "coal"),
     "minecraft:bone": ("骨頭", "bones"),
+    "minecraft:cooked_beef": ("牛排", "steak"),
+    "minecraft:gold_block": ("金方塊", "gold blocks"),
     "minecraft:copper_ingot": ("銅錠", "copper ingots"),
 }
 
@@ -41,12 +43,12 @@ BOOK = [
 - L：任務書（原版進度畫面）。
 - V：變身選單。R（在世界裡）：使用形態技能。
 - K：飾品欄。
-- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐；煉魂是查看魂幡、揮幡、附魂、戰魂、百鬼夜行；魔修是魔功輪盤（按住）、施展魔功、血遁、奪元魔手、天魔降世。B：打坐（法修、煉魂、魔修）。Y：切換本體和分身（魔修）。I：打開儲物袋。U：進出洞天（築基以後）。
+- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐；煉魂是查看魂幡、揮幡、附魂、戰魂、百鬼夜行；體修是鐵山靠、金身、撼地、破空拳、收力；魔修是魔功輪盤（按住）、施展魔功、血遁、奪元魔手、天魔降世。B：打坐（法修、煉魂、魔修）或扎馬步（體修）。Y：切換本體和分身（魔修）。I：打開儲物袋。U：進出洞天（築基以後）。
 - R／U（在背包、箱子等畫面裡指著物品）：看合成配方／用途。A：加入書籤。F9：作弊模式（有權限才能用）。
 - F8：作弊者模式選單，直接進入想玩的玩法（有權限才能用，見「指令與問答」）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 按 L 打開，有七個分頁、72 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
+- 按 L 打開，有七個分頁、77 個任務：起步、煉金、礦世界、物流、變身、終局、修仙。
 - 每個分頁內前一個任務完成，下一個才會出現；分頁之間互不影響，想先玩哪一塊都可以。
 - 完成任務會自動發經驗和物品，不用另外領。任務只是引導，不會鎖住任何內容。
 # 建議順序
@@ -56,7 +58,7 @@ BOOK = [
 - 物流：蓋一座倉庫，整理所有東西，再加自動化與傳送。
 - 變身：一路上擊殺生物，收集形態。
 - 終局：飾品、鐵砧強化，最後挑戰形態之王。
-- 修仙：有一把劍就能開始，隨時可以穿插著練。
+- 修仙：有一把劍或一雙拳頭就能開始，隨時可以穿插著練。
 # 怎麼打開手冊
 - 打開背包，點左上角的「手冊」按鈕；關掉手冊會回到背包。
 - 也可以在聊天輸入 /guidebook，所有人都能用。
@@ -71,12 +73,12 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - L: quest book (the vanilla advancements screen).
 - V: shapeshift menu. R (in the world): use your form's skill.
 - K: trinket slots.
-- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. Soul: banner, wave, possession, war soul, night parade. Demonic: demon wheel (hold), borrowed move, blood escape, demon hand, demon descent. B: meditate (Spell, Soul, Demonic). Y: swap between demon and avatar. I: open your storage bag. U: enter and leave your grotto-heaven (from foundation).
+- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. Soul: banner, wave, possession, war soul, night parade. Body: iron mountain charge, golden body, earthshaker, void-breaking fist, hold back. Demonic: demon wheel (hold), borrowed move, blood escape, demon hand, demon descent. B: meditate (Spell, Soul, Demonic) or horse stance (Body). Y: swap between demon and avatar. I: open your storage bag. U: enter and leave your grotto-heaven (from foundation).
 - R / U (in an inventory or chest screen, pointing at an item): recipes / uses. A: bookmark. F9: cheat mode (if allowed).
 - F8: cheat menu that puts you straight into any gameplay (if allowed, see Commands & FAQ).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Press L: seven tabs and 72 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
+- Press L: seven tabs and 77 quests: Getting started, Alchemy, Mine World, Logistics, Shapeshift, Endgame, Cultivation.
 - Inside a tab the next quest shows once the one before it is done; tabs do not depend on each other, so start wherever you like.
 - Finishing a quest pays experience and items by itself. Quests only guide you and never lock anything.
 # Suggested order
@@ -883,7 +885,7 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
      """# 修仙是什麼
 變身是變成別的生物，修仙是讓自己變強：修煉、渡雷劫、突破境界，再學會新招式。
 # 開始
-- 按 H 打開修仙介面，左邊選一條路線。目前開放法修、劍修、丹修和煉魂，隨時可以轉修。魔修要靠血祭壇入魔，不能回頭。法修、丹修、煉魂和魔修的玩法見後面四章。
+- 按 H 打開修仙介面，左邊選一條路線。目前開放法修、劍修、丹修、煉魂和體修，隨時可以轉修。魔修要靠血祭壇入魔，不能回頭。法修、丹修、煉魂、體修和魔修的玩法見後面五章。
 - 每條路線的境界分開保存。
 - 畫面右下角會顯示目前的境界、修為條和已學會的招式。
 # 練劍
@@ -905,6 +907,7 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
 - 任何時候都能渡劫，但修為越高天雷越弱：前期 200%、中期（三成修為）150%、後期（六成）100%、大圓滿 60%。
 - 突破到築基 3 道（每道 8 傷害）、金丹 6 道（10）、元嬰 9 道（14）、化神 18 道（20），越後面落得越快。
 - 揮劍劈雷：天雷落下前半秒內揮劍，就能把它劈開，完全不受傷。拿著劍就行，每條路線都能用。
+- 揮拳碎雷：天雷落下前半秒內空手揮拳，傷害減半。每條路線都能用。
 - 法修的石牆也能擋下一道天雷。
 - 丹爐幫你承受一部分：背包裡、4 格內放著的、或本命的都算，每一品 -10%。渡劫丹再讓每道雷減弱，每一品 -8%。每條路線都能用。
 - 盔甲、不死圖騰照樣有用。天雷不會破壞方塊，也不會點火。
@@ -923,7 +926,7 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
      """# What it is
 Shapeshifting turns you into something else; cultivation makes you stronger yourself: train, survive a lightning tribulation, break through to the next realm and learn new moves.
 # Getting started
-- Press H to open the cultivation screen and pick a path on the left. Spell, Sword, Alchemy and Soul are open now and you can switch at any time. The demonic path starts at a blood altar and has no way back. The next four chapters cover the spell, alchemy, soul and demonic paths.
+- Press H to open the cultivation screen and pick a path on the left. Spell, Sword, Alchemy, Soul and Body are open now and you can switch at any time. The demonic path starts at a blood altar and has no way back. The next five chapters cover the spell, alchemy, soul, body and demonic paths.
 - Every path keeps its own realm.
 - The bottom right of the screen shows your realm, a progress bar and the arts you have learned.
 # Training
@@ -945,6 +948,7 @@ Each realm's bonus (it replaces the one before) and the cultivation it takes:
 - You may try at any time, but the more cultivation, the weaker the lightning: 200% early, 150% in the middle stage (30% cultivation), 100% late (60%), 60% at the peak.
 - Foundation takes 3 strikes (8 damage each), Golden Core 6 (10), Nascent Soul 9 (14) and Deity 18 (20); later ones come faster.
 - Cut the lightning: swing a sword within half a second before the strike and it does nothing at all. Any sword will do, on any path.
+- Break the lightning: swing an empty hand within the same half second and it does half the damage, on any path.
 - A stone wall from the spell path takes one strike as well.
 - A cauldron takes part of every strike: carried, standing within 4 blocks, or bound; -10% per grade. A tribulation pill swallowed beforehand takes off another 8% per grade. Both work on every path.
 - Armour and totems of undying work as usual. The lightning breaks no blocks and lights no fire.
@@ -1256,6 +1260,87 @@ Gather souls, raise a banner and let everything you ever beat fight for you. Sou
 - Enderman blinks, warden booms, dragon calls a meteor, blaze throws a fireball, creeper bursts (without harm to you), skeleton volleys, stray throws an ice lance, iron golem raises spikes, spider entangles, slime makes a mire, drowned a tide, allay a healing rain; everyone else pounces.""",
      ["ch7/first_soul", "ch7/refining", "ch7/soul_host", "ch7/main_soul", "ch7/possession", "ch7/war_soul", "ch7/night_parade"]),
 
+    ("minecraft:golden_chestplate", "體修", "Body Path",
+     """# 體修是什麼
+不拿武器、不靠法術的路線：空手打人是修煉，挨打也是修煉，把肉身煉到水火不侵。
+- 「空手」指主手沒拿東西。穿盔甲、戴飾品、副手拿東西都可以。
+- 和法修、劍修、丹修、煉魂一樣，按 H 選了就能開始，隨時可以轉修。
+# 修煉來源
+- 空手打中生物：3＋對方最大生命÷5，和劍修一樣。招式打中也算。
+- 受傷：原始傷害 × 境界倍率，五個境界是 1、1.5、2、3、5。算的是盔甲減傷之前的數字，所以練得再硬也不會練得比較慢。
+- 掉進虛空、飢餓不算；喝了抗火藥水、根本沒受傷的時候也不算。
+# 扎馬步（B）
+- 站定不動，每秒回復 8% 生命。再按 B 或蹲下就收功。
+- 岩漿、摔落、溺水、自己點的炸藥等環境傷害最多扣到剩半顆心，不會死，所以可以站在岩漿裡一直練。
+- 怪物和玩家的攻擊不受保護，照樣會死；渡劫的天雷也是。
+- 在岩漿和水裡扎馬步還是可以游動，要先離開岩漿再收功。
+# 淬體
+受哪種傷，就把哪一種練起來。每種最多 1000 點，效果照比例成長，死亡和轉修都不會消失（轉修後暫停，轉回來恢復）。
+- 金淬：近戰和投射物，每點傷害 1 點。練滿後近戰與投射物傷害 -30%。
+- 木淬：中毒、凋零、荊棘、仙人掌、甜莓、魔法，每點傷害 4 點。練滿後毒、凋零、植物傷害免疫，魔法 -50%。
+- 水淬：溺水、冰凍，每點傷害 4 點。練滿後免疫。
+- 火淬：火、岩漿、岩漿塊，每點傷害 1 點。練滿後免疫。
+- 土淬：摔落、爆炸、窒息，每點傷害 1 點。練滿後摔落與窒息免疫，爆炸 -50%。
+- 練滿後雖然不痛，仍然會漲修為，可以一直泡岩漿。
+# 雷淬
+- 每挨一道雷，最大生命 +1，最多 36 層。渡劫的天雷、雷雨的閃電、引雷三叉戟都算，被劈死也算。
+- 躲開或完全擋掉的雷不算。只在走體修時有效，不影響洞天大小。
+- 揮拳碎雷後仍然會挨一半的雷，照樣算一層。
+# 境界與招式
+招式沒有消耗和冷卻，主手要空著。一次只能出一招，不破壞方塊。
+- 練氣・銅皮：鐵拳（空手傷害增加 4、6、8、12、18）；崩拳，蓄滿力揮拳會打出 5 格拳風，六成威力。
+- 築基・鐵骨：踏空，空中可以一直跳，落地不受傷；鐵山靠（Z），向前衝撞 10 格，撞飛路上的敵人，120%。
+- 金丹・金身：金身（X，開關），受到的傷害減半，不會被擊退，全身泛金光，不限時間。
+- 元嬰・不滅體：血肉再生，每秒回復 4% 生命；撼地（C），躍起砸地，半徑 8 格、200%，震飛並定住 1 秒，Boss 不會被定住。
+- 化神・肉身成聖：破空拳（N），隔空一拳打穿 32 格內一直線的敵人，500%。
+- 100% 就是一般空手一拳的傷害，五個境界是 6、10、15、25、43，盔甲強化和飾品另外加。
+# 收力（M）
+- 不想一拳打死東西時用。開啟後普通空手攻擊不加鐵拳和境界攻擊力，也不出崩拳；修為照漲。
+- 主動招式不受影響。右下角會顯示目前的狀態，登出和死亡後都保留。
+# 使用提醒
+- 招式只打怪物和正在攻擊你的生物，不會波及動物、寵物和城市居民；普通拳頭打誰就是誰。
+- 變身時不能用招式，也沒有鐵拳，境界加成保留。""",
+     """# What it is
+The path without weapons or spells: hitting with bare hands is practice, and so is being hurt, until neither fire nor water can touch you.
+- Bare hands means an empty main hand. Armour, trinkets and whatever is in the off hand are fine.
+- Pick it with H like the spell, sword, alchemy and soul paths, and switch at any time.
+# Where cultivation comes from
+- Hitting a creature with bare hands: 3 + its max health / 5, as on the sword path. Moves count, too.
+- Being hurt: the raw damage times 1, 1.5, 2, 3 or 5 by realm. That is the number before armour, so getting tougher never slows you down.
+- The void and hunger teach nothing, and neither does fire that never hurt because of a potion.
+# Horse stance (B)
+- Stand rooted to the spot and heal 8% of your health a second. Press B again or sneak to end it.
+- Lava, falls, drowning, your own explosives and other surroundings leave you at least half a heart, so you can train in lava for as long as you like.
+- Monsters and players can still kill you, and so can the lightning of a tribulation.
+- In lava and water you can still swim. Get out of the lava before you end the stance.
+# Tempering
+Whatever hurts you hardens you against it. Each kind goes up to 1000 points, works in proportion and survives death and other paths (it rests while you walk another path).
+- Metal: blows and projectiles, 1 point per damage. Complete: -30% from both.
+- Wood: poison, wither, thorns, cactus, sweet berries and magic, 4 points per damage. Complete: immune to poison, wither and plants, -50% magic.
+- Water: drowning and freezing, 4 points per damage. Complete: immune.
+- Fire: fire, lava and magma blocks, 1 point per damage. Complete: immune.
+- Earth: falls, blasts and suffocation, 1 point per damage. Complete: immune to falls and suffocation, -50% from blasts.
+- Complete tempering no longer hurts but goes on giving cultivation, so the lava bath never runs dry.
+# Thunder tempering
+- Every bolt you take gives +1 max health, up to 36. Tribulations, thunderstorms and channeling tridents all count, even a bolt that kills you.
+- Dodged or fully blocked lightning does not. It only works while on this path and does not change the size of your grotto.
+- Lightning broken with a fist still lands with half its strength, and still counts.
+# Realms and moves
+Moves cost nothing and have no cooldown, but need an empty main hand. One at a time; they break no blocks.
+- Qi Condensation, Copper Skin: iron fist (punches do 4, 6, 8, 12, 18 more by realm); bursting fist, the wind of a fully charged punch, 5 blocks at 60%.
+- Foundation, Iron Bones: step on thin air as often as you like and land softly; iron mountain charge (Z), 10 blocks through every enemy at 120%.
+- Golden Core, Golden Body: golden body (X, on or off), half damage, no knockback and a golden shine, with no time limit.
+- Nascent Soul, Undying Body: regrowth, 4% of your health every second; earthshaker (C), leap and hit everything within 8 blocks at 200%, throwing it up and holding it for a second (not bosses).
+- Deity, Sainted Flesh: void-breaking fist (N), one punch through every enemy in a line of 32 blocks at 500%.
+- 100% is one plain punch: 6, 10, 15, 25, 43 by realm, plus armour upgrades and trinkets.
+# Holding back (M)
+- For when you do not want to kill with one punch. Plain punches lose the iron fist, the realm's attack and the bursting fist; they still give cultivation.
+- Moves are not affected. The bottom right shows the current state; it survives logging out and dying.
+# Good to know
+- Moves only hit monsters and whatever is attacking you, never animals, pets or city residents. A plain punch hits whoever you aim at.
+- While shapeshifted there are no moves and no iron fist; the realm's bonuses stay.""",
+     ["ch7/iron_fist", "ch7/horse_stance", "ch7/golden_body", "ch7/thunder_tempering", "ch7/full_tempering"]),
+
     ("cultivation:blood_altar", "魔修", "Demonic Path",
      """# 魔修是什麼
 靠掠奪修煉的路線：進步最快，什麼都會一點，但後期很難，而且沒有回頭路。
@@ -1278,17 +1363,17 @@ Gather souls, raise a banner and let everything you ever beat fight for you. Sou
 - 天魔・天魔降世：按 M 變成兩倍高、有角有翅膀的天魔 30 秒：攻擊 +50%、移動 +40%、吸血加倍，偷學的招式恢復全部威力。再按一次提早結束。
 # 偷學的招式
 - 按住 Z 在輪盤上選，按 X 施展。威力是原本的六成。
-- 五種單屬性法術（三轉）、淬丹和揮幡（二轉）、御劍（劍意 1000）、萬劍訣（劍意 4000）。揮劍一樣會練劍意，滿 200 就有劍氣。
-- 學不會組合技、法天象地、劍域、本命丹爐、主魂、附魂、戰魂和百鬼夜行；煉丹最高三品。
+- 五種單屬性法術（三轉）、淬丹和揮幡（二轉）、御劍（劍意 1000）、萬劍訣（劍意 4000）、崩拳（一轉，空手）和鐵山靠（二轉，空手）。揮劍一樣會練劍意，滿 200 就有劍氣。
+- 學不會組合技、法天象地、劍域、本命丹爐、主魂、附魂、戰魂、百鬼夜行、金身、血肉再生、撼地和破空拳，也沒有淬體；煉丹最高三品。
 # 分身
 - 魔嬰後，帶著一個不死圖騰和五行元素各 100（放在五行鼎裡）到血祭壇，按「煉製分身」。
 - 按 Y 切換身體，視角會移到另一個身體的位置，多遠、哪個維度都行。渡劫時不能切換。
-- 分身可以修煉法修、劍修、丹修、煉魂，隨時轉修，每條都從頭開始，速度是別人的兩倍；分身不能入魔。
+- 分身可以修煉法修、劍修、丹修、煉魂、體修，隨時轉修，每條都從頭開始，速度是別人的兩倍，淬體也是；分身不能入魔。
 - 物品、裝備和經驗共用，境界、能力和生命各自獨立。
 - 留在原地的身體會打坐，不會受傷，也不漲修為。
 # 天魔
 - 分身把兩條路線修到元嬰（丹修是六品），本體才能渡劫成為天魔。
-- 天魔不靠修為成長：三條是中期、四條是後期。四條都到、再把任一條練到最後的境界，就是大圓滿。""",
+- 天魔不靠修為成長：三條是中期、四條是後期、五條都到就是大圓滿。以前用四條路線達到大圓滿的存檔會退回後期，把體修練到元嬰就恢復。""",
      """# What it is
 The path of plunder: the fastest to rise and able to do a little of everything, but hard later on, and there is no way back.
 # The fall
@@ -1310,17 +1395,17 @@ The path of plunder: the fastest to rise and able to do a little of everything, 
 - Heavenly Demon, demon descent: press M to become a horned, winged demon twice your height for 30 seconds: +50% attack, +40% speed, double lifesteal, and borrowed moves at full power. Press again to end it early.
 # Borrowed moves
 - Hold Z to choose one on the wheel, press X to use it. They have 60% of their power.
-- The five single spells (third turn), fusing pills and waving the banner (second turn), sword flight (1000 sword intent), myriad swords (4000). Swinging a sword trains sword intent as usual; 200 brings sword qi.
-- Out of reach: combinations, giant form, sword domain, bound cauldron, main souls, possession, war soul and night parade. Pills go up to grade 3.
+- The five single spells (third turn), fusing pills and waving the banner (second turn), sword flight (1000 sword intent), myriad swords (4000), and with bare hands bursting fist (first turn) and iron mountain charge (second turn). Swinging a sword trains sword intent as usual; 200 brings sword qi.
+- Out of reach: combinations, giant form, sword domain, bound cauldron, main souls, possession, war soul, night parade, golden body, regrowth, earthshaker, void-breaking fist and any tempering. Pills go up to grade 3.
 # The avatar
 - As a Demon Infant, bring a totem of undying and 100 of each element (in a five-element ding) to the blood altar and press Shape the Avatar.
 - Press Y to swap bodies. You wake where the other body is, at any distance and in any dimension. Not during a tribulation.
-- The avatar can walk the spell, sword, alchemy and soul paths and switch freely. Each starts from nothing but grows twice as fast. It cannot fall.
+- The avatar can walk the spell, sword, alchemy, soul and body paths and switch freely. Each starts from nothing but grows twice as fast, tempering included. It cannot fall.
 - Items, equipment and experience are shared; realms, abilities and health are separate.
 - The body left behind meditates. It cannot be hurt and gains nothing.
 # Heavenly Demon
 - Your avatar needs two paths at Nascent Soul (alchemy: grade 6) before you can face the last tribulation.
-- The Heavenly Demon does not grow by cultivation: three paths are the middle stage, four the late one. All four plus one of them at its last realm is the peak.""",
+- The Heavenly Demon does not grow by cultivation: three paths are the middle stage, four the late one, and all five the peak. Older saves that reached the peak with four fall back to the late stage until the body path is at Nascent Soul.""",
      ["ch7/demon", "ch7/blood_sacrifice", "ch7/demon_hand", "ch7/demon_infant", "ch7/avatar", "ch7/heavenly_demon", "ch7/descent"]),
 
     ("cultivation:array_plate", "陣法", "Arrays",
@@ -1694,6 +1779,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - /cultivation elements <數字>：五行元素各加這麼多（要有五行鼎或本命丹爐）。
 - /cultivation souls <生物> <數量>：加入靈魂和對應的魂力。
 - /cultivation avatar：直接煉出分身（要先入魔）。用 path 指令也能入魔或離開魔修。
+- /cultivation tempering <0～1000>：設定五種淬體。thunder <0～36>：設定雷淬層數。
 - /cultivation mains：把最強的靈魂凝成主魂，直到境界的上限。
 - /cultivation alchemist <1～9>：設定煉丹紀錄和本命丹爐，足以渡到下一品。
 - /cultivation tribulation：開始渡劫。/cultivation grotto：進出洞天。/cultivation reset：重設成凡人。
@@ -1742,6 +1828,7 @@ These need operator rights (cheats on in single-player).
 - /cultivation elements <number>: add this many of each element (needs a ding or a bound cauldron).
 - /cultivation souls <creature> <number>: add souls and their power.
 - /cultivation avatar: make the avatar at once (demonic path only). The path command can also make you fall or leave the demonic path.
+- /cultivation tempering <0-1000>: set all five temperings. thunder <0-36>: set the thunder tempering.
 - /cultivation mains: condense the strongest souls into main souls, up to what your realm allows.
 - /cultivation alchemist <1-9>: set your alchemy record and bound cauldron, enough for the next grade's tribulation.
 - /cultivation tribulation: start a tribulation. /cultivation grotto: enter or leave the grotto. /cultivation reset: back to a mortal.

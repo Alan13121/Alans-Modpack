@@ -126,6 +126,9 @@ class CultivationTest {
 
     @Test void bothLanguagesHaveTheSameKeys() {
         assertEquals(lang("en_us"), lang("zh_tw"));
+        for (Element element : Element.values()) assertTrue(lang("en_us").contains("cultivation.tempering." + element.getSerializedName()));
+        for (int realm = 0; realm < LADDER.size(); realm++) assertTrue(lang("en_us").contains("cultivation.body_title." + realm));
+        for (var move : dev.alan.cultivation.demon.DemonMove.values()) assertTrue(lang("en_us").containsAll(List.of(move.translationKey(), move.descriptionKey())));
         for (Realm realm : Realm.ALCHEMIST) assertTrue(lang("en_us").contains(realm.translationKey()));
         for (var skill : dev.alan.cultivation.alchemy.CauldronSkill.values()) assertTrue(lang("en_us").containsAll(List.of(skill.translationKey(), skill.translationKey() + ".desc")));
         for (var type : dev.alan.cultivation.alchemy.CauldronType.values()) assertTrue(lang("en_us").contains("block.cultivation." + type.key()));
