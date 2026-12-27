@@ -3105,6 +3105,8 @@ public final class CultivationGameTest implements FabricClientGameTest {
         context.waitTicks(4);
         check(server.computeOnServer(s -> player(s).getMainHandItem().is(net.minecraft.world.item.Items.DIAMOND_PICKAXE) && player(s).getMainHandItem().isEnchanted() && player(s).getMainHandItem().getDamageValue() == 0), "a broken pickaxe is replaced (" + inHand() + ")");
 
+        // What the pickaxe broke lies near by and would be picked up into the empty hand.
+        server.runCommand("kill @e[type=minecraft:item]");
         // Thrown away on purpose, or switched off: nothing comes.
         fillBag(() -> List.of(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE, 64)));
         handHolds("minecraft:stone 1");
