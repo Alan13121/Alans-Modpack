@@ -1,5 +1,7 @@
 package dev.alan.cultivation.client;
 
+import dev.alan.cultivation.garden.Tea;
+import dev.alan.cultivation.beast.Beast;
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.soul.SoulArts;
@@ -21,6 +23,7 @@ public final class SoulSight {
         var player = Minecraft.getInstance().player;
         if (player == null || entity == player || !(entity instanceof LivingEntity living) || living instanceof SoulEntity || living instanceof ArmorStand || !living.isAlive()) return 0;
         // Detached stand-ins in screens and inside ghosts have negative ids.
+        if (entity.getId() >= 0 && living instanceof Beast && Tea.SIGHT.works(player) && entity.distanceToSqr(player) <= Tea.SIGHT_RANGE * Tea.SIGHT_RANGE) return GREAT;
         if (entity.getId() < 0 || Cultivations.path(player) != CultivationMod.SOUL || !SoulArts.store(player).sight()) return 0;
         double range = SoulArts.sight(Cultivations.progress(player).realm());
         if (entity.distanceToSqr(player) > range * range) return 0;

@@ -98,6 +98,21 @@ public final class PackClientGameTest implements FabricClientGameTest {
                 context.waitTicks(2);
                 context.takeScreenshot("10e-core-inlay-card-" + page);
             }
+            // Spirit plants: where the seeds are, what makes them grow, and the teas.
+            for (var plant : dev.alan.cultivation.garden.Plant.values()) {
+                var seed = dev.alan.cultivation.garden.GardenContent.SEEDS.get(plant);
+                check(context.computeOnClient(mc -> RecipeIndex.producing(seed).stream().anyMatch(v -> v.categoryKey().equals("cultivation:seeds"))) && hasUse(context, seed, "cultivation:plant_food"), "lookup knows where to find " + plant);
+                context.runOnClient(mc -> RecipeScreen.show(mc, mc.gui.screen(), seed, false));
+                context.waitTicks(3);
+                context.takeScreenshot("10g-seed-" + plant.getSerializedName());
+            }
+            show(context, dev.alan.cultivation.garden.GardenContent.SEEDS.get(dev.alan.cultivation.garden.Plant.TEA_TREE), "10g-plant-food");
+            context.clickScreenButton(">");
+            context.waitTicks(3);
+            context.takeScreenshot("10g-plant-food-next");
+            for (var tea : dev.alan.cultivation.garden.GardenContent.TEAS.values())
+                check(context.computeOnClient(mc -> RecipeIndex.producing(tea).stream().anyMatch(v -> v.inputs().stream().anyMatch(slot -> slot.stacks().stream().anyMatch(stack -> stack.is(Items.POTION))))), "lookup shows how " + tea.tea + " is made");
+            show(context, dev.alan.cultivation.garden.GardenContent.TEA_LEAF, "10g-teas");
             // Talismans: what they take and what they do.
             for (var talisman : dev.alan.cultivation.talisman.Talisman.values()) {
                 for (var material : talisman.materials()) check(hasUse(context, material, "cultivation:talisman"), "lookup knows what " + talisman.key + " takes");

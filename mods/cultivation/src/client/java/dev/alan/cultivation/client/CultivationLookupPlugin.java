@@ -1,5 +1,10 @@
 package dev.alan.cultivation.client;
 
+import dev.alan.cultivation.garden.SeedSources;
+import dev.alan.cultivation.garden.Plant;
+import dev.alan.cultivation.garden.Harvest;
+import dev.alan.cultivation.garden.GardenContent;
+import dev.alan.cultivation.garden.Feeding;
 import dev.alan.cultivation.alchemy.AlchemyContent;
 import dev.alan.cultivation.alchemy.Catalyst;
 import dev.alan.cultivation.alchemy.CauldronType;
@@ -64,6 +69,9 @@ public final class CultivationLookupPlugin implements LookupPlugin {
             views.add(king(grade));
             views.add(chests(grade));
         }
+        for (Plant plant : Plant.values()) views.add(seeds(plant));
+        for (SpiritStone stone : SpiritStone.values()) if (Feeding.worth(stone) > 0) views.add(food(List.of(new ItemStack(ArrayContent.STONES.get(stone))), Component.translatable("cultivation.lookup.food.stone", Feeding.worth(stone) / 1200)));
+        views.add(food(cores(), Component.translatable("cultivation.lookup.food.core")));
         return views;
     }
 
@@ -173,6 +181,51 @@ public final class CultivationLookupPlugin implements LookupPlugin {
             List.of(new RecipeView.Slot(44, 10, cores), new RecipeView.Slot(64, 10, List.of(RealmLoot.crown(grade))),
                 new RecipeView.Slot(84, 10, treasures, chance(RealmLoot.TREASURE)), new RecipeView.Slot(104, 10, cauldrons, chance(RealmLoot.CAULDRON))),
             RecipeView.Decoration.NONE, Component.translatable("cultivation.lookup.king.each", BeastGrade.name(grade)), (g, font, x, y) -> g.text(font, "→", x + 28, y + 14, 0xFF606060, false));
+    }
+
+    /** Where to look for a seed: every place is a picture whose tooltip says the rest. */
+    private static RecipeView seeds(Plant plant) {
+        var places = new ArrayList<RecipeView.Slot>();
+        switch (plant) {
+            case TEA_TREE -> {
+                place(places, new ItemStack(AlchemyContent.HERBS.get(Herb.SPIRIT_GRASS)), Component.translatable("cultivation.lookup.seeds.garden_wood"));
+                place(places, new ItemStack(AlchemyContent.HERBS.get(Herb.BLOOD_GINSENG)), Component.translatable("cultivation.lookup.seeds.garden", SeedSources.GARDEN));
+            }
+            case SWORD_BAMBOO -> place(places, new ItemStack(Items.IRON_SWORD), Component.translatable("cultivation.lookup.seeds.gallery"));
+            case MOON_LOTUS -> place(places, new ItemStack(Items.FISHING_ROD), Component.translatable("cultivation.lookup.seeds.fishing", SeedSources.FISHING));
+            case EMBER_MAPLE -> place(places, new ItemStack(Items.NETHER_BRICKS), Component.translatable("cultivation.lookup.seeds.fortress", SeedSources.FORTRESS));
+            case GINSENG_TREE -> place(places, new ItemStack(Items.GOLDEN_HELMET), Component.translatable("cultivation.lookup.seeds.palace"));
+        }
+        for (BeastKind kind : BeastKind.values()) if (SeedSources.carried(kind) == plant) {
+            var chances = new ArrayList<String>();
+            for (int grade = 1; grade <= BeastGrade.MAX; grade++) chances.add(String.valueOf(SeedSources.beastChance(grade)));
+            place(places, new ItemStack(BeastContent.EGGS.get(kind)), Component.translatable("cultivation.lookup.seeds.beast", String.join("/", chances)));
+        }
+        place(places, new ItemStack(GardenContent.PARTS.get(plant).log()), Component.translatable("cultivation.lookup.seeds.own", Math.round(Harvest.SEED_CHANCE * 100)));
+        return new RecipeView("cultivation:seeds", Component.translatable("cultivation.lookup.seeds"), new ItemStack(GardenContent.SEEDS.get(Plant.TEA_TREE)), places,
+            List.of(new RecipeView.Slot(92, 10, List.of(new ItemStack(GardenContent.SEEDS.get(plant))))), RecipeView.Decoration.NONE, null, (g, font, x, y) -> {
+                g.text(font, "→", x + 76, y + 14, 0xFF606060, false);
+                g.text(font, Component.translatable("cultivation.lookup.seeds.point"), x + 4, y + 36, 0xFF404040, false);
+            });
+    }
+
+    private static void place(List<RecipeView.Slot> places, ItemStack stack, Component where) {
+        places.add(new RecipeView.Slot(4 + 20 * places.size(), 10, List.of(stack), List.of(where.copy().withStyle(ChatFormatting.GRAY))));
+    }
+
+    /** What makes a plant grow faster. */
+    private static RecipeView food(List<ItemStack> stacks, Component worth) {
+        var roots = new ArrayList<ItemStack>();
+        for (Plant plant : Plant.values()) roots.add(new ItemStack(GardenContent.SEEDS.get(plant)));
+        return new RecipeView("cultivation:plant_food", Component.translatable("cultivation.lookup.food"), new ItemStack(GardenContent.SEEDS.get(Plant.TEA_TREE)),
+            List.of(new RecipeView.Slot(4, 4, stacks), new RecipeView.Slot(38, 4, roots)), List.of(), RecipeView.Decoration.NONE, null, (g, font, x, y) -> {
+                g.text(font, "→", x + 26, y + 8, 0xFF606060, false);
+                int line = y + 28;
+                for (var part : font.split(worth, 106)) {
+                    g.text(font, part, x + 4, line, 0xFF404040, false);
+                    line += 10;
+                }
+            });
     }
 
     private static List<Component> chance(int percent) { return List.of(Component.translatable("cultivation.lookup.chance", percent).withStyle(ChatFormatting.GRAY)); }

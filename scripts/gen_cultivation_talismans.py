@@ -92,5 +92,5 @@ write(f"{DATA}/loot_table/blocks/talisman_desk.json", {"type": "minecraft:block"
     "entries": [{"type": "minecraft:item", "name": "cultivation:talisman_desk"}]}]})
 write(f"{DATA}/recipe/talisman_desk.json", {"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["PIP", "W W", "W W"],
     "key": {"P": "minecraft:paper", "I": "minecraft:ink_sac", "W": "#minecraft:planks"}, "result": {"id": "cultivation:talisman_desk"}})
-write(os.path.join(ROOT, "data", "minecraft", "tags", "block", "mineable", "axe.json"), {"values": ["cultivation:talisman_desk"]})
+write(os.path.join(ROOT, "data", "minecraft", "tags", "block", "mineable", "axe.json"), {"values": ["cultivation:talisman_desk", *[f"cultivation:{p}_log" for p in ("tea_tree", "sword_bamboo", "moon_lotus", "ember_maple", "ginseng_tree")]]})
 print("talisman data written")

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "cultivation:block/sword_bamboo_leaves"
+      },
+      {
+        "model": "cultivation:block/sword_bamboo_leaves",
+        "y": 90
+      },
+      {
+        "model": "cultivation:block/sword_bamboo_leaves",
+        "y": 180
+      },
+      {
+        "model": "cultivation:block/sword_bamboo_leaves",
+        "y": 270
+      }
+    ]
+  }
+}

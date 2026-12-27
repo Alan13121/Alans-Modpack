@@ -94,6 +94,11 @@ PAGES = [
         ("秘境", "Secret realm", ["ch7/secret_realm", "ch7/secret_trial"]),
         ("強敵", "Great foes", ["ch7/great_beast", "ch7/beast_king"]),
     ]),
+    ("garden", "cultivation:tea_tree_seed", "cultivation", "靈植園", "Spirit Garden", [
+        ("種植", "Planting", ["ch7/first_plant"]),
+        ("成長", "Growing", ["ch7/ancient_plant", "ch7/five_plants"]),
+        ("品茶", "Tea", ["ch7/five_teas"]),
+    ]),
     ("pet", "cultivation:spirit_pet_ring", "cultivation", "靈獸", "Spirit Pets", [
         ("收服", "Taming", ["ch7/first_pet", "ch7/ride_pet"]),
         ("進化", "Evolving", ["ch7/pet_evolved"]),

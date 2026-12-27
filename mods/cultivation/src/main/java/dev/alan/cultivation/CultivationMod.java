@@ -13,6 +13,8 @@ import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonContent;
+import dev.alan.cultivation.garden.Garden;
+import dev.alan.cultivation.garden.GardenContent;
 import dev.alan.cultivation.grotto.Grottos;
 import dev.alan.cultivation.pet.PetContent;
 import dev.alan.cultivation.pet.Pets;
@@ -146,6 +148,7 @@ public final class CultivationMod implements ModInitializer {
         TreasureContent.register();
         TalismanContent.register();
         Grottos.register();
+        GardenContent.register();
         SecretContent.register();
         CultivationTab.register();
         FabricDefaultAttributeRegistry.register(TREE_SPIRIT, IronGolem.createAttributes());
@@ -165,6 +168,7 @@ public final class CultivationMod implements ModInitializer {
             Tribulations.tick(server);
             Grottos.tick(server);
             SecretRealms.tick(server);
+            Garden.tick(server);
             // After everything that takes players elsewhere.
             Pets.tick(server);
         });
@@ -203,6 +207,7 @@ public final class CultivationMod implements ModInitializer {
             Tribulations.onDeath(player);
             Pets.stow(player);
         });
+        ServerLifecycleEvents.SERVER_STOPPING.register(dev.alan.cultivation.garden.Teas::stop);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             SwordArts.clear();
             SpellArts.clear();
@@ -214,6 +219,7 @@ public final class CultivationMod implements ModInitializer {
             SafeFall.clear();
             Tribulations.clear();
             SecretRealms.clear();
+            Garden.clear();
             PetContent.clear();
         });
     }

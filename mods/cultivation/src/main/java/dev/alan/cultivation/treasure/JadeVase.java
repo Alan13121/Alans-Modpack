@@ -1,5 +1,6 @@
 package dev.alan.cultivation.treasure;
 
+import dev.alan.cultivation.garden.Garden;
 import dev.alan.cultivation.Targets;
 import dev.alan.cultivation.array.ArrayBlockEntity;
 import dev.alan.cultivation.array.ArrayEye;
@@ -19,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
 
-/** The vase of purity: its dew heals friends and ripens crops. */
+/** The vase of purity: its dew heals friends, ripens crops and makes spirit plants grow. */
 final class JadeVase {
     static final int RANGE = 8;
     private static final int CROP_HEIGHT = 4;
@@ -35,6 +36,7 @@ final class JadeVase {
             level.sendParticles(ParticleTypes.HEART, friend.getX(), friend.getY() + friend.getBbHeight() + 0.2, friend.getZ(), 3, 0.3, 0.1, 0.3, 0);
         }
         ripen(level, player.blockPosition());
+        Garden.water(level, player.blockPosition(), RANGE);
         level.sendParticles(ParticleTypes.SPLASH, player.getX(), player.getY() + 0.3, player.getZ(), 60, RANGE / 3.0, 0.2, RANGE / 3.0, 0.1);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_EMPTY, SoundSource.PLAYERS, 1f, 1.2f);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 1.4f);

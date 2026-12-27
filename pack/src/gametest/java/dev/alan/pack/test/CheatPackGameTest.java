@@ -1,5 +1,8 @@
 package dev.alan.pack.test;
 
+import dev.alan.cultivation.garden.PlantStage;
+import dev.alan.cultivation.garden.Plant;
+import dev.alan.cultivation.garden.Garden;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.alan.cheat.CheatRunner;
 import dev.alan.cheat.Cheats;
@@ -305,6 +308,18 @@ public final class CheatPackGameTest implements FabricClientGameTest {
             check(owned("cultivation:" + bag + "_storage_bag") == 1, bag + " bag");
         }
         clear();
+        for (Plant plant : Plant.values()) {
+            run("cultivation", "garden", plant.getSerializedName());
+            context.waitTicks(10);
+            check(server.computeOnServer(s -> {
+                var level = player(s).level();
+                var roots = List.copyOf(Garden.roots(level));
+                boolean right = roots.size() == 1 && roots.getFirst().plant() == plant && roots.getFirst().growth().stage() == PlantStage.ANCIENT;
+                for (var root : roots) level.removeBlock(root.getBlockPos(), false);
+                return right;
+            }), "a towering " + plant.getSerializedName());
+            context.waitTicks(60);
+        }
 
         for (BeastKind kind : BeastKind.values()) {
             run("cultivation", "pet", kind.key(), Map.of("grade", "king"));

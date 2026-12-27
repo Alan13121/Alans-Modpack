@@ -32,6 +32,12 @@ public final class GrottoStore extends SavedData {
 
     @Nullable Plot plot(UUID owner) { return plots.get(owner); }
 
+    /** The plot with this number, or null when nobody has it. */
+    @Nullable Plot plot(int index) {
+        for (Plot plot : plots.values()) if (plot.index() == index) return plot;
+        return null;
+    }
+
     Plot claim(UUID owner) {
         Plot plot = plots.get(owner);
         if (plot != null) return plot;

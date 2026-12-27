@@ -1,5 +1,6 @@
 package dev.alan.cultivation.beast;
 
+import dev.alan.cultivation.garden.SeedSources;
 import dev.alan.cultivation.Guide;
 import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.secret.SecretRealms;
@@ -289,6 +290,7 @@ public class Beast extends Monster implements BeastBody {
     @Override protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean byPlayer) {
         super.dropCustomDeathLoot(level, source, byPlayer);
         if (king == null) spawnAtLocation(level, core());
+        if (king == null && !conjured) spawnAtLocation(level, SeedSources.fromBeast(kind(), grade(), random));
     }
 
     /** The core inside, of its own element and grade. */

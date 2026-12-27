@@ -11,6 +11,7 @@ import dev.alan.cultivation.secret.SecretContent;
 import dev.alan.cultivation.soul.SoulContent;
 import dev.alan.cultivation.talisman.TalismanContent;
 import dev.alan.cultivation.treasure.TreasureContent;
+import dev.alan.cultivation.garden.GardenContent;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,6 +32,7 @@ final class CultivationTab {
     private static void list(CreativeModeTab.Output entries) {
         ArrayContent.list(entries);
         AlchemyContent.list(entries);
+        GardenContent.list(entries);
         SoulContent.list(entries);
         DemonContent.list(entries);
         TreasureContent.list(entries);

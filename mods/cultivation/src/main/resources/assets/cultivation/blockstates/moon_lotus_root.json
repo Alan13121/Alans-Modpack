@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "stage=seed": {
+      "model": "cultivation:block/moon_lotus_root_seed"
+    },
+    "stage=seedling": {
+      "model": "cultivation:block/moon_lotus_root_seedling"
+    },
+    "stage=sapling": {
+      "model": "cultivation:block/moon_lotus_root"
+    },
+    "stage=great": {
+      "model": "cultivation:block/moon_lotus_root"
+    },
+    "stage=ancient": {
+      "model": "cultivation:block/moon_lotus_root"
+    }
+  }
+}

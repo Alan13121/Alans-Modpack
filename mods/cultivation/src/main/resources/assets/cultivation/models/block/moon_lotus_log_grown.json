@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "cultivation:block/moon_lotus_log",
+    "side": "cultivation:block/moon_lotus_log"
+  }
+}

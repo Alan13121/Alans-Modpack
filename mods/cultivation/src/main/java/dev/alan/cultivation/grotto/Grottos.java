@@ -31,6 +31,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -51,6 +52,16 @@ public final class Grottos {
     public static boolean in(Level level) { return level.dimension() == DIMENSION; }
 
     public static @Nullable Plot plot(ServerPlayer player) { return GrottoStore.get(player.level().getServer()).plot(player.getUUID()); }
+
+    /** How far one can go around this place, or null outside of the grotto. It widens with the island; only the sides count. */
+    public static @Nullable AABB border(ServerLevel level, BlockPos pos) {
+        if (!in(level)) return null;
+        int index = Plot.indexAt(pos.getX(), pos.getZ());
+        Plot plot = index < 0 ? null : GrottoStore.get(level.getServer()).plot(index);
+        if (plot == null) return new AABB(pos);
+        int reach = plot.half() + Plot.MARGIN;
+        return new AABB(plot.x() - reach, level.getMinY(), plot.z() - reach, plot.x() + reach, level.getMaxY(), plot.z() + reach);
+    }
 
     /** Half the width the player's cultivation is worth: the best path of either body. An island never shrinks. */
     public static int worth(Player player) {

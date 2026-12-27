@@ -1,0 +1,288 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#soil",
+    "soil": "cultivation:block/moon_lotus_leaves",
+    "bark": "cultivation:block/moon_lotus_log",
+    "all": "cultivation:block/moon_lotus_leaves",
+    "sprays": "cultivation:block/moon_lotus_sprays",
+    "tips": "cultivation:block/moon_lotus_tips",
+    "petals": "cultivation:block/moon_lotus_petals"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        0.6,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            15.4,
+            12,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            4,
+            15.4,
+            12,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            4,
+            15.4,
+            12,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            4,
+            15.4,
+            12,
+            16.0
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        0.6,
+        6
+      ],
+      "to": [
+        10,
+        3,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            13,
+            10,
+            15.4
+          ],
+          "texture": "#bark"
+        },
+        "south": {
+          "uv": [
+            6,
+            13,
+            10,
+            15.4
+          ],
+          "texture": "#bark"
+        },
+        "east": {
+          "uv": [
+            6,
+            13,
+            10,
+            15.4
+          ],
+          "texture": "#bark"
+        },
+        "west": {
+          "uv": [
+            6,
+            13,
+            10,
+            15.4
+          ],
+          "texture": "#bark"
+        },
+        "up": {
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ],
+          "texture": "#bark"
+        },
+        "down": {
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ],
+          "texture": "#bark"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        3,
+        7.5
+      ],
+      "to": [
+        8.5,
+        6,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            10,
+            8.5,
+            13
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            7.5,
+            10,
+            8.5,
+            13
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            10,
+            8.5,
+            13
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            7.5,
+            10,
+            8.5,
+            13
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ],
+          "texture": "#all"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        5.5,
+        7
+      ],
+      "to": [
+        9,
+        7.5,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7,
+            8.5,
+            9,
+            10.5
+          ],
+          "texture": "#tips"
+        },
+        "south": {
+          "uv": [
+            7,
+            8.5,
+            9,
+            10.5
+          ],
+          "texture": "#tips"
+        },
+        "east": {
+          "uv": [
+            7,
+            8.5,
+            9,
+            10.5
+          ],
+          "texture": "#tips"
+        },
+        "west": {
+          "uv": [
+            7,
+            8.5,
+            9,
+            10.5
+          ],
+          "texture": "#tips"
+        },
+        "up": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#tips"
+        },
+        "down": {
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ],
+          "texture": "#tips"
+        }
+      },
+      "light_emission": 15,
+      "shade": false
+    }
+  ]
+}

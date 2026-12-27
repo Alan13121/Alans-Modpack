@@ -1,5 +1,6 @@
 package dev.alan.cultivation;
 
+import dev.alan.cultivation.garden.Teas;
 import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
@@ -96,7 +97,7 @@ public final class Cultivations {
         if (path == null) return;
         boolean avatar = Avatar.active(player);
         // The heavenly demon grows with its avatar's paths and nothing else.
-        int gain = path == CultivationMod.DEMON && progress(player).atLastRealm(path.realms()) ? 0 : avatar ? faster(cultivation) : cultivation;
+        int gain = path == CultivationMod.DEMON && progress(player).atLastRealm(path.realms()) ? 0 : Teas.insight(player, avatar ? faster(cultivation) : cultivation, player.getRandom());
         int insight = avatar ? faster(mastery) : mastery;
         Stage before = progress(player).stage(path.realms());
         update(player, p -> p.practise(path.realms(), gain, insight));

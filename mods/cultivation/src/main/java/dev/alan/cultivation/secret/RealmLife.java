@@ -72,7 +72,9 @@ final class RealmLife {
         trial = null;
         var realm = RealmStore.get(level.getServer()).put(realm().withPassed());
         var pos = realm.world(terrain().reward);
-        RealmPopulation.chest(level, pos, RealmLoot.trial(level.getRandom(), realm.element(), realm.grade()));
+        var things = RealmLoot.trial(level.getRandom(), realm.element(), realm.grade());
+        if (realm.trial() == Trial.GALLERY) things.add(dev.alan.cultivation.garden.SeedSources.gallery());
+        RealmPopulation.chest(level, pos, things);
         level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 80, 0.5, 0.8, 0.5, 0.3);
         level.playSound(null, pos, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1, 1);
         for (ServerPlayer player : SecretRealms.inside(level.getServer(), index))

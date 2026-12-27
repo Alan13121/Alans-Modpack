@@ -1,5 +1,6 @@
 package dev.alan.cultivation.alchemy;
 
+import dev.alan.cultivation.garden.GardenContent;
 import static dev.alan.cultivation.spell.Element.*;
 
 import dev.alan.cultivation.beast.BeastContent;
@@ -88,6 +89,8 @@ public final class ElementValues {
     public static Elements of(ItemStack stack) {
         if (stack.is(BeastContent.CORE)) return Elements.of(InnerCoreItem.element(stack), CoreEffects.elements(InnerCoreItem.grade(stack)));
         if (stack.isEmpty() || stack.has(AlchemyContent.GRADE) || stack.has(AlchemyContent.ELEMENTS) || stack.getItem() instanceof dev.alan.cultivation.bag.StorageBagItem || AlchemyContent.typeOf(stack) != null) return Elements.NONE;
+        // What a spirit plant yields would make alchemy too cheap.
+        if (stack.is(GardenContent.TEA_LEAF) || stack.is(GardenContent.DEW) || stack.is(GardenContent.FRUIT)) return Elements.NONE;
         var container = stack.get(DataComponents.CONTAINER);
         if (container != null && container.nonEmptyItemCopyStream().findAny().isPresent()) return Elements.NONE;
         var bundle = stack.get(DataComponents.BUNDLE_CONTENTS);

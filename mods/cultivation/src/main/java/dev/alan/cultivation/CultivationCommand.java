@@ -25,6 +25,10 @@ import dev.alan.cultivation.body.Tempering;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonContent;
+import dev.alan.cultivation.garden.Garden;
+import dev.alan.cultivation.garden.Plant;
+import dev.alan.cultivation.garden.PlantStage;
+import dev.alan.cultivation.garden.SpiritTree;
 import dev.alan.cultivation.grotto.Grottos;
 import dev.alan.cultivation.pet.PetLevel;
 import dev.alan.cultivation.pet.PetOrder;
@@ -50,6 +54,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -58,7 +63,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.phys.Vec3;
 
-/** {@code /cultivation path|realm|progress|mastery|energy|elements|alchemist|souls|mains|tempering|thunder|avatar|tribulation|grotto|beast|pet|king|core|secret|reset}: set your own cultivation, for testing and fixing saves. */
+/** {@code /cultivation path|realm|progress|mastery|energy|elements|alchemist|souls|mains|tempering|thunder|avatar|tribulation|grotto|beast|pet|king|core|secret|plant|garden|reset}: set your own cultivation, for testing and fixing saves. */
 final class CultivationCommand {
     private CultivationCommand() {}
 
@@ -152,6 +157,9 @@ final class CultivationCommand {
                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(Arrays.stream(Element.values()).map(Element::getSerializedName), builder))
                 .then(Commands.argument("value", IntegerArgumentType.integer(1, BeastGrade.MAX)).executes(c -> core(c, 1))
                     .then(Commands.argument("count", IntegerArgumentType.integer(1, 64)).executes(c -> core(c, IntegerArgumentType.getInteger(c, "count")))))))
+            .then(Commands.literal("plant").then(Commands.argument("kind", StringArgumentType.word()).suggests((context, builder) -> words(builder, Plant.values(), Plant::getSerializedName))
+                .then(Commands.argument("value", IntegerArgumentType.integer(1, PlantStage.values().length)).executes(CultivationCommand::plant))))
+            .then(Commands.literal("garden").then(Commands.literal("grow").executes(CultivationCommand::grow)))
             .then(Commands.literal("reset").executes(c -> {
                 var player = c.getSource().getPlayerOrException();
                 if (Tribulations.active(player)) {
@@ -261,6 +269,50 @@ final class CultivationCommand {
         if (problem == null) return 1;
         context.getSource().sendFailure(problem);
         return 0;
+    }
+
+    /** Plants this far along in front of the player, at the first height that has room and ground. Large ones a little further away, so that nobody stands in the trunk. */
+    private static int plant(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var player = context.getSource().getPlayerOrException();
+        var kind = constant(context, Plant.class, "kind");
+        if (kind == null) return 0;
+        var stage = PlantStage.values()[value(context) - 1];
+        if (SecretRealms.in(player.level())) {
+            context.getSource().sendFailure(Component.translatable("cultivation.garden.not_in_realm"));
+            return 0;
+        }
+        var ahead = BlockPos.containing(player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(stage.ordinal() < PlantStage.GREAT.ordinal() ? 3 : 5)));
+        for (int down = -3; down <= 5; down++) {
+            var pos = ahead.below(down);
+            // The puddle that a lotus has left behind.
+            if (Garden.puddle(player.level(), pos, kind)) player.level().setBlockAndUpdate(pos.below(), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+            if (!Garden.room(player.level(), pos, kind)) continue;
+            // What floats gets a puddle, with a bottom so that it does not run away.
+            if (kind.floats() && !player.level().getFluidState(pos.below()).isSource()) {
+                if (player.level().getBlockState(pos.below(2)).canBeReplaced()) player.level().setBlockAndUpdate(pos.below(2), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState());
+                player.level().setBlockAndUpdate(pos.below(), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+            }
+            if (!Garden.plant(player.level(), pos, kind, SpiritTree.of(stage, player.getRandom().nextLong()), player.getUUID())) break;
+            context.getSource().sendSuccess(() -> Component.translatable("cultivation.message.planted", Component.translatable(kind.translationKey()), Component.translatable(stage.translationKey())), false);
+            return 1;
+        }
+        context.getSource().sendFailure(Component.translatable("cultivation.garden.needs_soil"));
+        return 0;
+    }
+
+    /** Every plant within 32 blocks reaches its next stage at once. */
+    private static int grow(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var player = context.getSource().getPlayerOrException();
+        int count = 0;
+        for (var root : Garden.near(player.level(), player.position(), 32)) {
+            if (root.growth().stage() == PlantStage.ANCIENT) continue;
+            root.reach(root.growth().stage().next());
+            count++;
+        }
+        int grown = count;
+        if (count == 0) context.getSource().sendFailure(Component.translatable("cultivation.message.nothing_to_grow"));
+        else context.getSource().sendSuccess(() -> Component.translatable("cultivation.message.garden_grown", grown), false);
+        return count;
     }
 
     private static int core(CommandContext<CommandSourceStack> context, int count) throws CommandSyntaxException {
