@@ -5,7 +5,6 @@ import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.array.ArrayEye;
 import java.util.EnumMap;
 import java.util.Map;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Registry;
@@ -20,7 +19,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -92,10 +91,12 @@ public final class TreasureContent {
             TreasureBasin.clear();
             RingEntity.clear();
         });
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> entries.accept(FORGE));
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {
-            for (Treasure treasure : Treasure.values())
-                for (int quality = 1; quality <= (treasure.graded ? Treasure.MAX_QUALITY : 1); quality++) entries.accept(TreasureItem.stack(treasure, quality));
-        });
+    }
+
+    /** What this part of the mod shows in the creative tab, see {@link dev.alan.cultivation.CultivationTab}. */
+    public static void list(CreativeModeTab.Output entries) {
+        entries.accept(FORGE);
+        for (Treasure treasure : Treasure.values())
+            for (int quality = 1; quality <= (treasure.graded ? Treasure.MAX_QUALITY : 1); quality++) entries.accept(TreasureItem.stack(treasure, quality));
     }
 }

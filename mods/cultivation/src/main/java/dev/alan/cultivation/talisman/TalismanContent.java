@@ -9,7 +9,6 @@ import java.util.Map;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -37,7 +36,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.level.block.SoundType;
@@ -142,10 +141,12 @@ public final class TalismanContent {
             if (player instanceof ServerPlayer server) TalismanArts.tear(server, (LivingEntity) entity);
             return InteractionResult.SUCCESS;
         });
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> entries.accept(DESK));
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {
-            for (Talisman talisman : Talisman.values())
-                for (int quality = 1; quality <= Tracing.MAX_QUALITY; quality++) entries.accept(TalismanItem.stack(talisman, quality, 1));
-        });
+    }
+
+    /** What this part of the mod shows in the creative tab, see {@link dev.alan.cultivation.CultivationTab}. */
+    public static void list(CreativeModeTab.Output entries) {
+        entries.accept(DESK);
+        for (Talisman talisman : Talisman.values())
+            for (int quality = 1; quality <= Tracing.MAX_QUALITY; quality++) entries.accept(TalismanItem.stack(talisman, quality, 1));
     }
 }

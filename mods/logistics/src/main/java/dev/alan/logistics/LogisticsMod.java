@@ -3,20 +3,21 @@ package dev.alan.logistics;
 import java.util.Set;
 import java.util.function.Function;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -177,25 +178,27 @@ public final class LogisticsMod implements ModInitializer {
             if (menu instanceof WarehouseMenu warehouse && menu.containerId == payload.containerId() && menu.stillValid(context.player()))
                 warehouse.warehouse().handle(menu, context.player(), payload.kind(), payload.stack());
         });
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {
-            entries.accept(CONTROLLER);
-            entries.accept(CABLE);
-            entries.accept(TERMINAL);
-            entries.accept(CRAFTING_TERMINAL);
-            for (CellBlock cell : CELLS) entries.accept(cell);
-            entries.accept(STORAGE_INTERFACE);
-            entries.accept(CONDUIT);
-            entries.accept(FARM_INTERFACE);
-            entries.accept(AUTOCRAFTER);
-            entries.accept(CHANNEL_BLOCK);
-            entries.accept(ANTENNA);
-            entries.accept(SOLAR);
-            entries.accept(COAL_GENERATOR);
-            entries.accept(TELEPORTER);
-            entries.accept(CHUNK_LOADER);
-            entries.accept(CHANNEL_CARD);
-            entries.accept(WIRELESS_TERMINAL);
-        });
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("main"), FabricCreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.logistics")).icon(() -> new ItemStack(CONTROLLER))
+            .displayItems((parameters, entries) -> {
+                entries.accept(CONTROLLER);
+                entries.accept(CABLE);
+                entries.accept(TERMINAL);
+                entries.accept(CRAFTING_TERMINAL);
+                for (CellBlock cell : CELLS) entries.accept(cell);
+                entries.accept(STORAGE_INTERFACE);
+                entries.accept(CONDUIT);
+                entries.accept(FARM_INTERFACE);
+                entries.accept(AUTOCRAFTER);
+                entries.accept(CHANNEL_BLOCK);
+                entries.accept(ANTENNA);
+                entries.accept(SOLAR);
+                entries.accept(COAL_GENERATOR);
+                entries.accept(TELEPORTER);
+                entries.accept(CHUNK_LOADER);
+                entries.accept(CHANNEL_CARD);
+                entries.accept(WIRELESS_TERMINAL);
+            }).build());
         LOG.info("Logistics loaded");
     }
 }

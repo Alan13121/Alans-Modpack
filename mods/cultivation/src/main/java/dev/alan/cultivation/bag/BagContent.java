@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Registry;
@@ -17,7 +16,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 
@@ -46,6 +45,8 @@ public final class BagContent {
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(server -> Refill.tick());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> Refill.clear());
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> BAGS.values().forEach(entries::accept));
     }
+
+    /** What this part of the mod shows in the creative tab, see {@link dev.alan.cultivation.CultivationTab}. */
+    public static void list(CreativeModeTab.Output entries) { BAGS.values().forEach(entries::accept); }
 }

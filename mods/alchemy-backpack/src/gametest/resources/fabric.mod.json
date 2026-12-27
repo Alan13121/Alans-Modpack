@@ -4,6 +4,6 @@
   "version": "1.0.0",
   "name": "Alchemy client game tests",
   "environment": "*",
-  "entrypoints": {"fabric-client-gametest": ["dev.alchemy.test.EmcClientGameTest"]},
+  "entrypoints": {"fabric-client-gametest": ["dev.alan.test.CreativeTabGameTest", "dev.alchemy.test.EmcClientGameTest"]},
   "depends": {"alchemy_backpack": "*"}
 }

@@ -3,7 +3,7 @@ package dev.alan.mineworld;
 import java.util.Map;
 import java.util.function.Function;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.Registry;
@@ -11,11 +11,12 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -75,11 +76,14 @@ public final class MineWorldMod implements ModInitializer {
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> MineCommands.register(dispatcher));
         ServerLifecycleEvents.SERVER_STARTED.register(DynamicLevels::restoreAll);
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> { DynamicLevels.clear(); MineTravel.forget(); });
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {
-            entries.accept(WORLD_CAULDRON);
-            entries.accept(RETURN_BLOCK);
-        });
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(entries -> entries.accept(dev.alan.mineworld.city.City.BOUNTY_PROOF));
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("main"), FabricCreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.mineworld")).icon(() -> new ItemStack(WORLD_CAULDRON))
+            .displayItems((parameters, entries) -> {
+                entries.accept(WORLD_CAULDRON);
+                entries.accept(RETURN_BLOCK);
+                entries.accept(dev.alan.mineworld.city.City.BOUNTY_PROOF);
+                dev.alan.mineworld.mob.Mobs.EGGS.forEach(entries::accept);
+            }).build());
         LOG.info("Mine World loaded");
     }
 }

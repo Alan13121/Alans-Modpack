@@ -310,6 +310,7 @@ write(os.path.join(DATA, "recipe", "form_altar.json"),
 
 LANG = {
     "en_us": {
+        "itemGroup.combat": "Combat",
         "item.combat.feather_charm": "Feather Charm",
         "item.combat.feather_charm.desc": "Negates fall damage.",
         "item.combat.night_vision_charm": "Night Vision Charm",
@@ -378,6 +379,7 @@ LANG = {
         "combat.boss.summoned_true": "The True Form King rises!",
     },
     "zh_tw": {
+        "itemGroup.combat": "戰鬥",
         "item.combat.feather_charm": "羽毛護符",
         "item.combat.feather_charm.desc": "免疫摔落傷害。",
         "item.combat.night_vision_charm": "夜視護符",

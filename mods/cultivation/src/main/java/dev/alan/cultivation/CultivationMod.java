@@ -147,6 +147,7 @@ public final class CultivationMod implements ModInitializer {
         TalismanContent.register();
         Grottos.register();
         SecretContent.register();
+        CultivationTab.register();
         FabricDefaultAttributeRegistry.register(TREE_SPIRIT, IronGolem.createAttributes());
         SwordArts.register();
         SpellArts.register();

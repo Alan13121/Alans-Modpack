@@ -10,7 +10,6 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Holder;
@@ -34,7 +33,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -135,13 +134,13 @@ public final class AlchemyContent {
             context.getLevel().getServer().reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE, CultivationMod.id("inject/" + extra)))
                 .getRandomItems(context, drops::add);
         });
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> {
-            entries.accept(DING);
-            CAULDRONS.values().forEach(entries::accept);
-        });
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(entries -> HERBS.values().forEach(entries::accept));
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(entries -> {
-            for (Pill pill : Pill.values()) for (int grade = 1; grade <= Grade.MAX; grade++) entries.accept(PillItem.stack(pill, grade, 1));
-        });
+    }
+
+    /** What this part of the mod shows in the creative tab, see {@link dev.alan.cultivation.CultivationTab}. */
+    public static void list(CreativeModeTab.Output entries) {
+        HERBS.values().forEach(entries::accept);
+        entries.accept(DING);
+        CAULDRONS.values().forEach(entries::accept);
+        for (Pill pill : Pill.values()) for (int grade = 1; grade <= Grade.MAX; grade++) entries.accept(PillItem.stack(pill, grade, 1));
     }
 }

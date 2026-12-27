@@ -445,6 +445,7 @@ write(os.path.join(ROOT, "assets", "guide", "quests.json"), json.dumps({
     "groups": [{"id": gid, "icon": g[0]} for gid, g in guide_quest_map.GROUPS.items()], "pages": pages, "quests": quests}, indent=1) + "\n")
 
 zh["item.guide.handbook"], en["item.guide.handbook"] = "Alan's Modpack 手冊", "Alan's Modpack Handbook"
+zh["itemGroup.guide"], en["itemGroup.guide"] = "任務書", "Guide"
 zh["handbook.guide.close"], en["handbook.guide.close"] = "關閉", "Close"
 zh["guide.handbook.button"], en["guide.handbook.button"] = "任務書", "Quests"
 zh["guide.handbook.hint"], en["guide.handbook.hint"] = "按背包左上角的「任務書」按鈕看現在可以做什麼、領取獎勵（也可以輸入 /guidebook）。", "Open your inventory and click the Quests button in the top-left corner to see what to do next and to claim rewards (or type /guidebook)."

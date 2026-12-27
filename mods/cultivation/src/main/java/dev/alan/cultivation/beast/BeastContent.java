@@ -5,7 +5,6 @@ import dev.alan.cultivation.spell.Element;
 import java.util.EnumMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
@@ -16,7 +15,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
@@ -59,9 +58,11 @@ public final class BeastContent {
     public static void register() {
         TYPES.forEach((kind, type) -> FabricDefaultAttributeRegistry.register(type, Beast.attributes(kind)));
         ServerTickEvents.END_SERVER_TICK.register(BeastSpawner::tick);
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(entries -> EGGS.values().forEach(entries::accept));
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(entries -> {
-            for (Element element : Element.values()) for (int grade = 1; grade <= BeastGrade.MAX; grade++) entries.accept(InnerCoreItem.stack(element, grade, 1));
-        });
+    }
+
+    /** What this part of the mod shows in the creative tab, see {@link dev.alan.cultivation.CultivationTab}. */
+    public static void list(CreativeModeTab.Output entries) {
+        EGGS.values().forEach(entries::accept);
+        for (Element element : Element.values()) for (int grade = 1; grade <= BeastGrade.MAX; grade++) entries.accept(InnerCoreItem.stack(element, grade, 1));
     }
 }

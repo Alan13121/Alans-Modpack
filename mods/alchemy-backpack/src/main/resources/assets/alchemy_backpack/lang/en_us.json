@@ -1,4 +1,5 @@
 {
+  "itemGroup.alchemy_backpack": "Alchemy Backpack",
   "item.alchemy_backpack.backpack": "Alchemy Backpack",
   "alchemy.balance": "Energy: %s EMC",
   "alchemy.learned": "Learned: %s items",

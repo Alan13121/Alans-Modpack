@@ -1,4 +1,5 @@
 {
+  "itemGroup.alchemy_backpack": "煉金背包",
   "item.alchemy_backpack.backpack": "煉金背包",
   "alchemy.balance": "能量：%s EMC",
   "alchemy.learned": "已學習：%s 種物品",

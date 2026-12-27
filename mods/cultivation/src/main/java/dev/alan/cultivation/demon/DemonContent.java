@@ -4,7 +4,6 @@ import dev.alan.cultivation.CultivationMod;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -12,7 +11,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -37,9 +36,11 @@ public final class DemonContent {
 
     public static void register() {
         var key = ResourceKey.create(Registries.ITEM, CultivationMod.id("blood_altar"));
-        var item = Registry.register(BuiltInRegistries.ITEM, key, new BlockItem(ALTAR, new Item.Properties().setId(key).useBlockDescriptionPrefix()));
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> entries.accept(item));
+        Registry.register(BuiltInRegistries.ITEM, key, new BlockItem(ALTAR, new Item.Properties().setId(key).useBlockDescriptionPrefix()));
         DemonArts.register();
         Avatar.register();
     }
+
+    /** What this part of the mod shows in the creative tab, see {@link dev.alan.cultivation.CultivationTab}. */
+    public static void list(CreativeModeTab.Output entries) { entries.accept(ALTAR); }
 }

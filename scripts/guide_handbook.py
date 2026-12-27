@@ -2247,6 +2247,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - shapeshift.json：換形態冷卻、苦力怕爆炸冷卻、爆炸是否破壞方塊、怪物是否忽略怪物形態、鐵魔像是否追打怪物形態、不能變身的生物清單。
 - lookup.json：作弊模式開關。
 # 常見問題
+- 創造模式裡找不到模組的物品？每個模組有自己的頁簽，按物品欄右上角的箭頭翻到第二頁；用搜尋頁也找得到。
 - 終端機打不開或顯示錯誤？檢查網路上是不是有兩個控制器、兩個頻道方塊或兩個區塊載入器，電纜是不是有接到控制器。
 - 箱子沒有算進倉庫？箱子要直接貼著電纜或其他物流方塊。
 - 無線終端打不開？要先和頻道卡合成綁定，並站在同頻道天線的範圍內。
@@ -2299,6 +2300,7 @@ In the game folder's config/ directory; restart the game after editing.
 - shapeshift.json: form change cooldown, creeper blast cooldown, whether blasts break blocks, whether monsters ignore monster forms, whether iron golems hunt monster forms, and mobs you cannot become.
 - lookup.json: cheat mode on or off.
 # FAQ
+- Cannot find the mods' items in creative? Each mod has a tab of its own: turn to the second page with the arrows at the top right of the inventory. The search tab finds them too.
 - The terminal will not open or shows an error? Look for two controllers, two channel blocks or two chunk loaders on the network, and make sure the cables reach the controller.
 - A chest is not in the warehouse? It must touch a cable or another logistics block directly.
 - The wireless terminal will not open? Bind it by crafting it with a channel card, and stand within range of an antenna on the same channel.
