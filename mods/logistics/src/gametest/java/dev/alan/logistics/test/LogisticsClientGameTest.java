@@ -244,6 +244,25 @@ public final class LogisticsClientGameTest implements FabricClientGameTest {
             context.waitTicks(30);
             x = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getX());
             check(x < 5, "no energy, no teleport, x=" + x);
+
+            // A mined channel block keeps its energy in the item and gives it back where it is placed; an empty one is a plain item.
+            check(world.getServer().computeOnServer(server -> {
+                var level = server.overworld();
+                var player = server.getPlayerList().getPlayers().get(0);
+                var at = new net.minecraft.core.BlockPos(32, 120, 0);
+                var channel = (dev.alan.logistics.ChannelBlockEntity) level.getBlockEntity(at);
+                channel.take(Long.MAX_VALUE);
+                var plain = net.minecraft.world.level.block.Block.getDrops(level.getBlockState(at), level, at, channel);
+                if (plain.size() != 1 || plain.getFirst().has(dev.alan.logistics.LogisticsMod.ENERGY)) return false;
+                channel.give(5_000_000_000L);
+                var full = net.minecraft.world.level.block.Block.getDrops(level.getBlockState(at), level, at, channel);
+                if (full.size() != 1 || full.getFirst().getOrDefault(dev.alan.logistics.LogisticsMod.ENERGY, 0L) != 5_000_000_000L) return false;
+                level.removeBlock(at, false);
+                var floor = at.below();
+                var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(floor), net.minecraft.core.Direction.UP, floor, false);
+                full.getFirst().useOn(new net.minecraft.world.item.context.UseOnContext(level, player, net.minecraft.world.InteractionHand.MAIN_HAND, full.getFirst(), hit));
+                return level.getBlockEntity(at) instanceof dev.alan.logistics.ChannelBlockEntity placed && placed.energy() == 5_000_000_000L;
+            }), "a mined channel block keeps its energy");
         }
     }
 

@@ -38,6 +38,8 @@ public final class LogisticsClient implements ClientModInitializer {
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
             int channel = stack.getOrDefault(LogisticsMod.CHANNEL, 0);
             if (channel > 0) lines.add(Component.translatable("logistics.channel.tooltip", ClientChannels.label(channel)).withStyle(ChatFormatting.AQUA));
+            long energy = stack.getOrDefault(LogisticsMod.ENERGY, 0L);
+            if (energy > 0) lines.add(Component.translatable("logistics.energy", energy).withStyle(ChatFormatting.GRAY));
             var data = stack.get(LogisticsMod.CELL_DATA);
             if (data == null || !(stack.getItem() instanceof net.minecraft.world.item.BlockItem item
                 && item.getBlock() instanceof dev.alan.logistics.CellBlock cell)) return;

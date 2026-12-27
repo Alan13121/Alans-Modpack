@@ -36,6 +36,22 @@ public final class CityLayout {
         return Math.max(Math.abs(dx), Math.abs(dz)) <= WALL_OUTER;
     }
 
+    /** The ring of rock right around the wall, kept closed so that no cave or pool opens into the city above the wall. */
+    public static boolean isRim(int dx, int dz) {
+        return Math.max(Math.abs(dx), Math.abs(dz)) == HALF;
+    }
+
+    /** The passage from the gate out into the rock, its side walls included. */
+    public static boolean isPassage(int dx, int dz) {
+        return dz < -WALL_OUTER && dz >= -WALL_OUTER - PASSAGE_LENGTH && Math.abs(dx) <= GATE_HALF + 1;
+    }
+
+    /** Whether a block belongs to the city, from the sealed ground under the floor to the ceiling: nothing else may be generated there. */
+    public static boolean covers(int dx, int y, int dz) {
+        if (isPassage(dx, dz) && y >= 0 && y <= GATE_HEIGHT + 1) return true;
+        return (inside(dx, dz) || isRim(dx, dz)) && y >= -4 && y <= ceiling(dx, dz) + 1;
+    }
+
     public static boolean isWall(int dx, int dz) {
         int d = Math.max(Math.abs(dx), Math.abs(dz));
         return d >= WALL_INNER && d <= WALL_OUTER;

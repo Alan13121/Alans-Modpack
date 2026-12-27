@@ -33,6 +33,15 @@ class CityLayoutTest {
         }
     }
 
+    @Test void theCityCoversItsWholeSpaceAndNothingFurtherOut() {
+        int edge = CityLayout.WALL_OUTER, half = CityLayout.HALF;
+        assertTrue(CityLayout.covers(0, 0, 0) && CityLayout.covers(0, CityLayout.ceiling(0, 0) + 1, 0) && CityLayout.covers(edge, 1, -edge));
+        assertTrue(CityLayout.covers(half, 8, 0), "the rock beside the wall");
+        assertTrue(CityLayout.covers(0, 1, -edge - CityLayout.PASSAGE_LENGTH), "the gate passage");
+        assertFalse(CityLayout.covers(half + 1, 1, 0) || CityLayout.covers(0, -5, 0) || CityLayout.covers(0, CityLayout.ceiling(0, 0) + 2, 0));
+        assertFalse(CityLayout.covers(0, 1, -edge - CityLayout.PASSAGE_LENGTH - 1) || CityLayout.covers(0, 1, half + 1));
+    }
+
     @Test void buildingsLeaveTheMainStreetsFree() {
         for (var b : CityLayout.buildings(new Random(1))) {
             if (b.template().equals("plaza")) continue;

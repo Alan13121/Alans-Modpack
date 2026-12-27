@@ -50,6 +50,26 @@ public final class BossMovementGameTest implements FabricClientGameTest {
                 check(flat(end.subtract(start)).length() > 2, form + " has moved");
             }
 
+            // Walls and ceilings do not hold a flyer: it gets over a wall, and into a room that is smaller than its circle.
+            server.runCommand("fill 5 120 -40 5 127 40 minecraft:stone");
+            for (BossForm form : new BossForm[] {BossForm.BLAZE, BossForm.GHAST}) {
+                enter(server, context, form);
+                server.runOnServer(s -> body(s).teleportTo(11, 125, 0.5));
+                keepsMoving(server, context, form + " at a wall");
+            }
+            server.runCommand("fill 5 120 -40 5 127 40 minecraft:air");
+            server.runCommand("fill -6 119 -6 6 126 6 minecraft:stone hollow");
+            server.runOnServer(s -> s.overworld().setBlockAndUpdate(ALTAR, CombatMod.FORM_ALTAR.defaultBlockState()));
+            for (BossForm form : new BossForm[] {BossForm.BLAZE, BossForm.BREEZE, BossForm.GHAST}) {
+                enter(server, context, form);
+                keepsMoving(server, context, form + " in a small room");
+                Vec3 at = bossPos(server);
+                check(Math.abs(at.x) < 6 && Math.abs(at.z) < 6 && at.y < 126, form + " is in the room with the player (" + at + ")");
+                check(server.computeOnServer(s -> fight(s).form()) == form, form + " was watched to the end");
+            }
+            server.runCommand("fill -6 120 -6 6 126 6 minecraft:air");
+            server.runOnServer(s -> s.overworld().setBlockAndUpdate(ALTAR, CombatMod.FORM_ALTAR.defaultBlockState()));
+
             // Archers and evokers: keep their distance, walk on the floor.
             for (BossForm form : new BossForm[] {BossForm.SKELETON, BossForm.EVOKER}) {
                 enter(server, context, form);
@@ -109,6 +129,23 @@ public final class BossMovementGameTest implements FabricClientGameTest {
             context.waitTicks(200);
             check(flat(bossPos(server).subtract(new Vec3(0.5, 120, 0.5))).length() <= FormKingFight.RADIUS, "the body stays inside the arena");
         }
+    }
+
+    /** After some time to find its way, the body never hangs in one place for long. Ends before the fight moves on to its next form (400 ticks). */
+    private static void keepsMoving(TestServerContext server, ClientGameTestContext context, String what) {
+        context.waitTicks(110);
+        double least = Double.MAX_VALUE;
+        for (int i = 0; i < 3; i++) {
+            double farthest = 0;
+            Vec3 from = bossPos(server);
+            for (int j = 0; j < 8; j++) {
+                context.waitTicks(10);
+                farthest = Math.max(farthest, bossPos(server).distanceTo(from));
+            }
+            least = Math.min(least, farthest);
+        }
+        System.out.println("[boss-move] " + what + " moved at least " + least + ", now at " + bossPos(server));
+        check(least > 1, what + " keeps moving (" + least + ")");
     }
 
     private static void enter(TestServerContext server, ClientGameTestContext context, BossForm form) {

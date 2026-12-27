@@ -1,6 +1,8 @@
 package dev.alan.logistics;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -10,7 +12,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * Binds its network to a channel (0 = closed). The channel's energy is kept here, and the card slot is where blank
- * cards are written with the channel.
+ * cards are written with the channel. A broken block keeps the energy in its item.
  */
 public final class ChannelBlockEntity extends BlockEntity implements DeviceEntity {
     private int channel;
@@ -104,5 +106,16 @@ public final class ChannelBlockEntity extends BlockEntity implements DeviceEntit
         channel = Math.max(0, Math.min(ChannelCardItem.MAX_CHANNEL, input.getIntOr("channel", 0)));
         energy = Math.max(0, input.getLongOr("energy", 0));
         card.setItem(0, input.read("card", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));
+    }
+
+    @Override protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        // An empty block drops a plain item, so those still stack.
+        if (energy > 0) components.set(LogisticsMod.ENERGY, energy);
+    }
+
+    @Override protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        energy = Math.max(0, components.getOrDefault(LogisticsMod.ENERGY, 0L));
     }
 }

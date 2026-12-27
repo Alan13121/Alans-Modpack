@@ -46,8 +46,10 @@ public final class BuildingPiece extends TemplateStructurePiece {
 
     @Override public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
                                       BoundingBox chunkBB, ChunkPos chunkPos, BlockPos reference) {
-        super.postProcess(level, structures, generator, random, chunkBB, chunkPos, reference);
-        if (this.templateName.endsWith("city/plaza")) addBlackMarket(level, random, chunkBB);
+        CityShield.build(() -> {
+            super.postProcess(level, structures, generator, random, chunkBB, chunkPos, reference);
+            if (this.templateName.endsWith("city/plaza")) addBlackMarket(level, random, chunkBB);
+        });
     }
 
     /**
