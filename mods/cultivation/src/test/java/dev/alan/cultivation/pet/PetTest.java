@@ -103,7 +103,7 @@ class PetTest {
     }
 
     @Test void savesComeBackTheSame() {
-        var full = new Pet(A, BeastKind.FLAME_FOX, Optional.of("小狐"), 37, 123, 88.5f, true, true, 0);
+        var full = new Pet(A, BeastKind.FLAME_FOX, Optional.of("小狐"), 37, 123, 88.5f, true, true, 0, Optional.of(BeastKind.GOLDREND_WOLF));
         var list = PetRoster.EMPTY.add(full).add(pet(B, 2, 5).fall()).choose(B);
         assertEquals(list, PetRoster.CODEC.parse(JsonOps.INSTANCE, PetRoster.CODEC.encodeStart(JsonOps.INSTANCE, list).getOrThrow()).getOrThrow());
         // Room for the second stage: levels between the grades and experience are kept already.
@@ -112,17 +112,109 @@ class PetTest {
     }
 
     @Test void badNumbersInASaveAreCorrected() {
-        var pet = new Pet(A, BeastKind.FLAME_FOX, Optional.empty(), 700, -5, Float.NaN, false, false, 99);
+        var pet = new Pet(A, BeastKind.FLAME_FOX, Optional.empty(), 700, -5, Float.NaN, false, false, 99, Optional.of(BeastKind.FLAME_FOX));
         assertEquals(PetLevel.MAX, pet.level());
         assertEquals(0, pet.experience());
         assertEquals(Pet.RECOVERY, pet.recover());
         assertTrue(pet.health() >= 0);
+        assertEquals(Optional.empty(), pet.borrowed());
+    }
+
+    @Test void healthAndAttackGrowEvenly() {
+        int[] health = {30, 70, 150, 300, 500}, attack = {4, 8, 13, 20, 30};
+        for (int grade = 1; grade <= 5; grade++) {
+            assertEquals(health[grade - 1], PetLevel.health(PetLevel.first(grade)));
+            assertEquals(attack[grade - 1], PetLevel.attack(PetLevel.first(grade)));
+        }
+        assertEquals(1000, PetLevel.health(50));
+        assertEquals(45, PetLevel.attack(50));
+        assertEquals(34, PetLevel.health(2));
+        assertEquals(4.4, PetLevel.attack(2), 1.0e-9);
+        assertEquals(66, PetLevel.health(10));
+        assertEquals(500 + Math.round(500 / 9.0), PetLevel.health(42));
+        for (int level = 2; level <= 50; level++) {
+            assertTrue(PetLevel.health(level) > PetLevel.health(level - 1));
+            assertTrue(PetLevel.attack(level) > PetLevel.attack(level - 1));
+        }
+    }
+
+    @Test void theWayToTheTopIsAsLongAsDecided() {
+        int sum = 0;
+        for (int level = 1; level < 50; level++) sum += PetLevel.need(level);
+        assertEquals(38500, sum);
+        assertEquals(List.of(50, 50, 150, 400, 1000, 2500, 0), List.of(1, 10, 11, 21, 31, 49, 50).stream().map(PetLevel::need).toList());
+        assertEquals(400, PetLevel.core(3, false));
+        assertEquals(800, PetLevel.core(3, true));
+        assertEquals(10, PetLevel.prey(20));
+        assertEquals(1, PetLevel.prey(1));
+    }
+
+    @Test void experienceAddsLevelsAndTheirHealth() {
+        var pet = pet(A, 1, 10);
+        assertEquals(49, pet.gain(49).experience());
+        assertEquals(1, pet.gain(49).level());
+        assertEquals(10, pet.gain(49).health());
+        var later = pet.gain(120);
+        assertEquals(3, later.level());
+        assertEquals(20, later.experience());
+        assertEquals(18, later.health());
+        assertEquals(later, pet.gain(60).gain(60));
+        var evolved = pet.gain(500);
+        assertEquals(11, evolved.level());
+        assertEquals(0, evolved.experience());
+        assertEquals(70, evolved.health());
+        assertSame(pet, pet.gain(0));
+        var fallen = pet.fall();
+        assertSame(fallen, fallen.gain(500));
+    }
+
+    @Test void theLastLevelLosesWhatIsTooMuch() {
+        var king = pet(A, 1, 10).gain(38499);
+        assertEquals(49, king.level());
+        assertEquals(2499, king.experience());
+        king = king.gain(1000);
+        assertEquals(50, king.level());
+        assertEquals(0, king.experience());
+        assertEquals(1000, king.health());
+        assertTrue(king.king());
+        assertSame(king, king.gain(5000));
+        assertEquals(2.5, king.size(false));
+        assertEquals(1, king.withCompact(true).size(false));
+        assertTrue(Pet.evolves(49, 50));
+        assertTrue(Pet.evolves(10, 11));
+        assertFalse(Pet.evolves(42, 49));
+    }
+
+    @Test void skillsComeWithTheGrades() {
+        assertEquals(List.of(1, 1, 11, 21, 31, 41, 50), java.util.Arrays.stream(PetSkill.values()).map(s -> s.level).toList());
+        for (int grade = 1; grade <= 5; grade++) {
+            int level = PetLevel.first(grade);
+            assertEquals(grade + 1, java.util.Arrays.stream(PetSkill.values()).filter(s -> s.known(level)).count());
+        }
+    }
+
+    @Test void theBorrowedMoveIsNeverItsOwn() {
+        var pet = Pet.of(A, BeastKind.VINE_SPIDER, 50, 10);
+        assertEquals(BeastKind.DARKWATER_TURTLE, pet.borrowing());
+        var seen = new java.util.ArrayList<BeastKind>();
+        for (int i = 0; i < 4; i++) {
+            pet = pet.borrowNext();
+            seen.add(pet.borrowing());
+        }
+        assertEquals(List.of(BeastKind.FLAME_FOX, BeastKind.MOUNTAIN_BEAR, BeastKind.GOLDREND_WOLF, BeastKind.DARKWATER_TURTLE), seen);
+    }
+
+    @Test void theKindsEverTamedStay() {
+        var list = PetRoster.EMPTY.add(pet(A, 1, 5)).remember(BeastKind.VINE_SPIDER);
+        assertSame(list, list.remember(BeastKind.VINE_SPIDER));
+        assertEquals(List.of(BeastKind.VINE_SPIDER, BeastKind.FLAME_FOX), list.remember(BeastKind.FLAME_FOX).remove(A).tamed());
     }
 
     @Test void everyKindHasItsTexts() throws IOException {
         for (String language : new String[] {"en_us", "zh_tw"}) try (var in = new InputStreamReader(getClass().getResourceAsStream("/assets/cultivation/lang/" + language + ".json"), StandardCharsets.UTF_8)) {
             var keys = JsonParser.parseReader(in).getAsJsonObject().keySet();
             for (var kind : BeastKind.values()) for (String key : new String[] {"cultivation.pet.move.", "cultivation.pet.ride.", "entity.cultivation.pet_"}) assertTrue(keys.contains(key + kind.key()), language + " " + key + kind.key());
+            for (var skill : PetSkill.values()) for (var kind : BeastKind.values()) assertTrue(keys.contains(skill.textKey(kind)) && keys.contains("cultivation.pet.skill." + skill.name().toLowerCase(java.util.Locale.ROOT)), language + " " + skill);
             assertTrue(keys.containsAll(List.of("key.cultivation.pet", "item.cultivation.spirit_pet_ring", "cultivation.message.pet_given", "cultivation.lookup.taming")));
         }
     }

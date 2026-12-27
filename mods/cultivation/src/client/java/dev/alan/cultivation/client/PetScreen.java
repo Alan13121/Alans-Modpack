@@ -3,20 +3,25 @@ package dev.alan.cultivation.client;
 import dev.alan.cultivation.CultivationPayloads;
 import dev.alan.cultivation.beast.BeastGrade;
 import dev.alan.cultivation.beast.BeastKind;
+import dev.alan.cultivation.beast.InnerCoreItem;
 import dev.alan.cultivation.pet.Pet;
 import dev.alan.cultivation.pet.PetContent;
 import dev.alan.cultivation.pet.PetLevel;
 import dev.alan.cultivation.pet.PetOrder;
 import dev.alan.cultivation.pet.PetRoster;
+import dev.alan.cultivation.pet.PetSkill;
 import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.pet.SpiritPet;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.UUID;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -24,21 +29,26 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Util;
+import net.minecraft.world.item.ItemStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /** Every spirit pet on the left, what is known about the selected one and what can be done with it on the right. */
 public final class PetScreen extends Screen {
-    private static final int WIDTH = 380, HEIGHT = 218, ROWS = 6, ROW = 28, LIST = 148, SIDE = LIST + 18, INNER = WIDTH - SIDE - 8;
+    private static final int WIDTH = 404, HEIGHT = 234, ROWS = 6, ROW = 28, LIST = 148, SIDE = LIST + 18, INNER = WIDTH - SIDE - 8;
     private static final int WHITE = 0xFFFFFFFF, GREY = 0xFFA0A0A0, GOLD = 0xFFE6C66B, GREEN = 0xFF7CFFB2, RED = 0xFFFF8070, FRAME = 0xFF6E6A3F;
     /** Which kinds have been drawn already; what they are drawn from never enters the world. */
     private final Map<BeastKind, SpiritPet> models = new EnumMap<>(BeastKind.class);
-    private Button field, rename, mood, compact, release, previous, next;
+    /** The lower half on the right: from here down, one line for each skill. */
+    private static final int SKILLS = 98, LINE = 11, CELL = 20, CELLS = INNER / CELL;
+    private Button field, rename, mood, compact, release, feed, borrow, previous, next;
     private EditBox name;
     private @Nullable UUID selected;
     /** Set after the first of the two clicks it takes to let one go. */
     private boolean sure;
+    /** Whether the cores are shown in place of the skills. */
+    private boolean feeding;
     private int page, left, top;
 
     public PetScreen() { super(Component.translatable("cultivation.pet.screen")); }
@@ -52,16 +62,22 @@ public final class PetScreen extends Screen {
     @Override protected void init() {
         left = (width - WIDTH) / 2;
         top = Math.max(2, (height - HEIGHT) / 2);
-        int x = left + SIDE, half = (INNER - 4) / 2, y = top + HEIGHT - 70;
-        field = button("cultivation.pet.call", x, y, half, () -> send(PetOrder.FIELD));
-        rename = button("cultivation.pet.rename", x + half + 4, y, half, this::rename);
-        mood = button("cultivation.pet.helping", x, y + 22, half, () -> send(PetOrder.MOOD));
-        compact = button("cultivation.pet.full_size", x + half + 4, y + 22, half, () -> send(PetOrder.COMPACT));
-        release = button("cultivation.pet.release", x, y + 44, INNER, () -> {
+        int x = left + SIDE, third = (INNER - 8) / 3, y = top + HEIGHT - 48;
+        field = button("cultivation.pet.call", x, y, third, () -> send(PetOrder.FIELD));
+        rename = button("cultivation.pet.rename", x + third + 4, y, third, this::rename);
+        release = button("cultivation.pet.release", x + 2 * (third + 4), y, third, () -> {
             if (sure) send(PetOrder.RELEASE);
             sure = !sure;
             tick();
         });
+        release.setTooltip(Tooltip.create(Component.translatable("cultivation.pet.release_hint")));
+        mood = button("cultivation.pet.helping", x, y + 22, third, () -> send(PetOrder.MOOD));
+        compact = button("cultivation.pet.full_size", x + third + 4, y + 22, third, () -> send(PetOrder.COMPACT));
+        feed = button("cultivation.pet.feed", x + 2 * (third + 4), y + 22, third, () -> {
+            feeding = !feeding;
+            tick();
+        });
+        borrow = addRenderableWidget(Button.builder(Component.empty(), b -> send(PetOrder.BORROW)).bounds(x, top + SKILLS + 6 * LINE - 2, INNER, 15).build());
         previous = button("<", left + 8, top + HEIGHT - 24, 20, () -> turn(-1));
         next = button(">", left + LIST - 12, top + HEIGHT - 24, 20, () -> turn(1));
         String typed = name != null && name.isVisible() ? name.getValue() : null;
@@ -90,7 +106,7 @@ public final class PetScreen extends Screen {
 
     private void select(@Nullable UUID id) {
         selected = id;
-        sure = false;
+        sure = feeding = false;
         if (name != null) name.setVisible(false);
     }
 
@@ -119,8 +135,14 @@ public final class PetScreen extends Screen {
         previous.active = page > 0;
         next.active = page < pages() - 1;
         previous.visible = next.visible = pages() > 1;
-        field.visible = rename.visible = mood.visible = compact.visible = release.visible = pet != null;
+        field.visible = rename.visible = mood.visible = compact.visible = release.visible = feed.visible = pet != null;
+        borrow.visible = pet != null && pet.king() && !feeding;
         if (pet == null) return;
+        // Nothing left to grow into, or nobody awake to eat.
+        feed.active = !pet.king() && !pet.fallen();
+        feeding &= feed.active;
+        feed.setMessage(Component.translatable(feeding ? "cultivation.pet.feed_done" : "cultivation.pet.feed"));
+        if (pet.king()) borrow.setMessage(Component.translatable("cultivation.pet.borrow", kindName(pet.borrowing())));
         boolean out = pet.id().equals(Pets.out(minecraft.player));
         field.setMessage(pet.fallen() ? Component.translatable("cultivation.pet.wait", pet.recover()) : Component.translatable(out ? "cultivation.pet.recall" : "cultivation.pet.call"));
         field.active = !pet.fallen();
@@ -130,6 +152,7 @@ public final class PetScreen extends Screen {
         release.setMessage(Component.translatable(sure ? "cultivation.pet.release_sure" : "cultivation.pet.release"));
     }
 
+    private static Component kindName(BeastKind kind) { return Component.translatable("entity.cultivation." + kind.key()); }
     private int rowY(int row) { return top + 24 + row * ROW; }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
@@ -141,7 +164,33 @@ public final class PetScreen extends Screen {
             tick();
             return true;
         }
+        var core = coreAt(event.x(), event.y());
+        if (core != null) {
+            send(PetOrder.FEED, InnerCoreItem.element(core).getSerializedName() + ":" + InnerCoreItem.grade(core) + (event.hasShiftDown() ? ":all" : ""));
+            return true;
+        }
         return super.mouseClicked(event, twice);
+    }
+
+    /** One stack for each sort of core in the bag, with all of that sort in it. */
+    private List<ItemStack> cores() {
+        var sorts = new TreeMap<Integer, ItemStack>();
+        for (ItemStack stack : minecraft.player.getInventory().getNonEquipmentItems()) if (stack.getItem() instanceof InnerCoreItem) {
+            var element = InnerCoreItem.element(stack);
+            int grade = InnerCoreItem.grade(stack);
+            sorts.computeIfAbsent(element.ordinal() * 10 + grade, k -> InnerCoreItem.stack(element, grade, 0)).grow(stack.getCount());
+        }
+        return List.copyOf(sorts.values());
+    }
+
+    private @Nullable ItemStack coreAt(double x, double y) {
+        if (!feeding || pet() == null) return null;
+        var cores = cores();
+        for (int i = 0; i < cores.size(); i++) {
+            int cx = left + SIDE + i % CELLS * CELL, cy = top + SKILLS + 14 + i / CELLS * CELL;
+            if (x >= cx && x < cx + CELL && y >= cy && y < cy + CELL) return cores.get(i);
+        }
+        return null;
     }
 
     @Override public boolean mouseScrolled(double x, double y, double dx, double dy) {
@@ -195,7 +244,7 @@ public final class PetScreen extends Screen {
             g.text(font, number, left + 8 + (LIST - font.width(number)) / 2, top + HEIGHT - 18, GREY, false);
         }
         var pet = pet();
-        if (pet != null) details(g, pet, left + SIDE, top + 9, a);
+        if (pet != null) details(g, pet, left + SIDE, top + 9, mouseX, mouseY, a);
     }
 
     private static int color(Pet pet) { return ARGB.opaque(pet.kind().element.color); }
@@ -208,29 +257,72 @@ public final class PetScreen extends Screen {
         fitted(g, pet.title(), x + 8, y + 4, LIST - 52, color(pet));
         var state = pet.fallen() ? Component.translatable("cultivation.pet.wait", pet.recover()) : out ? Component.translatable("cultivation.pet.is_out") : Component.empty();
         fitted(g, state, x + LIST - 4 - Math.min(38, font.width(state)), y + 4, 38, pet.fallen() ? RED : GREEN);
-        fitted(g, Component.translatable("cultivation.pet.brief", BeastGrade.name(pet.grade()), pet.level()), x + 8, y + 14, 70, GREY);
+        fitted(g, Component.translatable("cultivation.pet.brief", pet.king() ? Component.translatable("cultivation.pet.king_grade") : BeastGrade.name(pet.grade()), pet.level()), x + 8, y + 14, 70, pet.king() ? GOLD : GREY);
         int bar = LIST - 88, filled = Math.round(bar * pet.health() / pet.maxHealth());
         g.fill(x + 82, y + 16, x + 82 + bar, y + 20, 0xFF302018);
         g.fill(x + 82, y + 16, x + 82 + filled, y + 20, 0xFFC04038);
     }
 
-    private void details(GuiGraphicsExtractor g, Pet pet, int x, int y, float a) {
+    private void details(GuiGraphicsExtractor g, Pet pet, int x, int y, int mouseX, int mouseY, float a) {
         if (!name.isVisible()) fitted(g, pet.title(), x, y, INNER, color(pet));
         g.fill(x, y + 13, x + 88, y + 77, 0x40000000);
         turning(g, pet, x, y + 13, x + 88, y + 77, a);
         int at = x + 94, room = INNER - 94, line = y + 14;
         // Its kind, when the name does not say it already.
-        fitted(g, Component.translatable("cultivation.beast.name", BeastGrade.name(pet.grade()), Component.translatable("entity.cultivation." + pet.kind().key())), at, line, room, WHITE);
-        fitted(g, Component.translatable("cultivation.pet.level", pet.level()), at, line + 13, room, GREY);
-        fitted(g, Component.translatable("cultivation.pet.health", (int) Math.ceil(pet.health()), pet.maxHealth()), at, line + 26, room, GREY);
-        fitted(g, Component.translatable("cultivation.pet.attack", pet.attack()), at, line + 39, room, GREY);
-        fitted(g, Component.translatable("cultivation.pet.speed", Math.round(PetLevel.speed(pet.kind(), pet.grade(), pet.kind() == BeastKind.DARKWATER_TURTLE))), at, line + 52, room, GREY);
-        fitted(g, Component.translatable("cultivation.pet.move", Component.translatable("cultivation.pet.move." + pet.kind().key())), x, y + 82, INNER, GOLD);
-        int row = y + 95;
-        for (var part : font.split(Component.translatable("cultivation.pet.ride", Component.translatable("cultivation.pet.ride." + pet.kind().key())), INNER)) {
-            g.text(font, part, x, row, GREEN, false);
-            row += 10;
+        fitted(g, pet.rank(), at, line, room, pet.king() ? GOLD : WHITE);
+        fitted(g, pet.king() ? Component.translatable("cultivation.pet.level_max", pet.level()) : Component.translatable("cultivation.pet.level", pet.level(), pet.experience(), PetLevel.need(pet.level())), at, line + 12, room, GREY);
+        int filled = pet.king() ? room : room * pet.experience() / PetLevel.need(pet.level());
+        g.fill(at, line + 22, at + room, line + 25, 0xFF20281C);
+        g.fill(at, line + 22, at + filled, line + 25, pet.king() ? GOLD : 0xFF70B850);
+        fitted(g, Component.translatable("cultivation.pet.health", (int) Math.ceil(pet.health()), pet.maxHealth()), at, line + 29, room, GREY);
+        fitted(g, Component.translatable("cultivation.pet.attack", number(pet.attack())), at, line + 41, room, GREY);
+        fitted(g, Component.translatable("cultivation.pet.speed", Math.round(PetLevel.speed(pet.kind(), pet.grade(), pet.kind() == BeastKind.DARKWATER_TURTLE))), at, line + 53, room, GREY);
+        if (feeding) cores(g, pet, x, mouseX, mouseY);
+        else skills(g, pet, x, mouseX, mouseY);
+    }
+
+    /** With one decimal, unless that is a zero. */
+    private static String number(double value) {
+        long tenths = Math.round(value * 10);
+        return tenths % 10 == 0 ? String.valueOf(tenths / 10) : tenths / 10 + "." + tenths % 10;
+    }
+
+    /** What it can do, and what it still has to learn with the level for it. The whole text is in the tooltip. */
+    private void skills(GuiGraphicsExtractor g, Pet pet, int x, int mouseX, int mouseY) {
+        for (PetSkill skill : PetSkill.values()) {
+            int y = top + SKILLS + skill.ordinal() * LINE;
+            boolean known = skill.known(pet.level());
+            // The button to change what a king borrows says the same.
+            if (skill == PetSkill.KING && known) continue;
+            var label = known ? skill.title() : Component.translatable("cultivation.pet.later", skill.title(), skill.level);
+            g.fill(x, y + 2, x + 3, y + 6, known ? GREEN : 0xFF606060);
+            g.text(font, label, x + 7, y, known ? GOLD : 0xFF808080, false);
+            int from = x + 13 + font.width(label);
+            var whole = skill.text(pet.kind());
+            String text = whole.getString();
+            if (font.width(text) > x + INNER - from) text = font.plainSubstrByWidth(text, x + INNER - from - font.width("…")) + "…";
+            g.text(font, text, from, y, known ? 0xFFD8D8D0 : 0xFF707070, false);
+            if (mouseX >= x && mouseX < x + INNER && mouseY >= y - 1 && mouseY < y + LINE - 1) g.setTooltipForNextFrame(font, font.split(whole, 220), mouseX, mouseY);
         }
+    }
+
+    private void cores(GuiGraphicsExtractor g, Pet pet, int x, int mouseX, int mouseY) {
+        var cores = cores();
+        fitted(g, Component.translatable(cores.isEmpty() ? "cultivation.pet.no_cores" : "cultivation.pet.feed_hint"), x, top + SKILLS, INNER, cores.isEmpty() ? GREY : GOLD);
+        var hovered = coreAt(mouseX, mouseY);
+        for (int i = 0; i < cores.size(); i++) {
+            var core = cores.get(i);
+            int cx = x + i % CELLS * CELL, cy = top + SKILLS + 14 + i / CELLS * CELL;
+            boolean same = InnerCoreItem.element(core) == pet.kind().element;
+            g.fill(cx, cy, cx + CELL - 1, cy + CELL - 1, hovered != null && ItemStack.isSameItemSameComponents(hovered, core) ? 0x80807840 : 0x40000000);
+            // Twice as good for it.
+            if (same) g.outline(cx, cy, CELL - 1, CELL - 1, color(pet));
+            g.item(core, cx + 2, cy + 2);
+            g.itemDecorations(font, core, cx + 2, cy + 2, core.getCount() > 99 ? "99+" : null);
+        }
+        if (hovered == null) return;
+        boolean same = InnerCoreItem.element(hovered) == pet.kind().element;
+        g.setComponentTooltipForNextFrame(font, List.of(hovered.getHoverName(), Component.translatable(same ? "cultivation.pet.core_same" : "cultivation.pet.core_worth", PetLevel.core(InnerCoreItem.grade(hovered), same)).withColor(GREEN)), mouseX, mouseY);
     }
 
     /** The beast itself, turning round slowly. All grades fill the box; a stronger glow tells them apart. */
@@ -241,7 +333,7 @@ public final class PetScreen extends Screen {
             made.setId(Integer.MIN_VALUE + kind.ordinal());
             return made;
         });
-        if (model.grade() != pet.grade()) model.setGrade(pet.grade());
+        if (model.petLevel() != pet.level()) model.setPetLevel(pet.level());
         var state = minecraft.getEntityRenderDispatcher().getRenderer(model).createRenderState(model, a);
         state.shadowPieces.clear();
         state.nameTag = null;

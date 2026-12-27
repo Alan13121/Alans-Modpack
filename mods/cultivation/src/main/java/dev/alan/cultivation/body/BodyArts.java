@@ -198,7 +198,7 @@ public final class BodyArts implements Path.Arts {
         var cast = Spells.aim(player, power(player), 1, BURST_REACH);
         Vec3 from = player.getEyePosition().add(0, -0.3, 0), to = wall(player, from, from.add(cast.look().scale(BURST_REACH)));
         for (LivingEntity victim : along(cast, from, to, 1))
-            if (victim.getId() != struck) hit(player, victim, cast.power() * BURST_DAMAGE, cast.look().multiply(0.7, 0, 0.7).add(0, 0.25, 0));
+            if (victim.getId() != struck) hit(player, victim, cast.power() * BURST_DAMAGE * Pets.fangs(player), cast.look().multiply(0.7, 0, 0.7).add(0, 0.25, 0));
         double length = from.distanceTo(to);
         for (double d = 1; d <= length; d += 0.7) cast.particles(ParticleTypes.CLOUD, from.add(cast.look().scale(d)), 2, 0.1 + d * 0.05, 0.1 + d * 0.05, 0.02);
         cast.sound(SoundEvents.PLAYER_ATTACK_STRONG, 0.8f, 0.7f);

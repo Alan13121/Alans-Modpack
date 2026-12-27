@@ -85,8 +85,13 @@ PAGES = [
     ]),
     ("beast", "cultivation:flame_fox_spawn_egg", "cultivation", "妖獸與秘境", "Beasts", [
         ("獵妖", "Hunting", ["ch7/first_beast", "ch7/core_used"]),
-        ("秘境", "Secret realm", ["ch7/secret_realm", "ch7/secret_trial", "~ch7/first_pet"]),
-        ("強敵", "Great foes", ["ch7/great_beast", "ch7/beast_king", "~ch7/ride_pet"]),
+        ("秘境", "Secret realm", ["ch7/secret_realm", "ch7/secret_trial"]),
+        ("強敵", "Great foes", ["ch7/great_beast", "ch7/beast_king"]),
+    ]),
+    ("pet", "cultivation:spirit_pet_ring", "cultivation", "靈獸", "Spirit Pets", [
+        ("收服", "Taming", ["ch7/first_pet", "ch7/ride_pet"]),
+        ("進化", "Evolving", ["ch7/pet_evolved"]),
+        ("大成", "Mastery", ["ch7/pet_king", "ch7/five_pets"]),
     ]),
 ]
 
@@ -101,6 +106,7 @@ COUNTERS = {
     "ch7/sword_flight": ("劍意", "Sword intent"),
     "ch7/sword_domain": ("劍意", "Sword intent"),
     "ch7/five_elements": ("法術", "Spells"),
+    "ch7/five_pets": ("收服過", "Tamed"),
     "ch7/full_tempering": ("最高的淬體", "Best tempering"),
 }
 

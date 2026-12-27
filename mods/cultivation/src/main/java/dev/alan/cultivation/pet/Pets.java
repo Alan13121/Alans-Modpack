@@ -28,10 +28,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -64,13 +69,20 @@ public final class Pets {
         Out(UUID pet) { this.pet = pet; }
     }
 
+    /** What a wolf adds to the blows of its owner, and what a turtle takes off them. */
+    private static final float FANGS = 1.15f, SHARE = 0.3f;
+    private static final AttributeModifier STANDS = new AttributeModifier(CultivationMod.id("bear_guard"), 1, AttributeModifier.Operation.ADD_VALUE);
+
     private static final Map<UUID, Out> OUT = new HashMap<>();
     /** Set while someone is taken off a pet on purpose. */
     private static boolean leaving;
 
     private Pets() {}
 
-    static void clear() { OUT.clear(); }
+    static void clear() {
+        OUT.clear();
+        PetFeeding.clear();
+    }
 
     // --- the books
 
@@ -90,7 +102,7 @@ public final class Pets {
 
     /** A new pet. It rests until it is called. */
     public static Pet add(ServerPlayer player, BeastKind kind, int level, float health) {
-        var made = Pet.tamed(UUID.randomUUID(), kind, PetLevel.grade(level), health);
+        var made = Pet.of(UUID.randomUUID(), kind, level, health);
         change(player, r -> r.add(made));
         return made;
     }
@@ -121,8 +133,13 @@ public final class Pets {
         add(player, beast.kind(), PetLevel.first(beast.grade()), beast.getHealth());
         player.sendSystemMessage(Component.translatable("cultivation.pet.tamed", name, Component.keybind("key.cultivation.pet")).withStyle(ChatFormatting.GOLD));
         Guide.grant(player, "ch7/first_pet");
+        change(player, r -> r.remember(beast.kind()));
+        if (kindsTamed(player) == BeastKind.values().length) Guide.grant(player, "ch7/five_pets");
         return true;
     }
+
+    /** How many of the five kinds someone has ever tamed. */
+    public static int kindsTamed(Player player) { return roster(player).tamed().size(); }
 
     /** Whether a beast must survive this hit: whoever is behind it carries the ring. Everything else still kills. */
     public static boolean spares(Beast beast, DamageSource source) {
@@ -151,6 +168,13 @@ public final class Pets {
             case MOOD -> edit(player, pet, p -> p.withEager(!p.eager()));
             case COMPACT -> edit(player, pet, p -> p.withCompact(!p.compact()));
             case RELEASE -> release(player, pet);
+            case TAKE_OFF, LAND -> {
+                if (player.getVehicle() instanceof SpiritPet body && keeps(player, body)) body.fly(order == PetOrder.TAKE_OFF);
+            }
+            case FEED -> PetFeeding.feed(player, pet, text);
+            case BORROW -> {
+                if (pet.king()) edit(player, pet, Pet::borrowNext);
+            }
         }
     }
 
@@ -166,6 +190,98 @@ public final class Pets {
         Brewing.give(player, InnerCoreItem.stack(pet.kind().element, pet.grade(), 1));
         player.sendOverlayMessage(Component.translatable("cultivation.pet.released", pet.title()));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, 0.8f);
+    }
+
+    // --- growing up
+
+    /** The body of this very pet, if it is out. */
+    private static @Nullable SpiritPet shown(ServerPlayer player, UUID id) {
+        SpiritPet body = body(player);
+        return body != null && id.equals(body.pet()) ? body : null;
+    }
+
+    static void munch(ServerPlayer player, Pet pet) {
+        SpiritPet body = shown(player, pet.id());
+        var at = body == null ? player : body;
+        player.level().playSound(null, at.getX(), at.getY(), at.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.PLAYERS, 0.8f, 1);
+        if (body != null) player.level().sendParticles(new DustParticleOptions(pet.kind().element.color, 1.2f), body.getX(), body.getY(0.8), body.getZ(), 12, body.getBbWidth() / 3, 0.2, body.getBbWidth() / 3, 0);
+    }
+
+    /** Whoever falls to a player, their pet or their summons while the pet is around teaches it something. */
+    static void slain(LivingEntity victim, DamageSource source) {
+        if (!(victim instanceof Enemy) || Targets.isSpared(victim)) return;
+        ServerPlayer player = Targets.behind(source);
+        if (player == null && victim.getLastHurtByPlayer() instanceof ServerPlayer last) player = last;
+        SpiritPet body = player == null ? null : body(player);
+        if (body != null && body.isAlive() && body.level() == victim.level()) gain(player, body.pet(), PetLevel.prey(victim.getMaxHealth()));
+    }
+
+    static void gain(ServerPlayer player, UUID id, int amount) {
+        SpiritPet body = shown(player, id);
+        if (body != null) note(player, OUT.get(player.getUUID()));
+        Pet before = roster(player).get(id).orElse(null);
+        if (before == null) return;
+        Pet after = before.gain(amount);
+        change(player, r -> r.update(id, p -> after));
+        if (after.level() == before.level()) return;
+        boolean evolved = Pet.evolves(before.level(), after.level());
+        if (body != null) {
+            body.apply(player, after);
+            body.setHealth(after.health());
+            if (evolved) body.evolve();
+            else player.level().sendParticles(ParticleTypes.HAPPY_VILLAGER, body.getX(), body.getY(0.7), body.getZ(), 14, body.getBbWidth() / 2, body.getBbHeight() / 3, body.getBbWidth() / 2, 0);
+        }
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), evolved ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, evolved ? 0.8f : 0.4f, evolved ? 1 : 1.5f);
+        player.sendOverlayMessage(Component.translatable("cultivation.pet.level_up", after.title(), after.level()));
+        if (!evolved) return;
+        var learned = Component.empty();
+        for (PetSkill skill : PetSkill.values()) if (skill.known(after.level()) && !skill.known(before.level())) {
+            if (!learned.getSiblings().isEmpty()) learned.append(Component.translatable("cultivation.pet.and"));
+            learned.append(skill.title());
+        }
+        player.sendSystemMessage(Component.translatable("cultivation.pet.evolved", before.title(), after.rank(), learned).withStyle(ChatFormatting.GOLD));
+        Guide.grant(player, "ch7/pet_evolved");
+        if (after.king()) Guide.grant(player, "ch7/pet_king");
+    }
+
+    // --- looking after its master
+
+    /** Whether a pet of this kind stands by its owner right now, old enough to do something for them. */
+    public static boolean guards(ServerPlayer player, BeastKind kind) {
+        SpiritPet body = body(player);
+        return body != null && body.kind() == kind && body.isAlive() && PetSkill.GUARD.known(body.petLevel()) && body.level() == player.level() && body.distanceToSqr(player) <= LEASH * LEASH;
+    }
+
+    /** What a blow of its owner's hand is multiplied by while a wolf is there. */
+    public static float fangs(Player player) { return player instanceof ServerPlayer server && guards(server, BeastKind.GOLDREND_WOLF) ? FANGS : 1; }
+
+    /** A turtle takes its share of what an enemy does to its owner. @return what is left for them */
+    public static float shared(Player player, DamageSource source, float damage) {
+        if (damage <= 0 || !(player instanceof ServerPlayer owner) || !(owner.level() instanceof ServerLevel level) || source.is(DamageTypeTags.IS_LIGHTNING) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return damage;
+        if (!(source.getEntity() instanceof LivingEntity enemy) || !Targets.canHit(owner, enemy) && enemy.isAlive() || enemy == owner || !guards(owner, BeastKind.DARKWATER_TURTLE)) return damage;
+        SpiritPet body = body(owner);
+        int rest = body.damageCooldownTime;
+        body.damageCooldownTime = 0;
+        // Not the blow itself: that would also throw it back, wherever it stands.
+        body.hurtServer(level, level.damageSources().magic(), damage * SHARE);
+        body.damageCooldownTime = rest;
+        level.sendParticles(new DustParticleOptions(Element.WATER.color, 1.2f), player.getX(), player.getY(0.6), player.getZ(), 10, 0.5, 0.5, 0.5, 0);
+        return damage * (1 - SHARE);
+    }
+
+    /** A spider's poison slows down whatever its owner hurts. */
+    static void slow(LivingEntity victim, DamageSource source, float taken) {
+        if (taken > 0 && source.getEntity() instanceof ServerPlayer player && Targets.canHit(player, victim) && guards(player, BeastKind.VINE_SPIDER)) victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1), player);
+    }
+
+    /** What has to be renewed all the time: nobody burns next to a fox, or is thrown back next to a bear. */
+    private static void guard(ServerPlayer player) {
+        if (player.getRemainingFireTicks() > 0 && guards(player, BeastKind.FLAME_FOX)) player.clearFire();
+        var knockback = player.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        boolean stands = guards(player, BeastKind.MOUNTAIN_BEAR);
+        if (knockback.hasModifier(STANDS.id()) == stands) return;
+        if (stands) knockback.addTransientModifier(STANDS);
+        else knockback.removeModifier(STANDS);
     }
 
     private static boolean thunder(ServerPlayer player) { return Tribulations.active(player) || ThunderPool.active(player); }
@@ -301,6 +417,7 @@ public final class Pets {
                 if (!player.isAlive()) stow(player);
                 else follow(player, out);
             }
+            guard(player);
             if (server.getTickCount() % 20 == 0) rest(player);
         }
     }

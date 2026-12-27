@@ -301,6 +301,10 @@ public final class CheatPackGameTest implements FabricClientGameTest {
         }
         clear();
 
+        for (BeastKind kind : BeastKind.values()) {
+            run("cultivation", "pet", kind.key(), Map.of("grade", "king"));
+            check(is(p -> Pets.roster(p).favourite().filter(pet -> pet.kind() == kind && pet.king() && pet.health() == pet.maxHealth()).isPresent()), "a king to ride: " + kind.key());
+        }
         for (int grade = 1; grade <= 5; grade++) {
             var picked = Map.of("grade", "grade_" + grade);
             for (BeastKind kind : BeastKind.values()) {

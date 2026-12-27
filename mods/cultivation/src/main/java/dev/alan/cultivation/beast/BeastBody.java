@@ -1,10 +1,12 @@
 package dev.alan.cultivation.beast;
 
+import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.spell.Element;
 import java.util.List;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
@@ -40,6 +42,13 @@ public interface BeastBody {
     /** Whether it has to stay where it is, because someone else decides where it goes. Moves that would carry it away are made on the spot. */
     default boolean planted() { return false; }
 
+    /** Whether its move has become stronger with age. Only pets do that. */
+    default boolean honed() { return false; }
+    /** Whether it treads on air, with the ground somewhere below. */
+    default boolean aloft() { return false; }
+    /** Whether it looks like a king: with golden lines. */
+    default boolean regal() { return false; }
+
     /** Whom the move may hurt. */
     boolean mayHit(Entity entity);
     /** Does the damage of a move. */
@@ -61,6 +70,7 @@ public interface BeastBody {
     }
 
     static void push(LivingEntity target, Vec3 motion) {
+        if (target instanceof ServerPlayer player && Pets.guards(player, BeastKind.MOUNTAIN_BEAR)) return;
         target.setDeltaMovement(target.getDeltaMovement().add(motion));
         target.syncVelocity = true;
     }

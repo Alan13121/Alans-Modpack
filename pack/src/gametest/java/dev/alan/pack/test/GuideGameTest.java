@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 98 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
+            // 1. Everything the book promises loads: 101 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -50,8 +50,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         Identifier.fromNamespaceAndPath("guide", "rewards/" + quest.id()))) == LootTable.EMPTY) missingTables++;
                 boolean paysByItself = all.stream().anyMatch(h -> h.value().rewards().experience() != 0 || !h.value().rewards().loot().equals(net.minecraft.core.HolderSet.empty()));
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 104 && dev.alan.guide.quest.QuestBook.get().quests().size() == 98 && roots == 7 && missingTables == 0 && !paysByItself;
-            }), "104 advancements (98 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 107 && dev.alan.guide.quest.QuestBook.get().quests().size() == 101 && roots == 7 && missingTables == 0 && !paysByItself;
+            }), "107 advancements (101 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -390,6 +390,36 @@ public final class GuideGameTest implements FabricClientGameTest {
             });
             context.waitTicks(5);
             check(done(server, "ch7/core_inlaid"), "setting a core into a treasure is noticed");
+            // Spirit pets: all five kinds, one after the other, then one of them grows up on cores.
+            var kinds = dev.alan.cultivation.beast.BeastKind.values();
+            for (int i = 0; i < kinds.length; i++) {
+                check(!done(server, "ch7/five_pets"), "only " + i + " kinds are tamed");
+                var kind = kinds[i];
+                server.runCommand("execute as @p run cultivation beast " + kind.key() + " 1");
+                context.waitTicks(2);
+                server.runOnServer(s -> {
+                    var player = s.getPlayerList().getPlayers().get(0);
+                    var ring = new net.minecraft.world.item.ItemStack(dev.alan.cultivation.pet.PetContent.RING);
+                    for (var beast : player.level().getEntitiesOfClass(dev.alan.cultivation.beast.Beast.class, player.getBoundingBox().inflate(12))) {
+                        beast.setHealth(1);
+                        ring.getItem().interactLivingEntity(ring, player, beast, net.minecraft.world.InteractionHand.MAIN_HAND);
+                    }
+                });
+                context.waitTicks(2);
+                check(done(server, "ch7/first_pet"), "taming a beast is noticed");
+            }
+            check(done(server, "ch7/five_pets") && !done(server, "ch7/pet_evolved"), "having tamed all five kinds is noticed");
+            for (int count : new int[] {5, 20}) {
+                server.runOnServer(s -> {
+                    var player = s.getPlayerList().getPlayers().get(0);
+                    var pet = dev.alan.cultivation.pet.Pets.roster(player).favourite().orElseThrow();
+                    player.getInventory().add(dev.alan.cultivation.beast.InnerCoreItem.stack(pet.kind().element, count == 5 ? 1 : 5, count));
+                    dev.alan.cultivation.pet.Pets.order(player, dev.alan.cultivation.pet.PetOrder.FEED, pet.id(), pet.kind().element.getSerializedName() + (count == 5 ? ":1:all" : ":5:all"));
+                });
+                context.waitTicks(2);
+                check(done(server, "ch7/pet_evolved") && done(server, "ch7/pet_king") == (count == 20), "a pet that evolves, and one that becomes a king, are noticed");
+            }
+            server.runCommand("clear @p cultivation:inner_core");
             server.runCommand("fill 6 120 6 8 120 8 minecraft:air");
             server.runCommand("clear @p cultivation:low_grade_spirit_stone");
             context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
@@ -491,6 +521,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             server.runOnServer(s -> {
                 for (var zombie : s.overworld().getEntities(net.minecraft.world.entity.EntityTypes.ZOMBIE, e -> true)) zombie.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 1f);
             });
+            server.runOnServer(s -> System.out.println("[guide-test] fists: path " + dev.alan.cultivation.Cultivations.path(player(s)).id() + ", hand " + player(s).getMainHandItem() + ", zombies " + s.overworld().getEntities(net.minecraft.world.entity.EntityTypes.ZOMBIE, e -> true).stream().map(z -> z.position() + " " + z.getHealth() + " " + z.isAlive()).toList()));
             check(done(server, "ch7/iron_fist") && !done(server, "ch7/horse_stance"), "practice with bare hands is noticed");
             server.runCommand("kill @e[type=!minecraft:player]");
             server.runCommand("execute as @p run cultivation tempering 0");

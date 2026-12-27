@@ -35,9 +35,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.Mob;
 
-/** Wild beasts and spirit pets look the same. They use the vanilla models with textures of their own (scripts/gen_cultivation_beasts.py) and veins that glow brighter with every grade. */
+/** Wild beasts and spirit pets look the same. They use the vanilla models with textures of their own (scripts/gen_cultivation_beasts.py) and veins that glow brighter with every grade; a pet that has become a king has golden ones as well. */
 final class BeastRenderers {
     private static final RenderStateDataKey<Integer> GRADE = RenderStateDataKey.create(() -> "cultivation beast grade");
+    private static final RenderStateDataKey<Boolean> REGAL = RenderStateDataKey.create(() -> "cultivation beast regal");
     private static final RenderStateDataKey<Float> POSE = RenderStateDataKey.create(() -> "cultivation beast pose");
     private BeastRenderers() {}
 
@@ -101,12 +102,12 @@ final class BeastRenderers {
             this.texture = CultivationMod.id("textures/entity/beast/" + kind.key() + ".png");
             this.states = states;
             this.build = kind.build;
-            RenderType glow = RenderTypes.eyes(CultivationMod.id("textures/entity/beast/" + kind.key() + "_glow.png"));
+            RenderType glow = RenderTypes.eyes(CultivationMod.id("textures/entity/beast/" + kind.key() + "_glow.png")), gold = RenderTypes.eyes(CultivationMod.id("textures/entity/beast/" + kind.key() + "_king_glow.png"));
             addLayer(new RenderLayer<S, M>(this) {
                 @Override public void submit(PoseStack pose, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
                     if (state.isInvisible) return;
                     float bright = 0.25f + 0.75f * state.getDataOrDefault(GRADE, 1) / BeastGrade.MAX;
-                    collector.order(1).submitModel(getParentModel(), state, pose, glow, light, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(bright, 1, 1, 1), null, state.outlineColor);
+                    collector.order(1).submitModel(getParentModel(), state, pose, state.getDataOrDefault(REGAL, false) ? gold : glow, light, OverlayTexture.NO_OVERLAY, ARGB.colorFromFloat(bright, 1, 1, 1), null, state.outlineColor);
                 }
             });
         }
@@ -117,6 +118,7 @@ final class BeastRenderers {
         @Override public void extractRenderState(T beast, S state, float partial) {
             super.extractRenderState(beast, state, partial);
             state.setData(GRADE, beast.grade());
+            state.setData(REGAL, beast.regal());
             state.setData(POSE, beast.pose(partial));
         }
 

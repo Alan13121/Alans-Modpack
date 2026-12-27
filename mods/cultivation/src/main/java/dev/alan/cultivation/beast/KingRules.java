@@ -4,6 +4,8 @@ package dev.alan.cultivation.beast;
 public final class KingRules {
     /** A king is this many times as large as the vanilla mob it looks like. */
     public static final double SIZE = 3;
+    /** How much further its moves reach. */
+    public static final double FARTHER = 6;
     /** Vanilla allows no more than 1024. */
     public static final int MOST = 1000;
     private static final int[] HEALTH = {60, 140, 300, 600, 1000}, ATTACK = {6, 12, 20, 30, 45};

@@ -251,7 +251,8 @@
             {"id": "grade_2", "name": "cultivation.beast.grade.2", "values": {"level": "11"}},
             {"id": "grade_3", "name": "cultivation.beast.grade.3", "values": {"level": "21"}},
             {"id": "grade_4", "name": "cultivation.beast.grade.4", "values": {"level": "31"}},
-            {"id": "grade_5", "name": "cultivation.beast.grade.5", "values": {"level": "41"}}
+            {"id": "grade_5", "name": "cultivation.beast.grade.5", "values": {"level": "41"}},
+            {"id": "king", "name": "cultivation.pet.king_grade", "values": {"level": "50"}}
           ]
         }
       ],

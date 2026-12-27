@@ -4,6 +4,7 @@ import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.array.ArrayBlockEntity;
 import dev.alan.cultivation.array.ArrayEye;
 import dev.alan.cultivation.array.Arrays;
+import dev.alan.cultivation.pet.Pets;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -49,7 +50,7 @@ public final class GodWhip {
 
     static boolean sweep(ServerPlayer player, int quality, @Nullable Inlay inlay) {
         ServerLevel level = player.level();
-        float damage = (Treasure.whipDamage(quality) + (float) Cultivations.attackBonus(player)) * Inlay.factor(inlay);
+        float damage = (Treasure.whipDamage(quality) + (float) Cultivations.attackBonus(player)) * Inlay.factor(inlay) * Pets.fangs(player);
         for (LivingEntity victim : Aim.inFront(player, REACH, WIDTH))
             if (Inlay.strike(inlay, level, victim, player, () -> victim.hurtServer(level, level.damageSources().playerAttack(player), Arrays.boss(victim) ? damage * BOSS : damage)) && !Arrays.boss(victim))
                 victim.knockback(0.5, player.getX() - victim.getX(), player.getZ() - victim.getZ(), level.damageSources().playerAttack(player), damage);

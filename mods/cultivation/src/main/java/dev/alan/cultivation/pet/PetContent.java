@@ -77,7 +77,10 @@ public final class PetContent {
     public static void register() {
         TYPES.forEach((kind, type) -> FabricDefaultAttributeRegistry.register(type, SpiritPet.attributes(kind)));
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && player.getVehicle() instanceof SpiritPet pet && shelters(pet, source)));
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && source.is(DamageTypeTags.IS_FIRE) && Pets.guards(player, BeastKind.FLAME_FOX)));
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> Pets.slow(entity, source, taken));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            Pets.slain(entity, source);
             if (source.getEntity() instanceof SpiritPet pet && pet.master() != null) ShapeshiftLink.slain(pet.master(), entity);
         });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> entries.accept(RING));

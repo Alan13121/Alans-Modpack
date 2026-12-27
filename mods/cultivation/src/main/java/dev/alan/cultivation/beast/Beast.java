@@ -57,7 +57,7 @@ public class Beast extends Monster implements BeastBody {
     /** It is not taken away for being far off before this distance; otherwise it could be gone before anyone finds it. */
     private static final double FAR = 96;
     /** Kings rest less, enraged ones hardly at all; their moves reach further. */
-    private static final int KING_REST = 70, ENRAGED_REST = 25, KING_REACH = 6;
+    private static final int KING_REST = 70, ENRAGED_REST = 25;
     /** What gets through the shell. */
     public static final float SHELL = 0.3f;
 
@@ -154,7 +154,7 @@ public class Beast extends Monster implements BeastBody {
     @Override public void cast(BeastKind kind) { casting = kind; }
     @Override public @Nullable BeastKind borrowed() { return king == null ? null : king.borrowed(); }
     @Override public int rest() { return king == null ? BeastMove.REST + random.nextInt(BeastMove.REST_MORE) : king.enraged() ? ENRAGED_REST : KING_REST; }
-    @Override public double farther() { return king == null ? 0 : KING_REACH; }
+    @Override public double farther() { return king == null ? 0 : KingRules.FARTHER; }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
