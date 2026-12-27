@@ -2,7 +2,7 @@
 """Generates the quest book (guide mod): advancements, reward loot tables, the quest screen's layout and language files.
 The task list lives in docs/mods/guide.md; this script is its machine-readable twin.
 Always rewrites everything under the guide mod's data and lang files."""
-import json, os
+import json, os, re
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "mods", "guide", "src", "main", "resources")
 DATA = os.path.join(ROOT, "data", "guide")
@@ -79,6 +79,9 @@ def killed(*types, any_of=False):
 # --- the task list. (id, parent, frame, icon, trigger, exp, rewards, announce, zh title, zh desc, en title, en desc)
 # rewards: list of (item, count) or (item, count, enchantments dict)
 BACKGROUND = {"ch1": "stone", "ch2": "husbandry", "ch3": "adventure", "ch4": "nether", "ch5": "husbandry", "ch6": "end", "ch7": "adventure"}
+# The mod each chapter is about. Without it the whole chapter stays out of the game and out of the quest book: its advancements
+# name items only that mod has, and a single unknown item keeps every world from loading.
+CHAPTER_MODS = {"ch2": "alchemy_backpack", "ch3": "mineworld", "ch4": "logistics", "ch5": "shapeshift", "ch6": "combat", "ch7": "cultivation"}
 EIGHT_ORES = [mc("coal"), [mc("copper_ingot"), mc("raw_copper")], [mc("iron_ingot"), mc("raw_iron")], [mc("gold_ingot"), mc("raw_gold")],
               mc("redstone"), mc("lapis_lazuli"), mc("diamond"), mc("emerald")]
 TREASURES = ["cultivation:" + t for t in ("soul_bell", "heaven_seal", "flying_boat", "jade_vase", "plantain_fan", "treasure_basin", "wind_fire_wheels",
@@ -400,6 +403,12 @@ for (tid, parent, frame, icon, trigger, exp, items, announce, zt, zd, et, ed) in
     advancement = {"display": display, "criteria": criteria}
     if parent is not None: advancement["parent"] = "guide:" + parent
     if requirements is not None: advancement["requirements"] = requirements
+    assert parent is None or parent.split("/")[0] == chapter, "%s follows a quest of another chapter, which may not be there" % tid
+    mod = CHAPTER_MODS.get(chapter)
+    strangers = set(re.findall(r'"([a-z0-9_]+):', json.dumps([icon, criteria]))) - {"minecraft", mod}
+    assert not strangers, "%s needs %s, but its chapter only asks for %s" % (tid, strangers, mod)
+    assert all(entry[0].startswith("minecraft:") for entry in items), "reward tables always load, so %s may only pay vanilla items" % tid
+    if mod: advancement = {"fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": [mod]}], **advancement}
     if items:   # paid by dev.alan.guide.quest.Quests when the player claims it, not by the advancement
         write(os.path.join(DATA, "loot_table", "rewards", tid + ".json"), json.dumps(reward_loot(items)) + "\n")
     write(os.path.join(DATA, "advancement", tid + ".json"), json.dumps(advancement) + "\n")
@@ -416,7 +425,9 @@ CHAPTER_OF = {tid: i for i, entry in enumerate(guide_handbook.BOOK) for tid in e
 quests, pages = [], []
 for page_id, icon, group, zt, et, stages in guide_quest_map.PAGES:
     assert group is None or group in guide_quest_map.GROUPS, group
-    pages.append({"id": page_id, "icon": icon, "group": group or "", "stages": len(stages)})
+    chapters = {tid.lstrip("~").split("/")[0] for _, _, ids in stages for tid in ids}
+    assert len(chapters) == 1, "page %s mixes chapters %s" % (page_id, chapters)
+    pages.append({"id": page_id, "icon": icon, "group": group or "", "stages": len(stages), "mod": CHAPTER_MODS.get(chapters.pop(), "")})
     zh["quest.guide.page." + page_id], en["quest.guide.page." + page_id] = zt, et
     for column, (sz, se, ids) in enumerate(stages):
         assert any(not tid.startswith("~") for tid in ids), "%s stage %d has a main quest" % (page_id, column + 1)

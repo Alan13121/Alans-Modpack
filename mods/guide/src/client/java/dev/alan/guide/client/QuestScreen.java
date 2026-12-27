@@ -461,8 +461,8 @@ public final class QuestScreen extends Screen {
 
     private void drawOverview(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         g.text(font, tr("overview"), mapX + 7, top + 6, HEADING, false);
-        long done = book().quests().stream().filter(q -> progress().of(q).done()).count();
-        right(g, Component.literal(done + "/" + book().quests().size()), left + panelW - 7, top + 6, FAINT);
+        int done = book().pages().stream().mapToInt(progress()::done).sum(), all = book().pages().stream().mapToInt(p -> book().quests(p).size()).sum();
+        right(g, Component.literal(done + "/" + all), left + panelW - 7, top + 6, FAINT);
         int y0 = top + HEAD_H;
         g.enableScissor(mapX, y0, left + panelW, top + panelH);
         var list = overview();
@@ -486,7 +486,7 @@ public final class QuestScreen extends Screen {
                 clipped(g, sum == null ? line : line.append("  ").append(sum), mapX + 28, y + 14, end - mapX - 28 - 60, FAINT);
             }
         }
-        clipped(g, tr("other_paths"), mapX + 7, y0 + list.size() * OVERVIEW_ROW_H - scrollY + 4, mapW - 14, FAINT);
+        if (!book().groups().isEmpty()) clipped(g, tr("other_paths"), mapX + 7, y0 + list.size() * OVERVIEW_ROW_H - scrollY + 4, mapW - 14, FAINT);
         g.disableScissor();
         if (contentH() > viewH()) scrollbar(g, left + panelW - 3, y0, viewH(), scrollY, contentH());
     }

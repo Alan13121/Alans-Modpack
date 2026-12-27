@@ -65,7 +65,7 @@ public final class Quests {
         List<Entry> entries = new ArrayList<>();
         for (Quest quest : QuestBook.get().quests()) {
             AdvancementHolder holder = holder(player, quest);
-            if (holder == null) {   // a data pack removed it
+            if (holder == null) {   // its mod is not installed, or a data pack removed it
                 entries.add(Entry.NONE);
                 continue;
             }

@@ -15,10 +15,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class QuestBookTest {
-    private static final QuestBook BOOK = QuestBook.get();
+    private static final QuestBook BOOK = QuestBook.load(mod -> true);
 
     /** Progress with these quests done and claimed; a leading "!" means done but not claimed. */
     private static QuestProgress with(String... ids) {
@@ -70,6 +71,28 @@ class QuestBookTest {
                 BOOK.groups().forEach(g -> keys.add(g.nameKey()));
                 for (State state : State.values()) keys.add("quest.guide.state." + state.name().toLowerCase(java.util.Locale.ROOT));
                 for (String key : keys) assertTrue(json.has(key), lang + " " + key);
+            }
+    }
+
+    @Test void aPageIsOnlyListedWithItsMod() {
+        QuestBook alone = QuestBook.load(mod -> false);
+        assertEquals(List.of("start"), alone.pages().stream().map(Page::id).toList());
+        assertTrue(alone.groups().isEmpty(), "a heading without pages is not listed");
+        assertEquals(BOOK.quests(), alone.quests(), "the order the progress is sent in does not depend on the mods");
+
+        QuestBook two = QuestBook.load(Set.of("combat", "cultivation")::contains);
+        assertEquals(BOOK.pages().stream().filter(p -> !Set.of("alchemy", "mineworld", "logistics", "shapeshift").contains(p.id())).toList(), two.pages());
+        assertEquals(BOOK.groups(), two.groups());
+    }
+
+    /** An advancement that names an item of a missing mod keeps every world from loading, so it has to ask for the mod its page is about. */
+    @Test void everyAdvancementAsksForTheModOfItsPage() throws Exception {
+        for (Quest quest : BOOK.quests())
+            try (var in = QuestBookTest.class.getResourceAsStream("/data/guide/advancement/" + quest.id() + ".json")) {
+                var json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+                String mod = BOOK.page(quest.page()).mod();
+                assertEquals(!mod.isEmpty(), json.has("fabric:load_conditions"), quest.id());
+                if (!mod.isEmpty()) assertEquals("[{\"condition\":\"fabric:all_mods_loaded\",\"values\":[\"" + mod + "\"]}]", json.get("fabric:load_conditions").toString(), quest.id());
             }
     }
 
