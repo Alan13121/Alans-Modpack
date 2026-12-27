@@ -265,6 +265,8 @@ public final class CultivationGameTest implements FabricClientGameTest {
         if (talismans || part.equals("talisman_desk") || part.equals("talisman_draw")) new TalismanTests(context, FAILURES).run(part);
         if (talismans || part.equals("talisman_element") || part.equals("talisman_control") || part.equals("talisman_support") || part.equals("talisman_passage") || part.equals("talisman_trap") || part.equals("talisman_look"))
             new TalismanEffectTests(context, FAILURES).run(part);
+        if (talismans || part.equals("talisman_combo") || part.equals("talisman_combo_trap") || part.equals("talisman_volley") || part.equals("talisman_high") || part.equals("talisman_combo_look"))
+            new TalismanComboTests(context, FAILURES).run(part);
         if (part == null || part.equals("pet") || part.startsWith("pet_")) new PetTests(context, FAILURES).run(part);
         if (!FAILURES.isEmpty()) throw new AssertionError("Failed: " + String.join("; ", FAILURES));
     }

@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -19,6 +20,7 @@ import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
@@ -37,6 +39,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -49,7 +52,7 @@ public final class TalismanContent {
     static {
         for (Talisman talisman : Talisman.values()) {
             var key = ResourceKey.create(Registries.ITEM, CultivationMod.id(talisman.key + "_talisman"));
-            ITEMS.put(talisman, Registry.register(BuiltInRegistries.ITEM, key, new TalismanItem(talisman, new Item.Properties().setId(key).component(TreasureContent.QUALITY, 1))));
+            ITEMS.put(talisman, Registry.register(BuiltInRegistries.ITEM, key, new TalismanItem(talisman, new Item.Properties().setId(key).component(TreasureContent.QUALITY, 1).component(DataComponents.USE_EFFECTS, new UseEffects(true, false, 1)))));
         }
         var block = ResourceKey.create(Registries.BLOCK, CultivationMod.id("talisman_desk"));
         DESK = Registry.register(BuiltInRegistries.BLOCK, block, new TalismanDeskBlock(BlockBehaviour.Properties.of().setId(block).mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
@@ -69,6 +72,8 @@ public final class TalismanContent {
 
     public static final EntityType<ThrownTalisman> THROWN = entity("thrown_talisman", EntityType.Builder.<ThrownTalisman>of(ThrownTalisman::new, MobCategory.MISC)
         .sized(0.3f, 0.3f).clientTrackingRange(6).updateInterval(1).noSave().noSummon().noLootTable().fireImmune());
+    public static final EntityType<Volley> VOLLEY = entity("talisman_volley", EntityType.Builder.<Volley>of(Volley::new, MobCategory.MISC)
+        .sized(3, 2).clientTrackingRange(6).updateInterval(1).noSave().noSummon().noLootTable().fireImmune());
     /** Never moves, so nobody has to be told anything after the first time. */
     public static final EntityType<StuckTalisman> STUCK = entity("stuck_talisman", EntityType.Builder.<StuckTalisman>of(StuckTalisman::new, MobCategory.MISC)
         .sized(0.5f, 0.5f).clientTrackingRange(6).updateInterval(Integer.MAX_VALUE).noSummon().noLootTable().fireImmune());
@@ -96,16 +101,30 @@ public final class TalismanContent {
     public static void register() {
         ServerEntityEvents.ENTITY_LOAD.register(Traps::loaded);
         ServerEntityEvents.ENTITY_UNLOAD.register(Traps::unloaded);
+        ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> ThrownTalisman.loaded(entity));
+        ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> ThrownTalisman.unloaded(entity));
+        StrawMen.register();
+        // Before the player is saved. Not DISCONNECT: that one may come from the network thread, where no entity may be touched.
+        ServerPlayerEvents.LEAVE.register(player -> {
+            ThrownTalisman.recall(player);
+            StrawMen.leave(player);
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             TalismanArts.tick();
             Blasts.tick();
             Charms.tick();
+            StrawMen.tick();
+            Quell.tick();
             Support.tick(server);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             TalismanArts.clear();
             Blasts.clear();
             Charms.clear();
+            StrawMen.clear();
+            Quell.clear();
+            Volley.clear();
+            ThrownTalisman.clear();
             Traps.clear();
         });
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> struck(entity, source));

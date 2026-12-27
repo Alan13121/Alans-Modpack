@@ -8,6 +8,7 @@ import dev.alan.cultivation.talisman.StuckTalisman;
 import dev.alan.cultivation.talisman.Talisman;
 import dev.alan.cultivation.talisman.TalismanContent;
 import dev.alan.cultivation.talisman.ThrownTalisman;
+import dev.alan.cultivation.talisman.Volley;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -27,9 +28,10 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Sheets of paper in the world: on the way, on blocks and on creatures. */
+/** Sheets of paper in the world: on the way, on blocks, on creatures and around players. */
 public final class TalismanPainter {
     /** The picture of the item without its empty sides. */
     private static final float LEFT = 3 / 16f, RIGHT = 13 / 16f;
@@ -146,6 +148,8 @@ public final class TalismanPainter {
 
     static final class State extends EntityRenderState {
         Talisman talisman = Talisman.BLADES;
+        /** The other half of a combination. */
+        @Nullable Talisman second;
         Direction face = Direction.UP;
         float yaw, age;
     }
@@ -187,6 +191,7 @@ public final class TalismanPainter {
         @Override public void extractRenderState(StuckTalisman entity, State state, float partial) {
             super.extractRenderState(entity, state, partial);
             state.talisman = entity.talisman();
+            state.second = entity.combo() == null ? null : entity.combo().second;
             state.face = entity.face();
             state.yaw = entity.getYRot();
         }
@@ -201,8 +206,56 @@ public final class TalismanPainter {
                 pose.rotateDegrees(Axis.XP, state.face == Direction.UP ? -90 : 90);
             }
             pose.translate(0, HEIGHT / 2, 0.012f);
+            if (state.second != null) {
+                // One across the other.
+                pose.pushPose();
+                pose.translate(0.12f, 0, 0);
+                pose.rotateDegrees(Axis.ZP, 14);
+                hang(pose, collector, state.second, HEIGHT, -1, state.lightCoords);
+                pose.popPose();
+                pose.translate(-0.12f, 0, 0.012f);
+                pose.rotateDegrees(Axis.ZP, -14);
+            }
             hang(pose, collector, state.talisman, HEIGHT, -1, state.lightCoords);
             pose.popPose();
+        }
+    }
+
+    // --- around whoever gathers them
+
+    static final class CirclingState extends EntityRenderState {
+        Talisman talisman = Talisman.BLADES;
+        int count;
+        float time;
+        Vec3 offset = Vec3.ZERO;
+    }
+
+    static final class Circling extends EntityRenderer<Volley, CirclingState> {
+        private static final float HEIGHT = 0.5f;
+        Circling(EntityRendererProvider.Context context) { super(context); }
+        @Override public CirclingState createRenderState() { return new CirclingState(); }
+
+        @Override public void extractRenderState(Volley entity, CirclingState state, float partial) {
+            super.extractRenderState(entity, state, partial);
+            state.talisman = entity.talisman();
+            state.count = entity.count();
+            state.time = entity.tickCount + partial;
+            // Exactly where the owner is drawn, or they would lag behind.
+            Entity owner = entity.owner();
+            state.offset = owner == null ? Vec3.ZERO : owner.getPosition(partial).subtract(entity.getPosition(partial));
+        }
+
+        @Override public void submit(CirclingState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+            super.submit(state, pose, collector, camera);
+            float out = Math.min(1, 0.3f + state.time * 0.07f);
+            for (int i = 0; i < state.count; i++) {
+                Vec3 at = Volley.place(i, state.count, state.time);
+                pose.pushPose();
+                pose.translate(state.offset.x + at.x * out, state.offset.y + at.y + HEIGHT / 2, state.offset.z + at.z * out);
+                pose.rotateDegrees(Axis.YP, (float) Math.toDegrees(Math.atan2(at.x, at.z)));
+                hang(pose, collector, state.talisman, HEIGHT, -1, state.lightCoords);
+                pose.popPose();
+            }
         }
     }
 }

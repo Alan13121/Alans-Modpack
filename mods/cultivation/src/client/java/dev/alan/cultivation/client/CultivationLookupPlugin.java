@@ -21,7 +21,9 @@ import dev.alan.cultivation.secret.RealmLoot;
 import dev.alan.cultivation.secret.SecretContent;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.treasure.Inlay;
+import dev.alan.cultivation.talisman.Combo;
 import dev.alan.cultivation.talisman.Talisman;
+import dev.alan.cultivation.talisman.TalismanBook;
 import dev.alan.cultivation.talisman.TalismanContent;
 import dev.alan.cultivation.talisman.TalismanItem;
 import dev.alan.cultivation.talisman.Tracing;
@@ -51,6 +53,7 @@ public final class CultivationLookupPlugin implements LookupPlugin {
             views.add(drawing(talisman));
             views.add(using(talisman));
         }
+        for (Combo combo : Combo.values()) views.add(combining(combo));
         for (BeastKind kind : BeastKind.values()) {
             views.add(drops(kind));
             views.add(taming(kind));
@@ -203,12 +206,44 @@ public final class CultivationLookupPlugin implements LookupPlugin {
 
     /** What eight sheets take, in every quality they may turn out. */
     private static RecipeView drawing(Talisman talisman) {
-        return new RecipeView("cultivation:talisman", Component.translatable("cultivation.lookup.talisman"), new ItemStack(TalismanContent.DESK),
-            List.of(new RecipeView.Slot(4, 10, List.of(new ItemStack(Items.PAPER, Talisman.PAPER))),
-                new RecipeView.Slot(24, 10, List.of(new ItemStack(Items.CINNABAR), new ItemStack(Items.REDSTONE, Talisman.REDSTONE)), List.of(Component.translatable("cultivation.lookup.talisman.cinnabar").withStyle(ChatFormatting.GRAY))),
-                new RecipeView.Slot(44, 10, List.of(new ItemStack(talisman.material())))),
+        var inputs = new ArrayList<>(List.of(new RecipeView.Slot(4, 10, List.of(new ItemStack(Items.PAPER, Talisman.PAPER))),
+                new RecipeView.Slot(24, 10, List.of(new ItemStack(Items.CINNABAR), new ItemStack(Items.REDSTONE, Talisman.REDSTONE)), List.of(Component.translatable("cultivation.lookup.talisman.cinnabar").withStyle(ChatFormatting.GRAY)))));
+        // Two of its own go one below the other.
+        int y0 = talisman.materials().size() > 1 ? 1 : 10;
+        for (var material : talisman.materials()) {
+            inputs.add(material instanceof InnerCoreItem ? new RecipeView.Slot(44, y0, cores(), List.of(Component.translatable("cultivation.talisman.any_core").withStyle(ChatFormatting.GRAY)))
+                : new RecipeView.Slot(44, y0, List.of(new ItemStack(material))));
+            y0 += 18;
+        }
+        return new RecipeView("cultivation:talisman", Component.translatable("cultivation.lookup.talisman"), new ItemStack(TalismanContent.DESK), inputs,
             List.of(new RecipeView.Slot(92, 10, sheets(talisman, Talisman.SHEETS))), RecipeView.Decoration.NONE, Component.translatable("cultivation.lookup.talisman.drawn"),
             (g, font, x, y) -> g.text(font, "→", x + 72, y + 14, 0xFF606060, false));
+    }
+
+    /** Of every element and grade, the lowest first. */
+    private static List<ItemStack> cores() {
+        var all = new ArrayList<ItemStack>();
+        for (int grade = 1; grade <= BeastGrade.MAX; grade++) for (Element element : Element.values()) all.add(InnerCoreItem.stack(element, grade, 1));
+        return all;
+    }
+
+    /** What two of them become. Until this player has set it off, only one of the two, as on the desk. */
+    private static RecipeView combining(Combo combo) {
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        boolean known = player != null && player.getAttachedOrElse(TalismanContent.BOOK, TalismanBook.EMPTY).knows(combo);
+        var inputs = new ArrayList<>(List.of(new RecipeView.Slot(4, 2, sheets(combo.first, 1))));
+        if (known) inputs.add(new RecipeView.Slot(34, 2, sheets(combo.second, 1)));
+        return new RecipeView("cultivation:combo", Component.translatable("cultivation.lookup.combo"), new ItemStack(TalismanContent.DESK), inputs, List.of(), RecipeView.Decoration.NONE, null, (g, font, x, y) -> {
+            g.text(font, "+", x + 25, y + 6, 0xFF606060, false);
+            if (!known) g.text(font, "?", x + 39, y + 6, 0xFF404040, false);
+            g.text(font, Component.translatable(known ? combo.translationKey() : "cultivation.combo.unknown"), x + 58, y + 6, 0xFF404040, false);
+            if (!known) return;
+            int line = y + 22;
+            for (var part : font.split(Component.translatable(combo.translationKey() + ".effect"), 130)) {
+                if (line < y + 54) g.text(font, part, x + 4, line, 0xFF404040, false);
+                line += 9;
+            }
+        });
     }
 
     private static List<ItemStack> sheets(Talisman talisman, int count) {

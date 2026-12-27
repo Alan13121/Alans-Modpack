@@ -1,5 +1,6 @@
 package dev.alan.cultivation.talisman;
 
+import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Targets;
 import dev.alan.cultivation.array.Arrays;
 import java.util.HashMap;
@@ -7,12 +8,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
@@ -25,20 +28,44 @@ public final class Charms {
     private static final double SIGHT = 20;
     private static final int LOOK = 5, BUMP = 20;
 
-    private record Bond(UUID owner, long until) {}
+    private static final Identifier KING = CultivationMod.id("talisman.thrall_king");
+    /** How many times harder a king among them strikes. */
+    private static final float MIGHT = 2;
+
+    /** @param king whether it is larger and stronger than its kind */
+    private record Bond(UUID owner, long until, boolean king) {}
     /** Only ever used by the server. */
     private static final Map<Entity, Bond> BOUND = new HashMap<>();
     private Charms() {}
 
     static void clear() { BOUND.clear(); }
 
-    static void hold(Mob mob, ServerPlayer owner, int ticks) {
-        BOUND.put(mob, new Bond(owner.getUUID(), mob.level().getGameTime() + ticks));
+    static void hold(Mob mob, UUID owner, int ticks, boolean king) {
+        BOUND.put(mob, new Bond(owner, mob.level().getGameTime() + ticks, king));
+        grow(mob, king);
         aim(mob, null);
     }
 
+    /** As soon as there is room for it. */
+    private static void grow(Mob mob, boolean large) {
+        var scale = mob.getAttribute(Attributes.SCALE);
+        if (scale == null || scale.hasModifier(KING) == large) return;
+        if (!large) scale.removeModifier(KING);
+        else {
+            var size = mob.getDimensions(mob.getPose()).scale((float) Support.SWELL);
+            if (mob.level().noCollision(mob, size.makeBoundingBox(mob.position()).deflate(1.0e-3))) scale.addTransientModifier(new AttributeModifier(KING, Support.SWELL - 1, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+        mob.refreshDimensions();
+    }
+
+    /** What the harm someone does is multiplied by, whichever way they do it. */
+    public static float might(DamageSource source) { return charmed(source.getEntity()) && BOUND.get(source.getEntity()).king ? MIGHT : 1; }
+    static boolean king(Entity entity) { return charmed(entity) && BOUND.get(entity).king; }
+
     static void release(Mob mob) {
-        if (BOUND.remove(mob) != null) aim(mob, null);
+        if (BOUND.remove(mob) == null) return;
+        grow(mob, false);
+        aim(mob, null);
     }
 
     public static boolean charmed(@Nullable Entity entity) { return entity != null && !BOUND.isEmpty() && !entity.level().isClientSide() && BOUND.containsKey(entity); }
@@ -68,7 +95,7 @@ public final class Charms {
     }
 
     /** The way every kind of mind is told. */
-    private static void aim(Mob mob, @Nullable LivingEntity target) {
+    static void aim(Mob mob, @Nullable LivingEntity target) {
         var brain = mob.getBrain();
         if (brain.checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED)) brain.setMemory(MemoryModuleType.ATTACK_TARGET, target);
         // Piglins drop whomever they are not angry at.
@@ -90,6 +117,7 @@ public final class Charms {
             LivingEntity target = mob.getTargetUnchecked();
             if (target != null && (!target.isAlive() || !prey(mob, target))) target = null;
             if (mob.tickCount % LOOK == 0) {
+                if (entry.getValue().king) grow(mob, true);
                 if (target == null) target = nearest(level, mob);
                 aim(mob, target);
             }

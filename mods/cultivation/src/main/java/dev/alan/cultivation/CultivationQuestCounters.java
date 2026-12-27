@@ -8,6 +8,9 @@ import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.Spell;
 import dev.alan.cultivation.spell.SpellArts;
 import dev.alan.cultivation.sword.SwordIntent;
+import dev.alan.cultivation.talisman.Combo;
+import dev.alan.cultivation.talisman.TalismanBook;
+import dev.alan.cultivation.talisman.TalismanContent;
 import dev.alan.guide.api.QuestCounterPlugin;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -19,6 +22,7 @@ public final class CultivationQuestCounters implements QuestCounterPlugin {
         registry.add("ch7/sword_domain", player -> new Count(Cultivations.of(player).on(CultivationMod.SWORD.id()).mastery(), SwordIntent.SWORD_DOMAIN.need));
         registry.add("ch7/five_elements", player -> new Count(spells(player), Element.values().length));
         registry.add("ch7/full_tempering", player -> new Count(tempering(player), Tempering.FULL));
+        registry.add("ch7/all_combos", player -> new Count(player.getAttachedOrElse(TalismanContent.BOOK, TalismanBook.EMPTY).combos().size(), Combo.values().length));
         registry.add("ch7/five_pets", player -> new Count(Pets.kindsTamed(player), BeastKind.values().length));
     }
 

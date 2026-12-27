@@ -217,7 +217,9 @@
         "cultivation:swift_talisman[cultivation:quality=${quality}] 64",
         "cultivation:stealth_talisman[cultivation:quality=${quality}] 64",
         "cultivation:giant_talisman[cultivation:quality=${quality}] 64",
-        "cultivation:passage_talisman[cultivation:quality=${quality}] 64"
+        "cultivation:passage_talisman[cultivation:quality=${quality}] 64",
+        "cultivation:thunder_talisman[cultivation:quality=${quality}] 64",
+        "cultivation:quell_talisman[cultivation:quality=${quality}] 64"
       ],
       "choices": [
         {"id": "quality_1", "name": "cultivation.quality.1", "values": {"quality": "1"}},

@@ -179,13 +179,14 @@ public final class CultivationMod implements ModInitializer {
             // What counts as complete may have changed since the save was made.
             DemonArts.follow(handler.player);
         });
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
-            SoulWalk.discardBody(handler.player);
-            Avatar.discard(handler.player);
-            Pets.stow(handler.player);
-            Cultivations.stopArts(handler.player);
-            Tribulations.abandon(handler.player);
-            BodyArts.forget(handler.player);
+        // Before the player is saved. Not DISCONNECT: that one may come from the network thread, where no entity may be touched.
+        ServerPlayerEvents.LEAVE.register(player -> {
+            SoulWalk.discardBody(player);
+            Avatar.discard(player);
+            Pets.stow(player);
+            Cultivations.stopArts(player);
+            Tribulations.abandon(player);
+            BodyArts.forget(player);
         });
         // A respawned player is a new entity: put the realm's health back and start with it full.
         // Attachments are copied by Fabric's own listener of this very event, so ours has to run in a later phase.

@@ -98,7 +98,7 @@ public final class PackClientGameTest implements FabricClientGameTest {
             }
             // Talismans: what they take and what they do.
             for (var talisman : dev.alan.cultivation.talisman.Talisman.values()) {
-                check(hasUse(context, talisman.material(), "cultivation:talisman"), "lookup knows what " + talisman.key + " takes");
+                for (var material : talisman.materials()) check(hasUse(context, material, "cultivation:talisman"), "lookup knows what " + talisman.key + " takes");
                 show(context, dev.alan.cultivation.talisman.TalismanContent.ITEMS.get(talisman), "10f-talisman-" + talisman.key);
             }
             context.clickScreenButton(">");

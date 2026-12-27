@@ -1,6 +1,8 @@
 package dev.alan.cultivation.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.alan.cultivation.beast.InnerCoreItem;
+import dev.alan.cultivation.talisman.Combo;
 import dev.alan.cultivation.talisman.Stroke;
 import dev.alan.cultivation.talisman.Stroke.Point;
 import dev.alan.cultivation.talisman.Talisman;
@@ -24,9 +26,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
-/** The talisman desk: the kinds on the left, the paper to trace on in the middle, supplies and buttons on the right. */
+/** The talisman desk: the kinds on the left, the paper to trace on in the middle, supplies and buttons on the right. Its other page is about combinations. */
 public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> {
-    public static final int WIDTH = 312, HEIGHT = 212, PAPER_X = 106, PAPER_Y = 20, ROW = 16;
+    public static final int WIDTH = 312, HEIGHT = 212, PAPER_X = 106, PAPER_Y = 20, ROW = 14, COMBO_ROW = 23;
     private static final int LIST_X = 8, LIST_W = 92, SIDE_X = 222, SIDE_W = 82;
     private static final int WHITE = 0xFFFFFFFF, GREY = 0xFF9AA5A8, RED = 0xFFFF7A6A, GOLD = 0xFFF0DC9A, FRAME = 0xFFB0673A;
     private static final int SHEET = 0xFFF2D77C, PRINT = 0xFFD9A94A, INK = 0xFFB4201A, NEXT = 0xFFB98A3C, LATER = 0xFFDDBB62;
@@ -42,7 +44,9 @@ public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> 
     /** The stroke under the brush; null while it is lifted. */
     private @Nullable List<Point> brush;
     private Tracing.@Nullable Result result;
-    private Button again, batch, stack;
+    private Button again, batch, stack, page;
+    /** Whether the page about combinations is open. */
+    private boolean combos;
     /** When someone last tried to draw without supplies. */
     private long refused = Long.MIN_VALUE / 2;
 
@@ -53,15 +57,21 @@ public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> 
         batch = addRenderableWidget(Button.builder(Component.empty(), b -> send(TalismanMenu.make(selected, 1))).bounds(leftPos + SIDE_X, topPos + 104, SIDE_W, 18).build());
         stack = addRenderableWidget(Button.builder(Component.empty(), b -> send(TalismanMenu.make(selected, Math.max(1, affordable())))).bounds(leftPos + SIDE_X, topPos + 125, SIDE_W, 18).build());
         again = addRenderableWidget(Button.builder(Component.empty(), b -> restart()).bounds(leftPos + SIDE_X, topPos + 186, SIDE_W, 18).build());
+        page = addRenderableWidget(Button.builder(Component.empty(), b -> {
+            combos = !combos;
+            restart();
+        }).bounds(leftPos + SIDE_X, topPos + 3, SIDE_W, 14).build());
         update();
     }
 
     private void send(int id) { minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id); }
     private int affordable() { return TalismanMenu.affordable(minecraft.player, selected); }
-    private int best(Talisman talisman) { return minecraft.player.getAttachedOrElse(TalismanContent.BOOK, TalismanBook.EMPTY).quality(talisman); }
+    private TalismanBook book() { return minecraft.player.getAttachedOrElse(TalismanContent.BOOK, TalismanBook.EMPTY); }
+    private int best(Talisman talisman) { return book().quality(talisman); }
 
     // For tests as well.
     public static Talisman selected() { return selected; }
+    public boolean combos() { return combos; }
     public int strokes() { return drawn.size(); }
     public Tracing.@Nullable Result result() { return result; }
 
@@ -84,6 +94,8 @@ public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> 
         stack.active = known && batches >= 2;
         batch.setMessage(Component.translatable("cultivation.talisman.make", Talisman.SHEETS));
         stack.setMessage(Component.translatable("cultivation.talisman.make", Talisman.SHEETS * Math.max(2, batches)));
+        page.setMessage(Component.translatable(combos ? "cultivation.talisman.page.draw" : "cultivation.talisman.page.combos"));
+        batch.visible = stack.visible = again.visible = !combos;
         again.active = !drawn.isEmpty() || brush != null;
         again.setMessage(Component.translatable(result == null ? "cultivation.talisman.restart" : "cultivation.talisman.again"));
     }
@@ -94,7 +106,7 @@ public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> 
 
     private boolean overPaper(double x, double y) {
         double dx = x - leftPos - PAPER_X, dy = y - topPos - PAPER_Y;
-        return dx >= 0 && dx < Stroke.WIDTH && dy >= 0 && dy < Stroke.HEIGHT;
+        return !combos && dx >= 0 && dx < Stroke.WIDTH && dy >= 0 && dy < Stroke.HEIGHT;
     }
 
     private void drag(double x, double y) {
@@ -146,7 +158,7 @@ public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> 
 
     private int row(double x, double y) {
         double dx = x - leftPos - LIST_X, dy = y - topPos - PAPER_Y;
-        return dx >= 0 && dx < LIST_W && dy >= 0 && dy < ROW * Talisman.values().length ? (int) dy / ROW : -1;
+        return !combos && dx >= 0 && dx < LIST_W && dy >= 0 && dy < ROW * Talisman.values().length ? (int) dy / ROW : -1;
     }
 
     // --- picture
@@ -156,14 +168,47 @@ public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> 
         int x = leftPos, y = topPos;
         g.fill(x, y, x + imageWidth, y + imageHeight, 0xFF1C1614);
         g.outline(x, y, imageWidth, imageHeight, FRAME);
+        if (combos) {
+            for (Combo combo : Combo.values()) combo(g, combo, x + LIST_X, y + PAPER_Y + combo.ordinal() * COMBO_ROW);
+            return;
+        }
         int over = row(mx, my);
         for (Talisman talisman : Talisman.values()) {
             int top = y + PAPER_Y + talisman.ordinal() * ROW;
             g.fill(x + LIST_X, top, x + LIST_X + LIST_W, top + ROW - 1, talisman == selected ? 0xFF5A3420 : over == talisman.ordinal() ? 0xFF35251E : 0xFF0F0B0A);
             if (talisman == selected) g.outline(x + LIST_X, top, LIST_W, ROW - 1, FRAME);
-            g.item(TalismanItem.stack(talisman, Math.max(1, best(talisman)), 1), x + LIST_X + 1, top);
+            icon(g, TalismanItem.stack(talisman, Math.max(1, best(talisman)), 1), x + LIST_X + 2, top, 13);
         }
         paper(g, x + PAPER_X, y + PAPER_Y);
+    }
+
+    private static void icon(GuiGraphicsExtractor g, ItemStack stack, int x, int y, int size) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(size / 16f, size / 16f);
+        g.item(stack, 0, 0);
+        g.pose().popMatrix();
+    }
+
+    /** Until it has been set off once, only one of its two halves. */
+    private void combo(GuiGraphicsExtractor g, Combo combo, int x, int y) {
+        boolean known = book().knows(combo);
+        g.fill(x, y, x + WIDTH - 2 * LIST_X, y + COMBO_ROW - 1, known ? 0xFF35251E : 0xFF0F0B0A);
+        g.item(TalismanItem.stack(combo.first, Math.max(1, best(combo.first)), 1), x + 3, y + 3);
+        g.text(font, "+", x + 20, y + 7, GREY, false);
+        if (known) g.item(TalismanItem.stack(combo.second, Math.max(1, best(combo.second)), 1), x + 27, y + 3);
+        else g.text(font, "?", x + 32, y + 7, GOLD, false);
+        if (!known) {
+            g.text(font, Component.translatable("cultivation.combo.unknown"), x + 48, y + 7, GREY, false);
+            return;
+        }
+        g.text(font, Component.translatable(combo.translationKey()), x + 48, y + 7, GOLD, false);
+        var parts = font.split(Component.translatable(combo.translationKey() + ".effect"), 178);
+        int line = y + (parts.size() == 1 ? 7 : 2);
+        for (var part : parts) {
+            g.text(font, part, x + 116, line, WHITE, false);
+            line += 9;
+        }
     }
 
     private void paper(GuiGraphicsExtractor g, int x, int y) {
@@ -235,24 +280,28 @@ public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> 
     }
 
     private record Supply(Item item, int need, int have) {}
+    /** Four of them have to move closer together. */
+    private int step() { return selected.materials().size() > 1 ? 15 : 18; }
 
     /** Paper, cinnabar or what stands in for it, and what this kind takes besides. */
     private List<Supply> supplies() {
         var player = minecraft.player;
         int cinnabar = TalismanMenu.count(player, Items.CINNABAR), redstone = TalismanMenu.count(player, Items.REDSTONE);
         boolean stand = cinnabar == 0 && redstone > 0;
-        return List.of(new Supply(Items.PAPER, Talisman.PAPER, TalismanMenu.count(player, Items.PAPER)),
-            stand ? new Supply(Items.REDSTONE, Talisman.REDSTONE, redstone) : new Supply(Items.CINNABAR, 1, cinnabar),
-            new Supply(selected.material(), 1, TalismanMenu.count(player, selected.material())));
+        var all = new ArrayList<>(List.of(new Supply(Items.PAPER, Talisman.PAPER, TalismanMenu.count(player, Items.PAPER)),
+            stand ? new Supply(Items.REDSTONE, Talisman.REDSTONE, redstone) : new Supply(Items.CINNABAR, 1, cinnabar)));
+        for (Item item : selected.materials()) all.add(new Supply(item, 1, TalismanMenu.count(player, item)));
+        return all;
     }
 
     @Override protected void extractLabels(GuiGraphicsExtractor g, int mx, int my) {
-        g.text(font, title, 8, 7, GOLD, false);
+        g.text(font, combos ? Component.translatable("cultivation.combo.title", book().combos().size(), Combo.values().length) : title, 8, 7, GOLD, false);
+        if (combos) return;
         for (Talisman talisman : Talisman.values()) {
             int best = best(talisman);
             // In the colour of the best quality so far; grey was never drawn.
             var name = Component.translatable("cultivation.talisman.short." + talisman.key);
-            g.text(font, best > 0 ? name.withStyle(TreasureItem.qualityName(best).getStyle()) : name, LIST_X + 20, PAPER_Y + talisman.ordinal() * ROW + 4, best > 0 ? WHITE : GREY, false);
+            g.text(font, best > 0 ? name.withStyle(TreasureItem.qualityName(best).getStyle()) : name, LIST_X + 20, PAPER_Y + talisman.ordinal() * ROW + 3, best > 0 ? WHITE : GREY, false);
         }
         g.text(font, Component.translatable("cultivation.talisman.supplies"), SIDE_X, PAPER_Y, GOLD, false);
         int y = PAPER_Y + 11;
@@ -261,7 +310,7 @@ public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> 
             g.item(new ItemStack(supply.item), SIDE_X, y);
             boolean enough = free || supply.have >= supply.need;
             g.text(font, free ? "∞" : supply.have + " / " + supply.need, SIDE_X + 20, y + 5, enough ? WHITE : flash ? 0xFFFF2020 : RED, false);
-            y += 18;
+            y += step();
         }
         int best = best(selected);
         g.text(font, best > 0 ? Component.translatable("cultivation.talisman.best", TreasureItem.qualityName(best)) : Component.translatable("cultivation.talisman.first"), SIDE_X, 92, best > 0 ? WHITE : GREY, false);
@@ -278,11 +327,13 @@ public final class TalismanScreen extends AbstractContainerScreen<TalismanMenu> 
     @Override public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
         super.extractRenderState(g, mx, my, delta);
         int dx = mx - leftPos - SIDE_X, dy = my - topPos - PAPER_Y - 11;
-        if (dx < 0 || dx >= SIDE_W || dy < 0 || dy >= 54) return;
-        Supply supply = supplies().get(dy / 18);
+        if (dx < 0 || dx >= SIDE_W || combos || dy < 0 || dy / step() >= supplies().size()) return;
+        int index = dy / step();
+        Supply supply = supplies().get(index);
         var lines = new ArrayList<Component>();
         lines.add(new ItemStack(supply.item).getHoverName());
-        if (dy / 18 == 1) lines.add(Component.translatable("cultivation.talisman.stand_in", Talisman.REDSTONE).withStyle(ChatFormatting.GRAY));
+        if (supply.item instanceof InnerCoreItem) lines.add(Component.translatable("cultivation.talisman.any_core").withStyle(ChatFormatting.GRAY));
+        if (index == 1) lines.add(Component.translatable("cultivation.talisman.stand_in", Talisman.REDSTONE).withStyle(ChatFormatting.GRAY));
         g.setComponentTooltipForNextFrame(font, lines, mx, my);
     }
 }

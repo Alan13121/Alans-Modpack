@@ -6,6 +6,7 @@ import dev.alan.cultivation.secret.SecretRealms;
 import dev.alan.cultivation.spell.Binding;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.talisman.Charms;
+import dev.alan.cultivation.talisman.Quell;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -255,6 +256,7 @@ public class Beast extends Monster implements BeastBody {
     private boolean hurt(ServerLevel level, DamageSource source, float damage) {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurtServer(level, source, damage);
         if (kind() == BeastKind.DARKWATER_TURTLE && casting() == BeastKind.DARKWATER_TURTLE && readying()) damage *= SHELL;
+        damage *= Quell.wounds(this);
         if (king == null) return super.hurtServer(level, source, damage);
         boolean hurt = super.hurtServer(level, source, king.limit(damage));
         // Also whoever sent a sword, a soul or a pet.
@@ -276,6 +278,11 @@ public class Beast extends Monster implements BeastBody {
 
     @Override public void bind(LivingEntity target, int ticks) { Binding.hold(target, ticks); }
     @Override public FoxFire flames() { return flames; }
+
+    /** Breaks off whatever it is about to do, a move included. */
+    public void interrupt() {
+        for (var goal : goalSelector.getAvailableGoals()) if (goal.isRunning()) goal.stop();
+    }
 
     // --- death
 

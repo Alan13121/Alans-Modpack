@@ -1,7 +1,9 @@
 package dev.alan.cultivation.talisman;
 
 import dev.alan.cultivation.Cultivations;
+import dev.alan.cultivation.Targets;
 import dev.alan.cultivation.array.Arrays;
+import dev.alan.cultivation.beast.Beast;
 import dev.alan.cultivation.pet.SpiritPet;
 import dev.alan.cultivation.secret.SecretRealms;
 import dev.alan.cultivation.treasure.HeldButton;
@@ -10,6 +12,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Prediction;
 import net.minecraft.server.level.ServerLevel;
@@ -66,6 +69,7 @@ public final class TalismanArts {
     static String place(Talisman talisman) {
         return "cultivation.talisman.on." + switch (talisman) {
             case BINDING, CHARM -> "enemy";
+            case QUELL -> "beast";
             case SWIFT -> "friend";
             case STEALTH -> "player";
             case GIANT -> "pet";
@@ -74,23 +78,31 @@ public final class TalismanArts {
         };
     }
 
-    private static Component refused(String key, Talisman talisman) { return Component.translatable("cultivation.talisman." + key, Component.translatable(talisman.translationKey())); }
+    static Component refused(String key, Talisman talisman) { return Component.translatable("cultivation.talisman." + key, Component.translatable(talisman.translationKey())); }
 
     // --- on creatures
 
     /** @return why it does not stick, or null when it does */
     public static @Nullable Component stick(ServerPlayer thrower, LivingEntity target, Talisman talisman, int quality) {
-        boolean fits = switch (talisman) {
+        Combo combo = joins(thrower, target, talisman);
+        boolean fits = combo != null || switch (talisman) {
             case SWIFT -> target instanceof Player || target instanceof SpiritPet;
             case STEALTH -> target instanceof Player;
             case GIANT -> target instanceof SpiritPet;
             case PASSAGE -> false;
+            case QUELL -> target instanceof Beast && Targets.canHit(thrower, target);
             case BINDING, CHARM -> target instanceof Mob && Blasts.fair(thrower, target);
             default -> Blasts.fair(thrower, target);
         };
         if (!fits) return misplaced(talisman);
         if (Arrays.imprisoned(target)) return refused("sealed", talisman);
-        if (talisman.group == Talisman.Group.CONTROL && Arrays.boss(target)) return refused("boss", talisman);
+        if (target instanceof Beast beast && talisman == Talisman.QUELL) {
+            if (!Quell.ready(beast)) return refused("rested", talisman);
+        } else if (talisman.group == Talisman.Group.CONTROL && Arrays.boss(target)) return refused("boss", talisman);
+        if (combo != null) {
+            combine(thrower, target, combo, talisman, quality);
+            return null;
+        }
         if (talisman == Talisman.SWIFT && target instanceof ServerPlayer walker && SecretRealms.trying(walker)) return refused("trial", talisman);
         long now = target.level().getGameTime(), due = Sheet.OPEN;
         int ticks = talisman.seconds(quality) * 20;
@@ -101,8 +113,12 @@ public final class TalismanArts {
                 due = now + ticks;
             }
             case CHARM -> {
-                Charms.hold((Mob) target, thrower, ticks);
+                Charms.hold((Mob) target, thrower.getUUID(), ticks, false);
                 due = now + ticks;
+            }
+            case QUELL -> {
+                Quell.hold((Beast) target);
+                due = now + Quell.ticks((Beast) target);
             }
             case SWIFT, STEALTH, GIANT -> Support.give(target, talisman, ticks);
             // Whatever arrives before the first one goes off joins it.
@@ -115,6 +131,63 @@ public final class TalismanArts {
         // Throwing one at an enemy is an attack.
         if (talisman.hostile()) Support.reveal(thrower);
         return null;
+    }
+
+    /** What this kind becomes together with what an enemy already wears, or null. */
+    private static @Nullable Combo joins(ServerPlayer thrower, LivingEntity target, Talisman talisman) {
+        var worn = WORN.get(target);
+        if (worn == null || !(target instanceof Mob) || !Targets.canHit(thrower, target)) return null;
+        // Only enemies wear these. One that was charmed is no longer an enemy, but may still get the second half.
+        return Combo.find(worn.stream().map(Sheet::talisman).filter(Talisman::hostile).toList(), talisman, false);
+    }
+
+    /** Takes the place of what is already there, and goes off at once. */
+    private static void combine(ServerPlayer thrower, LivingEntity target, Combo combo, Talisman added, int quality) {
+        Talisman there = combo.first == added ? combo.second : combo.first;
+        var worn = WORN.get(target);
+        var used = worn.stream().filter(s -> s.talisman() == there).toList();
+        worn.removeAll(used);
+        end(target, there);
+        show(target, worn);
+        if (worn.isEmpty()) WORN.remove(target);
+        int best = Math.max(quality, used.stream().mapToInt(Sheet::quality).max().orElse(1));
+        float attack = Math.max(attack(thrower), (float) used.stream().mapToDouble(Sheet::attack).max().orElse(0));
+        // Whichever of the two is an element is the first, and only of those there can be several.
+        int sheets = there == combo.first ? used.size() : 1;
+        Support.reveal(thrower);
+        target.level().playSound(null, target.getX(), target.getY(0.8), target.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1, 1.6f);
+        Combos.set(combo, new Blasts.Blast((ServerLevel) target.level(), thrower.getUUID(), target.getBoundingBox().getCenter(), target, combo.first, best, attack, sheets, false), target, thrower.getLookAngle().multiply(1, 0, 1).lengthSqr() < 1.0e-3 ? Vec3.directionFromRotation(0, thrower.getYRot()) : thrower.getLookAngle());
+    }
+
+    /** What a sheet does all the time it is worn is over. */
+    private static void end(LivingEntity target, Talisman talisman) {
+        switch (talisman) {
+            case BINDING -> Stun.release((Mob) target);
+            case CHARM -> Charms.release((Mob) target);
+            case QUELL -> Quell.release((Beast) target);
+            case SWIFT, STEALTH, GIANT -> Support.end(target, talisman);
+            default -> {}
+        }
+    }
+
+    /** Charms someone through a combination. There is no paper to take off again, but the charm can be ended the same way. */
+    static void enthral(Mob mob, Blasts.Blast blast, int ticks, boolean king) {
+        Charms.hold(mob, blast.owner(), ticks, king);
+        wear(mob, new Sheet(Talisman.CHARM, blast.quality(), blast.owner(), blast.attack(), mob.level().getGameTime() + ticks, true));
+    }
+
+    /** What came along with someone who walked into a jar. */
+    static void bind(Mob mob, @Nullable UUID owner, int quality, float attack) {
+        int ticks = Talisman.BINDING.seconds(quality) * 20;
+        Stun.hold(mob, ticks);
+        if (owner != null) wear(mob, new Sheet(Talisman.BINDING, quality, owner, attack, mob.level().getGameTime() + ticks));
+    }
+
+    private static void wear(LivingEntity target, Sheet sheet) {
+        var worn = WORN.computeIfAbsent(target, t -> new ArrayList<>());
+        worn.removeIf(s -> s.talisman() == sheet.talisman());
+        worn.add(sheet);
+        show(target, worn);
     }
 
     private static void show(LivingEntity target, List<Sheet> worn) {
@@ -183,14 +256,9 @@ public final class TalismanArts {
             Sheet sheet = worn.get(i);
             if (!sheet.owner().equals(player.getUUID())) continue;
             worn.remove(i);
-            switch (sheet.talisman()) {
-                case BINDING -> Stun.release((Mob) target);
-                case CHARM -> Charms.release((Mob) target);
-                case SWIFT, STEALTH, GIANT -> Support.end(target, sheet.talisman());
-                default -> {}
-            }
+            end(target, sheet.talisman());
             show(target, worn);
-            if (!player.hasInfiniteMaterials()) giveBack(player, sheet.talisman(), sheet.quality());
+            if (!sheet.echo() && !player.hasInfiniteMaterials()) giveBack(player, sheet.talisman(), sheet.quality());
             Vec3 at = target.getBoundingBox().getCenter();
             player.level().playSound(null, at.x, at.y, at.z, SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1, 0.8f);
             return;

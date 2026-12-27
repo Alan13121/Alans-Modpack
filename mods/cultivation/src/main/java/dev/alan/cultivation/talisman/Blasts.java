@@ -5,6 +5,7 @@ import dev.alan.cultivation.Targets;
 import dev.alan.cultivation.array.Arrays;
 import dev.alan.cultivation.spell.Binding;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
@@ -35,15 +36,19 @@ final class Blasts {
     /**
      * @param on     who it was stuck on, or null when it was on a block
      * @param sheets how many of the same kind go off together
+     * @param times  how much harder a combination strikes
+     * @param least  how far it reaches at least
      */
-    record Blast(ServerLevel level, @Nullable UUID owner, Vec3 at, @Nullable LivingEntity on, Talisman talisman, int quality, float attack, int sheets, boolean trap) {
-        float damage() { return talisman.damage(quality, attack, sheets); }
-        double reach() { return talisman.reach(sheets); }
+    record Blast(ServerLevel level, @Nullable UUID owner, Vec3 at, @Nullable LivingEntity on, Talisman talisman, int quality, float attack, int sheets, boolean trap, float times, double least) {
+        Blast(ServerLevel level, @Nullable UUID owner, Vec3 at, @Nullable LivingEntity on, Talisman talisman, int quality, float attack, int sheets, boolean trap) { this(level, owner, at, on, talisman, quality, attack, sheets, trap, 1, 0); }
+        Blast with(float times, double least) { return new Blast(level, owner, at, on, talisman, quality, attack, sheets, trap, times, least); }
+        float damage() { return times * talisman.damage(quality, attack, sheets); }
+        double reach() { return Math.max(least, talisman.reach(sheets)); }
         /** Whoever threw it, wherever they are now. */
         @Nullable ServerPlayer player() { return Blasts.player(level, owner); }
     }
 
-    private static final int BLADES = 12, VINES = 60, COLD = 100, FIRE = 5;
+    private static final int BLADES = 12, LEAPS = 4, VINES = 60, COLD = 100, FIRE = 5;
     private static final double BLADE_SPEED = 1.5, LIFT = 0.95;
     /** Ticks after the throw before touching the ground counts, and after which nobody comes down any more. */
     private static final int LANDS = 11, GONE = 100;
@@ -56,6 +61,19 @@ final class Blasts {
 
     static void clear() { RUNNING.clear(); }
     static boolean unseen() { return unseen; }
+
+    /** Whatever this harms does not show where the player is. */
+    static void quietly(Runnable harm) {
+        boolean before = unseen;
+        unseen = true;
+        try {
+            harm.run();
+        } finally {
+            unseen = before;
+        }
+    }
+
+    static void run(BooleanSupplier step) { RUNNING.add(step); }
 
     static void tick() {
         for (var step : List.copyOf(RUNNING)) if (!step.getAsBoolean()) RUNNING.remove(step);
@@ -75,9 +93,9 @@ final class Blasts {
         return Targets.isEnemy(player, entity) || entity instanceof Enemy && Targets.canHit(player, entity) && !Targets.isSpared(entity);
     }
 
-    private static boolean harms(Blast blast, LivingEntity entity) { return entity == blast.on ? entity.isAlive() && !Arrays.imprisoned(entity) : enemy(blast.level, blast.owner, entity); }
+    static boolean harms(Blast blast, LivingEntity entity) { return entity == blast.on ? entity.isAlive() && !Arrays.imprisoned(entity) : enemy(blast.level, blast.owner, entity); }
 
-    private static List<LivingEntity> victims(Blast blast) {
+    static List<LivingEntity> victims(Blast blast) {
         double reach = blast.reach();
         return blast.level.getEntitiesOfClass(LivingEntity.class, new AABB(blast.at, blast.at).inflate(reach), e -> e.getBoundingBox().distanceToSqr(blast.at) <= reach * reach && harms(blast, e));
     }
@@ -91,32 +109,39 @@ final class Blasts {
             case FROST -> frost(blast);
             case FLAME -> flame(blast);
             case MOUNTAIN -> mountain(blast);
+            case THUNDER -> thunder(blast);
             default -> { return; }
         }
+        follow(blast);
+    }
+
+    /** What comes after every one of them. */
+    static void follow(Blast blast) {
         TalismanArts.chain(blast);
         var player = blast.player();
         if (player != null && blast.sheets >= 5) Guide.grant(player, "ch7/talisman_stack");
     }
 
     /** The usual moment of safety after a hit stays: throwing them one by one does less than five at once. @return what it took */
-    private static float hurt(Blast blast, LivingEntity victim, float amount) {
+    static float hurt(Blast blast, LivingEntity victim, float amount) {
         var player = blast.player();
         if (player != null) victim.setLastHurtByPlayer(player, 100);
         var sources = blast.level.damageSources();
         float before = victim.getHealth() + victim.getAbsorptionAmount();
-        unseen = blast.trap;
+        boolean quiet = unseen;
+        unseen |= blast.trap;
         try {
             victim.hurtServer(blast.level, player != null && player.level() == blast.level ? sources.indirectMagic(player, player) : sources.magic(), amount);
         } finally {
-            unseen = false;
+            unseen = quiet;
         }
         if (blast.trap && player != null && victim.isDeadOrDying()) Guide.grant(player, "ch7/talisman_trap");
         return Math.max(0, before - victim.getHealth() - victim.getAbsorptionAmount());
     }
 
-    private static void sound(Blast blast, SoundEvent sound, float volume, float pitch) { blast.level.playSound(null, blast.at.x, blast.at.y, blast.at.z, sound, SoundSource.PLAYERS, volume, pitch); }
+    static void sound(Blast blast, SoundEvent sound, float volume, float pitch) { blast.level.playSound(null, blast.at.x, blast.at.y, blast.at.z, sound, SoundSource.PLAYERS, volume, pitch); }
 
-    private static void particles(Blast blast, ParticleOptions particle, int count, double spread, double height, double speed) {
+    static void particles(Blast blast, ParticleOptions particle, int count, double spread, double height, double speed) {
         blast.level.sendParticles(particle, blast.at.x, blast.at.y, blast.at.z, count, spread, height, spread, speed);
     }
 
@@ -196,7 +221,7 @@ final class Blasts {
                 level.setBlockAndUpdate(pos, Blocks.FROSTED_ICE.defaultBlockState());
     }
 
-    private static void flame(Blast blast) {
+    static void flame(Blast blast) {
         for (LivingEntity victim : victims(blast)) {
             hurt(blast, victim, blast.damage());
             victim.igniteForSeconds(FIRE);
@@ -232,5 +257,29 @@ final class Blasts {
         particles(blast, ParticleTypes.POOF, 30, blast.reach() / 3, 0.1, 0.1);
         sound(blast, SoundEvents.STONE_BREAK, 2, 0.4f);
         sound(blast, SoundEvents.GENERIC_EXPLODE.value(), 0.6f, 0.5f);
+    }
+
+    /** Down on whoever is nearest, and from there to others. Ordinary magic: heaven has nothing to do with it. */
+    private static void thunder(Blast blast) {
+        var near = new ArrayList<>(victims(blast));
+        near.sort(Comparator.comparing((LivingEntity e) -> e != blast.on).thenComparing(e -> e.getBoundingBox().distanceToSqr(blast.at)));
+        LivingEntity first = near.isEmpty() ? null : near.removeFirst();
+        Bolt.strike(blast.level, first == null ? blast.at : first.position());
+        particles(blast, ParticleTypes.ELECTRIC_SPARK, 60, 0.6, 1, 0.4);
+        if (first == null) return;
+        Vec3 from = first.getBoundingBox().getCenter();
+        hurt(blast, first, blast.damage());
+        for (LivingEntity victim : near.subList(0, Math.min(LEAPS, near.size()))) {
+            Vec3 to = victim.getBoundingBox().getCenter(), last = from;
+            var random = blast.level.getRandom();
+            for (int i = 1; i <= 5; i++) {
+                Vec3 next = from.lerp(to, i / 5.0);
+                if (i < 5) next = next.add(random.nextDouble() - 0.5, random.nextDouble() - 0.5, random.nextDouble() - 0.5);
+                Combos.thread(blast.level, last, next, new DustParticleOptions(blast.talisman.color, 1.2f));
+                last = next;
+            }
+            hurt(blast, victim, blast.damage());
+            blast.level.sendParticles(ParticleTypes.ELECTRIC_SPARK, to.x, to.y, to.z, 15, 0.3, 0.4, 0.3, 0.2);
+        }
     }
 }

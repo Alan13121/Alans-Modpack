@@ -89,6 +89,7 @@ public final class CultivationClient implements ClientModInitializer {
         MenuScreens.register(TreasureContent.MENU, ForgeScreen::new);
         MenuScreens.register(TalismanContent.MENU, TalismanScreen::new);
         EntityRenderers.register(TalismanContent.THROWN, TalismanPainter.Thrown::new);
+        EntityRenderers.register(TalismanContent.VOLLEY, TalismanPainter.Circling::new);
         EntityRenderers.register(TalismanContent.STUCK, TalismanPainter.Stuck::new);
         StuckTalisman.within = sheet -> {
             var player = Minecraft.getInstance().player;

@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -18,6 +19,8 @@ import net.minecraft.world.level.Level;
 
 /** A drawn sheet. Its quality is the same component treasures use. */
 public final class TalismanItem extends Item {
+    /** As long as anyone could hold a button. */
+    private static final int HOLD = 72000;
     public final Talisman talisman;
 
     public TalismanItem(Talisman talisman, Properties properties) {
@@ -49,14 +52,32 @@ public final class TalismanItem extends Item {
         if (player.isSpectator()) return InteractionResult.PASS;
         // While the button that threw one is held, it neither mounts a pet nor swallows anything once the hand is empty.
         PetFeeding.busy(player);
-        if (!(player instanceof ServerPlayer server)) return InteractionResult.CONSUME;
         var stack = player.getItemInHand(hand);
-        return TalismanArts.use(server, stack, talisman, TreasureItem.quality(stack)) ? InteractionResult.SUCCESS_SERVER : InteractionResult.CONSUME;
+        if (!(player instanceof ServerPlayer server)) {
+            // One leaves the hand at once; only the rest can gather for a volley.
+            if (talisman.five() && (stack.getCount() > 1 || player.hasInfiniteMaterials())) player.startUsingItem(hand);
+            return InteractionResult.CONSUME;
+        }
+        boolean used = TalismanArts.use(server, stack, talisman, TreasureItem.quality(stack));
+        if (talisman.five() && !stack.isEmpty()) player.startUsingItem(hand);
+        return used ? InteractionResult.SUCCESS_SERVER : InteractionResult.CONSUME;
+    }
+
+    // --- holding the button
+
+    @Override public int getUseDuration(ItemStack stack, LivingEntity user) { return talisman.five() ? HOLD : 0; }
+
+    @Override public void onUseTick(Level level, LivingEntity user, ItemStack stack, int left) { if (user instanceof ServerPlayer player) Volley.hold(player, stack, talisman, HOLD - left); }
+
+    @Override public boolean releaseUsing(ItemStack stack, Level level, LivingEntity user, int left) {
+        if (user instanceof ServerPlayer player) Volley.release(player, stack, talisman, HOLD - left);
+        return true;
     }
 
     @Override public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
         lines.accept(effect(talisman, TreasureItem.quality(stack)).copy().withStyle(ChatFormatting.GRAY));
         lines.accept(place(talisman).copy().withStyle(ChatFormatting.DARK_AQUA));
+        if (talisman.five()) lines.accept(Component.translatable("cultivation.talisman.volley.hint", Volley.MOST).withStyle(ChatFormatting.DARK_AQUA));
         if (talisman.self()) lines.accept(Component.translatable("cultivation.talisman.self").withStyle(ChatFormatting.DARK_AQUA));
     }
 

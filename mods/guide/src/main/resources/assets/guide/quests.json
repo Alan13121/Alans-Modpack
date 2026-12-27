@@ -94,7 +94,7 @@
    "id": "talisman",
    "icon": "cultivation:flame_talisman",
    "group": "cultivation",
-   "stages": 3
+   "stages": 4
   },
   {
    "id": "beast",
@@ -2021,9 +2021,51 @@
    ]
   },
   {
-   "id": "ch7/immortal_talisman",
+   "id": "ch7/talisman_combo",
    "page": "talisman",
    "stage": 2,
+   "row": 0,
+   "side": false,
+   "parent": "ch7/talisman_stack",
+   "frame": "task",
+   "icon": "cultivation:charm_talisman",
+   "steps": 1,
+   "counted": false,
+   "chapter": 24,
+   "exp": 200,
+   "rewards": [
+    {
+     "item": "minecraft:paper",
+     "count": 64,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/all_combos",
+   "page": "talisman",
+   "stage": 2,
+   "row": 1,
+   "side": false,
+   "parent": "ch7/talisman_combo",
+   "frame": "challenge",
+   "icon": "cultivation:passage_talisman",
+   "steps": 1,
+   "counted": true,
+   "chapter": 24,
+   "exp": 1000,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 8,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/immortal_talisman",
+   "page": "talisman",
+   "stage": 3,
    "row": 0,
    "side": false,
    "parent": "ch7/first_talisman",

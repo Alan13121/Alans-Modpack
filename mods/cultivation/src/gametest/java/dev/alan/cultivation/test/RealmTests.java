@@ -578,10 +578,52 @@ final class RealmTests {
         var on = start.add(isle.dx(), 0, isle.dz());
         tp(on, 0, 0);
         context.waitTicks(10);
-        check(at().distanceTo(on) < 1.5, "a passage does not carry anyone out of it or through it (" + at() + ")");
+        // A sword may well have sent them back to the beginning meanwhile.
+        check(ahead(isle) > -16.6, "a passage does not carry anyone out of it or through it (" + ahead(isle) + ")");
+        // Nor does a jar, whoever walks into it.
+        var jar = step(isle, -20, 0);
+        check(!bind(on) && server.computeOnServer(s -> player(s).getMainHandItem().getCount()) == 4, "inside nobody makes a jar of it, and the talisman comes back");
+        tp(step(isle, -17, 0), 0, 0);
+        context.waitTicks(3);
+        check(bind(jar), "outside one can");
+        tp(start, 0, 0);
+        context.waitTicks(4);
+        server.runCommand("execute in " + SecretRealms.DIMENSION.identifier() + " run summon husk " + jar.x + " " + jar.y + " " + (jar.z + 0.6) + " {Tags:[\"jarred\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:movement_speed\",base:0d}]}");
+        context.waitTicks(25);
+        check(jarred().distanceTo(jar) < 2, "it does nothing while its owner is in the gallery (" + jarred() + ")");
+        tp(step(isle, -17, 0), 0, 0);
+        server.runCommand("effect give @p minecraft:resistance 5 4 true");
+        // Whoever stands still is not looked at again.
+        server.runOnServer(s -> { for (var entity : land(s).getAllEntities()) if (entity.entityTags().contains("jarred")) entity.setDeltaMovement(0, 0.2, 0); });
+        context.waitTicks(25);
+        check(jarred().distanceTo(on) < 3, "and works as soon as they leave (" + jarred() + ")");
+        server.runCommand("kill @e[tag=jarred]");
+        server.runCommand("clear @p cultivation:binding_talisman");
         server.runCommand("kill @e[type=cultivation:stuck_talisman]");
         server.runCommand("effect clear @p");
         context.waitTicks(3);
+    }
+
+    /** Throws a binding talisman at this spot on the ground. @return whether one became a jar */
+    private boolean bind(Vec3 at) {
+        server.runOnServer(s -> {
+            var player = player(s);
+            player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, dev.alan.cultivation.talisman.TalismanItem.stack(dev.alan.cultivation.talisman.Talisman.BINDING, 1, 4));
+            player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, at);
+            player.getMainHandItem().use(player.level(), player, net.minecraft.world.InteractionHand.MAIN_HAND);
+        });
+        context.waitTicks(6);
+        return server.computeOnServer(s -> {
+            for (var entity : land(s).getAllEntities()) if (entity instanceof dev.alan.cultivation.talisman.StuckTalisman sheet && sheet.combo() != null) return true;
+            return false;
+        });
+    }
+
+    private Vec3 jarred() {
+        return server.computeOnServer(s -> {
+            for (var entity : land(s).getAllEntities()) if (entity.entityTags().contains("jarred")) return entity.position();
+            return Vec3.ZERO;
+        });
     }
 
     private void thunder() {

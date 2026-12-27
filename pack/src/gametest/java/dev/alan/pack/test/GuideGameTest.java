@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 105 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
+            // 1. Everything the book promises loads: 107 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -50,8 +50,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         Identifier.fromNamespaceAndPath("guide", "rewards/" + quest.id()))) == LootTable.EMPTY) missingTables++;
                 boolean paysByItself = all.stream().anyMatch(h -> h.value().rewards().experience() != 0 || !h.value().rewards().loot().equals(net.minecraft.core.HolderSet.empty()));
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 111 && dev.alan.guide.quest.QuestBook.get().quests().size() == 105 && roots == 7 && missingTables == 0 && !paysByItself;
-            }), "111 advancements (105 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 113 && dev.alan.guide.quest.QuestBook.get().quests().size() == 107 && roots == 7 && missingTables == 0 && !paysByItself;
+            }), "113 advancements (107 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -424,6 +424,32 @@ public final class GuideGameTest implements FabricClientGameTest {
             server.runCommand("execute at @p run summon husk ~4 ~ ~ {NoAI:1b,Tags:[\"talisman_foe\"],Health:5f}");
             context.waitTicks(5);
             check(done(server, "ch7/talisman_trap"), "killing something with a trap is noticed");
+            // Combinations: the first, and all of them.
+            // The one the trap killed is still falling over.
+            context.waitTicks(25);
+            check(!done(server, "ch7/talisman_combo"), "no combination has been set off yet");
+            server.runCommand("execute at @p run summon husk ~3 ~ ~ {NoAI:1b,Tags:[\"talisman_foe\"],attributes:[{id:\"minecraft:max_health\",base:500d}],Health:500f}");
+            context.waitTicks(3);
+            for (var combo : dev.alan.cultivation.talisman.Combo.values()) {
+                boolean last = combo.ordinal() == dev.alan.cultivation.talisman.Combo.values().length - 1;
+                server.runOnServer(s -> {
+                    var player = s.getPlayerList().getPlayers().get(0);
+                    if (last) {
+                        // The jar only works on blocks; what is missing is enough here.
+                        var book = player.getAttachedOrElse(dev.alan.cultivation.talisman.TalismanContent.BOOK, dev.alan.cultivation.talisman.TalismanBook.EMPTY);
+                        for (var other : dev.alan.cultivation.talisman.Combo.values()) if (other != dev.alan.cultivation.talisman.Combo.IMPLOSION) book = book.tried(other);
+                        player.setAttached(dev.alan.cultivation.talisman.TalismanContent.BOOK, new dev.alan.cultivation.talisman.TalismanBook(book.best(), java.util.Set.copyOf(book.combos().stream().filter(c -> c != dev.alan.cultivation.talisman.Combo.IMPLOSION).toList())));
+                    }
+                    if (combo != dev.alan.cultivation.talisman.Combo.IMPLOSION && !last) return;
+                    var husk = player.level().getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Husk.class, player.getBoundingBox().inflate(16)).getFirst();
+                    dev.alan.cultivation.talisman.TalismanArts.stick(player, husk, dev.alan.cultivation.talisman.Talisman.FLAME, 1);
+                    dev.alan.cultivation.talisman.TalismanArts.stick(player, husk, dev.alan.cultivation.talisman.Talisman.BINDING, 1);
+                });
+                context.waitTicks(3);
+                if (combo == dev.alan.cultivation.talisman.Combo.IMPLOSION) check(done(server, "ch7/talisman_combo") && !done(server, "ch7/first_combo") && !done(server, "ch7/all_combos"), "the first combination is noticed");
+            }
+            check(done(server, "ch7/all_combos"), "and so is the last of the eight");
+            server.runCommand("kill @e[tag=talisman_foe]");
             // Spirit pets: all five kinds, one after the other, then one of them grows up on cores.
             var kinds = dev.alan.cultivation.beast.BeastKind.values();
             for (int i = 0; i < kinds.length; i++) {
