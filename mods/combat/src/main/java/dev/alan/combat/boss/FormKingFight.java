@@ -67,6 +67,9 @@ public final class FormKingFight {
     double fallSpeed;
     boolean blocked;
     int orbitDirection = 1;
+    /** Flyers: when the circle was last reversed, where and since when the body has hung around, and when it last had the target in sight. */
+    long turnedAt, anchoredAt, sawTargetAt;
+    Vec3 anchor = Vec3.ZERO;
     private int absent, deadFor;
     private boolean over;
 
@@ -201,6 +204,8 @@ public final class FormKingFight {
         fallSpeed = 0;
         blocked = false;
         orbitDirection = level.getRandom().nextBoolean() ? 1 : -1;
+        turnedAt = anchoredAt = sawTargetAt = now;
+        anchor = where;
         if (old != null) staggerUntil = now + STAGGER_TICKS;
         if (next == BossForm.WEAK) weakUntil = now + WEAK_TICKS;
         if (next == BossForm.CREEPER) BossSkills.prime(body);

@@ -104,6 +104,10 @@ public final class LogisticsMod implements ModInitializer {
     public static final DataComponentType<Integer> CHANNEL = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("channel"),
         DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(1, ChannelCardItem.MAX_CHANNEL))
             .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+    /** The energy kept in the item of a broken channel block. */
+    public static final DataComponentType<Long> ENERGY = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("energy"),
+        DataComponentType.<Long>builder().persistent(com.mojang.serialization.Codec.LONG)
+            .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG).build());
     /** The channel an alchemy backpack was set to directly (a card in its slot is the fallback). */
     public static final DataComponentType<Integer> BAG_CHANNEL = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("bag_channel"),
         DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(1, ChannelCardItem.MAX_CHANNEL))

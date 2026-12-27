@@ -30,7 +30,6 @@ public final class FormKingFights {
 
     private static Collection collection;
     private static final Map<String, FormKingFight> FIGHTS = new HashMap<>();
-    private static final Map<String, Long> COOLDOWN_UNTIL = new HashMap<>();
 
     private FormKingFights() {}
 
@@ -40,9 +39,9 @@ public final class FormKingFights {
 
     public static FormKingFight at(ServerLevel level, BlockPos pos) { return FIGHTS.get(key(level, pos)); }
     public static List<FormKingFight> running() { return List.copyOf(FIGHTS.values()); }
-    public static long cooldownUntil(ServerLevel level, BlockPos pos) { return COOLDOWN_UNTIL.getOrDefault(key(level, pos), 0L); }
+    public static long cooldownUntil(ServerLevel level, BlockPos pos) { return AltarCooldowns.get(level.getServer()).until(key(level, pos)); }
     /** For tests and commands. */
-    public static void clearCooldown(ServerLevel level, BlockPos pos) { COOLDOWN_UNTIL.remove(key(level, pos)); }
+    public static void clearCooldown(ServerLevel level, BlockPos pos) { AltarCooldowns.get(level.getServer()).clear(key(level, pos)); }
 
     /** Altar used: starts a fight when every condition holds, otherwise tells the player what is missing. */
     public static boolean trySummon(ServerLevel level, BlockPos pos, ServerPlayer player) {
@@ -56,7 +55,7 @@ public final class FormKingFights {
             player.sendOverlayMessage(Component.translatable("combat.boss.busy"));
             return false;
         }
-        long cooldown = COOLDOWN_UNTIL.getOrDefault(key, 0L);
+        long cooldown = cooldownUntil(level, pos);
         if (now < cooldown) {
             player.sendOverlayMessage(Component.translatable("combat.boss.cooldown", (cooldown - now + 1199) / 1200));
             return false;
@@ -151,7 +150,7 @@ public final class FormKingFights {
 
     static void finished(FormKingFight fight, boolean victory, long now) {
         FIGHTS.remove(fight.key);
-        if (victory) COOLDOWN_UNTIL.put(fight.key, now + COOLDOWN_TICKS);
+        if (victory) AltarCooldowns.get(fight.level.getServer()).rest(fight.key, now, COOLDOWN_TICKS);
     }
 
     /** A boss body that is loaded without a fight behind it (server restart, copied entity) is removed. */
@@ -179,6 +178,5 @@ public final class FormKingFights {
     public static void shutdown() {
         for (FormKingFight fight : List.copyOf(FIGHTS.values())) fight.abandon();
         FIGHTS.clear();
-        COOLDOWN_UNTIL.clear();
     }
 }

@@ -516,12 +516,13 @@ public final class GuideGameTest implements FabricClientGameTest {
             server.runCommand("kill @e[type=!minecraft:player]");
             server.runCommand("clear @p");
             server.runCommand("execute as @p run cultivation path cultivation:body");
-            server.runCommand("summon minecraft:zombie 3 120 -3 {NoAI:1b}");
+            // A husk, since a zombie may catch fire in the sun, and the hurt cooldown of the burn would swallow the punch.
+            server.runCommand("summon minecraft:husk 3 120 -3 {NoAI:1b}");
             context.waitTicks(3);
             server.runOnServer(s -> {
-                for (var zombie : s.overworld().getEntities(net.minecraft.world.entity.EntityTypes.ZOMBIE, e -> true)) zombie.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 1f);
+                for (var husk : s.overworld().getEntities(net.minecraft.world.entity.EntityTypes.HUSK, e -> true)) husk.hurtServer(s.overworld(), s.overworld().damageSources().playerAttack(player(s)), 1f);
             });
-            server.runOnServer(s -> System.out.println("[guide-test] fists: path " + dev.alan.cultivation.Cultivations.path(player(s)).id() + ", hand " + player(s).getMainHandItem() + ", zombies " + s.overworld().getEntities(net.minecraft.world.entity.EntityTypes.ZOMBIE, e -> true).stream().map(z -> z.position() + " " + z.getHealth() + " " + z.isAlive()).toList()));
+            server.runOnServer(s -> System.out.println("[guide-test] fists: path " + dev.alan.cultivation.Cultivations.path(player(s)).id() + ", hand " + player(s).getMainHandItem() + ", husks " + s.overworld().getEntities(net.minecraft.world.entity.EntityTypes.HUSK, e -> true).stream().map(z -> z.position() + " " + z.getHealth() + " " + z.isAlive()).toList()));
             check(done(server, "ch7/iron_fist") && !done(server, "ch7/horse_stance"), "practice with bare hands is noticed");
             server.runCommand("kill @e[type=!minecraft:player]");
             server.runCommand("execute as @p run cultivation tempering 0");

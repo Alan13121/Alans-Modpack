@@ -37,6 +37,8 @@ public final class CavernPiece extends StructurePiece {
         this.centre = centre;
     }
 
+    BlockPos centre() { return centre; }
+
     public CavernPiece(CompoundTag tag) {
         super(City.CAVERN_PIECE, tag);
         this.centre = tag.read("Centre", BlockPos.CODEC).orElseThrow();
@@ -48,6 +50,10 @@ public final class CavernPiece extends StructurePiece {
 
     @Override public void postProcess(WorldGenLevel level, StructureManager structureManager, ChunkGenerator generator, RandomSource random,
                                       BoundingBox chunkBB, ChunkPos chunkPos, BlockPos referencePos) {
+        CityShield.build(() -> build(level, random, chunkBB));
+    }
+
+    private void build(WorldGenLevel level, RandomSource random, BoundingBox chunkBB) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int floor = this.centre.getY();
         for (int x = chunkBB.minX(); x <= chunkBB.maxX(); x++) {
@@ -55,8 +61,9 @@ public final class CavernPiece extends StructurePiece {
                 int dx = x - this.centre.getX(), dz = z - this.centre.getZ();
                 if (inside(dx, dz)) {
                     column(level, pos, x, z, dx, dz, floor);
-                } else if (dz < -WALL_OUTER && dz >= -WALL_OUTER - PASSAGE_LENGTH && Math.abs(dx) <= GATE_HALF + 1) {
-                    passage(level, pos, x, z, dx, floor);
+                } else {
+                    if (isRim(dx, dz)) for (int y = 0; y <= ceiling(dx, dz) + 1; y++) solidify(level, pos.set(x, floor + y, z));
+                    if (isPassage(dx, dz)) passage(level, pos, x, z, dx, floor);
                 }
             }
         }

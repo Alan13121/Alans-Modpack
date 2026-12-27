@@ -507,7 +507,7 @@ Virtual space without chests; put one on the network and it stores.
 - 右鍵打開：從清單選頻道，或輸入名稱新增頻道（1～24 個字），可以設定公開或私有、改名、刪除。
 - 公開頻道所有人都看得到；私有頻道只有擁有者看得到，但可以用頻道卡借給朋友。
 - 每人最多建立 32 個頻道，只有擁有者或管理員能改名、刪除、改公開設定。
-- 頻道的能量存在頻道方塊裡，敲掉頻道方塊會失去存著的能量。
+- 頻道的能量存在頻道方塊裡，敲掉頻道方塊，能量會留在掉落的方塊裡，放回去就能用。
 # 頻道卡
 - 空白頻道卡 ×4：上排鐵錠、紙、鐵錠；下排紅石、金粒、紅石。
 - 在頻道方塊畫面放入空白頻道卡，按「寫入頻道卡」，卡片就記住這個頻道。
@@ -540,7 +540,7 @@ Virtual space without chests; put one on the network and it stores.
 - Right-click it to pick a channel from the list, or type a name (1-24 characters) to create one; you can set it public or private, rename it or delete it.
 - Everyone sees a public channel; a private one only its owner sees, but you can lend it to a friend with a channel card.
 - Each player can create up to 32 channels; only the owner or an operator can rename, delete or change visibility.
-- A channel's energy is stored in its channel block; breaking the block loses that energy.
+- A channel's energy is stored in its channel block; a broken block keeps it in the item, so place it again to use it.
 # Channel cards
 - 4 blank channel cards: top iron, paper, iron; bottom redstone, gold nugget, redstone.
 - Put a blank card in the channel block screen and press "Write card"; the card now remembers that channel.
@@ -830,7 +830,7 @@ Most are a cross: one item in the middle with four of another above, below and t
 - 階段一：骷髏（射箭）、烈焰人（小火球）、微風使者（風彈），每 20 秒換一次。多移動、找掩體。
 - 階段二：喚魔者（一排尖牙）、終界使者（傳送到你身後，出現前 0.5 秒有粒子預警）、蜘蛛（撲擊），每 15 秒換一次。
 - 階段三：惡魂（大火球）、苦力怕、快速烈焰人，每 10 秒換一次。苦力怕形態會發出引信聲並膨脹，爆炸範圍很大；爆炸後牠虛弱 5 秒（受傷 +50%），是最大的輸出機會。
-- 牠會走動：骷髏和喚魔者與你保持距離並左右橫移，蜘蛛走近再撲，苦力怕點著引信朝你衝，烈焰人、微風使者和惡魂在你頭上繞圈。
+- 牠會走動：骷髏和喚魔者與你保持距離並左右橫移，蜘蛛走近再撲，苦力怕點著引信朝你衝，烈焰人、微風使者和惡魂在你頭上繞圈，會避開牆，被卡住時會重新出現在你附近。
 - 階段二、三的形態還會借用另一個形態的技能（例如喚魔者會同時射箭、惡魂會同時召尖牙），不過間隔比本技能長。
 - 戰鬥不會破壞方塊，爆炸不傷地形，火球不會點火。
 # 輸了怎麼辦
@@ -868,7 +868,7 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
 - Phase one: skeleton (arrows), blaze (small fireballs), breeze (wind charges), changing every 20 seconds. Keep moving and use cover.
 - Phase two: evoker (a line of fangs), enderman (teleports behind you, with particles 0.5 seconds before), spider (pounces), every 15 seconds.
 - Phase three: ghast (fireballs), creeper, fast blaze, every 10 seconds. The creeper hisses and swells and its blast is huge; afterwards the boss is weakened for 5 seconds (+50% damage taken), the best window of the fight.
-- It moves: skeleton and evoker keep their distance and strafe, the spider walks in and pounces, the creeper charges you with its fuse lit, and the blaze, breeze and ghast circle above you.
+- It moves: skeleton and evoker keep their distance and strafe, the spider walks in and pounces, the creeper charges you with its fuse lit, and the blaze, breeze and ghast circle above you, steering around walls; one that gets stuck appears again near you.
 - In phases two and three each form also borrows another form's skill (the evoker shoots arrows too, the ghast raises fangs), on a longer interval than its own skill.
 - The fight never breaks blocks: explosions spare the ground and fireballs light nothing.
 # If you lose

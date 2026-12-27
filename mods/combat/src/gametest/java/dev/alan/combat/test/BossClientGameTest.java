@@ -179,6 +179,11 @@ public final class BossClientGameTest implements FabricClientGameTest {
             giveOffering(server);
             check(!summon(server), "the altar rests for a while after a victory");
             check(server.computeOnServer(s -> FormKingFights.cooldownUntil(s.overworld(), ALTAR) > s.overworld().getGameTime()), "the cooldown is set");
+            check(server.computeOnServer(s -> {
+                // Saved with the world, so a restart does not wake the altar.
+                s.getDataStorage().saveAndJoin();
+                return java.nio.file.Files.exists(s.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("data/combat/altar_cooldowns.dat"));
+            }), "the cooldown is saved with the world");
 
             // 9. The True Form King: a seed and every form (rare ones too). No star or breath is asked for.
             server.runOnServer(s -> {
