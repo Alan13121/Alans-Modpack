@@ -10,103 +10,120 @@
    "id": "start",
    "icon": "minecraft:iron_pickaxe",
    "group": "",
-   "stages": 2
+   "stages": 2,
+   "mod": ""
   },
   {
    "id": "alchemy",
    "icon": "alchemy_backpack:backpack",
    "group": "",
-   "stages": 2
+   "stages": 2,
+   "mod": "alchemy_backpack"
   },
   {
    "id": "mineworld",
    "icon": "mineworld:world_cauldron",
    "group": "",
-   "stages": 3
+   "stages": 3,
+   "mod": "mineworld"
   },
   {
    "id": "logistics",
    "icon": "logistics:controller",
    "group": "",
-   "stages": 4
+   "stages": 4,
+   "mod": "logistics"
   },
   {
    "id": "shapeshift",
    "icon": "minecraft:zombie_spawn_egg",
    "group": "",
-   "stages": 4
+   "stages": 4,
+   "mod": "shapeshift"
   },
   {
    "id": "combat",
    "icon": "combat:feather_charm",
    "group": "",
-   "stages": 4
+   "stages": 4,
+   "mod": "combat"
   },
   {
    "id": "realm",
    "icon": "minecraft:diamond_sword",
    "group": "cultivation",
-   "stages": 4
+   "stages": 4,
+   "mod": "cultivation"
   },
   {
    "id": "spell",
    "icon": "minecraft:amethyst_shard",
    "group": "cultivation",
-   "stages": 4
+   "stages": 4,
+   "mod": "cultivation"
   },
   {
    "id": "pill",
    "icon": "minecraft:cauldron",
    "group": "cultivation",
-   "stages": 4
+   "stages": 4,
+   "mod": "cultivation"
   },
   {
    "id": "soul",
    "icon": "cultivation:soul_banner",
    "group": "cultivation",
-   "stages": 4
+   "stages": 4,
+   "mod": "cultivation"
   },
   {
    "id": "body",
    "icon": "minecraft:golden_chestplate",
    "group": "cultivation",
-   "stages": 3
+   "stages": 3,
+   "mod": "cultivation"
   },
   {
    "id": "demon",
    "icon": "cultivation:blood_altar",
    "group": "cultivation",
-   "stages": 4
+   "stages": 4,
+   "mod": "cultivation"
   },
   {
    "id": "array",
    "icon": "cultivation:array_plate",
    "group": "cultivation",
-   "stages": 4
+   "stages": 4,
+   "mod": "cultivation"
   },
   {
    "id": "treasure",
    "icon": "cultivation:refining_forge",
    "group": "cultivation",
-   "stages": 3
+   "stages": 3,
+   "mod": "cultivation"
   },
   {
    "id": "talisman",
    "icon": "cultivation:flame_talisman",
    "group": "cultivation",
-   "stages": 4
+   "stages": 4,
+   "mod": "cultivation"
   },
   {
    "id": "beast",
    "icon": "cultivation:flame_fox_spawn_egg",
    "group": "cultivation",
-   "stages": 3
+   "stages": 3,
+   "mod": "cultivation"
   },
   {
    "id": "pet",
    "icon": "cultivation:spirit_pet_ring",
    "group": "cultivation",
-   "stages": 3
+   "stages": 3,
+   "mod": "cultivation"
   }
  ],
  "quests": [

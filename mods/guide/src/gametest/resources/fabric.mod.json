@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "guide-test",
+  "version": "1.0.0",
+  "name": "Guide client game tests",
+  "environment": "*",
+  "entrypoints": {"fabric-client-gametest": ["dev.alan.guide.test.StandaloneGameTest", "dev.alan.test.CreativeTabGameTest"]},
+  "depends": {"guide": "*"}
+}

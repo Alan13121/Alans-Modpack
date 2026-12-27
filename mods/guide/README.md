@@ -25,8 +25,12 @@ python3 scripts/gen_guide_data.py
 - 規則（節點狀態、目前階段、下一步）都在 `quest/QuestProgress`，是純函式。
 - 畫面：`src/client` 的 `QuestScreen`（任務書）與 `HandbookScreen`（說明書）。打開方式：背包左上角按鈕、`/guidebook`、舊版的手冊物品。
 
+## 沒裝其他模組時
+
+第 2～7 章各屬於一個模組（`scripts/gen_guide_data.py` 的 `CHAPTER_MODS`）。沒裝那個模組時，該章的進度不載入，任務書也不顯示那幾頁，所以任務書可以單獨安裝。
+
 ## 注意
 
 - 這個遊戲版本的進度與戰利品表格式與舊版不同：觸發條件用單一物件加 `type`，戰利品用 `modifier`（不是 `functions`）。舊寫法不會報錯，只會被默默忽略。
 - 需要程式授予的進度（觸發器為 `impossible`，條件名稱為 `done`）由各模組的 `Guide`／`QuestBook` 小工具授予，找不到進度時什麼都不做。
-- 測試：`./gradlew :mods:guide:test`，以及 `pack/src/gametest` 的 `GuideGameTest`、`QuestScreenGameTest`、`HandbookClickTest`（`./gradlew :pack:runClientGameTest`）。
+- 測試：`./gradlew :mods:guide:test`、`./gradlew :mods:guide:runClientGameTest`（只裝任務書），以及 `pack/src/gametest` 的 `GuideGameTest`、`QuestScreenGameTest`、`HandbookClickTest`（`./gradlew :pack:runClientGameTest`）。

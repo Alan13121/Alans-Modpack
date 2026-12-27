@@ -8,15 +8,21 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
+import net.fabricmc.loader.api.FabricLoader;
 import org.jspecify.annotations.Nullable;
 
 /**
  * What the quest book contains and where each quest sits: read from assets/guide/quests.json, which scripts/gen_guide_data.py
  * writes. It ships in the jar and is the same on both sides, so only the progress travels over the network. Immutable.
+ * A page about a mod that is not installed is left out of the lists; its advancements do not load either.
  */
 public final class QuestBook {
-    /** @param group the heading this page is folded under, or "" */
-    public record Page(String id, String icon, String group, int stages) {
+    /**
+     * @param group the heading this page is folded under, or ""
+     * @param mod   the mod this page is about, or "" when it needs none
+     */
+    public record Page(String id, String icon, String group, int stages, String mod) {
         public String nameKey() { return "quest.guide.page." + id; }
         public String stageKey(int stage) { return "quest.guide.stage." + id + "." + (stage + 1); }
     }
@@ -44,31 +50,37 @@ public final class QuestBook {
 
     private record Data(List<Group> groups, List<Page> pages, List<Quest> quests) {}
 
-    private static final QuestBook BOOK = load();
+    private static final QuestBook BOOK = load(FabricLoader.getInstance()::isModLoaded);
 
     private final Data data;
+    private final List<Page> pages;
+    private final List<Group> groups;
     private final Map<String, Integer> index = new HashMap<>();
     private final Map<String, List<Quest>> byPage = new HashMap<>();
 
-    private QuestBook(Data data) {
+    private QuestBook(Data data, Predicate<String> installed) {
         this.data = data;
+        pages = data.pages.stream().filter(p -> p.mod().isEmpty() || installed.test(p.mod())).toList();
+        groups = data.groups.stream().filter(g -> pages.stream().anyMatch(p -> p.group().equals(g.id()))).toList();
         for (int i = 0; i < data.quests.size(); i++) index.put(data.quests.get(i).id(), i);
         for (Page page : data.pages) byPage.put(page.id(), data.quests.stream().filter(q -> q.page().equals(page.id())).toList());
     }
 
     public static QuestBook get() { return BOOK; }
 
-    private static QuestBook load() {
+    static QuestBook load(Predicate<String> installed) {
         try (var in = QuestBook.class.getResourceAsStream("/assets/guide/quests.json")) {
-            return new QuestBook(new Gson().fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), Data.class));
+            return new QuestBook(new Gson().fromJson(new InputStreamReader(in, StandardCharsets.UTF_8), Data.class), installed);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
     }
 
-    public List<Group> groups() { return data.groups; }
-    public List<Page> pages() { return data.pages; }
-    /** Every quest, in the order {@link QuestProgress} uses. */
+    /** The groups with a page to show. */
+    public List<Group> groups() { return groups; }
+    /** The pages to show: those whose mod is installed. */
+    public List<Page> pages() { return pages; }
+    /** Every quest, shown or not, in the order {@link QuestProgress} uses. */
     public List<Quest> quests() { return data.quests; }
     public List<Quest> quests(Page page) { return byPage.get(page.id()); }
 
