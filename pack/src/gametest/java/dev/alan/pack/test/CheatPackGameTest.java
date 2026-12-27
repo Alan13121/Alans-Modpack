@@ -7,6 +7,10 @@ import dev.alan.cheat.Payloads;
 import dev.alan.cheat.client.CheatScreen;
 import dev.alan.combat.Trinkets;
 import dev.alan.combat.boss.FormKingFights;
+import net.minecraft.world.entity.EntitySpawnReason;
+import dev.alan.shapeshift.Shapeshifter;
+import dev.alan.cultivation.pet.PetOrder;
+import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.beast.Beast;
 import dev.alan.cultivation.beast.BeastContent;
@@ -300,6 +304,9 @@ public final class CheatPackGameTest implements FabricClientGameTest {
         for (int grade = 1; grade <= 5; grade++) {
             var picked = Map.of("grade", "grade_" + grade);
             for (BeastKind kind : BeastKind.values()) {
+                run("cultivation", "pet", kind.key(), picked);
+                int wanted = grade;
+                check(is(p -> Pets.roster(p).favourite().filter(pet -> pet.kind() == kind && pet.grade() == wanted && pet.health() == pet.maxHealth()).isPresent()), "a pet " + kind.key() + " of grade " + grade);
                 run("cultivation", "beast", kind.key(), picked);
                 check(beasts().equals(List.of(kind.key() + " " + grade + " false")), "a " + kind.key() + " of grade " + grade + ": " + beasts());
                 removeBeasts();
@@ -323,6 +330,19 @@ public final class CheatPackGameTest implements FabricClientGameTest {
             kit(grade);
         }
         clear();
+        // What a pet kills unlocks its form, as if its master had done it.
+        run("cultivation", "pet", "goldrend_wolf", Map.of("grade", "grade_5"));
+        check(!is(p -> Shapeshifter.unlocks(p).contains(BuiltInRegistries.ENTITY_TYPE.getKey(EntityTypes.HUSK).toString())), "no husk so far");
+        server.runOnServer(s -> {
+            Pets.order(player(s), PetOrder.CALL, null, "");
+            var husk = EntityTypes.HUSK.create(player(s).level(), EntitySpawnReason.COMMAND);
+            husk.setPos(player(s).position());
+            player(s).level().addFreshEntity(husk);
+            Pets.body(player(s)).doHurtTarget(player(s).level(), husk);
+            check(husk.isDeadOrDying(), "a pet of the highest grade kills a husk at once");
+        });
+        check(is(p -> Shapeshifter.unlocks(p).contains(BuiltInRegistries.ENTITY_TYPE.getKey(EntityTypes.HUSK).toString())), "its form is unlocked");
+        server.runOnServer(s -> Pets.stow(player(s)));
         server.runCommand("difficulty peaceful");
         for (String row : new String[] {"beast", "king"}) check(!attempt("cultivation", row, "flame_fox", Map.of("grade", "grade_1")).isEmpty(), "a peaceful world has no " + row + ", and it says so");
         check(beasts().isEmpty(), "none came");

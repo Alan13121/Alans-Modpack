@@ -8,15 +8,19 @@ import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonMove;
 import dev.alan.cultivation.grotto.Grottos;
+import dev.alan.cultivation.pet.PetOrder;
+import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.spell.SoulWalk;
 import dev.alan.cultivation.spell.Spell;
 import dev.alan.cultivation.spell.SpellArts;
 import dev.alan.cultivation.tribulation.Tribulations;
 import io.netty.buffer.ByteBuf;
+import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -115,6 +119,13 @@ public final class CultivationPayloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** The pet key, or a button of the pet screen. @param text the new name, for {@link PetOrder#RENAME} */
+    public record OrderPet(int order, UUID pet, String text) implements CustomPacketPayload {
+        public static final Type<OrderPet> TYPE = new Type<>(CultivationMod.id("order_pet"));
+        static final StreamCodec<ByteBuf, OrderPet> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, OrderPet::order, UUIDUtil.STREAM_CODEC, OrderPet::pet, ByteBufCodecs.stringUtf8(256), OrderPet::text, OrderPet::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** Server to client: where a teleport array can lead, for the open array screen. */
     public record ArrayPlaces(int menu, java.util.List<ArrayTravel.Place> places, int joined) implements CustomPacketPayload {
         public static final Type<ArrayPlaces> TYPE = new Type<>(CultivationMod.id("array_places"));
@@ -139,6 +150,11 @@ public final class CultivationPayloads {
         ServerPlayNetworking.registerGlobalReceiver(SoulOrder.TYPE, (payload, context) -> {
             var orders = SoulArts.Order.values();
             if (payload.order() >= 0 && payload.order() < orders.length) SoulArts.order(context.player(), orders[payload.order()], payload.kind());
+        });
+        PayloadTypeRegistry.serverboundPlay().register(OrderPet.TYPE, OrderPet.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(OrderPet.TYPE, (payload, context) -> {
+            var orders = PetOrder.values();
+            if (payload.order() >= 0 && payload.order() < orders.length) Pets.order(context.player(), orders[payload.order()], payload.pet(), payload.text());
         });
         PayloadTypeRegistry.serverboundPlay().register(SelectSkill.TYPE, SelectSkill.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(OpenStore.TYPE, OpenStore.CODEC);

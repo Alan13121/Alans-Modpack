@@ -1,5 +1,6 @@
 package dev.alan.cultivation.soul;
 
+import dev.alan.cultivation.pet.SpiritPet;
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.Guide;
@@ -106,7 +107,7 @@ public final class SoulArts implements Path.Arts {
 
     /** Players keep theirs, and conjured or lifeless things have none. */
     public static boolean hasSoul(LivingEntity entity) {
-        return !(entity instanceof Player || entity instanceof SoulEntity || entity instanceof TreeSpirit || entity instanceof CauldronSpirit || entity instanceof ArmorStand || entity instanceof Mannequin);
+        return !(entity instanceof Player || entity instanceof SoulEntity || entity instanceof SpiritPet || entity instanceof TreeSpirit || entity instanceof CauldronSpirit || entity instanceof ArmorStand || entity instanceof Mannequin);
     }
 
     /** Something died: when a soul cultivator with a banner did it, the soul flies into the banner. */

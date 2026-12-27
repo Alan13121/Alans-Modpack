@@ -43,6 +43,8 @@ public final class CultivationScreen extends Screen {
     private Button tribulation, store;
     private int left, top;
 
+    private final CloseKey closeKey = new CloseKey(CultivationClient.MENU);
+
     public CultivationScreen() { super(Component.translatable("cultivation.screen.title")); }
 
     @Override protected void init() {
@@ -243,11 +245,13 @@ public final class CultivationScreen extends Screen {
     }
 
     @Override public boolean keyPressed(KeyEvent event) {
-        if (CultivationClient.MENU.matches(event)) {
-            onClose();
-            return true;
-        }
-        return super.keyPressed(event);
+        return closeKey.pressed(event) || super.keyPressed(event);
+    }
+
+    @Override public boolean keyReleased(KeyEvent event) {
+        if (!closeKey.released(event)) return super.keyReleased(event);
+        onClose();
+        return true;
     }
 
     @Override public boolean isPauseScreen() { return false; }

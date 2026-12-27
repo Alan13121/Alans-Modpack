@@ -85,8 +85,8 @@ PAGES = [
     ]),
     ("beast", "cultivation:flame_fox_spawn_egg", "cultivation", "妖獸與秘境", "Beasts", [
         ("獵妖", "Hunting", ["ch7/first_beast", "ch7/core_used"]),
-        ("秘境", "Secret realm", ["ch7/secret_realm", "ch7/secret_trial"]),
-        ("強敵", "Great foes", ["ch7/great_beast", "ch7/beast_king"]),
+        ("秘境", "Secret realm", ["ch7/secret_realm", "ch7/secret_trial", "~ch7/first_pet"]),
+        ("強敵", "Great foes", ["ch7/great_beast", "ch7/beast_king", "~ch7/ride_pet"]),
     ]),
 ]
 

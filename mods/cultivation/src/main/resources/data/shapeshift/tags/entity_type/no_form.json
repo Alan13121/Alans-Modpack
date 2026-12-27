@@ -4,6 +4,11 @@
     "cultivation:vine_spider",
     "cultivation:darkwater_turtle",
     "cultivation:flame_fox",
-    "cultivation:mountain_bear"
+    "cultivation:mountain_bear",
+    "cultivation:pet_goldrend_wolf",
+    "cultivation:pet_vine_spider",
+    "cultivation:pet_darkwater_turtle",
+    "cultivation:pet_flame_fox",
+    "cultivation:pet_mountain_bear"
   ]
 }

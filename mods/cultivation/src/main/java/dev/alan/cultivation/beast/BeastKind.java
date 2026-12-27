@@ -18,7 +18,7 @@ public enum BeastKind implements StringRepresentable {
     /** How much larger than the vanilla mob it is drawn, before its grade. */
     public final float build;
     public final float width, height;
-    final double speed;
+    public final double speed;
     /** Distance from which it uses its move. */
     final double reach;
 

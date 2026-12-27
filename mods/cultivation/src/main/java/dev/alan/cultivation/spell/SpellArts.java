@@ -1,5 +1,6 @@
 package dev.alan.cultivation.spell;
 
+import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.Guide;
@@ -68,14 +69,14 @@ public final class SpellArts implements Path.Arts {
             case SOUL -> {
                 if (SoulWalk.away(player)) SoulWalk.comeBack(player);
                 else if (realm < SOUL_REALM) needs(player, "cultivation.art.soul_walk", SOUL_REALM);
-                else if (!player.isPassenger() && !dev.alan.cultivation.tribulation.Tribulations.active(player)) {
+                else if (!dev.alan.cultivation.tribulation.Tribulations.active(player) && Pets.afoot(player)) {
                     GiantForm.end(player);
                     SoulWalk.leave(player);
                 }
             }
             case GIANT -> {
                 if (realm < GIANT_REALM) needs(player, "cultivation.art.giant", GIANT_REALM);
-                else if (!player.isPassenger()) {
+                else if (Pets.afoot(player)) {
                     GiantForm.toggle(player);
                     if (GiantForm.active(player)) {
                         SwordFlight.end(player);
@@ -90,7 +91,7 @@ public final class SpellArts implements Path.Arts {
                 if (SwordFlight.active(player)) SwordFlight.toggle(player, held);
                 else if (realm < FLIGHT_REALM) needs(player, "cultivation.sword.sword_flight", FLIGHT_REALM);
                 else if (!SwordArts.isSword(held)) player.sendOverlayMessage(Component.translatable("cultivation.message.need_sword"));
-                else if (!player.isPassenger()) {
+                else if (Pets.afoot(player)) {
                     // No sword carries a giant: shrink first.
                     GiantForm.end(player);
                     SwordFlight.toggle(player, held);

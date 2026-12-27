@@ -129,21 +129,22 @@ public final class FlyingBoat extends Entity {
 
     @Override protected void addPassenger(Entity passenger) {
         super.addPassenger(passenger);
-        if (passenger instanceof ServerPlayer player) view(player, true);
+        if (passenger instanceof ServerPlayer player) view(player, VIEW);
     }
 
     @Override protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
         if (!(passenger instanceof ServerPlayer player)) return;
-        view(player, false);
+        view(player, 0);
         SafeFall.grant(player);
     }
 
-    private static void view(ServerPlayer player, boolean far) {
+    /** Moves the camera of a rider so many blocks further away than usual. */
+    public static void view(ServerPlayer player, double further) {
         var distance = player.getAttribute(Attributes.CAMERA_DISTANCE);
         if (distance == null) return;
         distance.removeModifier(VIEW_ID);
-        if (far) distance.addTransientModifier(new AttributeModifier(VIEW_ID, VIEW, AttributeModifier.Operation.ADD_VALUE));
+        if (further > 0) distance.addTransientModifier(new AttributeModifier(VIEW_ID, further, AttributeModifier.Operation.ADD_VALUE));
     }
 
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity passenger) { return position(); }

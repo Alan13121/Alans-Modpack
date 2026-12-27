@@ -1893,7 +1893,7 @@
    "icon": "minecraft:cherry_sapling",
    "steps": 1,
    "counted": false,
-   "chapter": 26,
+   "chapter": 27,
    "exp": 200,
    "rewards": [
     {
@@ -1998,7 +1998,7 @@
    "icon": "cultivation:gate_core",
    "steps": 1,
    "counted": false,
-   "chapter": 25,
+   "chapter": 26,
    "exp": 200,
    "rewards": [
     {
@@ -2019,12 +2019,33 @@
    "icon": "minecraft:lightning_rod",
    "steps": 1,
    "counted": false,
-   "chapter": 25,
+   "chapter": 26,
    "exp": 300,
    "rewards": [
     {
      "item": "minecraft:golden_apple",
      "count": 2,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/first_pet",
+   "page": "beast",
+   "stage": 1,
+   "row": 2,
+   "side": true,
+   "parent": "ch7/first_beast",
+   "frame": "task",
+   "icon": "cultivation:spirit_pet_ring",
+   "steps": 1,
+   "counted": false,
+   "chapter": 25,
+   "exp": 200,
+   "rewards": [
+    {
+     "item": "minecraft:cooked_beef",
+     "count": 16,
      "label": ""
     }
    ]
@@ -2061,12 +2082,33 @@
    "icon": "minecraft:golden_helmet",
    "steps": 1,
    "counted": false,
-   "chapter": 25,
+   "chapter": 26,
    "exp": 800,
    "rewards": [
     {
      "item": "minecraft:diamond",
      "count": 6,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/ride_pet",
+   "page": "beast",
+   "stage": 2,
+   "row": 2,
+   "side": true,
+   "parent": "ch7/first_pet",
+   "frame": "task",
+   "icon": "cultivation:goldrend_wolf_spawn_egg",
+   "steps": 1,
+   "counted": false,
+   "chapter": 25,
+   "exp": 200,
+   "rewards": [
+    {
+     "item": "minecraft:golden_carrot",
+     "count": 16,
      "label": ""
     }
    ]

@@ -80,6 +80,7 @@ public final class SoulEntity extends PathfinderMob {
     public Optional<EntityType<?>> kind() { return Optional.ofNullable(Identifier.tryParse(entityData.get(KIND))).flatMap(SoulKind::type); }
 
     public boolean servesPlayer(ServerPlayer player) { return master == player; }
+    public @Nullable ServerPlayer master() { return master; }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder data) {
         super.defineSynchedData(data);

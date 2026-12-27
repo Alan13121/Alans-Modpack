@@ -26,6 +26,9 @@ import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonContent;
 import dev.alan.cultivation.grotto.Grottos;
+import dev.alan.cultivation.pet.PetLevel;
+import dev.alan.cultivation.pet.PetOrder;
+import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.secret.SecretRealms;
 import dev.alan.cultivation.secret.Trial;
 import dev.alan.cultivation.soul.SoulArts;
@@ -52,7 +55,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.phys.Vec3;
 
-/** {@code /cultivation path|realm|progress|mastery|energy|elements|alchemist|souls|mains|tempering|thunder|avatar|tribulation|grotto|beast|king|core|secret|reset}: set your own cultivation, for testing and fixing saves. */
+/** {@code /cultivation path|realm|progress|mastery|energy|elements|alchemist|souls|mains|tempering|thunder|avatar|tribulation|grotto|beast|pet|king|core|secret|reset}: set your own cultivation, for testing and fixing saves. */
 final class CultivationCommand {
     private CultivationCommand() {}
 
@@ -132,6 +135,8 @@ final class CultivationCommand {
             .then(Commands.literal("beast").then(Commands.argument("kind", StringArgumentType.word())
                 .suggests((context, builder) -> SharedSuggestionProvider.suggest(Arrays.stream(BeastKind.values()).map(BeastKind::key), builder))
                 .then(Commands.argument("value", IntegerArgumentType.integer(1, BeastGrade.MAX)).executes(CultivationCommand::beast))))
+            .then(Commands.literal("pet").then(Commands.argument("kind", StringArgumentType.word()).suggests((context, builder) -> words(builder, BeastKind.values(), BeastKind::key))
+                .then(Commands.argument("value", IntegerArgumentType.integer(1, PetLevel.MAX)).executes(CultivationCommand::pet))))
             .then(Commands.literal("king").then(Commands.argument("kind", StringArgumentType.word()).suggests((context, builder) -> words(builder, BeastKind.values(), BeastKind::key))
                 .then(Commands.argument("value", IntegerArgumentType.integer(1, BeastGrade.MAX)).executes(c -> king(c, null))
                     .then(Commands.argument("borrowed", StringArgumentType.word()).suggests((context, builder) -> words(builder, BeastKind.values(), BeastKind::key)).executes(c -> king(c, "borrowed"))))))
@@ -190,6 +195,18 @@ final class CultivationCommand {
         if (kind == null || peaceful(context)) return 0;
         var beast = BeastSpawner.spawn(player.level(), player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(3)), kind, value(context), EntitySpawnReason.COMMAND);
         context.getSource().sendSuccess(() -> Component.translatable("cultivation.message.beast_summoned", beast.getDisplayName()), false);
+        return 1;
+    }
+
+    /** A rested pet of the grade that this level belongs to. It is chosen right away, so the key calls it. */
+    private static int pet(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var player = context.getSource().getPlayerOrException();
+        var kind = constant(context, BeastKind.class, "kind");
+        if (kind == null) return 0;
+        int grade = PetLevel.grade(value(context));
+        var pet = Pets.add(player, kind, PetLevel.first(grade), BeastGrade.health(grade));
+        Pets.order(player, PetOrder.CHOOSE, pet.id(), "");
+        context.getSource().sendSuccess(() -> Component.translatable("cultivation.message.pet_given", Component.translatable("cultivation.beast.name", BeastGrade.name(grade), pet.title())), false);
         return 1;
     }
 
@@ -262,7 +279,7 @@ final class CultivationCommand {
         player.setAttached(AlchemyContent.NATIVE, new NativeCauldron(kinds, ElementStore.nativeCauldron(player).elements()));
     }
 
-    /** Back to a mortal who never cultivated. The grotto stays. */
+    /** Back to a mortal who never cultivated. The grotto and the spirit pets stay. */
     private static void reset(ServerPlayer player) {
         Cultivations.stopArts(player);
         Avatar.discard(player);

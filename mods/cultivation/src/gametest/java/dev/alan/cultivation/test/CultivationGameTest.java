@@ -108,7 +108,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
     @Override public void runTest(ClientGameTestContext context) {
         this.context = context;
         net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save = null;
-        // CULTIVATION_PART=sword, =spell, =pill, =soul, =body, =demon, =array, =bag, =treasure, =beast, =grotto or =realm runs one path only while working on it.
+        // CULTIVATION_PART=sword, =spell, =pill, =soul, =body, =demon, =array, =bag, =treasure, =beast, =grotto, =pet or =realm runs one path only while working on it.
         String part = System.getenv("CULTIVATION_PART");
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             server = world.getServer();
@@ -260,11 +260,40 @@ public final class CultivationGameTest implements FabricClientGameTest {
         // A world of its own: walking other paths would undo what the demonic part left behind.
         if (part == null || part.equals("grotto")) grotto();
         if (part == null || part.equals("realm")) new RealmTests(context, FAILURES).run();
+        if (part == null || part.equals("pet") || part.startsWith("pet_")) new PetTests(context, FAILURES).run(part);
         if (!FAILURES.isEmpty()) throw new AssertionError("Failed: " + String.join("; ", FAILURES));
+    }
+
+    /** One key opens and closes a screen: held for too long it must not do both in turn. */
+    private void sameKey(net.minecraft.client.KeyMapping key, Class<? extends net.minecraft.client.gui.screens.Screen> screen, String name) {
+        context.getInput().holdKey(key);
+        context.waitTicks(3);
+        repeat(key);
+        check(context.computeOnClient(mc -> screen.isInstance(mc.gui.screen())), "holding the key for too long does not close the " + name);
+        context.getInput().releaseKey(key);
+        context.waitTicks(3);
+        check(context.computeOnClient(mc -> screen.isInstance(mc.gui.screen())), "nor does letting go close the " + name);
+        context.getInput().holdKey(key);
+        context.waitTicks(3);
+        repeat(key);
+        context.getInput().releaseKey(key);
+        context.waitTicks(6);
+        check(context.computeOnClient(mc -> mc.gui.screen() == null), "a new press closes the " + name + " for good, however long");
+    }
+
+    /** What the system sends while a key is held; the test input only sends the first press. */
+    private void repeat(net.minecraft.client.KeyMapping key) {
+        for (int i = 0; i < 10; i++) {
+            context.runOnClient(mc -> {
+                if (mc.gui.screen() != null) mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(key.getDefaultKey().getValue(), 0, 0));
+            });
+            context.waitTick();
+        }
     }
 
     private void paths() {
         check(!server.computeOnServer(s -> Tribulations.start(player(s))), "a mortal cannot start a tribulation");
+        sameKey(CultivationClient.MENU, CultivationScreen.class, "panel");
         press(CultivationClient.MENU);
         check(context.computeOnClient(mc -> mc.gui.screen() instanceof CultivationScreen), "the menu key opens the screen");
         context.takeScreenshot("cultivation-screen-mortal");
@@ -1442,6 +1471,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
         set("souls minecraft:warden 1");
         set("souls minecraft:ghast 3");
         context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        sameKey(CultivationClient.ARTS[SoulArts.BANNER], SoulBannerScreen.class, "banner");
         press(CultivationClient.ARTS[SoulArts.BANNER]);
         check(context.computeOnClient(mc -> mc.gui.screen() instanceof SoulBannerScreen), "the banner key opens the banner");
         context.waitTicks(3);

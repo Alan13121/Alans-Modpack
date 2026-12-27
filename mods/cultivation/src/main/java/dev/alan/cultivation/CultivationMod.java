@@ -14,6 +14,8 @@ import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonContent;
 import dev.alan.cultivation.grotto.Grottos;
+import dev.alan.cultivation.pet.PetContent;
+import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.secret.SecretContent;
 import dev.alan.cultivation.secret.SecretRealms;
 import dev.alan.cultivation.soul.Possession;
@@ -136,6 +138,7 @@ public final class CultivationMod implements ModInitializer {
         AlchemyContent.register();
         SoulContent.register();
         BeastContent.register();
+        PetContent.register();
         DemonContent.register();
         ArrayContent.register();
         BagContent.register();
@@ -159,6 +162,8 @@ public final class CultivationMod implements ModInitializer {
             Tribulations.tick(server);
             Grottos.tick(server);
             SecretRealms.tick(server);
+            // After everything that takes players elsewhere.
+            Pets.tick(server);
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             // Someone who left as a wandering soul wakes up in their body.
@@ -175,6 +180,7 @@ public final class CultivationMod implements ModInitializer {
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
             SoulWalk.discardBody(handler.player);
             Avatar.discard(handler.player);
+            Pets.stow(handler.player);
             Cultivations.stopArts(handler.player);
             Tribulations.abandon(handler.player);
             BodyArts.forget(handler.player);
@@ -191,6 +197,7 @@ public final class CultivationMod implements ModInitializer {
             if (!(entity instanceof ServerPlayer player)) return;
             Cultivations.stopArts(player);
             Tribulations.onDeath(player);
+            Pets.stow(player);
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             SwordArts.clear();
@@ -203,6 +210,7 @@ public final class CultivationMod implements ModInitializer {
             SafeFall.clear();
             Tribulations.clear();
             SecretRealms.clear();
+            PetContent.clear();
         });
     }
 }
