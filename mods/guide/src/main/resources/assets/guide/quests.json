@@ -91,6 +91,12 @@
    "stages": 3
   },
   {
+   "id": "talisman",
+   "icon": "cultivation:flame_talisman",
+   "group": "cultivation",
+   "stages": 3
+  },
+  {
    "id": "beast",
    "icon": "cultivation:flame_fox_spawn_egg",
    "group": "cultivation",
@@ -1899,7 +1905,7 @@
    "icon": "minecraft:cherry_sapling",
    "steps": 1,
    "counted": false,
-   "chapter": 27,
+   "chapter": 28,
    "exp": 200,
    "rewards": [
     {
@@ -1952,6 +1958,90 @@
    ]
   },
   {
+   "id": "ch7/first_talisman",
+   "page": "talisman",
+   "stage": 0,
+   "row": 0,
+   "side": false,
+   "parent": "",
+   "frame": "task",
+   "icon": "cultivation:binding_talisman",
+   "steps": 1,
+   "counted": false,
+   "chapter": 24,
+   "exp": 100,
+   "rewards": [
+    {
+     "item": "minecraft:paper",
+     "count": 32,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/talisman_stack",
+   "page": "talisman",
+   "stage": 1,
+   "row": 0,
+   "side": false,
+   "parent": "ch7/first_talisman",
+   "frame": "task",
+   "icon": "cultivation:flame_talisman",
+   "steps": 1,
+   "counted": false,
+   "chapter": 24,
+   "exp": 200,
+   "rewards": [
+    {
+     "item": "minecraft:gunpowder",
+     "count": 16,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/talisman_trap",
+   "page": "talisman",
+   "stage": 1,
+   "row": 1,
+   "side": false,
+   "parent": "ch7/first_talisman",
+   "frame": "task",
+   "icon": "cultivation:mountain_talisman",
+   "steps": 1,
+   "counted": false,
+   "chapter": 24,
+   "exp": 200,
+   "rewards": [
+    {
+     "item": "minecraft:paper",
+     "count": 64,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/immortal_talisman",
+   "page": "talisman",
+   "stage": 2,
+   "row": 0,
+   "side": false,
+   "parent": "ch7/first_talisman",
+   "frame": "challenge",
+   "icon": "cultivation:blades_talisman",
+   "steps": 1,
+   "counted": false,
+   "chapter": 24,
+   "exp": 800,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 6,
+     "label": ""
+    }
+   ]
+  },
+  {
    "id": "ch7/first_beast",
    "page": "beast",
    "stage": 0,
@@ -1962,7 +2052,7 @@
    "icon": "cultivation:inner_core",
    "steps": 1,
    "counted": false,
-   "chapter": 24,
+   "chapter": 25,
    "exp": 80,
    "rewards": [
     {
@@ -1983,7 +2073,7 @@
    "icon": "cultivation:flame_fox_spawn_egg",
    "steps": 1,
    "counted": false,
-   "chapter": 24,
+   "chapter": 25,
    "exp": 150,
    "rewards": [
     {
@@ -2004,7 +2094,7 @@
    "icon": "cultivation:gate_core",
    "steps": 1,
    "counted": false,
-   "chapter": 26,
+   "chapter": 27,
    "exp": 200,
    "rewards": [
     {
@@ -2025,7 +2115,7 @@
    "icon": "minecraft:lightning_rod",
    "steps": 1,
    "counted": false,
-   "chapter": 26,
+   "chapter": 27,
    "exp": 300,
    "rewards": [
     {
@@ -2046,7 +2136,7 @@
    "icon": "cultivation:mountain_bear_spawn_egg",
    "steps": 1,
    "counted": false,
-   "chapter": 24,
+   "chapter": 25,
    "exp": 600,
    "rewards": [
     {
@@ -2067,7 +2157,7 @@
    "icon": "minecraft:golden_helmet",
    "steps": 1,
    "counted": false,
-   "chapter": 26,
+   "chapter": 27,
    "exp": 800,
    "rewards": [
     {
@@ -2088,7 +2178,7 @@
    "icon": "cultivation:spirit_pet_ring",
    "steps": 1,
    "counted": false,
-   "chapter": 25,
+   "chapter": 26,
    "exp": 200,
    "rewards": [
     {
@@ -2109,7 +2199,7 @@
    "icon": "cultivation:goldrend_wolf_spawn_egg",
    "steps": 1,
    "counted": false,
-   "chapter": 25,
+   "chapter": 26,
    "exp": 200,
    "rewards": [
     {
@@ -2130,7 +2220,7 @@
    "icon": "cultivation:vine_spider_spawn_egg",
    "steps": 1,
    "counted": false,
-   "chapter": 25,
+   "chapter": 26,
    "exp": 400,
    "rewards": [
     {
@@ -2151,7 +2241,7 @@
    "icon": "cultivation:mountain_bear_spawn_egg",
    "steps": 1,
    "counted": false,
-   "chapter": 25,
+   "chapter": 26,
    "exp": 1500,
    "rewards": [
     {
@@ -2172,7 +2262,7 @@
    "icon": "cultivation:darkwater_turtle_spawn_egg",
    "steps": 1,
    "counted": true,
-   "chapter": 25,
+   "chapter": 26,
    "exp": 1000,
    "rewards": [
     {

@@ -24,6 +24,11 @@ public final class Stun {
         return true;
     }
 
+    /** Before its time. */
+    public static void release(Mob mob) {
+        if (STUNNED.remove(mob) != null) Arrays.unseal(mob);
+    }
+
     private static void still(Mob mob) {
         // What it was about to do would otherwise go on: walking is only decided in the step that is left out.
         mob.setXxa(0);

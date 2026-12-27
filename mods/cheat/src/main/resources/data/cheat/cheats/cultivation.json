@@ -204,6 +204,30 @@
       ]
     },
     {
+      "id": "talismans",
+      "icon": "cultivation:flame_talisman",
+      "items": [
+        "cultivation:blades_talisman[cultivation:quality=${quality}] 64",
+        "cultivation:vine_talisman[cultivation:quality=${quality}] 64",
+        "cultivation:frost_talisman[cultivation:quality=${quality}] 64",
+        "cultivation:flame_talisman[cultivation:quality=${quality}] 64",
+        "cultivation:mountain_talisman[cultivation:quality=${quality}] 64",
+        "cultivation:binding_talisman[cultivation:quality=${quality}] 64",
+        "cultivation:charm_talisman[cultivation:quality=${quality}] 64",
+        "cultivation:swift_talisman[cultivation:quality=${quality}] 64",
+        "cultivation:stealth_talisman[cultivation:quality=${quality}] 64",
+        "cultivation:giant_talisman[cultivation:quality=${quality}] 64",
+        "cultivation:passage_talisman[cultivation:quality=${quality}] 64"
+      ],
+      "choices": [
+        {"id": "quality_1", "name": "cultivation.quality.1", "values": {"quality": "1"}},
+        {"id": "quality_2", "name": "cultivation.quality.2", "values": {"quality": "2"}},
+        {"id": "quality_3", "name": "cultivation.quality.3", "values": {"quality": "3"}},
+        {"id": "quality_4", "name": "cultivation.quality.4", "values": {"quality": "4"}},
+        {"id": "quality_5", "name": "cultivation.quality.5", "values": {"quality": "5"}}
+      ]
+    },
+    {
       "id": "bags",
       "icon": "cultivation:low_storage_bag",
       "items": ["cultivation:${bag}_storage_bag"],

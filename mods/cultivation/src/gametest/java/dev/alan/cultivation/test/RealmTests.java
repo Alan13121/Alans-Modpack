@@ -535,6 +535,8 @@ final class RealmTests {
         check(petted() && server.computeOnServer(s -> !player(s).isPassenger()), "but the gallery has to be walked");
         context.waitTicks(30);
         context.takeScreenshot("realm-gallery");
+        talismans(isle, step(isle, -13.6, 0));
+        tp(step(isle, -13.6, 0), yaw, 5);
         tp(step(isle, 5, 0), yaw, 5);
         context.waitTicks(3);
         check(ahead(isle) < -14 && !passed(), "nobody skips part of the gallery (" + ahead(isle) + ")");
@@ -557,6 +559,31 @@ final class RealmTests {
         leave();
     }
 
+    private double haste() { return server.computeOnServer(s -> dev.alan.cultivation.talisman.Support.haste(player(s))); }
+
+    /** Neither a passage nor swift feet carry anyone through the gallery. */
+    private void talismans(Isle isle, Vec3 start) {
+        check(server.computeOnServer(s -> SecretRealms.trying(player(s)) && dev.alan.cultivation.talisman.TalismanArts.stick(player(s), player(s), dev.alan.cultivation.talisman.Talisman.SWIFT, 5) != null), "swift feet are refused in the gallery");
+        check(server.computeOnServer(s -> dev.alan.cultivation.talisman.TalismanArts.stick(player(s), player(s), dev.alan.cultivation.talisman.Talisman.STEALTH, 1)) == null, "hiding is not");
+        tp(step(isle, -17, 0), 0, 0);
+        context.waitTicks(3);
+        check(server.computeOnServer(s -> !SecretRealms.trying(player(s)) && dev.alan.cultivation.talisman.TalismanArts.stick(player(s), player(s), dev.alan.cultivation.talisman.Talisman.SWIFT, 5) == null), "outside they work");
+        context.waitTicks(3);
+        double outside = haste();
+        for (Vec3 at : new Vec3[] {start.add(isle.dx(), 0, isle.dz()), step(isle, -20, 0)}) server.runOnServer(s -> dev.alan.cultivation.talisman.StuckTalisman.put(land(s), player(s), dev.alan.cultivation.talisman.Talisman.PASSAGE, 1,
+            new net.minecraft.world.phys.BlockHitResult(at, Direction.UP, BlockPos.containing(at).below(), false)));
+        tp(start, 0, 0);
+        context.waitTicks(4);
+        check(outside > 0.7 && haste() == 0, "and stop inside (" + outside + ", " + haste() + ")");
+        var on = start.add(isle.dx(), 0, isle.dz());
+        tp(on, 0, 0);
+        context.waitTicks(10);
+        check(at().distanceTo(on) < 1.5, "a passage does not carry anyone out of it or through it (" + at() + ")");
+        server.runCommand("kill @e[type=cultivation:stuck_talisman]");
+        server.runCommand("effect clear @p");
+        context.waitTicks(3);
+    }
+
     private void thunder() {
         open(Element.WATER, 5, Trial.THUNDER);
         server.runCommand("effect clear @p");
@@ -574,6 +601,8 @@ final class RealmTests {
         context.waitTicks(20);
         check(!petted() && server.computeOnServer(s -> !player(s).isPassenger()), "a spirit pet leaves before the thunder");
         check(bars() == 1, "a hand on the stele calls the thunder");
+        check(server.computeOnServer(s -> SecretRealms.trying(player(s)) && dev.alan.cultivation.talisman.TalismanArts.stick(player(s), player(s), dev.alan.cultivation.talisman.Talisman.SWIFT, 5) != null
+            && dev.alan.cultivation.talisman.TalismanArts.stick(player(s), player(s), dev.alan.cultivation.talisman.Talisman.STEALTH, 1) == null), "in the thunder pool a talisman hides but does not speed anyone up");
         context.takeScreenshot("realm-thunder");
         int waited = 0;
         while (bars() == 1 && waited++ < 150) context.waitTicks(2);

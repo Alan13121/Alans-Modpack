@@ -64,10 +64,13 @@ final class Gallery extends RealmTrial {
         gone.forEach(running::remove);
     }
 
+    private static boolean inside(double ahead, double right, double up) { return Math.abs(ahead) <= Isle.GALLERY_HALF + 0.5 && Math.abs(right) <= RealmTerrain.GALLERY_WIDTH + 0.6 && up > -1 && up < RealmTerrain.GALLERY_ROOF - 1; }
+    @Override boolean holds(ServerPlayer player) { return player.level() == level && inside(ahead(player.position()), right(player.position()), above(player.position())); }
+
     /** @return whether the trial has been passed */
     private boolean step(ServerPlayer player) {
         double ahead = ahead(player.position()), right = right(player.position()), up = above(player.position());
-        boolean inside = Math.abs(ahead) <= Isle.GALLERY_HALF + 0.5 && Math.abs(right) <= RealmTerrain.GALLERY_WIDTH + 0.6 && up > -1 && up < RealmTerrain.GALLERY_ROOF - 1;
+        boolean inside = inside(ahead, right, up);
         Double last = running.get(player.getUUID());
         if (!inside) {
             running.remove(player.getUUID());

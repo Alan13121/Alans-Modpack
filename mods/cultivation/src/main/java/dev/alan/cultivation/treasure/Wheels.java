@@ -3,6 +3,7 @@ package dev.alan.cultivation.treasure;
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.array.ArrayBlockEntity;
 import dev.alan.cultivation.array.ArrayEye;
+import dev.alan.cultivation.talisman.Support;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -66,8 +67,9 @@ final class Wheels {
             int own = on ? carried(player) : 0, quality = Math.max(own, INSIDE.getOrDefault(player.getUUID(), 0));
             // Given away or lost: over.
             if (on && own == 0) ON.remove(player.getUUID());
-            set(player, Attributes.MOVEMENT_SPEED, quality == 0 ? 0 : Treasure.wheelSpeed(quality), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-            set(player, Attributes.JUMP_STRENGTH, own == 0 ? 0 : JUMP, AttributeModifier.Operation.ADD_VALUE);
+            // A swiftness talisman does not add to them: the faster of the two counts.
+            set(player, Attributes.MOVEMENT_SPEED, quality == 0 ? 0 : Math.max(0, Treasure.wheelSpeed(quality) - Support.speed(player)), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+            set(player, Attributes.JUMP_STRENGTH, own == 0 ? 0 : Math.max(0, JUMP - Support.jump(player)), AttributeModifier.Operation.ADD_VALUE);
             set(player, Attributes.STEP_HEIGHT, own == 0 ? 0 : STEP, AttributeModifier.Operation.ADD_VALUE);
             if (own == 0 || !player.onGround() || player.tickCount % 2 != 0 || player.getKnownMovement().horizontalDistanceSqr() < 0.01) continue;
             player.level().sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.1, player.getZ(), 2, 0.2, 0.02, 0.2, 0.01);

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PIP",
+    "W W",
+    "W W"
+  ],
+  "key": {
+    "P": "minecraft:paper",
+    "I": "minecraft:ink_sac",
+    "W": "#minecraft:planks"
+  },
+  "result": {
+    "id": "cultivation:talisman_desk"
+  }
+}

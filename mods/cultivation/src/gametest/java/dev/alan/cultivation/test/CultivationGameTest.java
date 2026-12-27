@@ -108,7 +108,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
     @Override public void runTest(ClientGameTestContext context) {
         this.context = context;
         net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save = null;
-        // CULTIVATION_PART=sword, =spell, =pill, =soul, =body, =demon, =array, =bag, =treasure, =beast, =grotto, =pet or =realm runs one path only while working on it.
+        // CULTIVATION_PART=sword, =spell, =pill, =soul, =body, =demon, =array, =bag, =treasure, =beast, =grotto, =pet, =talisman or =realm runs one path only while working on it.
         String part = System.getenv("CULTIVATION_PART");
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             server = world.getServer();
@@ -260,6 +260,11 @@ public final class CultivationGameTest implements FabricClientGameTest {
         // A world of its own: walking other paths would undo what the demonic part left behind.
         if (part == null || part.equals("grotto")) grotto();
         if (part == null || part.equals("realm")) new RealmTests(context, FAILURES).run();
+        // Split for scripts/test_all.py, which looks for part.equals; plain talisman runs all of them one after the other.
+        boolean talismans = part == null || "talisman".equals(part);
+        if (talismans || part.equals("talisman_desk") || part.equals("talisman_draw")) new TalismanTests(context, FAILURES).run(part);
+        if (talismans || part.equals("talisman_element") || part.equals("talisman_control") || part.equals("talisman_support") || part.equals("talisman_passage") || part.equals("talisman_trap") || part.equals("talisman_look"))
+            new TalismanEffectTests(context, FAILURES).run(part);
         if (part == null || part.equals("pet") || part.startsWith("pet_")) new PetTests(context, FAILURES).run(part);
         if (!FAILURES.isEmpty()) throw new AssertionError("Failed: " + String.join("; ", FAILURES));
     }

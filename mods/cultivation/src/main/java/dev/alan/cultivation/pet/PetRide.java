@@ -1,6 +1,7 @@
 package dev.alan.cultivation.pet;
 
 import dev.alan.cultivation.beast.BeastKind;
+import dev.alan.cultivation.talisman.Support;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -79,7 +80,7 @@ final class PetRide {
         if (flying) fly(pilot, facing.scale(forward).add(left.scale(side)), jump);
         else if (swims()) swim(pilot, side, ahead, left, speed, jump);
         else if (pet.isInWater() || pet.isInLava()) wade(wanted, jump);
-        else if (pet.kind() != BeastKind.VINE_SPIDER || !climb(wanted, facing, speed, fresh)) run(wanted, jump, fresh);
+        else if (pet.kind() != BeastKind.VINE_SPIDER || !climb(wanted, facing, speed, fresh)) run(pilot, wanted, jump, fresh);
     }
 
     private boolean swims() { return pet.kind() == BeastKind.DARKWATER_TURTLE && pet.isInWater(); }
@@ -118,10 +119,13 @@ final class PetRide {
         pet.setDeltaMovement(motion.x, pet.onGround() && motion.y <= 0 ? -PetLevel.GRAVITY * PetLevel.DRAG : (motion.y - PetLevel.GRAVITY) * PetLevel.DRAG, motion.z);
     }
 
-    private void run(Vec3 wanted, boolean jump, boolean fresh) {
+    private void run(Player pilot, Vec3 wanted, boolean jump, boolean fresh) {
         Vec3 motion = pet.getDeltaMovement();
+        // A swiftness talisman on either of the two; only on land.
+        double haste = Math.max(Support.haste(pet), Support.haste(pilot));
+        wanted = wanted.scale(1 + haste);
         double grip = pet.onGround() ? GROUND : pet.kind() == BeastKind.FLAME_FOX && jump ? 2 * AIR : AIR, up = motion.y;
-        if (fresh && pet.onGround()) up = PetLevel.leap(PetLevel.jump(pet.kind()));
+        if (fresh && pet.onGround()) up = PetLevel.leap(haste > 0 ? Math.max(Support.LEAP, PetLevel.jump(pet.kind())) : PetLevel.jump(pet.kind()));
         else if (pet.kind() == BeastKind.FLAME_FOX && jump && up < -GLIDE) up = -GLIDE;
         go(new Vec3(Mth.lerp(grip, motion.x, wanted.x), up, Mth.lerp(grip, motion.z, wanted.z)));
         fall();

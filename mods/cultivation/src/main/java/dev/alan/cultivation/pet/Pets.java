@@ -12,6 +12,7 @@ import dev.alan.cultivation.beast.InnerCoreItem;
 import dev.alan.cultivation.secret.ThunderPool;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.SoulWalk;
+import dev.alan.cultivation.talisman.Support;
 import dev.alan.cultivation.tribulation.Tribulations;
 import java.util.HashMap;
 import java.util.List;
@@ -306,9 +307,11 @@ public final class Pets {
     // --- in and out of the world
 
     private static void appear(ServerPlayer player, Out out, Pet pet, Vec3 at) {
-        if (out.body != null && !out.body.isRemoved()) out.body.discard();
+        var before = out.body;
+        if (before != null && !before.isRemoved()) before.discard();
         var body = new SpiritPet(PetContent.TYPES.get(pet.kind()), player.level());
         body.apply(player, pet);
+        if (before != null) Support.carry(before, body);
         body.setHealth(pet.health());
         body.snapTo(at.x, at.y, at.z, player.getYRot(), 0);
         body.setYHeadRot(player.getYRot());
@@ -318,6 +321,19 @@ public final class Pets {
         player.level().addFreshEntity(body);
         puff(body);
         body.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1.2f);
+    }
+
+    /** After a journey its owner made on foot: next to them at once, however near the other end is. */
+    public static void bring(ServerPlayer player) {
+        SpiritPet body = body(player);
+        Pet pet = body == null || body.isVehicle() || body.level() != player.level() ? null : roster(player).get(body.pet()).orElse(null);
+        Vec3 at = pet == null ? null : ground(player, pet);
+        if (at == null) return;
+        body.getNavigation().stop();
+        body.setTarget(null);
+        body.setDeltaMovement(Vec3.ZERO);
+        body.teleportTo(at.x, at.y, at.z);
+        puff(body);
     }
 
     static void puff(SpiritPet body) {

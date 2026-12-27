@@ -5,6 +5,7 @@ import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.secret.SecretRealms;
 import dev.alan.cultivation.spell.Binding;
 import dev.alan.cultivation.spell.Element;
+import dev.alan.cultivation.talisman.Charms;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -269,7 +270,7 @@ public class Beast extends Monster implements BeastBody {
 
     /** Whom the move may hurt: players, whoever it is fighting and whoever is fighting it, but no bystanders. */
     @Override public boolean mayHit(Entity entity) {
-        return entity instanceof LivingEntity living && living.isAlive() && !(living instanceof Beast) && !living.isSpectator() && canAttack(living)
+        return entity instanceof LivingEntity living && living.isAlive() && (!(living instanceof Beast) || Charms.charmed(this)) && !living.isSpectator() && canAttack(living)
             && (living == getTarget() || living instanceof Player || living instanceof Mob mob && mob.getTarget() == this);
     }
 

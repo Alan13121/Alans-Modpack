@@ -30,6 +30,8 @@ final class Pool extends RealmTrial {
         player.sendSystemMessage(Component.translatable("cultivation.trial.thunder.rules", ThunderPool.STRIKES));
     }
 
+    @Override boolean holds(ServerPlayer player) { return running.containsKey(player.getUUID()); }
+
     @Override void tick() {
         if (!running.isEmpty() && level.getGameTime() % 4 == 0) for (int i = 0; i < 40; i++) {
             double angle = Math.PI * 2 * i / 40;

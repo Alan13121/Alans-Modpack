@@ -83,6 +83,11 @@ PAGES = [
         ("法寶", "Treasures", ["ch7/first_treasure", "ch7/grotto", "~ch7/core_inlaid"]),
         ("齊聚", "All nine", ["ch7/nine_treasures"]),
     ]),
+    ("talisman", "cultivation:flame_talisman", "cultivation", "符籙", "Talismans", [
+        ("畫符", "Drawing", ["ch7/first_talisman"]),
+        ("用符", "Using them", ["ch7/talisman_stack", "ch7/talisman_trap"]),
+        ("仙品", "Immortal", ["ch7/immortal_talisman"]),
+    ]),
     ("beast", "cultivation:flame_fox_spawn_egg", "cultivation", "妖獸與秘境", "Beasts", [
         ("獵妖", "Hunting", ["ch7/first_beast", "ch7/core_used"]),
         ("秘境", "Secret realm", ["ch7/secret_realm", "ch7/secret_trial"]),
