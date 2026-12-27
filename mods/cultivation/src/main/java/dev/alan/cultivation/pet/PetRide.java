@@ -30,6 +30,11 @@ final class PetRide {
     /** Blocks per tick away from the wall on the way around a ledge. */
     private static final double OUT = 0.15;
 
+    /** In the air like sword flight: the same push for each tick, the same drag. */
+    private static final double FLIGHT = 0.1 * 0.98, FLIGHT_DRAG = 0.91, FLIGHT_DRAG_UP = 0.6;
+    /** Ticks within which jump has to be pressed again to take off or to stop flying. */
+    private static final int TWICE = 7;
+
     private final SpiritPet pet;
     /** The wall it hangs on: the way towards it. Null when it does not. */
     private @Nullable Direction wall;
@@ -38,15 +43,20 @@ final class PetRide {
     private int rounding;
     /** The jump key has to be let go of between two jumps, or a landing glide would end in the next jump. */
     private boolean jumped;
+    private boolean flying;
+    /** Ticks in which another press of jump counts as the second. */
+    private int again;
 
     PetRide(SpiritPet pet) { this.pet = pet; }
 
     boolean clinging() { return wall != null; }
+    boolean flying() { return flying; }
 
     void forget() {
         wall = null;
         letGo = rounding = 0;
-        jumped = false;
+        jumped = flying = false;
+        again = 0;
     }
 
     void steer(Player pilot) {
@@ -59,14 +69,42 @@ final class PetRide {
         boolean jump = pilot.isJumping(), fresh = jump && !jumped;
         jumped = jump;
         if (letGo > 0) letGo--;
+        reins(fresh);
         double speed = PetLevel.speed(pet.kind(), pet.grade(), pet.isInWater()) / 20;
         if (pet.kind() == BeastKind.GOLDREND_WOLF && pilot.isSprinting()) speed *= 1.5;
+        double forward = ahead;
         if (ahead < 0) ahead *= 0.5;
         Vec3 facing = Vec3.directionFromRotation(0, pilot.getYRot()), left = new Vec3(facing.z, 0, -facing.x);
         Vec3 wanted = facing.scale(ahead).add(left.scale(side)).scale(speed);
-        if (pet.kind() == BeastKind.DARKWATER_TURTLE && pet.isInWater()) swim(pilot, side, ahead, left, speed, jump);
+        if (flying) fly(pilot, facing.scale(forward).add(left.scale(side)), jump);
+        else if (swims()) swim(pilot, side, ahead, left, speed, jump);
         else if (pet.isInWater() || pet.isInLava()) wade(wanted, jump);
         else if (pet.kind() != BeastKind.VINE_SPIDER || !climb(wanted, facing, speed, fresh)) run(wanted, jump, fresh);
+    }
+
+    private boolean swims() { return pet.kind() == BeastKind.DARKWATER_TURTLE && pet.isInWater(); }
+
+    /** Jump twice in mid-air: off into the sky, or down again. The first press may be the jump off the ground. A swimming turtle needs that key for coming up. */
+    private void reins(boolean pressed) {
+        if (again > 0) again--;
+        if (!PetSkill.FLIGHT.known(pet.petLevel()) || swims()) {
+            flying = false;
+            again = 0;
+        } else if (pressed && again > 0 && !pet.onGround()) {
+            flying = !flying;
+            again = 0;
+            wall = null;
+            rounding = 0;
+        } else if (pressed) again = TWICE;
+    }
+
+    /** Like creative flight at twice the speed. Touching the ground ends it. */
+    private void fly(Player pilot, Vec3 wanted, boolean jump) {
+        int up = (jump ? 1 : 0) - (pilot.isShiftKeyDown() ? 1 : 0);
+        go(pet.getDeltaMovement().add(wanted.scale(FLIGHT * (pilot.isSprinting() ? 2 : 1))).add(0, up * FLIGHT * 3, 0));
+        pet.setDeltaMovement(pet.getDeltaMovement().multiply(FLIGHT_DRAG, FLIGHT_DRAG_UP, FLIGHT_DRAG));
+        pet.resetFallDistance();
+        if (pet.onGround()) flying = false;
     }
 
     private void go(Vec3 motion) {

@@ -95,6 +95,12 @@
    "icon": "cultivation:flame_fox_spawn_egg",
    "group": "cultivation",
    "stages": 3
+  },
+  {
+   "id": "pet",
+   "icon": "cultivation:spirit_pet_ring",
+   "group": "cultivation",
+   "stages": 3
   }
  ],
  "quests": [
@@ -2030,27 +2036,6 @@
    ]
   },
   {
-   "id": "ch7/first_pet",
-   "page": "beast",
-   "stage": 1,
-   "row": 2,
-   "side": true,
-   "parent": "ch7/first_beast",
-   "frame": "task",
-   "icon": "cultivation:spirit_pet_ring",
-   "steps": 1,
-   "counted": false,
-   "chapter": 25,
-   "exp": 200,
-   "rewards": [
-    {
-     "item": "minecraft:cooked_beef",
-     "count": 16,
-     "label": ""
-    }
-   ]
-  },
-  {
    "id": "ch7/great_beast",
    "page": "beast",
    "stage": 2,
@@ -2093,11 +2078,32 @@
    ]
   },
   {
+   "id": "ch7/first_pet",
+   "page": "pet",
+   "stage": 0,
+   "row": 0,
+   "side": false,
+   "parent": "ch7/first_beast",
+   "frame": "task",
+   "icon": "cultivation:spirit_pet_ring",
+   "steps": 1,
+   "counted": false,
+   "chapter": 25,
+   "exp": 200,
+   "rewards": [
+    {
+     "item": "minecraft:cooked_beef",
+     "count": 16,
+     "label": ""
+    }
+   ]
+  },
+  {
    "id": "ch7/ride_pet",
-   "page": "beast",
-   "stage": 2,
-   "row": 2,
-   "side": true,
+   "page": "pet",
+   "stage": 0,
+   "row": 1,
+   "side": false,
    "parent": "ch7/first_pet",
    "frame": "task",
    "icon": "cultivation:goldrend_wolf_spawn_egg",
@@ -2109,6 +2115,69 @@
     {
      "item": "minecraft:golden_carrot",
      "count": 16,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/pet_evolved",
+   "page": "pet",
+   "stage": 1,
+   "row": 0,
+   "side": false,
+   "parent": "ch7/first_pet",
+   "frame": "goal",
+   "icon": "cultivation:vine_spider_spawn_egg",
+   "steps": 1,
+   "counted": false,
+   "chapter": 25,
+   "exp": 400,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 2,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/pet_king",
+   "page": "pet",
+   "stage": 2,
+   "row": 0,
+   "side": false,
+   "parent": "ch7/pet_evolved",
+   "frame": "challenge",
+   "icon": "cultivation:mountain_bear_spawn_egg",
+   "steps": 1,
+   "counted": false,
+   "chapter": 25,
+   "exp": 1500,
+   "rewards": [
+    {
+     "item": "minecraft:diamond_block",
+     "count": 2,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/five_pets",
+   "page": "pet",
+   "stage": 2,
+   "row": 1,
+   "side": false,
+   "parent": "ch7/first_pet",
+   "frame": "challenge",
+   "icon": "cultivation:darkwater_turtle_spawn_egg",
+   "steps": 1,
+   "counted": true,
+   "chapter": 25,
+   "exp": 1000,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 8,
      "label": ""
     }
    ]

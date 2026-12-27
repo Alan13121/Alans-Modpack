@@ -10,6 +10,7 @@ import dev.alan.cultivation.beast.BeastKind;
 import dev.alan.cultivation.beast.BeastMove;
 import dev.alan.cultivation.beast.BeastVoice;
 import dev.alan.cultivation.beast.FoxFire;
+import dev.alan.cultivation.beast.KingRules;
 import dev.alan.cultivation.soul.SoulKind;
 import dev.alan.cultivation.spell.Binding;
 import dev.alan.cultivation.spell.Element;
@@ -20,6 +21,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -69,8 +71,9 @@ import org.jspecify.annotations.Nullable;
  * {@link Pets} puts it into the world, takes it away and keeps the books.
  */
 public final class SpiritPet extends PathfinderMob implements OwnableEntity, BeastBody {
-    private static final EntityDataAccessor<Integer> GRADE = SynchedEntityData.defineId(SpiritPet.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> LEVEL = SynchedEntityData.defineId(SpiritPet.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> READYING = SynchedEntityData.defineId(SpiritPet.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(SpiritPet.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> CLIMBING = SynchedEntityData.defineId(SpiritPet.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> OWNER = SynchedEntityData.defineId(SpiritPet.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
 
@@ -82,6 +85,9 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
     private static final double RAM_SPEED = 0.15;
     private static final int RAM_REST = 20;
     private static final float RAM = 1;
+    /** Ticks the lights of a new grade go on, and between two tries to grow when something is in the way. */
+    private static final int EVOLVING = 40, GROW = 10;
+    private static final int GOLD = 0xFFD75A;
 
     private final PetRide ride = new PetRide(this);
     private final FoxFire flames = new FoxFire();
@@ -91,6 +97,12 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
     private boolean moving;
     private @Nullable UUID pet;
     private boolean eager, compact;
+    private BeastKind borrowed;
+    /** The size it has reached: that of its level, unless there was no room to grow yet. */
+    private double grown = 1;
+    private int evolving;
+    /** Way through the air since the last step. Client only. */
+    private double stride;
     private @Nullable BeastKind casting;
     private int hurtAt = -CALM;
     private Vec3 before = Vec3.ZERO;
@@ -98,6 +110,7 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
 
     public SpiritPet(EntityType<? extends SpiritPet> type, Level level) {
         super(type, level);
+        borrowed = kind();
         if (kind().element != Element.FIRE) return;
         setPathfindingMalus(PathType.LAVA, 0);
         setPathfindingMalus(PathType.FIRE, 0);
@@ -118,7 +131,8 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder data) {
         super.defineSynchedData(data);
-        data.define(GRADE, 1);
+        data.define(LEVEL, 1);
+        data.define(FLYING, false);
         data.define(READYING, false);
         data.define(CLIMBING, false);
         data.define(OWNER, Optional.empty());
@@ -132,26 +146,42 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
         eager = shown.eager();
         compact = shown.compact();
         entityData.set(OWNER, Optional.ofNullable(EntityReference.of(owner)));
-        setGrade(shown.grade());
-        setCustomName(shown.name().map(name -> (Component) Component.literal(name).withColor(kind().element.color)).orElse(null));
+        borrowed = shown.borrowing();
+        setPetLevel(shown.level());
+        setCustomName(shown.name().map(name -> (Component) (shown.king() ? Component.translatable("cultivation.pet.king_name", name) : Component.literal(name)).withColor(kind().element.color)).orElse(null));
     }
 
     @Nullable UUID pet() { return pet; }
 
     @Override public BeastKind kind() { return PetContent.kind(getType()); }
-    @Override public int grade() { return entityData.get(GRADE); }
+    @Override public int grade() { return PetLevel.grade(petLevel()); }
+    public int petLevel() { return entityData.get(LEVEL); }
 
-    public void setGrade(int value) {
-        int grade = BeastGrade.clamp(value);
-        entityData.set(GRADE, grade);
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(BeastGrade.health(grade));
-        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(BeastGrade.attack(grade));
+    public void setPetLevel(int value) {
+        int level = PetLevel.clamp(value);
+        entityData.set(LEVEL, level);
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(PetLevel.health(level));
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(PetLevel.attack(level));
+        double full = PetLevel.scale(level);
+        // One that only just appears has been given its room already, and a small one grows when it is ridden.
+        if (tickCount == 0 || full < grown || compact && !isVehicle()) grown = full;
+        else grow();
         measure();
+    }
+
+    /** Takes on the size of its level as soon as there is room for it. */
+    private void grow() {
+        double full = PetLevel.scale(petLevel());
+        if (grown >= full) return;
+        AABB room = getType().getDimensions().scale((float) full).makeBoundingBox(position()).deflate(1.0e-3);
+        if (level().noBlockCollision(this, isVehicle() ? room.expandTowards(0, 1, 0) : room)) grown = full;
     }
 
     /** With someone on its back it always has its full size, and nothing pushes it around. */
     private void measure() {
-        getAttribute(Attributes.SCALE).setBaseValue(BeastGrade.scale(compact && !isVehicle() ? 1 : grade()));
+        double size = compact && !isVehicle() ? 1 : grown;
+        getAttribute(Attributes.SCALE).setBaseValue(size);
+        if (getFirstPassenger() instanceof ServerPlayer player) FlyingBoat.view(player, 1 + (kind().width + kind().height) * 0.6 * size);
         getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(isVehicle() ? 1 : steady(kind()));
     }
 
@@ -160,7 +190,8 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
     private boolean belongsTo(Player player) { return getOwnerReference() != null && getOwnerReference().matches(player); }
 
     @Override protected Component getTypeName() {
-        return Component.translatable("cultivation.beast.name", BeastGrade.name(grade()), Component.translatable("entity.cultivation." + kind().key())).withColor(kind().element.color);
+        var name = Component.translatable("entity.cultivation." + kind().key());
+        return (regal() ? Component.translatable("cultivation.pet.king_name", name) : Component.translatable("cultivation.beast.name", BeastGrade.name(grade()), name)).withColor(kind().element.color);
     }
 
     @Override public boolean shouldShowName() { return true; }
@@ -187,6 +218,7 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
         if (!(level() instanceof ServerLevel level)) {
             lastPose = pose;
             pose = Mth.clamp(pose + (readying() ? 0.15f : -0.2f), 0, 1);
+            shine();
             return;
         }
         var master = master();
@@ -201,8 +233,53 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
         flames.tick(level, this);
         if (tickCount % 5 == 0 || getTarget() != null && !valid(master, getTarget())) setTarget(choose(level, master));
         if (tickCount % 20 == 0 && tickCount - hurtAt > CALM) heal(getMaxHealth() * Pet.OUTSIDE);
+        if (grown < PetLevel.scale(petLevel()) && tickCount % GROW == 0) {
+            grow();
+            measure();
+        }
+        if (evolving > 0) unfold(level);
         if (isVehicle()) carry(level, master);
         before = position();
+    }
+
+    /** Where it treads on air, and the light around a king. Client only: the rider's own screen knows best where it is. */
+    private void shine() {
+        var dust = new DustParticleOptions(kind().element.color, 1.1f);
+        if (regal() && random.nextInt(3) == 0) level().addParticle(dust, getRandomX(0.7), getRandomY(), getRandomZ(0.7), 0, 0, 0);
+        if (!flying()) {
+            stride = 0;
+            return;
+        }
+        stride += position().distanceTo(new Vec3(xo, yo, zo));
+        double wide = getBbWidth() * 0.6;
+        if (stride < 1 + wide) return;
+        stride = 0;
+        for (int i = 0; i < 18; i++) {
+            double angle = i * Math.PI / 9;
+            level().addParticle(dust, getX() + Math.cos(angle) * wide, getY() - 0.05, getZ() + Math.sin(angle) * wide, 0, 0, 0);
+        }
+    }
+
+    /** Shows everybody that it has reached a new grade. */
+    void evolve() {
+        evolving = EVOLVING;
+        if (!(level() instanceof ServerLevel level)) return;
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, getSoundSource(), 1.5f, 1.3f);
+        warn();
+        level.sendParticles(ParticleTypes.POOF, getX(), getY(0.5), getZ(), 20, getBbWidth() / 2, 0.3, getBbWidth() / 2, 0.05);
+    }
+
+    /** Rings of light that rise around it. */
+    private void unfold(ServerLevel level) {
+        double share = 1 - (double) evolving-- / EVOLVING, wide = 0.4 + getBbWidth() * 0.7, y = getY() + share * (getBbHeight() + 0.6);
+        var dust = new DustParticleOptions(regal() && evolving % 2 == 0 ? GOLD : kind().element.color, 1.8f);
+        for (int i = 0; i < 12; i++) {
+            double angle = i * Math.PI / 6 + share * 6;
+            level.sendParticles(dust, getX() + Math.cos(angle) * wide, y, getZ() + Math.sin(angle) * wide, 1, 0, 0, 0, 0);
+        }
+        if (evolving > 0) return;
+        level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, getX(), getY(0.6), getZ(), 60, getBbWidth() / 3, getBbHeight() / 3, getBbWidth() / 3, 0.4);
+        level.playSound(null, getX(), getY(), getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, getSoundSource(), 1.5f, regal() ? 0.7f : 1.1f);
     }
 
     /** What it does by itself under a rider. */
@@ -313,7 +390,12 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
 
     @Override public BeastKind casting() { return casting == null ? kind() : casting; }
     @Override public void cast(BeastKind kind) { casting = kind; }
-    @Override public int rest() { return BeastMove.REST + random.nextInt(BeastMove.REST_MORE); }
+    @Override public int rest() { return (BeastMove.REST + random.nextInt(BeastMove.REST_MORE)) / (PetSkill.SWIFT.known(petLevel()) ? 2 : 1); }
+    @Override public boolean honed() { return PetSkill.HONED.known(petLevel()); }
+    @Override public boolean regal() { return PetLevel.king(petLevel()); }
+    @Override public @Nullable BeastKind borrowed() { return regal() ? borrowed : null; }
+    @Override public double farther() { return regal() ? KingRules.FARTHER : 0; }
+    @Override public boolean aloft() { return flying(); }
     @Override public boolean planted() { return isVehicle(); }
     @Override public FoxFire flames() { return flames; }
     @Override public boolean readying() { return entityData.get(READYING); }
@@ -351,7 +433,16 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
     // --- riding
 
     @Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (!belongsTo(player) || player.isSecondaryUseActive() || player.isPassenger() || isVehicle()) return InteractionResult.PASS;
+        if (!belongsTo(player)) return InteractionResult.PASS;
+        // Before anything else, and never passed on: the core would end up in the wrong stomach.
+        InteractionHand full = PetFeeding.hand(player, hand);
+        if (full != null) {
+            PetFeeding.busy(player);
+            if (player instanceof ServerPlayer server) PetFeeding.feed(server, this, server.getItemInHand(full));
+            return InteractionResult.SUCCESS;
+        }
+        if (PetFeeding.still(player)) return InteractionResult.SUCCESS;
+        if (player.isSecondaryUseActive() || player.isPassenger() || isVehicle()) return InteractionResult.PASS;
         if (player instanceof ServerPlayer server) {
             if (ShapeshiftLink.transformed(server)) server.sendOverlayMessage(Component.translatable("cultivation.message.human_only"));
             else mount(server);
@@ -377,7 +468,6 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
         goalSelector.getAvailableGoals().forEach(WrappedGoal::stop);
         getNavigation().stop();
         measure();
-        FlyingBoat.view(player, 1 + (kind().width + kind().height) * 0.6 * BeastGrade.scale(grade()));
     }
 
     @Override protected void removePassenger(Entity passenger) {
@@ -385,6 +475,7 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
         ride.forget();
         if (!(passenger instanceof ServerPlayer player)) return;
         endMove();
+        fly(false);
         measure();
         FlyingBoat.view(player, 0);
         Pets.left(player, this);
@@ -392,6 +483,13 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
 
     /** Where it stands itself: there is always room there. */
     @Override public Vec3 getDismountLocationForPassenger(LivingEntity passenger) { return position(); }
+
+    /** Whether it treads on air. Where its rider is at home the reins say so, and everybody else hears of it. */
+    public boolean flying() { return level().isClientSide() && isLocalInstanceAuthoritative() ? ride.flying() : entityData.get(FLYING); }
+    void fly(boolean on) { entityData.set(FLYING, on && isVehicle() && PetSkill.FLIGHT.known(petLevel())); }
+    @Override public boolean isFlyingVehicle() { return flying(); }
+    /** Sneaking steers it down in the air, and only lets its rider off once it is on the ground. */
+    public static boolean keepsAboard(Player player) { return player.getVehicle() instanceof SpiritPet pet && pet.flying() && !pet.onGround(); }
 
     /** Whether it holds on to a wall. Only known where its rider is at home. */
     public boolean clinging() { return ride.clinging(); }
@@ -424,13 +522,13 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
     /** Needed even though it is never saved: it is written down on the way through a portal, and with its rider. */
     @Override protected void addAdditionalSaveData(ValueOutput out) {
         super.addAdditionalSaveData(out);
-        out.putInt("grade", grade());
+        out.putInt("level", petLevel());
         out.storeNullable("pet", UUIDUtil.CODEC, pet);
         entityData.get(OWNER).ifPresent(owner -> out.store("owner", UUIDUtil.CODEC, owner.getUUID()));
     }
 
     @Override protected void readAdditionalSaveData(ValueInput in) {
-        setGrade(in.getIntOr("grade", 1));
+        setPetLevel(in.getIntOr("level", 1));
         super.readAdditionalSaveData(in);
         pet = in.read("pet", UUIDUtil.CODEC).orElse(null);
         entityData.set(OWNER, in.read("owner", UUIDUtil.CODEC).map(EntityReference::of));

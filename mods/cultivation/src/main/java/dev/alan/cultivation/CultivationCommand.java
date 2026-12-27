@@ -198,15 +198,15 @@ final class CultivationCommand {
         return 1;
     }
 
-    /** A rested pet of the grade that this level belongs to. It is chosen right away, so the key calls it. */
+    /** A rested pet of this level. It is chosen right away, so the key calls it. */
     private static int pet(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         var player = context.getSource().getPlayerOrException();
         var kind = constant(context, BeastKind.class, "kind");
         if (kind == null) return 0;
-        int grade = PetLevel.grade(value(context));
-        var pet = Pets.add(player, kind, PetLevel.first(grade), BeastGrade.health(grade));
+        int level = value(context);
+        var pet = Pets.add(player, kind, level, PetLevel.health(level));
         Pets.order(player, PetOrder.CHOOSE, pet.id(), "");
-        context.getSource().sendSuccess(() -> Component.translatable("cultivation.message.pet_given", Component.translatable("cultivation.beast.name", BeastGrade.name(grade), pet.title())), false);
+        context.getSource().sendSuccess(() -> Component.translatable("cultivation.message.pet_given", pet.rank(), pet.level()), false);
         return 1;
     }
 

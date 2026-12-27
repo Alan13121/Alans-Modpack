@@ -49,7 +49,7 @@ BOOK = [
 - F8：作弊者模式選單，直接進入想玩的玩法（有權限才能用，見「指令與問答」）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 98 個任務。
+- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 101 個任務。
 - 總覽：每個模組一列，寫著目前在哪一階段和下一步，點一下就跳到那一頁。修仙只列出已經開始的路線。
 - 左邊選模組（點「修仙」展開各條路線），右邊是任務節點，由左到右是一個個階段。拖曳或滾輪可以移動。
 - 節點：灰色是還沒輪到，藍框是現在可以做，金框閃爍加「!」是可以領獎，綠色打勾是領過了。標「支線」的任務不影響階段。
@@ -83,7 +83,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - F8: cheat menu that puts you straight into any gameplay (if allowed, see Commands & FAQ).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 98 quests.
+- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 101 quests.
 - Overview: one row per module with the stage you are in and what to do next; click a row to go to its page. Of Cultivation only the paths you have started are listed.
 - Pick a module on the left (click Cultivation to unfold its paths). On the right are its quests as nodes, stage by stage from left to right. Drag or use the wheel to move around.
 - Nodes: grey is not your turn yet, a blue border is ready to do, a flashing gold border with "!" has a reward waiting, green with a tick is claimed. Side quests do not hold a stage back.
@@ -1728,6 +1728,7 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 # 嵌進法寶
 - 番天印、打神鞭、乾坤圈可以在煉器台嵌一顆內丹，打中敵人時多一個效果：金加傷害、木回血、水緩速、火點燃、土定身。數值見「煉器與法寶」。
 # 其他
+- 拿內丹對靈獸按右鍵可以餵牠升級，見「靈獸」。
 - 丹修的「收妖」收進妖獸，除了元素還會留下內丹。
 - 妖獸的靈魂只要一個就能凝成主魂。
 - 妖獸不能變身。
@@ -1767,6 +1768,7 @@ Hold right-click. Sneak to swallow one after another; it stops by itself when th
 # Setting them into treasures
 - At the refining forge the Heaven-Turning Seal, the God-Striking Whip and the Cosmos Ring take one core, which adds to every hit: metal more damage, wood healing, water slowness, fire burning, earth a short hold. The numbers are under "Refining and Treasures".
 # More
+- Right-click a spirit pet with a core to feed it, see "Spirit Pets".
 - An alchemist's Capture leaves the core as well as the elements.
 - A single soul of a beast is enough for a main soul.
 - Nobody can shapeshift into a beast.
@@ -1785,15 +1787,46 @@ Hold right-click. Sneak to swallow one after another; it stops by itself when th
 - 按一下 G：召喚或收回選定的靈獸。
 - 按住 G：打開靈獸欄。還沒有靈獸時，按一下就會打開。
 - 對靈獸按右鍵：騎上去。蹲下：下來。
+- 拿內丹對靈獸按右鍵：餵牠。
 # 靈獸欄
 左邊點一隻來選定牠，右邊看牠的能力。
 - 出戰／收回：一次只能帶一隻。
 - 改名：輸入後按 Enter；清空就恢復原名。
 - 協助：只打你在打的，和正在打你或牠的。主動：還會自己找附近的敵人。
 - 身形縮小：平時變成一階的大小，方便進屋，強度不變。騎上去時恢復。
+- 餵內丹：點一下餵一顆，按住 Shift 點餵到滿級。收回中也能餵，倒下休息時要等牠恢復。
+- 右邊列出七項技能，暗色的是還沒學會的；游標移上去看完整說明。
 - 放生：按兩次，換回一顆同屬性同階的內丹。
+# 等級與進化
+共 50 級，每 10 級一階。升到 11、21、31、41 級時進化，身體變大、光紋更亮，並補滿生命；50 級長成妖王型態。
+- 餵內丹：一到五階給 50、150、400、1000、2500 經驗，同屬性兩倍。拿著內丹對牠按右鍵餵一顆，按住會一直餵；蹲下按右鍵把手上那疊餵到用完或滿級。
+- 一起打怪：靈獸在場時，你、牠或你的召喚物打倒怪物，得到那隻怪物生命上限一半的經驗。牛羊不算。
+- 每升一級需要的經驗，一到五階是 50、150、400、1000、2500。
+- 每階第一級的生命是 30、70、150、300、500，攻擊是 4、8、13、20、30，中間每級平均成長。妖王型態是 1000 和 45。
+- 滿級後不會再吃內丹，也不會浪費。
+- 進化時旁邊放不下，會先維持原來的大小，到空曠處再變大。
+# 每階的技能
+收服高階的妖獸，牠一開始就會那一階以下的全部技能。
+- 一階：自己的招式和騎乘特長。
+- 二階（護主）：出戰時和你在同一個維度、24 格內有效，騎著也算。
+- 裂金狼：你的劍、打神鞭和拳頭傷害 +15%，法術和飛劍不加。
+- 纏藤蛛：你傷到的敵人緩速 2 秒。
+- 玄水龜：替你承受敵人 30% 的傷害；天雷、摔落和環境傷害不分擔。
+- 赤焰狐：你不怕火和岩漿。體修這時不能用火淬體。
+- 搬山熊：你不會被擊退。
+- 三階（強化）：狼的撲咬從三次變六次；蛛連目標旁 4 格內的敵人一起纏住；龜的水浪變成一整圈；狐火從三團變六團；熊的石刺從一排變三排。
+- 四階（連發）：招式的間隔減半。
+- 五階（踏空）：可以騎著飛，見「踏空飛行」。
+- 50 級（妖王）：輪流使用自己和另一種靈獸的招式，在靈獸欄按按鈕換借哪一種。身上有金色光紋，名字前面加上「妖王」。
+# 踏空飛行
+五階以上的靈獸才會。
+- 騎著時在空中連按兩下跳躍起飛，從地面連按兩下也可以。
+- 按住跳躍上升，蹲下下降，往前按住衝刺快一倍，和御劍一樣快。
+- 再連按兩下跳躍，或碰到地面，就結束飛行。飛行中蹲下不會下來，落地後才會。
+- 飛行中照樣出招。目標離地面太高時，水浪和石刺會換成爪擊。
+- 赤焰狐在空中按住跳躍仍是滑翔，纏藤蛛攀牆時按一下跳躍仍會放開，玄水龜在水中按跳躍仍是上浮。
 # 跟隨與戰鬥
-- 生命、攻擊和招式跟野生的同階妖獸一樣。
+- 生命和攻擊由等級決定，招式和野生的妖獸相同，三階起更強。
 - 離你太遠或卡住時會傳到你身邊；換維度、進出洞天和秘境都會跟來。
 - 不打玩家、你的其他召喚物和城市居民。牠打倒的都算你的。
 - 5 秒沒受傷後，每秒回復 2% 生命；收回時每秒 5%。
@@ -1821,15 +1854,46 @@ Turn wild spirit beasts into pets that follow you, fight for you and carry you. 
 - Tap G: call the chosen pet or send it back.
 - Hold G: open the list of pets. While you have none, a tap opens it too.
 - Right-click a pet: ride it. Sneak: get off.
+- Right-click a pet with an inner core: feed it.
 # The list
 Click a pet on the left to choose it; the right side shows what it can do.
 - Call / Send back: one at a time.
 - Rename: type a name and press Enter. An empty name restores the old one.
 - Helping: it only fights what you fight and whoever attacks you or it. Hunting: it also looks for enemies nearby.
 - Small size: as small as a first grade beast, to fit through doors, and just as strong. It grows back while you ride.
+- Feed cores: click for one, Shift-click to feed until the highest level. This also works while it rests with you, but not in the seconds after it has fallen.
+- The right side lists its seven skills. Dim ones are not learned yet; point at one to read all of it.
 - Set free: click twice. You get a core of its element and grade.
+# Levels and evolving
+There are 50 levels, ten to a grade. At levels 11, 21, 31 and 41 a pet evolves: it grows, glows brighter and heals completely. At level 50 it takes the form of a king.
+- Cores give 50, 150, 400, 1000 and 2500 experience for grades 1 to 5, twice that for its own element. Right-click it with a core to feed one, or hold the button to go on; sneak and right-click to feed the whole stack in your hand, as far as it is of use.
+- Fighting together: while the pet is out, every monster that you, it or your summons bring down gives half that monster's full health as experience. Cows and sheep do not count.
+- A level takes 50, 150, 400, 1000 or 2500 experience in grades 1 to 5.
+- The first level of each grade has 30, 70, 150, 300 and 500 health and 4, 8, 13, 20 and 30 attack, and it grows evenly in between. A king has 1000 and 45.
+- At the highest level it eats no more cores, so none are wasted.
+- Where there is no room to grow it keeps its size until it reaches open space.
+# Skills of each grade
+A beast tamed at a high grade knows everything up to that grade from the start.
+- Grade 1: its own move and its gift as a mount.
+- Grade 2 (Guard): works while it is out, in your dimension and within 24 blocks, also while you ride.
+- Goldrend Wolf: +15% damage with your sword, the God Whip and your fists, not with spells or flying swords.
+- Vine Spider: whoever you hurt is slowed for 2 seconds.
+- Darkwater Turtle: takes 30% of the damage enemies do to you, but not of heavenly thunder, falls or the surroundings.
+- Flame Fox: neither fire nor lava hurts you. The body path cannot temper itself in fire meanwhile.
+- Mountain Bear: nothing knocks you back.
+- Grade 3 (Honed): the wolf pounces six times instead of three; the vines also hold enemies within 4 blocks of the target; the wave runs in a full circle; six fox fires instead of three; three rows of spikes instead of one.
+- Grade 4 (Swift): its move comes twice as often.
+- Grade 5 (Sky): it carries you through the air, see "Flight".
+- Level 50 (King): takes turns between its own move and that of another kind, which you choose with the button in the list. It has golden lines, and "King" in front of its name.
+# Flight
+For pets of grade 5.
+- While riding, press jump twice in mid-air to take off. Twice from the ground works as well.
+- Hold jump to rise, sneak to sink, sprint to go forward twice as fast. It is as fast as sword flight.
+- Press jump twice again, or touch the ground, to stop. Sneaking does not get you off until you have landed.
+- It goes on fighting in the air. When the target is too far above the ground, a swipe replaces the wave and the spikes.
+- Holding jump still makes the fox glide, one press still lets the spider go of its wall, and in water jump still makes the turtle rise.
 # At your side
-- Health, attack and move are those of a wild beast of the same grade.
+- Its level decides health and attack. Its move is that of the wild beast, and stronger from grade 3 on.
 - When it is too far away or stuck it appears beside you. It follows you into other dimensions, the grotto and secret realms.
 - It never attacks players, your other summons or residents of a city. What it kills counts as yours.
 - After 5 seconds without harm it heals 2% a second, and 5% while it rests.
@@ -1845,7 +1909,7 @@ It goes where you look. You can still attack and cast, and it uses its own move.
 - Darkwater Turtle: 6 blocks a second on land, 16 in water. Swims where you look, and you breathe and see clearly.
 - Grades 2 to 5 are 1.1, 1.2, 1.3 and 1.5 times as fast.
 - You get off before sword flight, the flying boat, meditation, the horse stance, the giant form and shapeshifting. The sword gallery has to be walked.""",
-     ["ch7/first_pet", "ch7/ride_pet"]),
+     ["ch7/first_pet", "ch7/ride_pet", "ch7/pet_evolved", "ch7/pet_king", "ch7/five_pets"]),
     ("cultivation:gate_core", "秘境", "Secret Realms",
      """# 石門
 主世界的地面上，大約每六百格就有一座半塌的石門。晚上它會射出一道光柱，很遠就看得到：沒開過的是淡青色，開過的是秘境屬性的顏色。
@@ -2028,7 +2092,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 創造模式、單人世界的擁有者或管理員按 F8 打開選單，單人世界不用開啟作弊。
 - 左邊選分頁，右邊點一下就執行，選單會關閉；按住 Shift 點擊可以連續按。再按一次 F8 或 Esc 關閉。
 - 修仙：選路線和境界，修為直接滿、可以馬上渡劫；進出洞天；陣法、煉丹、煉器材料，丹藥、法寶、儲物袋；重設成凡人。
-- 修仙的妖獸與秘境：召喚妖獸或妖王；取得靈獸（得到後按 G 召喚）；內丹每次 16 顆；開啟秘境會用最近的石門，附近沒有就在面前蓋一座，人在秘境裡時不能開；嵌丹套組有煉器台、三件仙品法寶和五種內丹各一顆，只補缺的。
+- 修仙的妖獸與秘境：召喚妖獸或妖王；取得靈獸（一到五階或 50 級的妖王型態，得到後按 G 召喚）；內丹每次 16 顆；開啟秘境會用最近的石門，附近沒有就在面前蓋一座，人在秘境裡時不能開；嵌丹套組有煉器台、三件仙品法寶和五種內丹各一顆，只補缺的。
 - 有些列上方有選項（階數、試煉）：先點選項，選中的會亮起，再點按鈕執行。選項在關掉遊戲前都會記住。
 - 礦世界：建立新世界，前往怪物城市、古城或指定的洞穴，在身邊生成通緝犯。
 - 變身：解鎖全部形態。戰鬥：召喚形態之王、全套飾品、滿級強化裝備。
@@ -2052,7 +2116,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - /cultivation souls <生物> <數量>：加入靈魂和對應的魂力。
 - /cultivation avatar：直接煉出分身（要先入魔）。用 path 指令也能入魔或離開魔修。
 - /cultivation tempering <0～1000>：設定五種淬體。thunder <0～36>：設定雷淬層數。
-- /cultivation beast <種類> <1～5>：在前方召喚妖獸。pet <種類> <等級 1～50>：取得靈獸，每 10 級一階。king <種類> <1～5> [借招的種類]：召喚妖王。secret <屬性> <1～5> <gallery／thunder／stele>：開啟附近的石門，沒有就立一座。core <屬性> <1～5> [數量]：取得內丹。
+- /cultivation beast <種類> <1～5>：在前方召喚妖獸。pet <種類> <等級 1～50>：取得靈獸，每 10 級一階，50 級是妖王型態。king <種類> <1～5> [借招的種類]：召喚妖王。secret <屬性> <1～5> <gallery／thunder／stele>：開啟附近的石門，沒有就立一座。core <屬性> <1～5> [數量]：取得內丹。
 - /cultivation mains：把最強的靈魂凝成主魂，直到境界的上限。
 - /cultivation alchemist <1～9>：設定煉丹紀錄和本命丹爐，足以渡到下一品。
 - /cultivation tribulation：開始渡劫。/cultivation grotto：進出洞天。/cultivation reset：重設成凡人。
@@ -2080,7 +2144,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 In creative, as the owner of a single-player world or as an operator, press F8. A single-player world does not need cheats on.
 - Pick a tab on the left and click an entry on the right to run it; the menu closes. Shift-click keeps it open. F8 again or Esc closes it.
 - Cultivation: pick a path and a realm, with full cultivation so that a tribulation can start at once; enter or leave the grotto; supplies for arrays, alchemy and refining; pills, treasures and storage bags; back to a mortal.
-- Beasts and secret realms, also under Cultivation: summon a spirit beast or a beast king; get a spirit pet (then press G to call it); 16 inner cores at a time; opening a secret realm uses the nearest gate, or raises one ahead of you, and does not work from inside a realm; the core inlay kit is a refining forge, three immortal-grade treasures and one core of each element, and only adds what you lack.
+- Beasts and secret realms, also under Cultivation: summon a spirit beast or a beast king; get a spirit pet (grade 1 to 5, or a king of level 50; then press G to call it); 16 inner cores at a time; opening a secret realm uses the nearest gate, or raises one ahead of you, and does not work from inside a realm; the core inlay kit is a refining forge, three immortal-grade treasures and one core of each element, and only adds what you lack.
 - Some rows have options above their buttons (grade, trial): click an option to light it up, then click a button. Options are remembered until you quit the game.
 - Mine World: make a new world, go to the monster city, the ancient city or a cave of your choice, spawn a wanted mob beside you.
 - Shapeshift: unlock every form. Combat: summon the Form King, every trinket, fully upgraded gear.
@@ -2104,7 +2168,7 @@ These need operator rights (cheats on in single-player).
 - /cultivation souls <creature> <number>: add souls and their power.
 - /cultivation avatar: make the avatar at once (demonic path only). The path command can also make you fall or leave the demonic path.
 - /cultivation tempering <0-1000>: set all five temperings. thunder <0-36>: set the thunder tempering.
-- /cultivation beast <kind> <1-5>: summon a spirit beast ahead of you. pet <kind> <level 1-50>: get a spirit pet, ten levels to a grade. king <kind> <1-5> [kind it borrows from]: summon a beast king. secret <element> <1-5> <gallery|thunder|stele>: open the gate nearby, or raise one. core <element> <1-5> [number]: get inner cores.
+- /cultivation beast <kind> <1-5>: summon a spirit beast ahead of you. pet <kind> <level 1-50>: get a spirit pet, ten levels to a grade; level 50 is a king. king <kind> <1-5> [kind it borrows from]: summon a beast king. secret <element> <1-5> <gallery|thunder|stele>: open the gate nearby, or raise one. core <element> <1-5> [number]: get inner cores.
 - /cultivation mains: condense the strongest souls into main souls, up to what your realm allows.
 - /cultivation alchemist <1-9>: set your alchemy record and bound cauldron, enough for the next grade's tribulation.
 - /cultivation tribulation: start a tribulation. /cultivation grotto: enter or leave the grotto. /cultivation reset: back to a mortal.

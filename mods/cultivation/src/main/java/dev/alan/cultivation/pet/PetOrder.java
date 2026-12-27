@@ -9,5 +9,11 @@ public enum PetOrder {
     CHOOSE, RENAME,
     /** Between looking for enemies and only helping. */
     MOOD,
-    COMPACT, RELEASE
+    COMPACT, RELEASE,
+    /** What the reins say about flying. They are held by the client, the server only learns of it. */
+    TAKE_OFF, LAND,
+    /** One core out of the bag, as "element:grade"; with ":all" behind it as many as it can use. */
+    FEED,
+    /** The next kind whose move a king borrows. */
+    BORROW
 }

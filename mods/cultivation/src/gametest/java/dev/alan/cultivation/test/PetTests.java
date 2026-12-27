@@ -43,11 +43,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
-/** Spirit pets. CULTIVATION_PART=pet runs all of it, pet_tame, pet_fight, pet_ride, pet_walls, pet_look or pet_travel one group only, so that they can run at the same time. */
+/** Spirit pets. CULTIVATION_PART=pet runs all of it, pet_tame, pet_fight, pet_ride, pet_walls, pet_look, pet_travel, pet_fly, pet_land, pet_grow, pet_guard, pet_moves, pet_sky or pet_king one group only, so that they can run at the same time. */
 final class PetTests {
-    private final ClientGameTestContext context;
+    final ClientGameTestContext context;
     private final List<String> failures;
-    private TestServerContext server;
+    TestServerContext server;
     private String only;
 
     PetTests(ClientGameTestContext context, List<String> failures) {
@@ -55,19 +55,20 @@ final class PetTests {
         this.failures = failures;
     }
 
-    private void check(boolean ok, String what) {
+    void check(boolean ok, String what) {
         if (!ok) failures.add(what);
         System.out.println((ok ? "[cultivation] ok: " : "[cultivation] FAILED: ") + what);
     }
 
-    private static ServerPlayer player(MinecraftServer s) { return s.getPlayerList().getPlayers().get(0); }
-    private void commands(String... commands) { for (String command : commands) server.runCommand(command.startsWith("cultivation ") ? "execute as @p at @s run " + command : command); }
+    static ServerPlayer player(MinecraftServer s) { return s.getPlayerList().getPlayers().get(0); }
+    void commands(String... commands) { for (String command : commands) server.runCommand(command.startsWith("cultivation ") ? "execute as @p at @s run " + command : command); }
 
     private boolean group(String name) { return only == null || only.equals("pet") || only.equals("pet_" + name); }
 
     void run(String part) {
         only = part;
         TestWorldSave save;
+        PetRoster kept;
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             server = world.getServer();
             world.getConnection().waitForChunksRender();
@@ -101,6 +102,14 @@ final class PetTests {
                 sizes();
                 screen();
             }
+            var grown = new PetGrowthTests(this);
+            if (group("fly")) grown.fly();
+            if (group("land")) grown.land();
+            if (group("grow")) grown.grow();
+            if (group("guard")) grown.guard();
+            if (group("moves")) grown.moves();
+            if (group("sky")) grown.sky();
+            if (group("king")) grown.king();
             if (!group("travel")) return;
             travelling();
             thunder();
@@ -109,17 +118,28 @@ final class PetTests {
             server.runOnServer(s -> {
                 Pets.order(player(s), PetOrder.RENAME, favourite(s).id(), "Ember");
                 Pets.order(player(s), PetOrder.MOOD, favourite(s).id(), "");
+                // A king that borrows from someone else than usual, and one in between.
+                var king = Pets.add(player(s), BeastKind.VINE_SPIDER, 50, 777);
+                Pets.order(player(s), PetOrder.BORROW, king.id(), "");
+                Pets.order(player(s), PetOrder.FEED, favourite(s).id(), "");
+                player(s).setAttached(PetContent.ROSTER, Pets.roster(player(s)).add(new Pet(new java.util.UUID(3, 7), BeastKind.MOUNTAIN_BEAR, Optional.empty(), 37, 123, 88, false, false, 0, Optional.empty())).remember(BeastKind.FLAME_FOX));
             });
+            var written = server.computeOnServer(s -> Pets.roster(player(s)));
             place(0.5, 120, 0.5);
             mount();
             check(riding(), "it is ridden when the world closes");
             save = world.getWorldSave();
+            kept = written;
         }
         try (TestSingleplayerContext world = save.open()) {
             server = world.getServer();
             world.getConnection().waitForChunksRender();
             context.waitTicks(10);
             check(server.computeOnServer(s -> favourite(s) != null && favourite(s).grade() == 3 && favourite(s).name().equals(Optional.of("Ember")) && favourite(s).eager()), "pets are saved with their names and orders");
+            var now = server.computeOnServer(s -> Pets.roster(player(s)));
+            check(now.pets().get(1).equals(kept.pets().get(1).withHealth(now.pets().get(1).health())) && now.pets().get(1).level() == 50 && now.pets().get(1).borrowing() == BeastKind.FLAME_FOX && now.pets().get(1).health() >= 777,
+                "so is a king with what it borrows (" + now.pets().get(1) + ")");
+            check(now.pets().get(2).level() == 37 && now.pets().get(2).experience() == 123 && now.pets().get(2).health() >= 88 && now.tamed().equals(List.of(BeastKind.FLAME_FOX)), "and level, experience and the kinds ever tamed (" + now.pets().get(2) + ")");
             check(server.computeOnServer(s -> Pets.out(player(s)) == null) && !riding() && bodies() == 0, "after logging in it rests, and there is no second one in the world");
             tap();
             check(bodies() == 1, "and comes when it is called");
@@ -128,38 +148,40 @@ final class PetTests {
 
     // --- shorthands
 
-    private void place(double x, double y, double z) {
+    void place(double x, double y, double z) {
         commands("tp @p " + x + " " + y + " " + z + " 180 0");
         context.waitTicks(3);
         context.getInput().lookAt(180, 0);
     }
 
-    private static Pet favourite(MinecraftServer s) { return Pets.roster(player(s)).favourite().orElse(null); }
-    private Pet favourite() { return server.computeOnServer(PetTests::favourite); }
+    static Pet favourite(MinecraftServer s) { return Pets.roster(player(s)).favourite().orElse(null); }
+    Pet favourite() { return server.computeOnServer(PetTests::favourite); }
 
     /** Starts over with just this pet, which is not called yet. */
-    private void give(BeastKind kind, int grade) {
+    void give(BeastKind kind, int grade) { giveLevel(kind, PetLevel.first(grade)); }
+
+    void giveLevel(BeastKind kind, int level) {
         server.runOnServer(s -> {
             var player = player(s);
             Pets.stow(player);
             player.setAttached(PetContent.ROSTER, PetRoster.EMPTY);
-            Pets.add(player, kind, PetLevel.first(grade), 10000);
+            Pets.add(player, kind, level, 10000);
         });
         context.waitTicks(2);
     }
 
-    private void order(PetOrder order) {
+    void order(PetOrder order) {
         server.runOnServer(s -> Pets.order(player(s), order, favourite(s).id(), ""));
         context.waitTicks(3);
     }
 
-    private void tap() {
+    void tap() {
         context.getInput().pressKey(CultivationClient.PET);
         context.waitTicks(4);
     }
 
     /** Calls it if need be and gets on, the way a click does. */
-    private void mount() {
+    void mount() {
         server.runOnServer(s -> {
             if (Pets.body(player(s)) == null) Pets.order(player(s), PetOrder.CALL, null, "");
             // Right where the player stands, so that the ways are the same every time.
@@ -174,47 +196,47 @@ final class PetTests {
         context.waitTicks(10);
     }
 
-    private void mount(BeastKind kind, int grade) {
+    void mount(BeastKind kind, int grade) {
         give(kind, grade);
         mount();
     }
 
-    private boolean riding() { return server.computeOnServer(s -> Pets.body(player(s)) != null && player(s).getVehicle() == Pets.body(player(s))) && context.computeOnClient(mc -> mc.player.getVehicle() instanceof SpiritPet); }
-    private int bodies() {
+    boolean riding() { return server.computeOnServer(s -> Pets.body(player(s)) != null && player(s).getVehicle() == Pets.body(player(s))) && context.computeOnClient(mc -> mc.player.getVehicle() instanceof SpiritPet); }
+    int bodies() {
         return server.computeOnServer(s -> {
             int sum = 0;
             for (var level : s.getAllLevels()) for (var entity : level.getAllEntities()) if (entity instanceof SpiritPet) sum++;
             return sum;
         });
     }
-    private double apart() { return server.computeOnServer(s -> Pets.body(player(s)) == null || Pets.body(player(s)).level() != player(s).level() ? 999.0 : Pets.body(player(s)).distanceTo(player(s))); }
-    private float health() { return server.computeOnServer(s -> player(s).getHealth()); }
-    private Vec3 me() { return server.computeOnServer(s -> player(s).position()); }
+    double apart() { return server.computeOnServer(s -> Pets.body(player(s)) == null || Pets.body(player(s)).level() != player(s).level() ? 999.0 : Pets.body(player(s)).distanceTo(player(s))); }
+    float health() { return server.computeOnServer(s -> player(s).getHealth()); }
+    Vec3 me() { return server.computeOnServer(s -> player(s).position()); }
 
-    private void hold(String item) {
+    void hold(String item) {
         commands("item replace entity @p weapon.mainhand with " + item);
         context.waitTicks(2);
     }
 
-    private void clear() {
+    void clear() {
         commands("kill @e[tag=foe]");
         context.waitTicks(3);
         commands("kill @e[type=item]", "kill @e[type=experience_orb]");
         context.waitTicks(2);
     }
 
-    private void summon(String type, double x, double z, String more) {
+    void summon(String type, double x, double z, String more) {
         commands("summon " + type + " " + x + " 120 " + z + " {Tags:[\"foe\"]" + (more.isEmpty() ? "" : "," + more) + "}");
         context.waitTicks(2);
     }
 
     /** The only creature that was summoned with {@link #summon}, or null when it is gone. */
-    private static LivingEntity foe(MinecraftServer s) {
+    static LivingEntity foe(MinecraftServer s) {
         for (var level : s.getAllLevels()) for (var entity : level.getAllEntities()) if (entity instanceof LivingEntity living && living.isAlive() && living.entityTags().contains("foe")) return living;
         return null;
     }
-    private float left() { return server.computeOnServer(s -> foe(s) == null ? 0 : foe(s).getHealth()); }
-    private void strike(java.util.function.Function<MinecraftServer, DamageSource> source, float amount) {
+    float left() { return server.computeOnServer(s -> foe(s) == null ? 0 : foe(s).getHealth()); }
+    void strike(java.util.function.Function<MinecraftServer, DamageSource> source, float amount) {
         server.runOnServer(s -> {
             foe(s).damageCooldownTime = 0;
             foe(s).hurtServer((ServerLevel) foe(s).level(), source.apply(s), amount);
@@ -269,8 +291,8 @@ final class PetTests {
         context.waitTicks(3);
     }
 
-    private int pets() { return server.computeOnServer(s -> Pets.roster(player(s)).pets().size()); }
-    private void click() {
+    int pets() { return server.computeOnServer(s -> Pets.roster(player(s)).pets().size()); }
+    void click() {
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
         context.waitTicks(6);
     }
@@ -315,7 +337,7 @@ final class PetTests {
         }
     }
 
-    private boolean foeAlive() { return server.computeOnServer(s -> foe(s) != null); }
+    boolean foeAlive() { return server.computeOnServer(s -> foe(s) != null); }
 
     private void sparing() {
         String wolf = "NoAI:1b,grade:1";
@@ -488,7 +510,7 @@ final class PetTests {
         clear();
     }
 
-    private int carriedCores() {
+    int carriedCores() {
         return server.computeOnServer(s -> {
             int sum = 0;
             for (var stack : player(s).getInventory()) if (stack.getItem() instanceof InnerCoreItem) sum += stack.getCount();
@@ -550,7 +572,7 @@ final class PetTests {
         server.runOnServer(s -> check(!Pets.roster(FakePlayer.get(s.overworld())).equals(Pets.roster(player(s))), "nobody else has it"));
         commands("clear @p", "cultivation pet vine_spider 25");
         context.waitTicks(3);
-        check(favourite().kind() == BeastKind.VINE_SPIDER && favourite().grade() == 3 && favourite().level() == 21 && favourite().health() == 150, "the command gives a rested pet of the grade of that level (" + favourite() + ")");
+        check(favourite().kind() == BeastKind.VINE_SPIDER && favourite().grade() == 3 && favourite().level() == 25 && favourite().health() == 210, "the command gives a rested pet of that level (" + favourite() + ")");
     }
 
     // --- in the saddle
@@ -655,7 +677,7 @@ final class PetTests {
     }
 
     /** Blocks per second straight ahead, once it runs. */
-    private double pace(boolean sprint, int ticks) {
+    double pace(boolean sprint, int ticks) {
         var input = context.getInput();
         input.holdKey(o -> o.keyUp);
         if (sprint) input.holdKey(o -> o.keySprint);
@@ -826,9 +848,10 @@ final class PetTests {
 
     private void sizes() {
         for (BeastKind kind : BeastKind.values()) {
-            for (int grade : new int[] {1, 3, 5}) {
+            for (int grade : new int[] {1, 3, 5, 6}) {
                 place(0.5, 120, 8.5);
-                mount(kind, grade);
+                giveLevel(kind, grade == 6 ? PetLevel.MAX : PetLevel.first(grade));
+                mount();
                 context.getInput().lookAt(150, 12);
                 context.waitTicks(8);
                 context.takeScreenshot("pet-ride-" + kind.key() + "-" + grade);
@@ -848,11 +871,12 @@ final class PetTests {
             }
             server.runOnServer(s -> Pets.dismount(player(s)));
         }
-        for (int size = 1; size <= 6; size++) {
-            give(BeastKind.MOUNTAIN_BEAR, Math.min(size, 5));
+        for (BeastKind kind : BeastKind.values()) for (int size = 1; size <= 7; size++) {
+            if (kind != BeastKind.MOUNTAIN_BEAR && (size == 2 || size == 4 || size == 7)) continue;
+            giveLevel(kind, size < 6 ? PetLevel.first(size) : PetLevel.MAX);
             place(0.5, 120, 8.5);
             order(PetOrder.CALL);
-            if (size == 6) order(PetOrder.COMPACT);
+            if (size == 7) order(PetOrder.COMPACT);
             server.runOnServer(s -> {
                 var body = Pets.body(player(s));
                 body.setNoAi(true);
@@ -862,11 +886,11 @@ final class PetTests {
             });
             context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
             context.waitTicks(8);
-            context.takeScreenshot("pet-size-" + size);
+            context.takeScreenshot("pet-size-" + kind.key() + "-" + size);
         }
     }
 
-    private void language(String code) {
+    void language(String code) {
         var reload = context.computeOnClient(mc -> {
             mc.getLanguageManager().setSelected(code);
             mc.options.languageCode = code;
@@ -883,7 +907,8 @@ final class PetTests {
             player.setAttached(PetContent.ROSTER, PetRoster.EMPTY);
             for (int i = 0; i < 8; i++) {
                 var kind = BeastKind.values()[i % 5];
-                var pet = Pets.add(player, kind, PetLevel.first(i % 5 + 1), 20 + 60 * i);
+                var pet = Pets.add(player, kind, i == 4 ? PetLevel.MAX : PetLevel.first(i % 5 + 1) + i, 20 + 60 * i);
+                if (i == 0) player.setAttached(PetContent.ROSTER, Pets.roster(player).update(pet.id(), p -> p.gain(20)));
                 if (i == 1) Pets.order(player, PetOrder.RENAME, pet.id(), "Itsy Bitsy the Climber");
                 if (i == 3) player.setAttached(PetContent.ROSTER, Pets.roster(player).update(pet.id(), Pet::fall));
             }
@@ -900,6 +925,14 @@ final class PetTests {
                 context.getInput().holdKeyFor(CultivationClient.PET, 14);
                 context.waitTicks(3);
                 context.takeScreenshot("pet-screen-" + language + "-" + BeastKind.values()[i].key());
+                if (i == 0) {
+                    commands("give @p cultivation:inner_core[cultivation:core_element=metal,cultivation:core_grade=3] 12", "give @p cultivation:inner_core[cultivation:core_element=fire,cultivation:core_grade=5] 2");
+                    context.waitTicks(3);
+                    context.clickScreenButton("cultivation.pet.feed");
+                    context.waitTicks(3);
+                    context.takeScreenshot("pet-screen-" + language + "-feeding");
+                    commands("clear @p");
+                }
                 context.setScreen(() -> null);
             }
         }
@@ -908,8 +941,8 @@ final class PetTests {
         context.waitTicks(3);
     }
 
-    private Vec3 pet() { return context.computeOnClient(mc -> mc.player.getVehicle() == null ? Vec3.ZERO : mc.player.getVehicle().position()); }
-    private Vec3 seen() { return server.computeOnServer(s -> player(s).getVehicle() == null ? Vec3.ZERO : player(s).getVehicle().position()); }
+    Vec3 pet() { return context.computeOnClient(mc -> mc.player.getVehicle() == null ? Vec3.ZERO : mc.player.getVehicle().position()); }
+    Vec3 seen() { return server.computeOnServer(s -> player(s).getVehicle() == null ? Vec3.ZERO : player(s).getVehicle().position()); }
 
     /** Prints the way tick by tick. */
     private void trace(String what, int ticks) { trace(what, ticks, () -> false); }

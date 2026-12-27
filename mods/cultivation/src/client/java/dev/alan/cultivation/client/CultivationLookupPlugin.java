@@ -15,6 +15,7 @@ import dev.alan.cultivation.beast.BeastKind;
 import dev.alan.cultivation.beast.CoreEffects;
 import dev.alan.cultivation.beast.InnerCoreItem;
 import dev.alan.cultivation.pet.PetContent;
+import dev.alan.cultivation.pet.PetLevel;
 import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.secret.RealmLoot;
 import dev.alan.cultivation.secret.SecretContent;
@@ -121,11 +122,12 @@ public final class CultivationLookupPlugin implements LookupPlugin {
         var cores = new ArrayList<ItemStack>();
         for (Element element : Element.values()) cores.add(InnerCoreItem.stack(element, grade, 1));
         return new RecipeView("cultivation:core", Component.translatable("cultivation.lookup.core"), InnerCoreItem.stack(Element.FIRE, 3, 1),
-            List.of(new RecipeView.Slot(4, 18, cores)), List.of(), RecipeView.Decoration.NONE, null, (g, font, x, y) -> {
-                g.text(font, Component.translatable("cultivation.lookup.core.swallow", CoreEffects.cultivation(grade)), x + 28, y + 3, 0xFF404040, false);
-                g.text(font, Component.translatable("cultivation.lookup.core.brew", Grade.name(Catalyst.core(Element.FIRE, grade).limit())), x + 28, y + 16, 0xFF404040, false);
-                g.text(font, Component.translatable("cultivation.lookup.core.dissolve", CoreEffects.elements(grade)), x + 28, y + 29, 0xFF404040, false);
-                g.text(font, Component.translatable("cultivation.lookup.core.inlay"), x + 28, y + 42, 0xFF404040, false);
+            List.of(new RecipeView.Slot(4, 18, cores, List.of(Component.translatable("cultivation.lookup.core.feed_same").withStyle(ChatFormatting.GRAY)))), List.of(), RecipeView.Decoration.NONE, null, (g, font, x, y) -> {
+                g.text(font, Component.translatable("cultivation.lookup.core.swallow", CoreEffects.cultivation(grade)), x + 28, y + 1, 0xFF404040, false);
+                g.text(font, Component.translatable("cultivation.lookup.core.brew", Grade.name(Catalyst.core(Element.FIRE, grade).limit())), x + 28, y + 12, 0xFF404040, false);
+                g.text(font, Component.translatable("cultivation.lookup.core.dissolve", CoreEffects.elements(grade)), x + 28, y + 23, 0xFF404040, false);
+                g.text(font, Component.translatable("cultivation.lookup.core.inlay"), x + 28, y + 34, 0xFF404040, false);
+                g.text(font, Component.translatable("cultivation.lookup.core.feed", PetLevel.core(grade, false)), x + 28, y + 45, 0xFF404040, false);
             });
     }
 

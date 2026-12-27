@@ -1,9 +1,15 @@
 package dev.alan.cultivation.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.alan.cultivation.array.Arrays;
+import dev.alan.cultivation.beast.BeastKind;
+import dev.alan.cultivation.pet.Pets;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ServerExplosion;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,5 +23,11 @@ abstract class ServerExplosionMixin {
         var self = (ServerExplosion) (Object) this;
         if (!(self.getIndirectSourceEntity() instanceof Player)) blocks.removeIf(pos -> Arrays.shelters(self.level(), pos));
         return blocks;
+    }
+
+    /** Next to their bear nobody is blown away, except by what they set off themselves. */
+    @ModifyExpressionValue(method = "hurtEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getAttributeValue(Lnet/minecraft/core/Holder;)D"))
+    private double cultivation$stands(double resistance, @Local Entity entity) {
+        return entity instanceof ServerPlayer player && ((ServerExplosion) (Object) this).getIndirectSourceEntity() != player && Pets.guards(player, BeastKind.MOUNTAIN_BEAR) ? 1 : resistance;
     }
 }

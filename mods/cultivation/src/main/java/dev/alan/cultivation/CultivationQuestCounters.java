@@ -1,7 +1,9 @@
 package dev.alan.cultivation;
 
+import dev.alan.cultivation.beast.BeastKind;
 import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.body.Tempering;
+import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.Spell;
 import dev.alan.cultivation.spell.SpellArts;
@@ -17,6 +19,7 @@ public final class CultivationQuestCounters implements QuestCounterPlugin {
         registry.add("ch7/sword_domain", player -> new Count(Cultivations.of(player).on(CultivationMod.SWORD.id()).mastery(), SwordIntent.SWORD_DOMAIN.need));
         registry.add("ch7/five_elements", player -> new Count(spells(player), Element.values().length));
         registry.add("ch7/full_tempering", player -> new Count(tempering(player), Tempering.FULL));
+        registry.add("ch7/five_pets", player -> new Count(Pets.kindsTamed(player), BeastKind.values().length));
     }
 
     /** Kept when the player walks another path. A demon's sword intent lives on its own path, and never opens the sword domain. */

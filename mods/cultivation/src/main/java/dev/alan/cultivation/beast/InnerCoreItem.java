@@ -1,6 +1,7 @@
 package dev.alan.cultivation.beast;
 
 import dev.alan.cultivation.Cultivations;
+import dev.alan.cultivation.pet.PetFeeding;
 import dev.alan.cultivation.spell.Element;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,6 +35,8 @@ public final class InnerCoreItem extends Item {
     }
 
     @Override public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        // The rest of the click that has just fed a pet.
+        if (PetFeeding.still(player)) return InteractionResult.FAIL;
         Component useless = CoreEffects.useless(player, element(player.getItemInHand(hand)));
         if (useless != null) {
             if (player instanceof ServerPlayer server) server.sendOverlayMessage(useless);

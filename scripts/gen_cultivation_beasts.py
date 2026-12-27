@@ -53,7 +53,17 @@ def glow(px, color, eyes):
     for x, y in eyes: out[y][x] = [255, 255, 235, 255]
     return out
 
-wanted = [os.path.join(ASSETS, "textures", *p) for k in BEASTS for p in (("entity", "beast", k + ".png"), ("entity", "beast", k + "_glow.png"), ("item", k + "_spawn_egg.png"))]
+def gilded(x, y): return (x + round(1.6 * math.sin(y * 0.55))) % 9 == 3
+
+def regal(px, color, eyes):
+    """The look of a pet that has become a king: thin golden lines that run between the glowing veins."""
+    out = glow(px, color, eyes)
+    for y, row in enumerate(px):
+        for x, p in enumerate(row):
+            if p[3] and not out[y][x][3] and gilded(x, y): out[y][x] = [255, 205 + (x * 5 + y * 3) % 4 * 14, 80, 255]
+    return out
+
+wanted = [os.path.join(ASSETS, "textures", *p) for k in BEASTS for p in (("entity", "beast", k + ".png"), ("entity", "beast", k + "_glow.png"), ("entity", "beast", k + "_king_glow.png"), ("item", k + "_spawn_egg.png"))]
 if any(missing(p) for p in wanted):
     import zipfile
     from gen_mineworld_data import read_png
@@ -69,6 +79,12 @@ if any(missing(p) for p in wanted):
                     for x, p in enumerate(row):
                         if p[3] and max(p[:3]) > 20: shine[y][x] = [150, 255, 120, 255]
             png(os.path.join(ASSETS, "textures", "entity", "beast", name + "_glow.png"), shine)
+            crowned = regal(px, color, eyes)
+            if name == "vine_spider":
+                for y in range(len(px)):
+                    for x in range(len(px[0])):
+                        if shine[y][x][3]: crowned[y][x] = shine[y][x]
+            png(os.path.join(ASSETS, "textures", "entity", "beast", name + "_king_glow.png"), crowned)
             shell = dyed(vanilla(f"item/{egg}_spawn_egg"), dark, middle, light)
             for y in range(16):
                 for x in range(16):
@@ -78,8 +94,8 @@ for name in BEASTS:
     write(os.path.join(ASSETS, "models", "item", name + "_spawn_egg.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"cultivation:item/{name}_spawn_egg"}})
     write(os.path.join(ASSETS, "items", name + "_spawn_egg.json"), {"model": {"type": "minecraft:model", "model": f"cultivation:item/{name}_spawn_egg"}})
 
-# Nobody turns into a spirit beast: they would raise what the True Form King asks for.
-write(os.path.join(ROOT, "data", "shapeshift", "tags", "entity_type", "no_form.json"), {"values": ["cultivation:" + name for name in BEASTS]})
+# Nobody turns into a spirit beast or a tamed one: they would raise what the True Form King asks for.
+write(os.path.join(ROOT, "data", "shapeshift", "tags", "entity_type", "no_form.json"), {"values": ["cultivation:" + tame + name for tame in ("", "pet_") for name in BEASTS]})
 
 # --- cores: a glowing pearl of the element's colour; the higher the grade, the larger, with a ring from the third and sparks from the fifth.
 ELEMENTS = {"wood": (111, 208, 106), "fire": (255, 122, 60), "earth": (201, 160, 90), "metal": (242, 224, 138), "water": (90, 180, 255)}

@@ -1,0 +1,1 @@
+{"display": {"icon": {"id": "cultivation:vine_spider_spawn_egg"}, "title": {"translate": "advancement.guide.ch7.pet_evolved.title"}, "description": {"translate": "advancement.guide.ch7.pet_evolved.desc"}, "frame": "goal", "show_toast": true, "announce_to_chat": false, "hidden": false}, "criteria": {"done": {"trigger": "minecraft:impossible"}}, "parent": "guide:ch7/first_pet"}
