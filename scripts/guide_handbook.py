@@ -7,6 +7,8 @@ and scrolls, so length is free. Numbers here mirror the mods' code and docs/mods
 
 # Display names for quest reward items: (zh, en).
 REWARD_NAMES = {
+    "minecraft:paper": ("紙", "paper"),
+    "minecraft:gunpowder": ("火藥", "gunpowder"),
     "minecraft:bread": ("麵包", "bread"),
     "minecraft:torch": ("火把", "torches"),
     "minecraft:leather": ("皮革", "leather"),
@@ -49,7 +51,7 @@ BOOK = [
 - F8：作弊者模式選單，直接進入想玩的玩法（有權限才能用，見「指令與問答」）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 101 個任務。
+- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 105 個任務。
 - 總覽：每個模組一列，寫著目前在哪一階段和下一步，點一下就跳到那一頁。修仙只列出已經開始的路線。
 - 左邊選模組（點「修仙」展開各條路線），右邊是任務節點，由左到右是一個個階段。拖曳或滾輪可以移動。
 - 節點：灰色是還沒輪到，藍框是現在可以做，金框閃爍加「!」是可以領獎，綠色打勾是領過了。標「支線」的任務不影響階段。
@@ -83,7 +85,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - F8: cheat menu that puts you straight into any gameplay (if allowed, see Commands & FAQ).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 101 quests.
+- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 105 quests.
 - Overview: one row per module with the stage you are in and what to do next; click a row to go to its page. Of Cultivation only the paths you have started are listed.
 - Pick a module on the left (click Cultivation to unfold its paths). On the right are its quests as nodes, stage by stage from left to right. Drag or use the wheel to move around.
 - Nodes: grey is not your turn yet, a blue border is ready to do, a flashing gold border with "!" has a reward waiting, green with a tick is claimed. Side quests do not hold a stage back.
@@ -1692,6 +1694,91 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 - Earth: holds for 0.5 / 0.75 / 1 / 1.25 / 1.5 seconds; not bosses or beast kings.""",
      ["ch7/refining_forge", "ch7/first_treasure", "ch7/core_inlaid", "ch7/nine_treasures"]),
 
+    ("cultivation:flame_talisman", "符籙", "Talismans",
+     """# 符案
+- 合成：紙、墨囊、紙／木板、空、木板／木板、空、木板。
+- 不是修煉路線，還沒修仙也能畫、也能用。不花靈氣，也沒有冷卻。
+# 描符
+- 左邊選一種符，中間的符紙上有淡色的筆順。按住左鍵，從編號處照著描，放開就是一筆結束。
+- 描完看兩件事：離線多遠、漏掉多少，分成下品到仙品五種品質。不限時間，方向不拘，最後一筆放開前都能按「重來」。
+- 不會失敗：畫得再歪也是下品，照樣能用。
+- 每種符記住你畫過最好的一次，之後按「製作」就直接做出那個品質，一次最多 64 張。想要更好的再畫一次，畫差了也不會變差。
+- 每次 8 張：紙 ×8、硃砂 ×1、專屬材料 ×1，直接從背包拿。硃砂在硫磺洞裡很多；還沒找到時可以用紅石粉 ×4 代替。
+# 丟出去，碰到什麼就貼在什麼上面
+- 右鍵：往準心丟，最遠 32 格。
+- 蹲下＋右鍵：貼在自己身上（神行符、隱身符）。
+- 空手對自己貼的符按右鍵：撕下來，拿回一張。靈獸身上的要蹲下再按。
+- 貼不上去的對象會提示，符會還給你。沒丟中會變成掉落物。
+- 只傷敵人，不傷玩家、寵物、召喚物和城市居民，也不破壞方塊。
+# 五行符
+貼在敵人身上，1 秒後發動。貼在方塊上就是陷阱，敵人走近 2 格就發動；陷阱會一直留著，不限數量。
+- 傷害：下品到仙品 12／16／22／30／40，再加上境界的攻擊力。青藤符、玄冰符是六成，鎮岳符兩次各六成。
+- 金芒符（鐵錠）：往四面射出 12 道金刃，飛 6 格，穿透敵人。
+- 青藤符（藤蔓）：纏住 4 格內的敵人 3 秒，替你回復造成傷害的一半。纏不住 Boss 和妖王，照樣有傷害。
+- 玄冰符（雪球）：4 格內的敵人受傷並緩速 5 秒。丟到水面會結出 9×9 的冰，過一陣子會融化。
+- 爆炎符（火藥）：4 格內爆炸，並點燃敵人。
+- 鎮岳符（磚塊）：把 4 格內的敵人震上天，落地時再受一次傷害。Boss 和妖王不會飛起來，照樣受兩次傷害。
+- 疊符：第一張貼上後 1 秒內，再貼同種的符會一起發動。每多一張傷害 +50%，範圍 +0.5 格，最多 8 格。
+- 連鎖：發動時，範圍內其他敵人身上的五行符也跟著發動。
+- 敵人剛受傷時有短暫無敵，所以疊起來一次爆，比一張一張丟強得多。
+# 控制符
+貼在敵人身上，下品到仙品的時間不同。對 Boss 和妖王沒有作用，會提示，符也會還給你。
+- 定身符（線）：站住不動、不能傷人，4／5／6／8／10 秒。被打不會解除。
+- 攝心符（靈魂沙）：替你打別的怪，20／25／30／40／60 秒。牠打倒的算你的。
+# 輔助符
+效果中再貼一張是重新計時，不會疊加。死亡時效果消失。
+- 神行符（糖）：貼在自己、別的玩家或靈獸身上。速度 +80%、跳 3 格高、不會摔傷，60／80／100／120／180 秒。和風火輪取較高的，不相加。騎著靈獸時加的是陸上的速度。
+- 隱身符（發酵蜘蛛眼）：貼在自己或別的玩家身上。怪物看不見你，60／80／100／120／180 秒；一攻擊就現形，丟符打人也算。陷阱發動不算。
+- 巨靈符（骨塊）：貼在靈獸身上。體型和傷害 1.5 倍，30／40／50／60／90 秒；放不下時只加傷害。
+- 傳送符（終界珍珠）：貼在方塊上。同一個維度、128 格內的兩張自動配成一對，走上去就到另一邊，可以一直用。撕掉一邊，另一邊就等下一張。靈獸會跟過去，怪物不行。品質沒有影響。
+# 其他
+- 封印陣裡的怪物不受符影響；被定身符或鎮魂鐘定住的照樣會受傷。
+- 雷池和劍廊的試煉中，傳送符和神行符沒有作用。
+- 拿著符對靈獸按右鍵是丟符，不會騎上去。
+- 符打倒的敵人算你的，掉落物、經驗、靈魂和形態照拿。""",
+     """# The talisman desk
+- Recipe: paper, ink sac, paper on top; below it two planks on the left and two on the right.
+- It is not a path: you can draw and use talismans without cultivating. They take no qi and have no cooldown.
+# Drawing
+- Pick a talisman on the left. The paper in the middle shows its strokes in a pale colour. Hold left click and trace each one from its number; letting go ends the stroke.
+- What counts is how far you were off the line and how much you missed. That gives one of five qualities, from low to immortal grade. Take your time, draw in either direction, and start over as often as you like before the last stroke ends.
+- It never fails: even the most crooked one is low grade and works.
+- Your best drawing of each kind is remembered. After that a button makes more of that quality, up to 64 at a time. Draw again for a better one; a worse one changes nothing.
+- 8 sheets take 8 paper, 1 cinnabar and 1 material of its own, straight from your inventory. Sulfur caves are full of cinnabar; until you find one, 4 redstone dust will do.
+# Throw it, and it sticks to whatever it hits
+- Right-click: throw it where you look, up to 32 blocks.
+- Sneak and right-click: use it on yourself (Swiftness and Stealth).
+- Right-click your own talisman with an empty hand: tear it off and get it back. Sneak to tear one off a spirit pet.
+- When it cannot stick to something you are told so and get it back. When it hits nothing it drops as an item.
+- Only enemies are hurt, never players, pets, summons or residents of a city, and no block breaks.
+# Element talismans
+On an enemy they go off after 1 second. On a block they are traps that go off when an enemy comes within 2 blocks. Traps stay until then, as many as you like.
+- Damage from low to immortal grade: 12/16/22/30/40, plus the attack of your realm. Vines and Frost do 60% of that, Mountain 60% twice.
+- Blades (iron ingot): 12 blades fly 6 blocks in all directions, through enemies.
+- Vines (vine): holds enemies within 4 blocks for 3 seconds and heals you by half of the damage. Bosses and beast kings are hurt but not held.
+- Frost (snowball): hurts enemies within 4 blocks and slows them for 5 seconds. Thrown at water it makes 9×9 ice that melts after a while.
+- Flame (gunpowder): bursts over 4 blocks and sets enemies on fire.
+- Mountain (brick): throws enemies within 4 blocks up and hurts them again when they land. Bosses and beast kings stay on the ground but are hurt twice as well.
+- Stacking: more of the same kind within 1 second of the first go off together. Each one adds 50% damage and half a block of range, up to 8 blocks.
+- Chains: element talismans on other enemies in range go off as well.
+- An enemy that was just hurt is safe for a moment, so a stack that goes off at once does far more than one after the other.
+# Control talismans
+For enemies. The time grows from low to immortal grade. They do nothing to bosses and beast kings: you are told so and get them back.
+- Binding (string): it cannot move or hurt anyone for 4/5/6/8/10 seconds, even when it is hit.
+- Charm (soul sand): it fights other monsters for you for 20/25/30/40/60 seconds. What it brings down counts as yours.
+# Support talismans
+Another one starts the time again; they do not add up. Death ends them.
+- Swiftness (sugar): for yourself, other players and spirit pets. 80% faster, jumps 3 blocks high, no fall damage, for 60/80/100/120/180 seconds. Together with the Wind Fire Wheels the better one counts. On a pet it adds to its speed on land.
+- Stealth (fermented spider eye): for yourself and other players. Monsters cannot see you for 60/80/100/120/180 seconds, or until you attack; throwing a talisman at an enemy counts, a trap going off does not.
+- Giant (bone block): for spirit pets. 1.5 times the size and damage for 30/40/50/60/90 seconds; without enough room only the damage.
+- Passage (ender pearl): for blocks. Two within 128 blocks in one dimension become a pair: step on one to come out of the other, as often as you like. Tear one off and the other waits for the next. Spirit pets come along, monsters do not. The quality makes no difference.
+# Good to know
+- Monsters inside a sealing array are not affected. Those held by a binding talisman or the Soul Bell still take damage.
+- During the trials of the thunder pool and the sword gallery, Passage and Swiftness do nothing.
+- Right-clicking a spirit pet with a talisman throws it instead of mounting.
+- What talismans bring down counts as yours: drops, experience, souls and forms.""",
+     ["ch7/first_talisman", "ch7/talisman_stack", "ch7/talisman_trap", "ch7/immortal_talisman"]),
+
     ("cultivation:flame_fox_spawn_egg", "妖獸與內丹", "Beasts and Cores",
      """# 妖獸
 野外遊蕩的敵人，五行各一種，分一到五階。名牌寫著階數，階數越高，體型越大、身上的光紋越亮。還沒修仙也能打。
@@ -2091,7 +2178,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 # 作弊者模式
 創造模式、單人世界的擁有者或管理員按 F8 打開選單，單人世界不用開啟作弊。
 - 左邊選分頁，右邊點一下就執行，選單會關閉；按住 Shift 點擊可以連續按。再按一次 F8 或 Esc 關閉。
-- 修仙：選路線和境界，修為直接滿、可以馬上渡劫；進出洞天；陣法、煉丹、煉器材料，丹藥、法寶、儲物袋；重設成凡人。
+- 修仙：選路線和境界，修為直接滿、可以馬上渡劫；進出洞天；陣法、煉丹、煉器材料，丹藥、法寶、符、儲物袋；重設成凡人。
 - 修仙的妖獸與秘境：召喚妖獸或妖王；取得靈獸（一到五階或 50 級的妖王型態，得到後按 G 召喚）；內丹每次 16 顆；開啟秘境會用最近的石門，附近沒有就在面前蓋一座，人在秘境裡時不能開；嵌丹套組有煉器台、三件仙品法寶和五種內丹各一顆，只補缺的。
 - 有些列上方有選項（階數、試煉）：先點選項，選中的會亮起，再點按鈕執行。選項在關掉遊戲前都會記住。
 - 礦世界：建立新世界，前往怪物城市、古城或指定的洞穴，在身邊生成通緝犯。
@@ -2116,7 +2203,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - /cultivation souls <生物> <數量>：加入靈魂和對應的魂力。
 - /cultivation avatar：直接煉出分身（要先入魔）。用 path 指令也能入魔或離開魔修。
 - /cultivation tempering <0～1000>：設定五種淬體。thunder <0～36>：設定雷淬層數。
-- /cultivation beast <種類> <1～5>：在前方召喚妖獸。pet <種類> <等級 1～50>：取得靈獸，每 10 級一階，50 級是妖王型態。king <種類> <1～5> [借招的種類]：召喚妖王。secret <屬性> <1～5> <gallery／thunder／stele>：開啟附近的石門，沒有就立一座。core <屬性> <1～5> [數量]：取得內丹。
+- /cultivation beast <種類> <1～5>：在前方召喚妖獸。pet <種類> <等級 1～50>：取得靈獸，每 10 級一階，50 級是妖王型態。king <種類> <1～5> [借招的種類]：召喚妖王。secret <屬性> <1～5> <gallery／thunder／stele>：開啟附近的石門，沒有就立一座。core <屬性> <1～5> [數量]：取得內丹。talisman <種類> <1～5>：取得一疊符。
 - /cultivation mains：把最強的靈魂凝成主魂，直到境界的上限。
 - /cultivation alchemist <1～9>：設定煉丹紀錄和本命丹爐，足以渡到下一品。
 - /cultivation tribulation：開始渡劫。/cultivation grotto：進出洞天。/cultivation reset：重設成凡人。
@@ -2143,7 +2230,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 # Cheat menu
 In creative, as the owner of a single-player world or as an operator, press F8. A single-player world does not need cheats on.
 - Pick a tab on the left and click an entry on the right to run it; the menu closes. Shift-click keeps it open. F8 again or Esc closes it.
-- Cultivation: pick a path and a realm, with full cultivation so that a tribulation can start at once; enter or leave the grotto; supplies for arrays, alchemy and refining; pills, treasures and storage bags; back to a mortal.
+- Cultivation: pick a path and a realm, with full cultivation so that a tribulation can start at once; enter or leave the grotto; supplies for arrays, alchemy and refining; pills, treasures, talismans and storage bags; back to a mortal.
 - Beasts and secret realms, also under Cultivation: summon a spirit beast or a beast king; get a spirit pet (grade 1 to 5, or a king of level 50; then press G to call it); 16 inner cores at a time; opening a secret realm uses the nearest gate, or raises one ahead of you, and does not work from inside a realm; the core inlay kit is a refining forge, three immortal-grade treasures and one core of each element, and only adds what you lack.
 - Some rows have options above their buttons (grade, trial): click an option to light it up, then click a button. Options are remembered until you quit the game.
 - Mine World: make a new world, go to the monster city, the ancient city or a cave of your choice, spawn a wanted mob beside you.
@@ -2168,7 +2255,7 @@ These need operator rights (cheats on in single-player).
 - /cultivation souls <creature> <number>: add souls and their power.
 - /cultivation avatar: make the avatar at once (demonic path only). The path command can also make you fall or leave the demonic path.
 - /cultivation tempering <0-1000>: set all five temperings. thunder <0-36>: set the thunder tempering.
-- /cultivation beast <kind> <1-5>: summon a spirit beast ahead of you. pet <kind> <level 1-50>: get a spirit pet, ten levels to a grade; level 50 is a king. king <kind> <1-5> [kind it borrows from]: summon a beast king. secret <element> <1-5> <gallery|thunder|stele>: open the gate nearby, or raise one. core <element> <1-5> [number]: get inner cores.
+- /cultivation beast <kind> <1-5>: summon a spirit beast ahead of you. pet <kind> <level 1-50>: get a spirit pet, ten levels to a grade; level 50 is a king. king <kind> <1-5> [kind it borrows from]: summon a beast king. secret <element> <1-5> <gallery|thunder|stele>: open the gate nearby, or raise one. core <element> <1-5> [number]: get inner cores. talisman <kind> <1-5>: get a stack of talismans.
 - /cultivation mains: condense the strongest souls into main souls, up to what your realm allows.
 - /cultivation alchemist <1-9>: set your alchemy record and bound cauldron, enough for the next grade's tribulation.
 - /cultivation tribulation: start a tribulation. /cultivation grotto: enter or leave the grotto. /cultivation reset: back to a mortal.

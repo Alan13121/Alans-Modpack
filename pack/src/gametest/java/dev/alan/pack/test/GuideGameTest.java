@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 101 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
+            // 1. Everything the book promises loads: 105 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -50,8 +50,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         Identifier.fromNamespaceAndPath("guide", "rewards/" + quest.id()))) == LootTable.EMPTY) missingTables++;
                 boolean paysByItself = all.stream().anyMatch(h -> h.value().rewards().experience() != 0 || !h.value().rewards().loot().equals(net.minecraft.core.HolderSet.empty()));
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 107 && dev.alan.guide.quest.QuestBook.get().quests().size() == 101 && roots == 7 && missingTables == 0 && !paysByItself;
-            }), "107 advancements (101 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 111 && dev.alan.guide.quest.QuestBook.get().quests().size() == 105 && roots == 7 && missingTables == 0 && !paysByItself;
+            }), "111 advancements (105 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -390,6 +390,40 @@ public final class GuideGameTest implements FabricClientGameTest {
             });
             context.waitTicks(5);
             check(done(server, "ch7/core_inlaid"), "setting a core into a treasure is noticed");
+            // Talismans: drawn, five at once, a trap, and one without a flaw.
+            check(!done(server, "ch7/first_talisman"), "no talisman has been drawn yet");
+            for (int quality : new int[] {1, 5}) {
+                server.runOnServer(s -> {
+                    var player = s.getPlayerList().getPlayers().get(0);
+                    for (var item : new net.minecraft.world.item.Item[] {net.minecraft.world.item.Items.PAPER, net.minecraft.world.item.Items.CINNABAR, net.minecraft.world.item.Items.STRING})
+                        player.getInventory().add(new net.minecraft.world.item.ItemStack(item, 8));
+                    new dev.alan.cultivation.talisman.TalismanMenu(0, player.getInventory()).clickMenuButton(player, dev.alan.cultivation.talisman.TalismanMenu.drawn(dev.alan.cultivation.talisman.Talisman.BINDING, quality));
+                });
+                context.waitTicks(3);
+                check(done(server, "ch7/first_talisman") && done(server, "ch7/immortal_talisman") == (quality == 5), "a drawing of quality " + quality + " is noticed");
+            }
+            for (int sheets : new int[] {4, 5}) {
+                server.runCommand("execute at @p run summon husk ~3 ~ ~ {NoAI:1b,Tags:[\"talisman_foe\"],attributes:[{id:\"minecraft:max_health\",base:500d}],Health:500f}");
+                context.waitTicks(2);
+                server.runOnServer(s -> {
+                    var player = s.getPlayerList().getPlayers().get(0);
+                    for (var husk : player.level().getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Husk.class, player.getBoundingBox().inflate(8)))
+                        for (int i = 0; i < sheets; i++) dev.alan.cultivation.talisman.TalismanArts.stick(player, husk, dev.alan.cultivation.talisman.Talisman.FLAME, 1);
+                });
+                context.waitTicks(25);
+                check(done(server, "ch7/talisman_stack") == (sheets == 5), sheets + " talismans at once" + (sheets == 5 ? " are noticed" : " are not enough"));
+                server.runCommand("kill @e[tag=talisman_foe]");
+                context.waitTicks(3);
+            }
+            check(!done(server, "ch7/talisman_trap"), "no trap has gone off yet");
+            server.runOnServer(s -> {
+                var player = s.getPlayerList().getPlayers().get(0);
+                var at = player.position().add(4, 0, 0);
+                dev.alan.cultivation.talisman.StuckTalisman.put(player.level(), player, dev.alan.cultivation.talisman.Talisman.FLAME, 5, new net.minecraft.world.phys.BlockHitResult(at, net.minecraft.core.Direction.UP, net.minecraft.core.BlockPos.containing(at).below(), false));
+            });
+            server.runCommand("execute at @p run summon husk ~4 ~ ~ {NoAI:1b,Tags:[\"talisman_foe\"],Health:5f}");
+            context.waitTicks(5);
+            check(done(server, "ch7/talisman_trap"), "killing something with a trap is noticed");
             // Spirit pets: all five kinds, one after the other, then one of them grows up on cores.
             var kinds = dev.alan.cultivation.beast.BeastKind.values();
             for (int i = 0; i < kinds.length; i++) {

@@ -29,6 +29,8 @@ public final class Arrays {
     private static final Map<Level, Map<BlockPos, ArrayBlockEntity>> RUNNING = new HashMap<>();
     /** Sealed creatures, and the game time their seal lasts to unless it is renewed. */
     private static final Map<Entity, Long> SEALED = new WeakHashMap<>();
+    /** Those that an array holds, in contrast to creatures a treasure or a talisman stops for a moment. */
+    private static final Map<Entity, Long> PRISONERS = new WeakHashMap<>();
     /** Plants that a gathering array hurries along. */
     public static final TagKey<Block> GROWS = TagKey.create(Registries.BLOCK, CultivationMod.id("grows_in_array"));
     /** How far from an array a caster may sit to feed it. */
@@ -45,6 +47,7 @@ public final class Arrays {
     public static void clear() {
         RUNNING.clear();
         SEALED.clear();
+        PRISONERS.clear();
     }
 
     /** All running arrays around a place. */
@@ -108,13 +111,26 @@ public final class Arrays {
         return star == 0 || star >= ArrayType.QUARREL && hostile(target);
     }
 
-    static void seal(Entity entity) { seal(entity, 2); }
+    /** What a sealing array does to its prisoners, over and over. */
+    static void seal(Entity entity) {
+        seal(entity, 2);
+        PRISONERS.put(entity, entity.level().getGameTime() + 2);
+    }
 
     /** Holds a creature for so many ticks: it neither thinks nor hurts anyone. A longer hold is never cut short. */
     public static void seal(Entity entity, int ticks) { SEALED.merge(entity, entity.level().getGameTime() + ticks, Math::max); }
 
     public static boolean sealed(Entity entity) {
         Long until = SEALED.get(entity);
+        return until != null && until >= entity.level().getGameTime();
+    }
+
+    /** Lets go of a creature again, unless an array has hold of it. */
+    public static void unseal(Entity entity) { if (!imprisoned(entity)) SEALED.remove(entity); }
+
+    /** Whether a sealing array has hold of it: nothing that is stuck on reaches it there. */
+    public static boolean imprisoned(Entity entity) {
+        Long until = PRISONERS.get(entity);
         return until != null && until >= entity.level().getGameTime();
     }
 

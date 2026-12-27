@@ -34,6 +34,8 @@ abstract class RealmTrial {
     /** Somebody put a hand on the stele. */
     abstract void start(ServerPlayer player);
     abstract void tick();
+    /** Whether this player is in the middle of it right now. */
+    boolean holds(ServerPlayer player) { return false; }
     /** Nobody is left, or the trial is over: leave nothing behind. */
     abstract void end();
 

@@ -15,6 +15,9 @@ import dev.alan.cultivation.soul.SoulKind;
 import dev.alan.cultivation.spell.Binding;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.sword.SwordFlight;
+import dev.alan.cultivation.talisman.Support;
+import dev.alan.cultivation.talisman.TalismanContent;
+import dev.alan.cultivation.talisman.TalismanItem;
 import dev.alan.cultivation.treasure.FlyingBoat;
 import java.util.HashMap;
 import java.util.Map;
@@ -101,6 +104,8 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
     /** The size it has reached: that of its level, unless there was no room to grow yet. */
     private double grown = 1;
     private int evolving;
+    /** Whether a giant talisman makes it larger right now. */
+    private boolean swollen;
     /** Way through the air since the last step. Client only. */
     private double stride;
     private @Nullable BeastKind casting;
@@ -177,9 +182,23 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
         if (level().noBlockCollision(this, isVehicle() ? room.expandTowards(0, 1, 0) : room)) grown = full;
     }
 
+    private double size() { return (compact && !isVehicle() ? 1 : grown) * (swollen ? Support.SWELL : 1); }
+
+    /** Grows under a giant talisman as soon as there is room, and shrinks after it. */
+    private void swell() {
+        boolean giant = hasEffect(TalismanContent.GIANT);
+        if (giant == swollen || giant && tickCount % GROW != 0) return;
+        if (giant) {
+            AABB room = getType().getDimensions().scale((float) (size() * Support.SWELL)).makeBoundingBox(position()).deflate(1.0e-3);
+            if (!level().noBlockCollision(this, isVehicle() ? room.expandTowards(0, 1, 0) : room)) return;
+        }
+        swollen = giant;
+        measure();
+    }
+
     /** With someone on its back it always has its full size, and nothing pushes it around. */
     private void measure() {
-        double size = compact && !isVehicle() ? 1 : grown;
+        double size = size();
         getAttribute(Attributes.SCALE).setBaseValue(size);
         if (getFirstPassenger() instanceof ServerPlayer player) FlyingBoat.view(player, 1 + (kind().width + kind().height) * 0.6 * size);
         getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(isVehicle() ? 1 : steady(kind()));
@@ -237,6 +256,8 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
             grow();
             measure();
         }
+        Support.wear(this);
+        swell();
         if (evolving > 0) unfold(level);
         if (isVehicle()) carry(level, master);
         before = position();
@@ -434,6 +455,8 @@ public final class SpiritPet extends PathfinderMob implements OwnableEntity, Bea
 
     @Override protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!belongsTo(player)) return InteractionResult.PASS;
+        // A talisman is thrown, whichever hand holds it.
+        if (player.getItemInHand(hand).getItem() instanceof TalismanItem || hand == InteractionHand.MAIN_HAND && player.getOffhandItem().getItem() instanceof TalismanItem) return InteractionResult.PASS;
         // Before anything else, and never passed on: the core would end up in the wrong stomach.
         InteractionHand full = PetFeeding.hand(player, hand);
         if (full != null) {

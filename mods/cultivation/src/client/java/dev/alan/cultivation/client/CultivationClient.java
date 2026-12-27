@@ -14,6 +14,8 @@ import dev.alan.cultivation.secret.SecretContent;
 import dev.alan.cultivation.soul.SoulBannerItem;
 import dev.alan.cultivation.soul.SoulContent;
 import dev.alan.cultivation.spell.SpellArts;
+import dev.alan.cultivation.talisman.StuckTalisman;
+import dev.alan.cultivation.talisman.TalismanContent;
 import dev.alan.cultivation.treasure.RingEntity;
 import dev.alan.cultivation.treasure.SealEntity;
 import dev.alan.cultivation.treasure.TreasureContent;
@@ -75,6 +77,7 @@ public final class CultivationClient implements ClientModInitializer {
         SoulBannerItem.open = () -> Minecraft.getInstance().gui.setScreen(new SoulBannerScreen());
         BloodAltarBlock.open = pos -> Minecraft.getInstance().gui.setScreen(new BloodAltarScreen(pos));
         LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
+            TalismanPainter.register(helper, renderer);
             if (!(renderer instanceof AvatarRenderer<?> avatar)) return;
             helper.register(new DemonFormLayer(avatar));
             helper.register(new GoldenBodyLayer(avatar));
@@ -84,6 +87,13 @@ public final class CultivationClient implements ClientModInitializer {
         BeastRenderers.register();
         EntityRenderers.register(CultivationMod.SEAT, NoopRenderer::new);
         MenuScreens.register(TreasureContent.MENU, ForgeScreen::new);
+        MenuScreens.register(TalismanContent.MENU, TalismanScreen::new);
+        EntityRenderers.register(TalismanContent.THROWN, TalismanPainter.Thrown::new);
+        EntityRenderers.register(TalismanContent.STUCK, TalismanPainter.Stuck::new);
+        StuckTalisman.within = sheet -> {
+            var player = Minecraft.getInstance().player;
+            return player != null && player.getMainHandItem().isEmpty() && sheet.belongsTo(player);
+        };
         EntityRenderers.register(TreasureContent.SEAL_ENTITY, context -> new ModelRenderer<>(context, "heaven_seal", seal -> seal.radius() * 2f, SealEntity::core));
         EntityRenderers.register(TreasureContent.BOAT_ENTITY, context -> new ModelRenderer<>(context, "flying_boat_vessel", boat -> 1f));
         EntityRenderers.register(TreasureContent.RING_ENTITY, context -> new ModelRenderer<>(context, "cosmos_ring_thrown", ring -> 1f, RingEntity::core));

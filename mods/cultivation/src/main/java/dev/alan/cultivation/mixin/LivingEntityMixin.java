@@ -10,6 +10,7 @@ import dev.alan.cultivation.array.Arrays;
 import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.soul.Possession;
 import dev.alan.cultivation.spell.SpellArts;
+import dev.alan.cultivation.talisman.Charms;
 import dev.alan.cultivation.treasure.TreasureBasin;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,7 +32,8 @@ abstract class LivingEntityMixin {
     @WrapMethod(method = "hurtServer")
     private boolean cultivation$shield(ServerLevel level, DamageSource source, float amount, Operation<Boolean> original) {
         var self = (LivingEntity) (Object) this;
-        if (Arrays.wards(self, source)) return false;
+        if (Arrays.wards(self, source) || Charms.spares(self, source)) return false;
+        Charms.credit(self, source);
         if (self instanceof ServerPlayer player) return BodyArts.endure(player, level, source, amount, left ->
             original.call(level, source, CauldronSkills.warded(player, source, PillEffects.hardened(player, source, SpellArts.shielded(player, source, left)))));
         return original.call(level, source, CauldronSkills.warded(self, source, PillEffects.hardened(self, source, amount)));

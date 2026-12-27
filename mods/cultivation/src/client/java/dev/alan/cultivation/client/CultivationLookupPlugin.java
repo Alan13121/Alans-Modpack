@@ -21,6 +21,10 @@ import dev.alan.cultivation.secret.RealmLoot;
 import dev.alan.cultivation.secret.SecretContent;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.treasure.Inlay;
+import dev.alan.cultivation.talisman.Talisman;
+import dev.alan.cultivation.talisman.TalismanContent;
+import dev.alan.cultivation.talisman.TalismanItem;
+import dev.alan.cultivation.talisman.Tracing;
 import dev.alan.cultivation.treasure.Treasure;
 import dev.alan.cultivation.treasure.TreasureContent;
 import dev.alan.cultivation.treasure.TreasureItem;
@@ -43,6 +47,10 @@ public final class CultivationLookupPlugin implements LookupPlugin {
         for (Pill pill : Pill.values()) for (int grade = 1; grade <= Grade.MAX; grade++) views.add(brewing(pill, grade));
         for (CauldronType type : CauldronType.values()) views.add(forging(type));
         for (Treasure treasure : Treasure.values()) views.add(refining(treasure));
+        for (Talisman talisman : Talisman.values()) {
+            views.add(drawing(talisman));
+            views.add(using(talisman));
+        }
         for (BeastKind kind : BeastKind.values()) {
             views.add(drops(kind));
             views.add(taming(kind));
@@ -191,6 +199,39 @@ public final class CultivationLookupPlugin implements LookupPlugin {
             List.of(new RecipeView.Slot(4, 10, treasure.mains()), new RecipeView.Slot(24, 10, List.of(new ItemStack(treasure.side, treasure.sideCount))), new RecipeView.Slot(44, 10, stones)),
             List.of(new RecipeView.Slot(92, 10, results)), RecipeView.Decoration.NONE, Component.translatable(treasure.graded ? "cultivation.lookup.refining.graded" : "cultivation.lookup.refining.plain"),
             (g, font, x, y) -> g.text(font, "→", x + 72, y + 14, 0xFF606060, false));
+    }
+
+    /** What eight sheets take, in every quality they may turn out. */
+    private static RecipeView drawing(Talisman talisman) {
+        return new RecipeView("cultivation:talisman", Component.translatable("cultivation.lookup.talisman"), new ItemStack(TalismanContent.DESK),
+            List.of(new RecipeView.Slot(4, 10, List.of(new ItemStack(Items.PAPER, Talisman.PAPER))),
+                new RecipeView.Slot(24, 10, List.of(new ItemStack(Items.CINNABAR), new ItemStack(Items.REDSTONE, Talisman.REDSTONE)), List.of(Component.translatable("cultivation.lookup.talisman.cinnabar").withStyle(ChatFormatting.GRAY))),
+                new RecipeView.Slot(44, 10, List.of(new ItemStack(talisman.material())))),
+            List.of(new RecipeView.Slot(92, 10, sheets(talisman, Talisman.SHEETS))), RecipeView.Decoration.NONE, Component.translatable("cultivation.lookup.talisman.drawn"),
+            (g, font, x, y) -> g.text(font, "→", x + 72, y + 14, 0xFF606060, false));
+    }
+
+    private static List<ItemStack> sheets(Talisman talisman, int count) {
+        var all = new ArrayList<ItemStack>();
+        for (int quality = 1; quality <= Tracing.MAX_QUALITY; quality++) all.add(TalismanItem.stack(talisman, quality, count));
+        return all;
+    }
+
+    /** What it does, from the lowest quality to the highest, and where it sticks. */
+    private static RecipeView using(Talisman talisman) {
+        return new RecipeView("cultivation:talisman", Component.translatable("cultivation.lookup.talisman"), new ItemStack(TalismanContent.DESK),
+            List.of(new RecipeView.Slot(4, 2, sheets(talisman, 1))), List.of(), RecipeView.Decoration.NONE, null, (g, font, x, y) -> {
+                int line = y + 2;
+                for (var part : font.split(TalismanItem.place(talisman), 104)) {
+                    g.text(font, part, x + 26, line, 0xFF404040, false);
+                    line += 9;
+                }
+                line = Math.max(line, y + 21);
+                for (var part : font.split(TalismanItem.effect(talisman), 130)) {
+                    if (line < y + 54) g.text(font, part, x + 4, line, 0xFF404040, false);
+                    line += 9;
+                }
+            });
     }
 
     private static RecipeView forging(CauldronType type) {

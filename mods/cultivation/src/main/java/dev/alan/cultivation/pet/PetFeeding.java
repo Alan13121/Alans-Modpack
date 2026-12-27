@@ -24,7 +24,7 @@ public final class PetFeeding {
 
     private static Map<UUID, Long> fed(Player player) { return FED.get(player.level().isClientSide() ? 1 : 0); }
 
-    static void busy(Player player) { fed(player).put(player.getUUID(), player.level().getGameTime()); }
+    public static void busy(Player player) { fed(player).put(player.getUUID(), player.level().getGameTime()); }
 
     /** Whether the button that fed a pet has not been let go of since. As long as it is held it neither mounts nor swallows anything. */
     public static boolean still(Player player) {

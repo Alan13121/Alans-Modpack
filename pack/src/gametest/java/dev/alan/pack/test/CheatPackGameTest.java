@@ -294,6 +294,11 @@ public final class CheatPackGameTest implements FabricClientGameTest {
             run("cultivation", "treasures", "quality_" + quality);
             check(owned("cultivation:cosmos_ring") == 1 && owned("cultivation:flying_boat") == 1, "every treasure of quality " + quality);
         }
+        for (int quality = 1; quality <= 5; quality++) {
+            clear();
+            run("cultivation", "talismans", "quality_" + quality);
+            for (var talisman : dev.alan.cultivation.talisman.Talisman.values()) check(owned("cultivation:" + talisman.key + "_talisman") == 64, "a stack of " + talisman.key + " of quality " + quality);
+        }
         clear();
         for (String bag : new String[] {"low", "mid", "high", "supreme", "immortal"}) {
             run("cultivation", "bags", bag);

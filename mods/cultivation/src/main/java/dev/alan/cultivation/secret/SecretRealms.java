@@ -180,6 +180,13 @@ public final class SecretRealms {
     // --- in and out
 
     /** Called by the vortex while a player is in it. What follows has to wait until the player has finished moving. */
+    /** Whether someone stands in the thunder pool or walks the sword gallery right now: nothing may carry them through. */
+    public static boolean trying(ServerPlayer player) {
+        if (!in(player.level())) return false;
+        for (var life : ALIVE.values()) if (life.trial() != null && life.trial().holds(player)) return true;
+        return false;
+    }
+
     static void touch(ServerPlayer player, BlockPos pos) { if (player.isAlive() && !player.isSpectator() && !SoulWalk.away(player)) TOUCHED.put(player.getUUID(), pos.immutable()); }
 
     private static void through(ServerPlayer player, BlockPos pos) {

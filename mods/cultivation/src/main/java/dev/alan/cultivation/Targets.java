@@ -2,6 +2,7 @@ package dev.alan.cultivation;
 
 import dev.alan.cultivation.soul.SoulEntity;
 import dev.alan.cultivation.spell.TreeSpirit;
+import dev.alan.cultivation.talisman.Charms;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -43,6 +44,7 @@ public final class Targets {
         return switch (source.getEntity()) {
             case ServerPlayer player -> player;
             case OwnableEntity pet when pet.getOwner() instanceof ServerPlayer player -> player;
+            case Mob mob when Charms.master(mob) != null -> Charms.master(mob);
             case TreeSpirit spirit -> spirit.master();
             case SoulEntity soul -> soul.master();
             case null, default -> null;
@@ -59,8 +61,8 @@ public final class Targets {
         return isMonster(entity);
     }
 
-    private static boolean isMonster(Entity entity) { return entity instanceof Enemy && !entity.is(SPARED) && !(entity instanceof NeutralMob); }
+    private static boolean isMonster(Entity entity) { return entity instanceof Enemy && !entity.is(SPARED) && !(entity instanceof NeutralMob) && !Charms.charmed(entity); }
 
     /** The same for things that serve everyone, like arrays: monsters, and whatever is after a player. */
-    public static boolean isHostile(Mob mob) { return isMonster(mob) || mob.getTargetUnchecked() instanceof net.minecraft.world.entity.player.Player; }
+    public static boolean isHostile(Mob mob) { return isMonster(mob) || !Charms.charmed(mob) && mob.getTargetUnchecked() instanceof net.minecraft.world.entity.player.Player; }
 }

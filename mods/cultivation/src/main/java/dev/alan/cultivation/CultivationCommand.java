@@ -36,6 +36,9 @@ import dev.alan.cultivation.soul.SoulContent;
 import dev.alan.cultivation.soul.SoulKind;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.SpellArts;
+import dev.alan.cultivation.talisman.Talisman;
+import dev.alan.cultivation.talisman.TalismanItem;
+import dev.alan.cultivation.talisman.Tracing;
 import dev.alan.cultivation.tribulation.Tribulations;
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -137,6 +140,8 @@ final class CultivationCommand {
                 .then(Commands.argument("value", IntegerArgumentType.integer(1, BeastGrade.MAX)).executes(CultivationCommand::beast))))
             .then(Commands.literal("pet").then(Commands.argument("kind", StringArgumentType.word()).suggests((context, builder) -> words(builder, BeastKind.values(), BeastKind::key))
                 .then(Commands.argument("value", IntegerArgumentType.integer(1, PetLevel.MAX)).executes(CultivationCommand::pet))))
+            .then(Commands.literal("talisman").then(Commands.argument("kind", StringArgumentType.word()).suggests((context, builder) -> words(builder, Talisman.values(), Talisman::getSerializedName))
+                .then(Commands.argument("value", IntegerArgumentType.integer(1, Tracing.MAX_QUALITY)).executes(CultivationCommand::talismans))))
             .then(Commands.literal("king").then(Commands.argument("kind", StringArgumentType.word()).suggests((context, builder) -> words(builder, BeastKind.values(), BeastKind::key))
                 .then(Commands.argument("value", IntegerArgumentType.integer(1, BeastGrade.MAX)).executes(c -> king(c, null))
                     .then(Commands.argument("borrowed", StringArgumentType.word()).suggests((context, builder) -> words(builder, BeastKind.values(), BeastKind::key)).executes(c -> king(c, "borrowed"))))))
@@ -208,6 +213,23 @@ final class CultivationCommand {
         Pets.order(player, PetOrder.CHOOSE, pet.id(), "");
         context.getSource().sendSuccess(() -> Component.translatable("cultivation.message.pet_given", pet.rank(), pet.level()), false);
         return 1;
+    }
+
+    /** A stack of one kind. What the player can draw stays as it is. */
+    private static int talismans(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var player = context.getSource().getPlayerOrException();
+        Talisman kind = null;
+        String word = StringArgumentType.getString(context, "kind");
+        for (Talisman talisman : Talisman.values()) if (talisman.key.equalsIgnoreCase(word)) kind = talisman;
+        if (kind == null) {
+            context.getSource().sendFailure(Component.translatable("cultivation.message.no_such", word));
+            return 0;
+        }
+        var stack = TalismanItem.stack(kind, value(context), 64);
+        var name = stack.getHoverName();
+        Brewing.give(player, stack);
+        context.getSource().sendSuccess(() -> Component.translatable("cultivation.message.talismans_given", name, 64), false);
+        return 64;
     }
 
     private static <T> CompletableFuture<Suggestions> words(SuggestionsBuilder builder, T[] values, Function<T, String> word) { return SharedSuggestionProvider.suggest(Arrays.stream(values).map(word), builder); }

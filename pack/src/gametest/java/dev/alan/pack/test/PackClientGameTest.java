@@ -96,6 +96,14 @@ public final class PackClientGameTest implements FabricClientGameTest {
                 context.waitTicks(2);
                 context.takeScreenshot("10e-core-inlay-card-" + page);
             }
+            // Talismans: what they take and what they do.
+            for (var talisman : dev.alan.cultivation.talisman.Talisman.values()) {
+                check(hasUse(context, talisman.material(), "cultivation:talisman"), "lookup knows what " + talisman.key + " takes");
+                show(context, dev.alan.cultivation.talisman.TalismanContent.ITEMS.get(talisman), "10f-talisman-" + talisman.key);
+            }
+            context.clickScreenButton(">");
+            context.waitTicks(3);
+            context.takeScreenshot("10f-talisman-next");
             check(hasUse(context, dev.alan.mineworld.mob.Mobs.GEM_SLIME_EGG, "shapeshift:form"), "shapeshift plugin lists the gem slime form");
             show(context, dev.alan.mineworld.mob.Mobs.ORE_GOLEM_EGG, "10-mineworld-creature-card");
             var server = world.getServer();
