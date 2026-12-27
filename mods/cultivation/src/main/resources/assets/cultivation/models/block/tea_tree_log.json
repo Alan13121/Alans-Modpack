@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "cultivation:block/tea_tree_log_top",
+    "side": "cultivation:block/tea_tree_log"
+  }
+}

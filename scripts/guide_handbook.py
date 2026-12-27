@@ -2112,6 +2112,79 @@ Right-click with one in your hand: half the cultivation your current realm needs
 - No tribulations inside, and teleport arrays do not reach into a realm.""",
      ["ch7/secret_realm", "ch7/secret_trial", "ch7/beast_king"]),
 
+    ("cultivation:tea_tree_seed", "靈植園", "Spirit Garden",
+     """# 種子從哪裡來
+- 悟道茶樹：秘境的藥圃旁有一個箱子。木屬性秘境一定有，其他屬性一成。
+- 劍竹：裂金狼掉落；通過秘境劍廊的寶箱一定有。
+- 月華蓮：玄水龜掉落；釣魚有 2% 機率。
+- 赤霞楓：赤焰狐掉落；地獄要塞的寶箱有 15% 機率。
+- 人參果樹：搬山熊掉落；五階秘境主殿的寶箱一定有。
+- 妖獸掉種子的機率，一到五階是 5／8／12／20／35%。參天的靈植每天有 20% 機率自己結一顆同種的種子，最多存 3 顆。
+# 種下與成長
+- 種在泥土類的方塊上。月華蓮要對著水面種。秘境裡不能種。
+- 五個階段：種子、幼苗（10 分鐘）、小樹（40 分鐘）、大樹（100 分鐘）、參天（180 分鐘），都從種下開始算。
+- 走開也會長，回來時補上。洞天裡 3 倍快，聚靈陣再加上去。
+- 只會長進空氣和草叢，絕不蓋掉你的建築。上方被擋住會停下來，清出空間就繼續長。
+- 靈植少了一塊會慢慢補回來；你放進缺口的方塊會留著。
+- 空手對靈根、樹幹或葉子按右鍵：有東西成熟就全部收下，沒有就顯示狀態。
+# 長得更快
+- 拿靈石對靈根按右鍵：下品 5 分鐘、中品 15、上品 45、極品 120 分鐘份的成長。仙石不收。
+- 拿內丹對靈根按右鍵：直接升一階，同五行升兩階，不看內丹階數。
+- 玉淨瓶倒一次，8 格內的靈植多長 1 分鐘。
+# 搬家
+連挖兩次靈根，整棵樹收成一個樹種，種類、階段和年歲都保留，種下後很快長回原樣。你蓋的樹屋會留在原地。
+參天滿 100 天叫百年，1000 天叫千年。
+# 五種靈植的本事
+小樹有三成效果，大樹六成，參天全部。同一種種很多棵，打坐和回血只算最強的一棵。
+- 悟道茶樹（木）：12 格內打坐的修為與靈氣 ×2，和聚靈陣相乘。每 10 分鐘長出茶葉（參天一次 4 片，最多存 32）。
+- 劍竹（金）：每秒射出一道竹葉劍氣，打 16 格內看得到的最近敵人，傷害 10。不傷寵物、靈獸、召喚物和城市居民。你不在線也照樣守家。
+- 月華蓮（水）：晚上開花、白天合起來。12 格內的玩家、寵物和靈獸每秒回 2 點生命並清除負面效果。每晚凝出月露（參天 4 滴，最多存 16）。蓮葉可以站人。
+- 赤霞楓（火）：24 格內不會自然生成怪物。在樹下站 5 秒得到 10 分鐘抗火。
+- 人參果樹（土）：每 20 分鐘結一顆人參果，最多掛 8 顆。右鍵用手摘；打落的果子會鑽進土裡消失。吃下去補滿生命，再加 20 點護盾，持續 10 分鐘。
+# 五種茶
+悟道茶葉 ×2＋水瓶＋一種配料，合成 3 杯。喝了持續 10 分鐘，一次只有一種茶效，再喝就換成新的。拿著茶對別的玩家按右鍵可以請他喝。
+- 清心茶（月露）：清掉並擋下所有負面效果。
+- 望氣茶（聚靈草）：24 格內的寶箱、靈石礦和妖獸隔牆發光，只有你看得到。
+- 輕身茶（羽毛）：直接走上 2 格高，還能踩在水面上。蹲下就沉下去。
+- 悟道茶（任何一種靈石）：修為來源全部 ×1.5。
+- 醉仙茶（蜂蜜瓶）：忽大忽小、走路搖晃、腳邊開花。純粹好玩。""",
+     """# Where seeds come from
+- Enlightenment tea tree: a chest beside the herb garden of a secret realm. Always in wood realms, one in ten elsewhere.
+- Sword bamboo: dropped by goldrend wolves; always in the chest behind a realm's sword gallery.
+- Moon lotus: dropped by darkwater turtles; 2% of what you fish.
+- Ember maple: dropped by flame foxes; 15% of nether fortress chests.
+- Ginseng fruit tree: dropped by mountain bears; always in the palace chest of a fifth-grade realm.
+- Beasts of grades 1 to 5 drop a seed 5/8/12/20/35% of the time. A towering plant has a 20% chance every day to set a seed of its own kind and keeps up to 3.
+# Planting and growing
+- Plant them on soil. The moon lotus goes on the surface of water. Nothing takes root in a secret realm.
+- Five stages, counted from planting: seed, seedling (10 minutes), young (40), great (100) and towering (180).
+- They grow while you are away and catch up when you return. Three times as fast in the grotto, and gathering arrays add to that.
+- They only grow into air and grass and never replace what you built. With no room above they wait until there is.
+- Missing pieces grow back slowly; whatever you put into the gap stays.
+- Right-click the root, the wood or the leaves with an empty hand to pick everything that is ripe, or to see how the plant is doing.
+# Faster
+- Right-click the root with a spirit stone: 5 minutes of growth for low, 15 for mid, 45 for high and 120 for supreme grade. Immortal stones are refused.
+- Right-click it with an inner core: up one stage, or two if the element matches. The grade does not matter.
+- Every pouring of the jade vase gives a minute of growth to plants within 8 blocks.
+# Moving
+Dig the root twice and the whole tree becomes one item that keeps its kind, stage and age. Planted again it soon stands as before. A tree house stays where it is.
+After 100 days of towering it is called a hundred-year plant, after 1000 a thousand-year one.
+# What the five do
+A young one has three tenths of the effect, a great one six, a towering one all of it. Of several of one kind only the best counts for meditation and healing.
+- Enlightenment tea tree (wood): x2 cultivation and spirit energy from meditating within 12 blocks, multiplied with gathering arrays. Tea leaves every 10 minutes (4 when towering, up to 32).
+- Sword bamboo (metal): every second a blade of 10 damage flies at the nearest enemy it can see within 16 blocks. It spares pets, summons and city folk, and guards your home while you are offline.
+- Moon lotus (water): opens at night and closes by day. Players, pets and spirit pets within 12 blocks regain 2 health a second and lose harmful effects. Moon dew every night (4 when towering, up to 16). Its pads carry you.
+- Ember maple (fire): no monsters appear by themselves within 24 blocks. Stand under it for 5 seconds to resist fire for 10 minutes.
+- Ginseng fruit tree (earth): a fruit every 20 minutes, up to 8. Pick it by hand with a right-click; knocked off, it slips into the earth and is gone. Eating one restores all health and adds 20 points of absorption for 10 minutes.
+# Five teas
+2 enlightenment tea leaves, a water bottle and one more ingredient make 3 cups. A tea lasts 10 minutes; drinking another replaces it. Right-click another player to serve them.
+- Clear Heart Tea (moon dew): removes and keeps away everything harmful.
+- Aura Sight Tea (spirit grass): chests, spirit stone ore and beasts within 24 blocks show through walls, for you alone.
+- Light Step Tea (feather): walk up two blocks at once and across water. Sneak to sink.
+- Insight Tea (any spirit stone): all cultivation gained x1.5.
+- Drunken Immortal Tea (honey bottle): now large, now small, never quite straight, flowers in your footsteps. Just for fun.""",
+     ["ch7/first_plant", "ch7/ancient_plant", "ch7/five_plants", "ch7/five_teas"]),
+
     ("minecraft:cherry_sapling", "洞天", "Grotto-Heaven",
      """# 洞天是什麼
 一座只屬於你的浮空島，隨時隨地都能進去。裡面永遠是白天，不會自然生怪，可以蓋房子、種田、放箱子、布陣。
@@ -2234,6 +2307,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - /cultivation avatar：直接煉出分身（要先入魔）。用 path 指令也能入魔或離開魔修。
 - /cultivation tempering <0～1000>：設定五種淬體。thunder <0～36>：設定雷淬層數。
 - /cultivation beast <種類> <1～5>：在前方召喚妖獸。pet <種類> <等級 1～50>：取得靈獸，每 10 級一階，50 級是妖王型態。king <種類> <1～5> [借招的種類]：召喚妖王。secret <屬性> <1～5> <gallery／thunder／stele>：開啟附近的石門，沒有就立一座。core <屬性> <1～5> [數量]：取得內丹。talisman <種類> <1～5>：取得一疊符。
+- /cultivation plant <種類> <1～5>：在前方種下指定階段的靈植。/cultivation garden grow：附近的靈植各長一階。
 - /cultivation mains：把最強的靈魂凝成主魂，直到境界的上限。
 - /cultivation alchemist <1～9>：設定煉丹紀錄和本命丹爐，足以渡到下一品。
 - /cultivation tribulation：開始渡劫。/cultivation grotto：進出洞天。/cultivation reset：重設成凡人。
@@ -2263,6 +2337,7 @@ In creative, as the owner of a single-player world or as an operator, press F8. 
 - Pick a tab on the left and click an entry on the right to run it; the menu closes. Shift-click keeps it open. F8 again or Esc closes it.
 - Cultivation: pick a path and a realm, with full cultivation so that a tribulation can start at once; enter or leave the grotto; supplies for arrays, alchemy and refining; pills, treasures, talismans and storage bags; back to a mortal.
 - Beasts and secret realms, also under Cultivation: summon a spirit beast or a beast king; get a spirit pet (grade 1 to 5, or a king of level 50; then press G to call it); 16 inner cores at a time; opening a secret realm uses the nearest gate, or raises one ahead of you, and does not work from inside a realm; the core inlay kit is a refining forge, three immortal-grade treasures and one core of each element, and only adds what you lack.
+- Spirit garden, also under Cultivation: a towering plant of the kind you choose ahead of you.
 - Some rows have options above their buttons (grade, trial): click an option to light it up, then click a button. Options are remembered until you quit the game.
 - Mine World: make a new world, go to the monster city, the ancient city or a cave of your choice, spawn a wanted mob beside you.
 - Shapeshift: unlock every form. Combat: summon the Form King, every trinket, fully upgraded gear.
@@ -2287,6 +2362,7 @@ These need operator rights (cheats on in single-player).
 - /cultivation avatar: make the avatar at once (demonic path only). The path command can also make you fall or leave the demonic path.
 - /cultivation tempering <0-1000>: set all five temperings. thunder <0-36>: set the thunder tempering.
 - /cultivation beast <kind> <1-5>: summon a spirit beast ahead of you. pet <kind> <level 1-50>: get a spirit pet, ten levels to a grade; level 50 is a king. king <kind> <1-5> [kind it borrows from]: summon a beast king. secret <element> <1-5> <gallery|thunder|stele>: open the gate nearby, or raise one. core <element> <1-5> [number]: get inner cores. talisman <kind> <1-5>: get a stack of talismans.
+- /cultivation plant <kind> <1-5>: plant a spirit plant of that stage ahead of you. /cultivation garden grow: every plant nearby grows one stage.
 - /cultivation mains: condense the strongest souls into main souls, up to what your realm allows.
 - /cultivation alchemist <1-9>: set your alchemy record and bound cauldron, enough for the next grade's tribulation.
 - /cultivation tribulation: start a tribulation. /cultivation grotto: enter or leave the grotto. /cultivation reset: back to a mortal.

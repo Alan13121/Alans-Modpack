@@ -115,6 +115,7 @@ public final class CultivationClient implements ClientModInitializer {
                 if (client.player != null && client.gui.screen() == null) ClientPlayNetworking.send(new CultivationPayloads.ToggleGrotto());
             PetKey.tick(client);
             LightStep.tick(client);
+            TeaSenses.tick(client);
             FlightCamera.tick(client);
             for (int slot = 0; slot < ARTS.length; slot++)
                 while (ARTS[slot].consumeClick()) {

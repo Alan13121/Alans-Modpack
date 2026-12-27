@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "cultivation:spirit_tea_leaf",
+    "cultivation:spirit_tea_leaf",
+    {
+      "fabric:type": "fabric:components",
+      "base": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:water"
+        }
+      }
+    },
+    "minecraft:honey_bottle"
+  ],
+  "result": {
+    "id": "cultivation:drunken_tea",
+    "count": 3
+  }
+}

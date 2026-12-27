@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "stage=seed": {
+      "model": "cultivation:block/sword_bamboo_root_seed"
+    },
+    "stage=seedling": {
+      "model": "cultivation:block/sword_bamboo_root_seedling"
+    },
+    "stage=sapling": {
+      "model": "cultivation:block/sword_bamboo_root"
+    },
+    "stage=great": {
+      "model": "cultivation:block/sword_bamboo_root"
+    },
+    "stage=ancient": {
+      "model": "cultivation:block/sword_bamboo_root"
+    }
+  }
+}

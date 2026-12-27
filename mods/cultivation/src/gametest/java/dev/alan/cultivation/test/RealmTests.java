@@ -90,6 +90,7 @@ final class RealmTests {
             moving();
             king();
             crowd();
+            seeds();
             gallery();
             thunder();
             stele();
@@ -522,6 +523,21 @@ final class RealmTests {
 
     private boolean passed() { return server.computeOnServer(s -> realm(s).passed()); }
     private boolean chest() { return server.computeOnServer(s -> land(s).getBlockState(realm(s).world(realm(s).terrain().reward)).is(Blocks.CHEST)); }
+
+    private boolean holds(BlockPos pos, net.minecraft.world.item.Item item) {
+        return server.computeOnServer(s -> land(s).getBlockEntity(pos) instanceof net.minecraft.world.Container chest && chest.countItem(item) == 1);
+    }
+
+    private static net.minecraft.world.item.Item seed(dev.alan.cultivation.garden.Plant plant) { return dev.alan.cultivation.garden.GardenContent.SEEDS.get(plant); }
+
+    /** Seeds of spirit plants lie where the handbook says. */
+    private void seeds() {
+        open(Element.WOOD, 5, Trial.STELE);
+        check(holds(world(r -> r.terrain().herbs.getFirst()), seed(dev.alan.cultivation.garden.Plant.TEA_TREE)), "a tea tree seed lies in the herb garden of a wood realm");
+        check(holds(world(r -> r.terrain().throne).offset(0, 0, 4), seed(dev.alan.cultivation.garden.Plant.GINSENG_TREE)), "and a ginseng seed in a palace of the fifth grade");
+        open(Element.WOOD, 4, Trial.STELE);
+        check(!holds(world(r -> r.terrain().throne).offset(0, 0, 4), seed(dev.alan.cultivation.garden.Plant.GINSENG_TREE)), "but not in one of the fourth");
+    }
 
     private void gallery() {
         open(Element.METAL, 3, Trial.GALLERY);

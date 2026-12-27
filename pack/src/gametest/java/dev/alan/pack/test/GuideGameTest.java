@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 107 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
+            // 1. Everything the book promises loads: 111 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -50,8 +50,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         Identifier.fromNamespaceAndPath("guide", "rewards/" + quest.id()))) == LootTable.EMPTY) missingTables++;
                 boolean paysByItself = all.stream().anyMatch(h -> h.value().rewards().experience() != 0 || !h.value().rewards().loot().equals(net.minecraft.core.HolderSet.empty()));
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 113 && dev.alan.guide.quest.QuestBook.get().quests().size() == 107 && roots == 7 && missingTables == 0 && !paysByItself;
-            }), "113 advancements (107 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 117 && dev.alan.guide.quest.QuestBook.get().quests().size() == 111 && roots == 7 && missingTables == 0 && !paysByItself;
+            }), "117 advancements (111 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -469,6 +469,42 @@ public final class GuideGameTest implements FabricClientGameTest {
                 check(done(server, "ch7/first_pet"), "taming a beast is noticed");
             }
             check(done(server, "ch7/five_pets") && !done(server, "ch7/pet_evolved"), "having tamed all five kinds is noticed");
+
+            // The spirit garden.
+            check(!done(server, "ch7/first_plant"), "nothing has been planted yet");
+            var bed = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().blockPosition().offset(6, 30, 0));
+            for (var plant : dev.alan.cultivation.garden.Plant.values()) {
+                check(!done(server, "ch7/five_plants"), "not every kind is planted before " + plant);
+                server.runOnServer(s -> {
+                    var player = s.getPlayerList().getPlayers().getFirst();
+                    var level = player.level();
+                    level.removeBlock(bed, false);
+                    level.setBlockAndUpdate(bed.below(), (plant.floats() ? net.minecraft.world.level.block.Blocks.WATER : net.minecraft.world.level.block.Blocks.GRASS_BLOCK).defaultBlockState());
+                    dev.alan.cultivation.garden.Garden.plant(level, bed, plant, dev.alan.cultivation.garden.SpiritTree.of(dev.alan.cultivation.garden.PlantStage.SEED, 1), player.getUUID());
+                });
+                context.waitTicks(5);
+                check(done(server, "ch7/first_plant"), "planting is noticed");
+            }
+            check(done(server, "ch7/five_plants") && !done(server, "ch7/ancient_plant"), "having planted all five is noticed");
+            server.runOnServer(s -> {
+                var player = s.getPlayerList().getPlayers().getFirst();
+                player.level().removeBlock(bed, false);
+                dev.alan.cultivation.garden.Garden.plant(player.level(), bed, dev.alan.cultivation.garden.Plant.SWORD_BAMBOO, dev.alan.cultivation.garden.SpiritTree.of(dev.alan.cultivation.garden.PlantStage.ANCIENT, 1), player.getUUID());
+            });
+            context.waitTicks(160);
+            check(done(server, "ch7/ancient_plant"), "a towering plant is noticed");
+            for (var tea : dev.alan.cultivation.garden.Tea.values()) {
+                check(!done(server, "ch7/five_teas"), "not every tea is drunk before " + tea);
+                server.runOnServer(s -> dev.alan.cultivation.garden.Teas.drink(s.getPlayerList().getPlayers().getFirst(), tea));
+            }
+            check(done(server, "ch7/five_teas"), "having drunk all five is noticed");
+            server.runOnServer(s -> {
+                var player = s.getPlayerList().getPlayers().getFirst();
+                player.removeAllEffects();
+                player.level().removeBlock(bed, false);
+            });
+            context.waitTicks(60);
+            server.runCommand("kill @e[type=item]");
             for (int count : new int[] {5, 20}) {
                 server.runOnServer(s -> {
                     var player = s.getPlayerList().getPlayers().get(0);

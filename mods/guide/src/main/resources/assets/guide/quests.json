@@ -119,6 +119,13 @@
    "mod": "cultivation"
   },
   {
+   "id": "garden",
+   "icon": "cultivation:tea_tree_seed",
+   "group": "cultivation",
+   "stages": 3,
+   "mod": "cultivation"
+  },
+  {
    "id": "pet",
    "icon": "cultivation:spirit_pet_ring",
    "group": "cultivation",
@@ -1922,7 +1929,7 @@
    "icon": "minecraft:cherry_sapling",
    "steps": 1,
    "counted": false,
-   "chapter": 28,
+   "chapter": 29,
    "exp": 200,
    "rewards": [
     {
@@ -2217,6 +2224,90 @@
    "steps": 1,
    "counted": false,
    "chapter": 27,
+   "exp": 800,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 6,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/first_plant",
+   "page": "garden",
+   "stage": 0,
+   "row": 0,
+   "side": false,
+   "parent": "",
+   "frame": "task",
+   "icon": "cultivation:tea_tree_seed",
+   "steps": 1,
+   "counted": false,
+   "chapter": 28,
+   "exp": 100,
+   "rewards": [
+    {
+     "item": "minecraft:bone_meal",
+     "count": 32,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/ancient_plant",
+   "page": "garden",
+   "stage": 1,
+   "row": 0,
+   "side": false,
+   "parent": "ch7/first_plant",
+   "frame": "goal",
+   "icon": "cultivation:tea_tree_log",
+   "steps": 1,
+   "counted": false,
+   "chapter": 28,
+   "exp": 400,
+   "rewards": [
+    {
+     "item": "minecraft:golden_apple",
+     "count": 2,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/five_plants",
+   "page": "garden",
+   "stage": 1,
+   "row": 1,
+   "side": false,
+   "parent": "ch7/first_plant",
+   "frame": "goal",
+   "icon": "cultivation:moon_lotus_seed",
+   "steps": 1,
+   "counted": false,
+   "chapter": 28,
+   "exp": 600,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 4,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/five_teas",
+   "page": "garden",
+   "stage": 2,
+   "row": 0,
+   "side": false,
+   "parent": "ch7/first_plant",
+   "frame": "challenge",
+   "icon": "cultivation:insight_tea",
+   "steps": 1,
+   "counted": false,
+   "chapter": 28,
    "exp": 800,
    "rewards": [
     {

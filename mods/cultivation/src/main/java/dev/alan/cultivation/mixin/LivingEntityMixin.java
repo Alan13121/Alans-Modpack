@@ -1,5 +1,11 @@
 package dev.alan.cultivation.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.tags.FluidTags;
+import dev.alan.cultivation.garden.Teas;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -23,10 +29,24 @@ import org.spongepowered.asm.mixin.injection.At;
 /** Climbing with a borrowed soul, tempered bodies and the horse stance, the spirit shield of the spell path, vajra pills, the cauldron around an alchemist and the treasure basin. */
 @Mixin(LivingEntity.class)
 abstract class LivingEntityMixin {
+    @Unique private static final VoxelShape cultivation$SURFACE = Block.column(16, 0, 14);
+
     /** Whoever carries a spider's soul climbs every wall. Runs on both sides, so movement agrees. */
     @ModifyReturnValue(method = "onClimbable", at = @At("RETURN"))
     private boolean cultivation$climb(boolean climbing) {
         return climbing || (Object) this instanceof Player player && player.horizontalCollision && !player.isSpectator() && Possession.climbs(player);
+    }
+
+    /** The light tea. Runs on both sides; the client decides about its own player. */
+    @ModifyReturnValue(method = "canStandOnFluid", at = @At("RETURN"))
+    private boolean cultivation$light(boolean carries, FluidState fluid) {
+        return carries || (Object) this instanceof Player player && fluid.is(FluidTags.WATER) && Teas.walksOnWater(player);
+    }
+
+    /** Water only holds those who say how high it does: just below its surface. */
+    @ModifyReturnValue(method = "getLiquidCollisionShape", at = @At("RETURN"))
+    private VoxelShape cultivation$surface(VoxelShape shape) {
+        return (Object) this instanceof Player player && Teas.walksOnWater(player) ? cultivation$SURFACE : shape;
     }
 
     @WrapMethod(method = "hurtServer")

@@ -23,6 +23,8 @@ public final class RealmLoot {
     public static final int TREASURE = 25, CAULDRON = 25;
     private static final int[] CAULDRONS = {2, 4, 6, 7, 8};
     public static final int CORES = 3;
+    /** The grade from which on there is a chest next to the throne. */
+    static final int PALACE = 5;
     private RealmLoot() {}
 
     /** The grade of cauldrons and pills that goes with a realm. The ninth is not to be had here. */

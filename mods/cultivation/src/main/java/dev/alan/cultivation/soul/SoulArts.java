@@ -163,7 +163,7 @@ public final class SoulArts implements Path.Arts {
         PathProgress progress = Cultivations.progress(player);
         // What the realm cannot hold any more waits for the next one.
         int room = progress.realm(path.realms()).need() - progress.cultivation();
-        int amount = Math.min((int) Math.round(refining(progress.realm()) * dev.alan.cultivation.array.Arrays.meditation(player)), Math.min(room, store.pending()));
+        int amount = Math.min((int) Math.round(refining(progress.realm()) * dev.alan.cultivation.array.Arrays.meditation(player) * dev.alan.cultivation.garden.PlantArts.meditation(player)), Math.min(room, store.pending()));
         if (amount <= 0) {
             player.sendOverlayMessage(Component.translatable(room <= 0 ? "cultivation.message.refine_peak" : "cultivation.message.refine_empty"));
             return;

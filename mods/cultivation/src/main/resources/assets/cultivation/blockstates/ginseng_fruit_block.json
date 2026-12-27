@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "cultivation:block/ginseng_fruit_block"
+      },
+      {
+        "model": "cultivation:block/ginseng_fruit_block",
+        "y": 90
+      },
+      {
+        "model": "cultivation:block/ginseng_fruit_block",
+        "y": 180
+      },
+      {
+        "model": "cultivation:block/ginseng_fruit_block",
+        "y": 270
+      }
+    ]
+  }
+}

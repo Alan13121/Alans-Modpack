@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "stage=seed": {
+      "model": "cultivation:block/tea_tree_root_seed"
+    },
+    "stage=seedling": {
+      "model": "cultivation:block/tea_tree_root_seedling"
+    },
+    "stage=sapling": {
+      "model": "cultivation:block/tea_tree_root"
+    },
+    "stage=great": {
+      "model": "cultivation:block/tea_tree_root"
+    },
+    "stage=ancient": {
+      "model": "cultivation:block/tea_tree_root"
+    }
+  }
+}

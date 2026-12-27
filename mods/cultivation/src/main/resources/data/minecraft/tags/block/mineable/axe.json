@@ -1,5 +1,10 @@
 {
   "values": [
-    "cultivation:talisman_desk"
+    "cultivation:talisman_desk",
+    "cultivation:tea_tree_log",
+    "cultivation:sword_bamboo_log",
+    "cultivation:moon_lotus_log",
+    "cultivation:ember_maple_log",
+    "cultivation:ginseng_tree_log"
   ]
 }

@@ -392,6 +392,18 @@
         {"id": "grade_5", "name": "cultivation.beast.grade.5", "values": {"grade": "5"}}
       ]
     },
+    {
+      "id": "garden",
+      "icon": "cultivation:tea_tree_seed",
+      "commands": ["cultivation plant ${kind} 5"],
+      "choices": [
+        {"id": "tea_tree", "name": "cultivation.garden.plant.tea_tree", "values": {"kind": "tea_tree"}},
+        {"id": "sword_bamboo", "name": "cultivation.garden.plant.sword_bamboo", "values": {"kind": "sword_bamboo"}},
+        {"id": "moon_lotus", "name": "cultivation.garden.plant.moon_lotus", "values": {"kind": "moon_lotus"}},
+        {"id": "ember_maple", "name": "cultivation.garden.plant.ember_maple", "values": {"kind": "ember_maple"}},
+        {"id": "ginseng_tree", "name": "cultivation.garden.plant.ginseng_tree", "values": {"kind": "ginseng_tree"}}
+      ]
+    },
     {"id": "reset", "icon": "minecraft:barrier", "commands": ["cultivation reset"]}
   ]
 }

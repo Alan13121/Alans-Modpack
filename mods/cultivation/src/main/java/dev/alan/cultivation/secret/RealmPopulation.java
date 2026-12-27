@@ -1,5 +1,6 @@
 package dev.alan.cultivation.secret;
 
+import dev.alan.cultivation.garden.SeedSources;
 import dev.alan.cultivation.alchemy.AlchemyContent;
 import dev.alan.cultivation.alchemy.HerbBlock;
 import dev.alan.cultivation.beast.BeastKind;
@@ -56,6 +57,13 @@ final class RealmPopulation {
         }
         for (BlockPos herb : terrain.herbs)
             level.setBlock(realm.world(herb), AlchemyContent.HERBS.get(RealmLoot.herb(random, realm.grade())).defaultBlockState().setValue(HerbBlock.AGE, 3), GateShape.FLAGS);
+        // Seeds of spirit plants, with a chance of their own so that the rest of a realm stays as it is.
+        if (!terrain.herbs.isEmpty() && SeedSources.inGarden(realm.element(), RandomSource.create(realm.seed() ^ 0x5EEDL))) chest(level, realm.world(terrain.herbs.getFirst()), SeedSources.garden());
+        if (realm.grade() == RealmLoot.PALACE) {
+            var things = new java.util.ArrayList<>(RealmLoot.wayside(RandomSource.create(realm.seed() ^ 0x9A1ACEL), realm.element(), realm.grade()));
+            things.add(SeedSources.palace());
+            chest(level, realm.world(terrain.throne).offset(0, 0, 4), things);
+        }
         for (BlockPos sword : terrain.swords)
             Displays.sword(level, random.nextInt(4) == 0 ? Items.GOLDEN_SWORD : random.nextInt(3) == 0 ? Items.STONE_SWORD : Items.IRON_SWORD, Vec3.atBottomCenterOf(realm.world(sword)).add(0, 0.45, 0),
                 random.nextFloat() * 360, 135 + random.nextInt(30) - 15, 1.3f, "cultivation_scenery");

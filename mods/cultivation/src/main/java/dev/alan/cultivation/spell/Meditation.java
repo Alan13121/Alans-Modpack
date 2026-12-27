@@ -1,5 +1,6 @@
 package dev.alan.cultivation.spell;
 
+import dev.alan.cultivation.garden.PlantArts;
 import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
@@ -50,7 +51,8 @@ public final class Meditation {
         if (player.tickCount % 20 != 0) return;
         boolean vein = Element.onVein(player);
         int factor = vein ? 2 : 1;
-        double gathered = Arrays.meditation(player);
+        // The array and the tree multiply; the insight tea comes in later, where all cultivation does.
+        double gathered = Arrays.meditation(player) * PlantArts.meditation(player);
         int realm = Cultivations.progress(player).realm();
         Cultivations.practise(player, (int) Math.round(gain(realm) * factor * gathered), 0);
         absorb(player, element, (int) Math.max(1, Math.round(factor * gathered)));
