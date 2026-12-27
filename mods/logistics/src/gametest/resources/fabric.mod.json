@@ -4,6 +4,6 @@
   "version": "1.0.0",
   "name": "Logistics client game tests",
   "environment": "*",
-  "entrypoints": {"fabric-client-gametest": ["dev.alan.logistics.test.LogisticsClientGameTest"]},
+  "entrypoints": {"fabric-client-gametest": ["dev.alan.test.CreativeTabGameTest", "dev.alan.logistics.test.LogisticsClientGameTest"]},
   "depends": {"logistics": "*"}
 }

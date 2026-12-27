@@ -1,4 +1,5 @@
 {
+  "itemGroup.mineworld": "礦世界",
   "block.mineworld.world_cauldron": "世界鍋釜",
   "block.mineworld.return_block": "回程方塊",
   "mineworld.progress": "礦世界 %1$s/%2$s(還缺:%3$s)",

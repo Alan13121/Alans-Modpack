@@ -3,7 +3,6 @@ package dev.alan.cultivation.secret;
 import dev.alan.cultivation.CultivationMod;
 import java.util.Set;
 import java.util.function.Function;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -14,7 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.block.Block;
@@ -70,9 +69,13 @@ public final class SecretContent {
 
     public static void register() {
         SecretRealms.register();
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(entries -> entries.accept(JADE_SLIP));
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) ->
             !(entity instanceof GateCoreBlockEntity core) || !(player instanceof ServerPlayer server) || !SecretRealms.occupied(server, core.realm(), "cultivation.gate.no_mining"));
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> entries.accept(CORE_ITEM));
+    }
+
+    /** What this part of the mod shows in the creative tab, see {@link dev.alan.cultivation.CultivationTab}. */
+    public static void list(CreativeModeTab.Output entries) {
+        entries.accept(CORE_ITEM);
+        entries.accept(JADE_SLIP);
     }
 }

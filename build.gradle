@@ -97,3 +97,10 @@ subprojects {
 		}
 	}
 }
+
+// 各模組與 pack 共用的遊戲內測試：創造模式頁簽。模組之間不相依，所以直接一起編譯，不另外做成模組。
+subprojects {
+	plugins.withType(JavaPlugin).configureEach {
+		sourceSets.matching { it.name == 'gametest' }.configureEach { java.srcDir rootProject.file('gametest-common/java') }
+	}
+}

@@ -1,4 +1,5 @@
 {
+  "itemGroup.logistics": "物流",
   "block.logistics.controller": "倉庫控制器",
   "block.logistics.cable": "物流電纜",
   "block.logistics.terminal": "倉庫終端機",

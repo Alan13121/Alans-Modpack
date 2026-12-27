@@ -1,4 +1,5 @@
 {
+  "itemGroup.mineworld": "Mine World",
   "block.mineworld.world_cauldron": "World Cauldron",
   "block.mineworld.return_block": "Return Block",
   "mineworld.progress": "Mine world %1$s/%2$s (missing: %3$s)",

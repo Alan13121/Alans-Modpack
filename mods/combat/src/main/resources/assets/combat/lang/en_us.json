@@ -1,4 +1,5 @@
 {
+  "itemGroup.combat": "Combat",
   "item.combat.feather_charm": "Feather Charm",
   "item.combat.feather_charm.desc": "Negates fall damage.",
   "item.combat.night_vision_charm": "Night Vision Charm",

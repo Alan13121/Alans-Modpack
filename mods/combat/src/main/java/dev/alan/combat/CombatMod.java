@@ -4,7 +4,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -33,12 +33,12 @@ import dev.alan.combat.boss.FormAltarBlock;
 import dev.alan.combat.boss.FormKingFights;
 import java.util.function.Function;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -121,15 +121,17 @@ public final class CombatMod implements ModInitializer {
         new MenuType<>(TrinketMenu::new, FeatureFlagSet.of()));
 
     @Override public void onInitialize() {
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(entries -> {
-            for (Trinket trinket : Trinkets.all()) entries.accept(trinket.item());
-            entries.accept(TRINKET_BAG);
-            entries.accept(FORM_SHARD);
-            entries.accept(FORM_MARK);
-            entries.accept(FORM_SEED);
-            entries.accept(FORM_CORE);
-        });
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(entries -> entries.accept(FORM_ALTAR));
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("main"), FabricCreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.combat")).icon(() -> new ItemStack(FORM_ALTAR))
+            .displayItems((parameters, entries) -> {
+                entries.accept(FORM_ALTAR);
+                for (Trinket trinket : Trinkets.all()) entries.accept(trinket.item());
+                entries.accept(TRINKET_BAG);
+                entries.accept(FORM_SHARD);
+                entries.accept(FORM_MARK);
+                entries.accept(FORM_SEED);
+                entries.accept(FORM_CORE);
+            }).build());
 
         PayloadTypeRegistry.serverboundPlay().register(OpenTrinkets.TYPE, OpenTrinkets.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(OpenTrinkets.TYPE, (payload, context) -> {

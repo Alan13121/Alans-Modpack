@@ -1,5 +1,6 @@
 package dev.alan.pack.test;
 
+import dev.alan.lookup.client.ItemList;
 import dev.alan.lookup.client.RecipeIndex;
 import dev.alan.lookup.client.RecipeScreen;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -18,6 +19,7 @@ public final class PackClientGameTest implements FabricClientGameTest {
             context.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player)));
             context.waitTicks(5);
 
+            itemList(context);
             check(hasUse(context, Items.ZOMBIE_SPAWN_EGG, "shapeshift:form"), "shapeshift plugin lists the zombie form");
             check(hasUse(context, Items.IRON_INGOT, "alchemy_backpack:energy"), "alchemy plugin lists iron ingot energy");
             show(context, Items.ZOMBIE_SPAWN_EGG, "01-shapeshift-zombie-form");
@@ -125,6 +127,45 @@ public final class PackClientGameTest implements FabricClientGameTest {
         }
         warehouseStock(context);
         backpackCard(context);
+    }
+
+    /** The side list holds every item once, with those of one mod next to each other, and finds them by name and by mod. */
+    private void itemList(ClientGameTestContext context) {
+        context.runOnClient(mc -> {
+            var ids = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+            var all = ItemList.all(mc.level);
+            check(all.stream().map(stack -> stack.getItem()).distinct().count() == all.size(), "no item is listed twice");
+            var expected = ids.stream().filter(item -> item != Items.AIR && item.isEnabled(mc.level.enabledFeatures())).toList();
+            check(all.size() == expected.size() && all.stream().map(stack -> stack.getItem()).toList().containsAll(expected), "every item is listed: " + all.size() + " of " + expected.size());
+            var mods = expected.stream().map(item -> ids.getKey(item).getNamespace()).filter(mod -> !mod.equals("minecraft")).distinct().sorted().toList();
+            check(mods.equals(java.util.List.of("alchemy_backpack", "combat", "cultivation", "guide", "logistics", "mineworld")), "the mods with items: " + mods);
+            var order = all.stream().map(stack -> ids.getKey(stack.getItem()).getNamespace()).toList();
+            for (String mod : mods) {
+                long count = expected.stream().filter(item -> ids.getKey(item).getNamespace().equals(mod)).count();
+                check(order.lastIndexOf(mod) - order.indexOf(mod) + 1 == count, mod + "'s " + count + " items are next to each other");
+                var found = ItemList.filter(all, "@" + mod);
+                check(found.size() == count && found.stream().allMatch(stack -> ids.getKey(stack.getItem()).getNamespace().equals(mod)), "@" + mod + " finds its items and no others");
+            }
+            for (Item item : new Item[] {dev.alan.mineworld.MineWorldMod.WORLD_CAULDRON.asItem(), dev.alan.logistics.LogisticsMod.CONTROLLER.asItem(), dev.alan.guide.GuideMod.HANDBOOK})
+                check(ItemList.filter(all, new net.minecraft.world.item.ItemStack(item).getHoverName().getString()).stream().anyMatch(stack -> stack.is(item)), "the name finds " + item);
+        });
+        for (String query : new String[] {"@cultivation", "@combat", "@logistics", "@mineworld"}) {
+            context.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player)));
+            context.waitTicks(2);
+            double[] box = context.computeOnClient(mc -> {
+                var w = mc.getWindow();
+                int width = w.getGuiScaledWidth(), cols = Math.min((width - 4 - ((width - 176) / 2 + 176 + 8)) / 18, 12);
+                return new double[] {(width - 4 - cols * 18 + 6) * w.getGuiScale(), (w.getGuiScaledHeight() - 13) * w.getGuiScale()};
+            });
+            context.getInput().setCursorPos(box[0], box[1]);
+            context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+            context.getInput().typeChars(query);
+            context.runOnClient(mc -> mc.gui.toastManager().clear());
+            context.waitTicks(3);
+            context.takeScreenshot("00-list-" + query.substring(1));
+        }
+        context.runOnClient(mc -> mc.gui.setScreen(new InventoryScreen(mc.player)));
+        context.waitTicks(5);
     }
 
     /** Lookup with a warehouse terminal open: ingredients show the warehouse's stock. */
