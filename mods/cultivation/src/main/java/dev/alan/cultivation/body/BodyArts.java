@@ -1,5 +1,6 @@
 package dev.alan.cultivation.body;
 
+import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.Guide;
@@ -398,7 +399,7 @@ public final class BodyArts implements Path.Arts {
 
     @Override public void meditate(ServerPlayer player) {
         State state = state(player);
-        if (!state.stance && (player.isPassenger() || !player.onGround() && !player.isInWater() && !player.isInLava())) {
+        if (!state.stance && !Pets.alight(player) && (player.isPassenger() || !player.onGround() && !player.isInWater() && !player.isInLava())) {
             player.sendOverlayMessage(Component.translatable("cultivation.message.stance_ground"));
             return;
         }

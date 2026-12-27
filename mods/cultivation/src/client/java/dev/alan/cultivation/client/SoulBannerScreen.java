@@ -34,6 +34,8 @@ public final class SoulBannerScreen extends Screen {
     private @Nullable EntityType<?> chosen;
     private int page, left, top;
 
+    private final CloseKey closeKey = new CloseKey(CultivationClient.ARTS[SoulArts.BANNER]);
+
     public SoulBannerScreen() { super(Component.translatable("cultivation.banner.title")); }
 
     private SoulStore store() { return SoulArts.store(minecraft.player); }
@@ -199,11 +201,13 @@ public final class SoulBannerScreen extends Screen {
     }
 
     @Override public boolean keyPressed(KeyEvent event) {
-        if (CultivationClient.ARTS[SoulArts.BANNER].matches(event)) {
-            onClose();
-            return true;
-        }
-        return super.keyPressed(event);
+        return closeKey.pressed(event) || super.keyPressed(event);
+    }
+
+    @Override public boolean keyReleased(KeyEvent event) {
+        if (!closeKey.released(event)) return super.keyReleased(event);
+        onClose();
+        return true;
     }
 
     @Override public boolean isPauseScreen() { return false; }

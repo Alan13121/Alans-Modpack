@@ -2,10 +2,11 @@ package dev.alan.cultivation.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.alan.cultivation.CultivationMod;
-import dev.alan.cultivation.beast.Beast;
+import dev.alan.cultivation.beast.BeastBody;
 import dev.alan.cultivation.beast.BeastContent;
 import dev.alan.cultivation.beast.BeastGrade;
 import dev.alan.cultivation.beast.BeastKind;
+import dev.alan.cultivation.pet.PetContent;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.EntityModel;
@@ -17,6 +18,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.monster.spider.SpiderModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -31,42 +33,47 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.entity.Mob;
 
-/** The beasts use the vanilla models with textures of their own (scripts/gen_cultivation_beasts.py) and veins that glow brighter with every grade. */
+/** Wild beasts and spirit pets look the same. They use the vanilla models with textures of their own (scripts/gen_cultivation_beasts.py) and veins that glow brighter with every grade. */
 final class BeastRenderers {
     private static final RenderStateDataKey<Integer> GRADE = RenderStateDataKey.create(() -> "cultivation beast grade");
     private static final RenderStateDataKey<Float> POSE = RenderStateDataKey.create(() -> "cultivation beast pose");
     private BeastRenderers() {}
 
     static void register() {
-        EntityRenderers.register(BeastContent.TYPES.get(BeastKind.GOLDREND_WOLF), context -> new BeastRenderer<>(context, BeastKind.GOLDREND_WOLF,
-            new AdultWolfModel(context.bakeLayer(ModelLayers.WOLF)), WolfRenderState::new, 0.5f) {
-            @Override public void extractRenderState(Beast beast, WolfRenderState state, float partial) {
-                super.extractRenderState(beast, state, partial);
-                state.isAngry = beast.isAggressive() || beast.readying();
-                state.tailAngle = state.isAngry ? 1.54f : (float) Math.PI / 5;
-            }
-        });
-        EntityRenderers.register(BeastContent.TYPES.get(BeastKind.VINE_SPIDER), context -> new BeastRenderer<>(context, BeastKind.VINE_SPIDER,
-            new SpiderModel(context.bakeLayer(ModelLayers.SPIDER)), LivingEntityRenderState::new, 0.8f) {
-            @Override protected float getFlipDegrees() { return 180; }
-        });
-        EntityRenderers.register(BeastContent.TYPES.get(BeastKind.DARKWATER_TURTLE), context -> new BeastRenderer<>(context, BeastKind.DARKWATER_TURTLE,
-            new ShellModel(context.bakeLayer(ModelLayers.TURTLE)), TurtleRenderState::new, 0.7f) {
-            @Override public void extractRenderState(Beast beast, TurtleRenderState state, float partial) {
-                super.extractRenderState(beast, state, partial);
-                state.isOnLand = !beast.isInWater() && beast.onGround();
-            }
-        });
-        EntityRenderers.register(BeastContent.TYPES.get(BeastKind.FLAME_FOX), context -> new BeastRenderer<>(context, BeastKind.FLAME_FOX,
-            new AdultFoxModel(context.bakeLayer(ModelLayers.FOX)), FoxRenderState::new, 0.4f));
-        EntityRenderers.register(BeastContent.TYPES.get(BeastKind.MOUNTAIN_BEAR), context -> new BeastRenderer<>(context, BeastKind.MOUNTAIN_BEAR,
-            new PolarBearModel(context.bakeLayer(ModelLayers.POLAR_BEAR)), PolarBearRenderState::new, 0.9f) {
-            @Override public void extractRenderState(Beast beast, PolarBearRenderState state, float partial) {
-                super.extractRenderState(beast, state, partial);
-                state.standScale = beast.pose(partial);
-            }
-        });
+        for (BeastKind kind : BeastKind.values()) {
+            EntityRenderers.register(BeastContent.TYPES.get(kind), context -> create(context, kind));
+            EntityRenderers.register(PetContent.TYPES.get(kind), context -> create(context, kind));
+        }
+    }
+
+    private static <T extends Mob & BeastBody> EntityRenderer<T, ?> create(EntityRendererProvider.Context context, BeastKind kind) {
+        return switch (kind) {
+            case GOLDREND_WOLF -> new BeastRenderer<T, WolfRenderState, AdultWolfModel>(context, kind, new AdultWolfModel(context.bakeLayer(ModelLayers.WOLF)), WolfRenderState::new, 0.5f) {
+                @Override public void extractRenderState(T beast, WolfRenderState state, float partial) {
+                    super.extractRenderState(beast, state, partial);
+                    state.isAngry = beast.isAggressive() || beast.readying();
+                    state.tailAngle = state.isAngry ? 1.54f : (float) Math.PI / 5;
+                }
+            };
+            case VINE_SPIDER -> new BeastRenderer<T, LivingEntityRenderState, SpiderModel>(context, kind, new SpiderModel(context.bakeLayer(ModelLayers.SPIDER)), LivingEntityRenderState::new, 0.8f) {
+                @Override protected float getFlipDegrees() { return 180; }
+            };
+            case DARKWATER_TURTLE -> new BeastRenderer<T, TurtleRenderState, ShellModel>(context, kind, new ShellModel(context.bakeLayer(ModelLayers.TURTLE)), TurtleRenderState::new, 0.7f) {
+                @Override public void extractRenderState(T beast, TurtleRenderState state, float partial) {
+                    super.extractRenderState(beast, state, partial);
+                    state.isOnLand = !beast.isInWater() && beast.onGround();
+                }
+            };
+            case FLAME_FOX -> new BeastRenderer<T, FoxRenderState, AdultFoxModel>(context, kind, new AdultFoxModel(context.bakeLayer(ModelLayers.FOX)), FoxRenderState::new, 0.4f);
+            case MOUNTAIN_BEAR -> new BeastRenderer<T, PolarBearRenderState, PolarBearModel>(context, kind, new PolarBearModel(context.bakeLayer(ModelLayers.POLAR_BEAR)), PolarBearRenderState::new, 0.9f) {
+                @Override public void extractRenderState(T beast, PolarBearRenderState state, float partial) {
+                    super.extractRenderState(beast, state, partial);
+                    state.standScale = beast.pose(partial);
+                }
+            };
+        };
     }
 
     /** A turtle that can pull its head and legs into its shell. */
@@ -84,7 +91,7 @@ final class BeastRenderers {
         }
     }
 
-    private static class BeastRenderer<S extends LivingEntityRenderState, M extends EntityModel<S>> extends MobRenderer<Beast, S, M> {
+    private static class BeastRenderer<T extends Mob & BeastBody, S extends LivingEntityRenderState, M extends EntityModel<S>> extends MobRenderer<T, S, M> {
         private final Identifier texture;
         private final Supplier<S> states;
         private final float build;
@@ -107,7 +114,7 @@ final class BeastRenderers {
         @Override public Identifier getTextureLocation(S state) { return texture; }
         @Override public S createRenderState() { return states.get(); }
 
-        @Override public void extractRenderState(Beast beast, S state, float partial) {
+        @Override public void extractRenderState(T beast, S state, float partial) {
             super.extractRenderState(beast, state, partial);
             state.setData(GRADE, beast.grade());
             state.setData(POSE, beast.pose(partial));

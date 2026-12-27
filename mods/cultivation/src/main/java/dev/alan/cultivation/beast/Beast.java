@@ -1,15 +1,12 @@
 package dev.alan.cultivation.beast;
 
 import dev.alan.cultivation.Guide;
+import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.secret.SecretRealms;
+import dev.alan.cultivation.spell.Binding;
 import dev.alan.cultivation.spell.Element;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -17,11 +14,9 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,16 +32,11 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
-import net.minecraft.world.entity.animal.wolf.WolfSoundVariant;
-import net.minecraft.world.entity.animal.wolf.WolfSoundVariants;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -54,7 +44,7 @@ import org.jspecify.annotations.Nullable;
  * A spirit beast. All five kinds are this one class; the kind comes from the entity type, the grade is kept on the entity.
  * Everything that depends on the grade is set in {@link #setGrade}. A beast king is one of them with a {@link King} attached.
  */
-public class Beast extends Monster {
+public class Beast extends Monster implements BeastBody {
     private static final EntityDataAccessor<Integer> GRADE = SynchedEntityData.defineId(Beast.class, EntityDataSerializers.INT);
     /** Set while it gets ready for its move: the wolf crouches, the bear stands up, the turtle is in its shell. */
     private static final EntityDataAccessor<Boolean> READYING = SynchedEntityData.defineId(Beast.class, EntityDataSerializers.BOOLEAN);
@@ -66,22 +56,14 @@ public class Beast extends Monster {
     private static final double DISTRACTED = 5;
     /** It is not taken away for being far off before this distance; otherwise it could be gone before anyone finds it. */
     private static final double FAR = 96;
+    /** Kings rest less, enraged ones hardly at all; their moves reach further. */
+    private static final int KING_REST = 70, ENRAGED_REST = 25, KING_REACH = 6;
     /** What gets through the shell. */
     public static final float SHELL = 0.3f;
 
-    private static final class Flame {
-        Vec3 at, motion;
-        int life = 50;
-
-        Flame(Vec3 at, Vec3 motion) {
-            this.at = at;
-            this.motion = motion;
-        }
-    }
-
     private static final EntityDataAccessor<Boolean> KING = SynchedEntityData.defineId(Beast.class, EntityDataSerializers.BOOLEAN);
 
-    private final List<Flame> flames = new ArrayList<>();
+    private final FoxFire flames = new FoxFire();
     /** Server only; null for ordinary beasts. */
     private @Nullable King king;
     /** Belongs to a trial or to the palace of a realm: it is put there again when it is needed, so it is neither saved nor worth a core. */
@@ -90,6 +72,8 @@ public class Beast extends Monster {
     private @Nullable BlockPos siege;
     /** Whose move it is making: its own kind, or the one a king borrowed from. */
     private @Nullable BeastKind casting;
+    /** While a hit lands that must not kill it. */
+    private boolean spared;
     private float pose, lastPose;
 
     public Beast(EntityType<? extends Beast> type, Level level) {
@@ -99,7 +83,7 @@ public class Beast extends Monster {
     }
 
     /** Asked for while the superclass is still being built, so it cannot be a field. */
-    public BeastKind kind() { return BeastContent.kind(getType()); }
+    @Override public BeastKind kind() { return BeastContent.kind(getType()); }
 
     /** What a type of beast has when nothing is known about its grade: that of {@link BeastGrade#USUAL}. */
     static AttributeSupplier.Builder attributes(BeastKind kind) {
@@ -112,7 +96,7 @@ public class Beast extends Monster {
             .add(Attributes.KNOCKBACK_RESISTANCE, kind == BeastKind.DARKWATER_TURTLE || kind == BeastKind.MOUNTAIN_BEAR ? 0.6 : 0);
     }
 
-    public int grade() { return entityData.get(GRADE); }
+    @Override public int grade() { return entityData.get(GRADE); }
 
     /** Sets the grade and what comes with it. Health is left as it is, except that it cannot exceed the new maximum. */
     public void setGrade(int value) {
@@ -166,8 +150,11 @@ public class Beast extends Monster {
         goalSelector.addGoal(3, new Siege(this, what, bite));
     }
 
-    BeastKind casting() { return casting == null ? kind() : casting; }
-    void cast(BeastKind kind) { casting = kind; }
+    @Override public BeastKind casting() { return casting == null ? kind() : casting; }
+    @Override public void cast(BeastKind kind) { casting = kind; }
+    @Override public @Nullable BeastKind borrowed() { return king == null ? null : king.borrowed(); }
+    @Override public int rest() { return king == null ? BeastMove.REST + random.nextInt(BeastMove.REST_MORE) : king.enraged() ? ENRAGED_REST : KING_REST; }
+    @Override public double farther() { return king == null ? 0 : KING_REACH; }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
@@ -233,7 +220,7 @@ public class Beast extends Monster {
         super.tick();
         if (level() instanceof ServerLevel level) {
             if (kind() == BeastKind.VINE_SPIDER) entityData.set(CLIMBING, horizontalCollision);
-            tickFlames(level);
+            flames.tick(level, this);
             if (king != null && isAlive()) king.tick(level);
             // Whoever is pushed off an island of a secret realm climbs back up.
             if (getY() < SecretRealms.ABYSS && SecretRealms.in(level) && hasHome()) {
@@ -247,13 +234,24 @@ public class Beast extends Monster {
         }
     }
 
-    public boolean readying() { return entityData.get(READYING); }
-    void ready(boolean on) { entityData.set(READYING, on); }
+    @Override public boolean readying() { return entityData.get(READYING); }
+    @Override public void ready(boolean on) { entityData.set(READYING, on); }
 
-    /** 0 to 1: how far it is into the pose of its move. Client only. */
-    public float pose(float partial) { return Mth.lerp(partial, lastPose, pose); }
+    @Override public float pose(float partial) { return Mth.lerp(partial, lastPose, pose); }
 
     @Override public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        spared = !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && Pets.spares(this, source);
+        try {
+            return hurt(level, source, damage);
+        } finally {
+            spared = false;
+        }
+    }
+
+    /** Whoever carries the ring to tame it leaves it a last breath. */
+    @Override public void setHealth(float health) { super.setHealth(spared ? Math.max(health, Math.min(1, getHealth())) : health); }
+
+    private boolean hurt(ServerLevel level, DamageSource source, float damage) {
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurtServer(level, source, damage);
         if (kind() == BeastKind.DARKWATER_TURTLE && casting() == BeastKind.DARKWATER_TURTLE && readying()) damage *= SHELL;
         if (king == null) return super.hurtServer(level, source, damage);
@@ -270,54 +268,13 @@ public class Beast extends Monster {
     // --- its move
 
     /** Whom the move may hurt: players, whoever it is fighting and whoever is fighting it, but no bystanders. */
-    boolean mayHit(Entity entity) {
+    @Override public boolean mayHit(Entity entity) {
         return entity instanceof LivingEntity living && living.isAlive() && !(living instanceof Beast) && !living.isSpectator() && canAttack(living)
             && (living == getTarget() || living instanceof Player || living instanceof Mob mob && mob.getTarget() == this);
     }
 
-    List<LivingEntity> victims(AABB box) { return level().getEntitiesOfClass(LivingEntity.class, box, this::mayHit); }
-
-    /** Hurts someone for a share of its attack. */
-    boolean strike(ServerLevel level, LivingEntity target, float share) { return strike(level, target, share, casting().element == Element.FIRE); }
-
-    private boolean strike(ServerLevel level, LivingEntity target, float share, boolean fire) {
-        var types = level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE);
-        var source = fire ? new DamageSource(types.getOrThrow(DamageTypes.FIREBALL), this, this) : damageSources().mobAttack(this);
-        return target.hurtServer(level, source, (float) getAttributeValue(Attributes.ATTACK_DAMAGE) * share);
-    }
-
-    static void push(LivingEntity target, Vec3 motion) {
-        target.setDeltaMovement(target.getDeltaMovement().add(motion));
-        target.syncVelocity = true;
-    }
-
-    DustParticleOptions dust(float size) { return new DustParticleOptions(casting().element.color, size); }
-
-    void throwFlame(Vec3 at, Vec3 motion) { flames.add(new Flame(at, motion)); }
-
-    /** Fox fire drifts after its target. It is drawn with particles and leaves blocks alone. */
-    private void tickFlames(ServerLevel level) {
-        flames.removeIf(flame -> {
-            var target = getTarget();
-            double speed = flame.motion.length();
-            if (target != null) flame.motion = flame.motion.normalize().scale(0.9).add(target.getBoundingBox().getCenter().subtract(flame.at).normalize().scale(0.1)).normalize().scale(speed);
-            Vec3 next = flame.at.add(flame.motion);
-            boolean wall = level.clip(new ClipContext(flame.at, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS;
-            boolean hit = false;
-            if (!wall) for (var victim : victims(new AABB(flame.at, next).inflate(0.4))) {
-                strike(level, victim, 1, true);
-                hit = true;
-                break;
-            }
-            flame.at = next;
-            level.sendParticles(ParticleTypes.FLAME, next.x, next.y, next.z, 5, 0.12, 0.12, 0.12, 0.01);
-            level.sendParticles(new DustParticleOptions(Element.FIRE.color, 1.4f), next.x, next.y, next.z, 2, 0.1, 0.1, 0.1, 0);
-            if (!wall && !hit && --flame.life > 0) return false;
-            level.sendParticles(ParticleTypes.LAVA, next.x, next.y, next.z, 6, 0.2, 0.2, 0.2, 0);
-            level.playSound(null, next.x, next.y, next.z, SoundEvents.FIRECHARGE_USE, getSoundSource(), 0.6f, 1.4f);
-            return true;
-        });
-    }
+    @Override public void bind(LivingEntity target, int ticks) { Binding.hold(target, ticks); }
+    @Override public FoxFire flames() { return flames; }
 
     // --- death
 
@@ -341,49 +298,8 @@ public class Beast extends Monster {
 
     // --- sounds: those of the animal it looks like
 
-    private static WolfSoundVariant.WolfSoundSet wolf() { return SoundEvents.WOLF_SOUNDS.get(WolfSoundVariants.SoundSet.CLASSIC).adultSounds(); }
-
-    @Override protected SoundEvent getAmbientSound() {
-        return switch (kind()) {
-            case GOLDREND_WOLF -> wolf().growlSound().value();
-            case VINE_SPIDER -> SoundEvents.SPIDER_AMBIENT;
-            case DARKWATER_TURTLE -> SoundEvents.TURTLE_AMBIENT_LAND;
-            case FLAME_FOX -> SoundEvents.FOX_AMBIENT;
-            case MOUNTAIN_BEAR -> SoundEvents.POLAR_BEAR_AMBIENT;
-        };
-    }
-
-    @Override protected SoundEvent getHurtSound(DamageSource source) {
-        return switch (kind()) {
-            case GOLDREND_WOLF -> wolf().hurtSound().value();
-            case VINE_SPIDER -> SoundEvents.SPIDER_HURT;
-            case DARKWATER_TURTLE -> SoundEvents.TURTLE_HURT;
-            case FLAME_FOX -> SoundEvents.FOX_HURT;
-            case MOUNTAIN_BEAR -> SoundEvents.POLAR_BEAR_HURT;
-        };
-    }
-
-    @Override protected SoundEvent getDeathSound() {
-        return switch (kind()) {
-            case GOLDREND_WOLF -> wolf().deathSound().value();
-            case VINE_SPIDER -> SoundEvents.SPIDER_DEATH;
-            case DARKWATER_TURTLE -> SoundEvents.TURTLE_DEATH;
-            case FLAME_FOX -> SoundEvents.FOX_DEATH;
-            case MOUNTAIN_BEAR -> SoundEvents.POLAR_BEAR_DEATH;
-        };
-    }
-
-    /** The bigger, the deeper. */
-    @Override public float getVoicePitch() { return super.getVoicePitch() * (1.1f - 0.12f * grade()); }
-
-    void warn() {
-        SoundEvent sound = switch (kind()) {
-            case GOLDREND_WOLF -> wolf().growlSound().value();
-            case VINE_SPIDER -> SoundEvents.SPIDER_AMBIENT;
-            case DARKWATER_TURTLE -> SoundEvents.SHULKER_CLOSE;
-            case FLAME_FOX -> SoundEvents.FOX_AGGRO;
-            case MOUNTAIN_BEAR -> SoundEvents.POLAR_BEAR_WARNING;
-        };
-        playSound(sound, 1.5f, getVoicePitch());
-    }
+    @Override protected SoundEvent getAmbientSound() { return BeastVoice.ambient(kind()); }
+    @Override protected SoundEvent getHurtSound(DamageSource source) { return BeastVoice.hurt(kind()); }
+    @Override protected SoundEvent getDeathSound() { return BeastVoice.death(kind()); }
+    @Override public float getVoicePitch() { return super.getVoicePitch() * BeastVoice.depth(grade()); }
 }

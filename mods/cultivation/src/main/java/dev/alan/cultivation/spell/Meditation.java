@@ -1,5 +1,6 @@
 package dev.alan.cultivation.spell;
 
+import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.array.ArrayState;
@@ -26,7 +27,7 @@ public final class Meditation {
             player.stopRiding();
             return;
         }
-        if (player.isPassenger() || !player.onGround() && !player.isInWater()) {
+        if (!Pets.alight(player) && (player.isPassenger() || !player.onGround() && !player.isInWater())) {
             player.sendOverlayMessage(Component.translatable("cultivation.message.sit_ground"));
             return;
         }

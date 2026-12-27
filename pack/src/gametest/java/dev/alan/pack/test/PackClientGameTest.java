@@ -65,6 +65,24 @@ public final class PackClientGameTest implements FabricClientGameTest {
             check(hasUse(context, foxEgg, "cultivation:beasts") && !hasUse(context, foxEgg, "shapeshift:form"), "a beast has a card for its drops and no form");
             check(hasUse(context, dev.alan.cultivation.beast.BeastContent.CORE, "cultivation:core") && hasUse(context, dev.alan.cultivation.beast.BeastContent.CORE, "cultivation:brewing"), "cores show what they are for");
             show(context, foxEgg, "10b-beast-card");
+            check(hasUse(context, dev.alan.cultivation.pet.PetContent.RING, "cultivation:taming") && hasUse(context, foxEgg, "cultivation:taming"), "the ring and the eggs show how a beast is tamed");
+            // The order of the tabs differs from start to start.
+            context.runOnClient(mc -> RecipeScreen.show(mc, mc.gui.screen(), dev.alan.cultivation.pet.PetContent.RING, true));
+            context.waitTicks(3);
+            double[] tab = context.computeOnClient(mc -> {
+                int index = RecipeIndex.using(dev.alan.cultivation.pet.PetContent.RING).stream().map(v -> v.categoryKey()).distinct().toList().indexOf("cultivation:taming");
+                double scale = mc.getWindow().getGuiScale();
+                double left = (mc.getWindow().getGuiScaledWidth() - 176) / 2.0;
+                double top = (mc.getWindow().getGuiScaledHeight() - Math.min(mc.getWindow().getGuiScaledHeight() - 16, 24 + 24 + 8 + 3 * 60 + 28)) / 2.0;
+                return new double[] {(left + 8 + index * 24 + 10) * scale, (top + 20 + 10) * scale};
+            });
+            context.getInput().setCursorPos(tab[0], tab[1]);
+            context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            context.takeScreenshot("10c-pet-card");
+            context.clickScreenButton(">");
+            context.waitTicks(3);
+            context.takeScreenshot("10d-pet-card-next");
             show(context, dev.alan.cultivation.beast.BeastContent.CORE, "10c-core-brewing-card");
             // Its second tab.
             context.getInput().setCursorPos(335, 80);

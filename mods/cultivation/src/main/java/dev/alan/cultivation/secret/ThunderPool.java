@@ -2,6 +2,9 @@ package dev.alan.cultivation.secret;
 
 import dev.alan.cultivation.Realm;
 import dev.alan.cultivation.tribulation.Tribulation;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,6 +19,7 @@ public final class ThunderPool extends Tribulation {
     /** Time to walk into the ring: as long as the clouds take to gather. */
     private static final int COME = 60;
 
+    private static final Set<UUID> UNDER = new HashSet<>();
     /** Who is being struck right now. */
     private static @Nullable ThunderPool striking;
 
@@ -33,7 +37,15 @@ public final class ThunderPool extends Tribulation {
     public static int damage(int grade) { return DAMAGE[grade - 1]; }
 
     @Override protected Component title() { return Component.translatable("cultivation.trial.thunder"); }
-    @Override protected void begin() { super.begin(); }
+    /** Whether someone is standing the trial. */
+    public static boolean active(ServerPlayer player) { return UNDER.contains(player.getUUID()); }
+    static void clear() { UNDER.clear(); }
+
+    @Override protected void begin() {
+        UNDER.add(player.getUUID());
+        super.begin();
+    }
+
     @Override protected boolean finished() { return super.finished(); }
 
     /** @return false when it is lost */
@@ -61,5 +73,8 @@ public final class ThunderPool extends Tribulation {
         if (player.isAlive()) player.setHealth(Math.max(player.getHealth(), Math.min(health, player.getMaxHealth())));
     }
 
-    @Override protected void end() { super.end(); }
+    @Override protected void end() {
+        UNDER.remove(player.getUUID());
+        super.end();
+    }
 }

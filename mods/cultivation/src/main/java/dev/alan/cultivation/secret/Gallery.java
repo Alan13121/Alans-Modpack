@@ -1,5 +1,6 @@
 package dev.alan.cultivation.secret;
 
+import dev.alan.cultivation.pet.Pets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -74,6 +75,7 @@ final class Gallery extends RealmTrial {
             life.passed(player);
             return true;
         }
+        Pets.dismount(player);
         boolean entered = last == null && ahead < -Isle.GALLERY_HALF + 1.5;
         if (!entered && (last == null || ahead - last > LEAP)) {
             back(player, "cultivation.trial.gallery.skipped");
@@ -86,6 +88,8 @@ final class Gallery extends RealmTrial {
 
     private void back(ServerPlayer player, String why) {
         running.remove(player.getUUID());
+        // For good: the corridor has to be walked.
+        Pets.dismount(player);
         player.stopRiding();
         Vec3 door = at(-Isle.GALLERY_HALF - 2, 0, 0);
         player.teleportTo(level, door.x, door.y, door.z, java.util.Set.of(), yaw(), 0, true);

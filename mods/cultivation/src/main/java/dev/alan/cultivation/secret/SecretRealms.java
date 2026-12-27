@@ -400,5 +400,6 @@ public final class SecretRealms {
         ALIVE.clear();
         TOUCHED.clear();
         THROUGH.clear();
+        ThunderPool.clear();
     }
 }

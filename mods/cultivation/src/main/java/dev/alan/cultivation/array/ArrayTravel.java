@@ -1,5 +1,6 @@
 package dev.alan.cultivation.array;
 
+import dev.alan.cultivation.pet.Pets;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.alan.cultivation.CultivationMod;
@@ -91,7 +92,7 @@ public final class ArrayTravel {
 
     static boolean onPlate(ArrayBlockEntity array, ServerPlayer player) {
         BlockPos pos = array.getBlockPos();
-        return player.level() == array.getLevel() && new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 2, pos.getZ() + 1).intersects(player.getBoundingBox());
+        return player.level() == array.getLevel() && new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 2, pos.getZ() + 1).intersects(Pets.space(player));
     }
 
     static void tick(ServerLevel level, ArrayBlockEntity array, long time) {

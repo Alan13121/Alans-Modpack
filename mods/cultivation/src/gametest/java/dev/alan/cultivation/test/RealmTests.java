@@ -16,6 +16,7 @@ import dev.alan.cultivation.client.CultivationClient;
 import dev.alan.cultivation.client.GateScreen;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.grotto.Grottos;
+import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.secret.GalleryRules;
 import dev.alan.cultivation.secret.GateCoreBlock;
 import dev.alan.cultivation.secret.GateCoreBlockEntity;
@@ -164,6 +165,22 @@ final class RealmTests {
         while (!server.computeOnServer(s -> realm(s).built()) && waited++ < 200) context.waitTicks(2);
         check(waited < 200, "the realm takes shape");
     }
+
+    /** Puts the player on a new spirit pet, or takes all of them away. */
+    private void pet(boolean ride) {
+        server.runOnServer(s -> {
+            var player = player(s);
+            Pets.stow(player);
+            player.setAttached(dev.alan.cultivation.pet.PetContent.ROSTER, dev.alan.cultivation.pet.PetRoster.EMPTY);
+            if (!ride) return;
+            Pets.add(player, BeastKind.GOLDREND_WOLF, 1, 30);
+            Pets.order(player, dev.alan.cultivation.pet.PetOrder.CALL, null, "");
+            player.startRiding(Pets.body(player));
+        });
+        context.waitTicks(5);
+    }
+
+    private boolean petted() { return server.computeOnServer(s -> Pets.body(player(s)) != null); }
 
     private void open(Element element, int grade, Trial trial) {
         server.runOnServer(s -> SecretRealms.renew(s, core(s), 7 + element.ordinal(), element, grade, trial));
@@ -508,10 +525,14 @@ final class RealmTests {
 
     private void gallery() {
         open(Element.METAL, 3, Trial.GALLERY);
+        // In the saddle of a spirit pet, through the vortex and up to the gallery.
+        pet(true);
         enter();
+        check(petted() && server.computeOnServer(s -> player(s).getVehicle() == Pets.body(player(s))), "one rides through the vortex");
         var isle = island();
         float yaw = Direction.getApproximateNearest(isle.dx(), 0, isle.dz()).toYRot();
         tp(step(isle, -13.6, 0), yaw, 5);
+        check(petted() && server.computeOnServer(s -> !player(s).isPassenger()), "but the gallery has to be walked");
         context.waitTicks(30);
         context.takeScreenshot("realm-gallery");
         tp(step(isle, 5, 0), yaw, 5);
@@ -532,6 +553,7 @@ final class RealmTests {
         tp(step(isle, 16, 0), yaw, 5);
         context.waitTicks(5);
         check(passed() && chest(), "whoever walked all of it has passed, and a chest appears");
+        pet(false);
         leave();
     }
 
@@ -547,13 +569,18 @@ final class RealmTests {
         server.runCommand("effect give @p minecraft:instant_health 1 5 true");
         context.waitTicks(3);
         float before = health();
+        pet(true);
         click(stele);
         context.waitTicks(20);
+        check(!petted() && server.computeOnServer(s -> !player(s).isPassenger()), "a spirit pet leaves before the thunder");
         check(bars() == 1, "a hand on the stele calls the thunder");
         context.takeScreenshot("realm-thunder");
         int waited = 0;
         while (bars() == 1 && waited++ < 150) context.waitTicks(2);
         check(server.computeOnServer(s -> player(s).isAlive()) && health() == before && !passed(), "it is lost before it kills, and gives the health back (" + health() + " of " + before + ")");
+        context.waitTicks(5);
+        check(petted(), "and is back afterwards");
+        pet(false);
         click(stele);
         context.waitTicks(20);
         tp(step(isle, -12, 0), 0, 0);

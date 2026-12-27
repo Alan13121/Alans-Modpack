@@ -1,5 +1,6 @@
 package dev.alan.cultivation.demon;
 
+import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.Cultivation;
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
@@ -384,7 +385,7 @@ public final class DemonArts implements Path.Arts {
 
     private static void descend(ServerPlayer player) {
         if (DemonForm.active(player)) DemonForm.end(player);
-        else if (!player.isPassenger()) {
+        else if (Pets.afoot(player)) {
             if (DemonForm.start(player)) Guide.grant(player, "ch7/descent");
         }
     }

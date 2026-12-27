@@ -240,6 +240,30 @@
       ]
     },
     {
+      "id": "pet",
+      "icon": "cultivation:spirit_pet_ring",
+      "commands": ["cultivation pet ${kind} ${level}"],
+      "options": [
+        {
+          "id": "grade",
+          "choices": [
+            {"id": "grade_1", "name": "cultivation.beast.grade.1", "values": {"level": "1"}},
+            {"id": "grade_2", "name": "cultivation.beast.grade.2", "values": {"level": "11"}},
+            {"id": "grade_3", "name": "cultivation.beast.grade.3", "values": {"level": "21"}},
+            {"id": "grade_4", "name": "cultivation.beast.grade.4", "values": {"level": "31"}},
+            {"id": "grade_5", "name": "cultivation.beast.grade.5", "values": {"level": "41"}}
+          ]
+        }
+      ],
+      "choices": [
+        {"id": "goldrend_wolf", "name": "entity.cultivation.goldrend_wolf", "values": {"kind": "goldrend_wolf"}},
+        {"id": "vine_spider", "name": "entity.cultivation.vine_spider", "values": {"kind": "vine_spider"}},
+        {"id": "darkwater_turtle", "name": "entity.cultivation.darkwater_turtle", "values": {"kind": "darkwater_turtle"}},
+        {"id": "flame_fox", "name": "entity.cultivation.flame_fox", "values": {"kind": "flame_fox"}},
+        {"id": "mountain_bear", "name": "entity.cultivation.mountain_bear", "values": {"kind": "mountain_bear"}}
+      ]
+    },
+    {
       "id": "core",
       "icon": "cultivation:inner_core",
       "commands": ["cultivation core ${element} ${grade} 16"],

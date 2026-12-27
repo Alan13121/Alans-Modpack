@@ -50,6 +50,9 @@ public final class CultivationClient implements ClientModInitializer {
     /** Into the grotto and back. Lookup uses the same key, but only inside container screens. */
     public static final KeyMapping GROTTO = key("grotto", InputConstants.KEY_U);
 
+    /** Calls the chosen spirit pet, or opens the list of them when held. Vanilla has its quick actions there, which need a server that offers some. */
+    public static final KeyMapping PET = key("pet", InputConstants.KEY_G);
+
     private static KeyMapping key(String name, int code) {
         return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.cultivation." + name, InputConstants.Type.KEYBOARD, code, CATEGORY));
     }
@@ -99,6 +102,7 @@ public final class CultivationClient implements ClientModInitializer {
                 if (client.player != null && client.gui.screen() == null) ClientPlayNetworking.send(new CultivationPayloads.OpenBag());
             while (GROTTO.consumeClick())
                 if (client.player != null && client.gui.screen() == null) ClientPlayNetworking.send(new CultivationPayloads.ToggleGrotto());
+            PetKey.tick(client);
             LightStep.tick(client);
             FlightCamera.tick(client);
             for (int slot = 0; slot < ARTS.length; slot++)

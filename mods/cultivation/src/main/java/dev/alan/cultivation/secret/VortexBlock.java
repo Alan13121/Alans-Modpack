@@ -1,5 +1,6 @@
 package dev.alan.cultivation.secret;
 
+import dev.alan.cultivation.pet.SpiritPet;
 import dev.alan.cultivation.spell.Element;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -41,6 +42,7 @@ public final class VortexBlock extends Block {
 
     @Override protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean precise) {
         if (entity instanceof ServerPlayer player) SecretRealms.touch(player, pos);
+        else if (entity instanceof SpiritPet pet && pet.getControllingPassenger() instanceof ServerPlayer player) SecretRealms.touch(player, pos);
     }
 
     @Override public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {

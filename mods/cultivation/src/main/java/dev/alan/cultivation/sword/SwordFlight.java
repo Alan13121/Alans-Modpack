@@ -1,5 +1,6 @@
 package dev.alan.cultivation.sword;
 
+import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.SafeFall;
@@ -51,6 +52,7 @@ public final class SwordFlight {
     }
 
     public static void start(ServerPlayer player, ItemStack weapon) {
+        Pets.dismount(player);
         var flight = new Flight(weapon.copy());
         FLIGHTS.put(player.getUUID(), flight);
         // The hop goes out first: a client that still stands on the ground would cancel the flight right away.

@@ -14,6 +14,8 @@ import dev.alan.cultivation.beast.BeastGrade;
 import dev.alan.cultivation.beast.BeastKind;
 import dev.alan.cultivation.beast.CoreEffects;
 import dev.alan.cultivation.beast.InnerCoreItem;
+import dev.alan.cultivation.pet.PetContent;
+import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.secret.RealmLoot;
 import dev.alan.cultivation.secret.SecretContent;
 import dev.alan.cultivation.spell.Element;
@@ -40,7 +42,10 @@ public final class CultivationLookupPlugin implements LookupPlugin {
         for (Pill pill : Pill.values()) for (int grade = 1; grade <= Grade.MAX; grade++) views.add(brewing(pill, grade));
         for (CauldronType type : CauldronType.values()) views.add(forging(type));
         for (Treasure treasure : Treasure.values()) views.add(refining(treasure));
-        for (BeastKind kind : BeastKind.values()) views.add(drops(kind));
+        for (BeastKind kind : BeastKind.values()) {
+            views.add(drops(kind));
+            views.add(taming(kind));
+        }
         for (int grade = 1; grade <= BeastGrade.MAX; grade++) views.add(core(grade));
         for (Element element : Element.values()) views.add(inlay(element));
         for (int grade = 1; grade <= BeastGrade.MAX; grade++) {
@@ -95,6 +100,20 @@ public final class CultivationLookupPlugin implements LookupPlugin {
             List.of(new RecipeView.Slot(24, 10, List.of(new ItemStack(BeastContent.EGGS.get(kind))), List.of(Component.translatable("cultivation.lookup.beasts.where").withStyle(ChatFormatting.GRAY)))),
             List.of(new RecipeView.Slot(92, 10, cores)), RecipeView.Decoration.NONE, Component.translatable("cultivation.lookup.beasts.always"),
             (g, font, x, y) -> g.text(font, "→", x + 62, y + 14, 0xFF606060, false));
+    }
+
+    /** What the ring is for, and what each kind is good at with someone on its back. The ring itself is an ordinary recipe. */
+    private static RecipeView taming(BeastKind kind) {
+        return new RecipeView("cultivation:taming", Component.translatable("cultivation.lookup.taming"), new ItemStack(PetContent.RING),
+            List.of(new RecipeView.Slot(4, 4, List.of(new ItemStack(PetContent.RING))), new RecipeView.Slot(38, 4, List.of(new ItemStack(BeastContent.EGGS.get(kind))))), List.of(), RecipeView.Decoration.NONE, null, (g, font, x, y) -> {
+                g.text(font, "+", x + 27, y + 8, 0xFF606060, false);
+                g.text(font, Component.translatable("cultivation.lookup.taming.weak", Math.round(Pets.WEAK * 100)), x + 62, y + 8, 0xFF404040, false);
+                int line = y + 23;
+                for (var part : font.split(Component.translatable("cultivation.pet.ride", Component.translatable("cultivation.pet.ride." + kind.key())), 128)) {
+                    if (line < y + 52) g.text(font, part, x + 4, line, 0xFF404040, false);
+                    line += 9;
+                }
+            });
     }
 
     /** What a core of one grade is good for; the details per path are in its tooltip. */

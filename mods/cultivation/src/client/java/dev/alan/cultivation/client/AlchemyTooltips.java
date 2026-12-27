@@ -12,6 +12,7 @@ import dev.alan.cultivation.array.ArrayBlock;
 import dev.alan.cultivation.array.ArrayContent;
 import dev.alan.cultivation.bag.BagContent;
 import dev.alan.cultivation.bag.StorageBagItem;
+import dev.alan.cultivation.pet.PetContent;
 import dev.alan.cultivation.alchemy.Pill;
 import dev.alan.cultivation.alchemy.PillEffects;
 import dev.alan.cultivation.alchemy.PillItem;
@@ -37,6 +38,9 @@ final class AlchemyTooltips {
         if (stack.getItem() instanceof dev.alan.cultivation.soul.SoulBannerItem) {
             lines.add(Component.translatable("cultivation.tooltip.soul_banner").withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("cultivation.tooltip.soul_banner_use").withStyle(ChatFormatting.DARK_GRAY));
+        } else if (stack.is(PetContent.RING)) {
+            lines.add(Component.translatable("cultivation.tooltip.spirit_pet_ring").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("cultivation.tooltip.spirit_pet_ring_hold").withStyle(ChatFormatting.DARK_GRAY));
         } else if (stack.getItem() instanceof StorageBagItem bag) {
             var mark = stack.get(BagContent.MARK);
             lines.add(Component.translatable("cultivation.tooltip.bag_size", bag.tier.size).withStyle(ChatFormatting.GRAY));

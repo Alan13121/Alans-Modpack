@@ -47,6 +47,7 @@ public class TreeSpirit extends IronGolem {
     }
 
     public boolean servesPlayer(ServerPlayer player) { return master == player; }
+    public @Nullable ServerPlayer master() { return master; }
 
     @Override protected void registerGoals() {
         goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.3, true));
