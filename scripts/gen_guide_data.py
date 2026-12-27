@@ -312,6 +312,10 @@ TASKS = [
      "五張一起爆", "1 秒內把五張同種的五行符貼在同一個敵人身上，讓它們一起發動。", "Five at Once", "Stick five element talismans of one kind on the same enemy within a second, so that they go off together."),
     ("ch7/talisman_trap", "ch7/first_talisman", "task", "cultivation:mountain_talisman", impossible(), 200, [(mc("paper"), 64)], False,
      "請君入伏", "把五行符貼在方塊上當陷阱，用它打倒一個敵人。", "Watch Your Step", "Stick an element talisman on a block as a trap, and bring down an enemy with it."),
+    ("ch7/talisman_combo", "ch7/talisman_stack", "task", "cultivation:charm_talisman", impossible(), 200, [(mc("paper"), 64)], False,
+     "二符合一", "把兩種湊得起來的符貼在同一個敵人或同一個方塊上。試過的組合會記在符案的「組合」頁。", "Two Make One", "Stick two talismans that go together on the same enemy or the same block. The desk remembers the combinations you have tried."),
+    ("ch7/all_combos", "ch7/talisman_combo", "challenge", "cultivation:passage_talisman", impossible(), 1000, [(mc("diamond"), 8)], False,
+     "符道大成", "八種符籙組合都發動過一次。", "Master of Talismans", "Set off each of the eight combinations once."),
     ("ch7/immortal_talisman", "ch7/first_talisman", "challenge", "cultivation:blades_talisman", impossible(), 800, [(mc("diamond"), 6)], False,
      "一筆不差", "畫出一張仙品的符。", "Not a Hair Off", "Draw a talisman of immortal grade."),
     ("ch7/foundation", "ch7/first_path", "task", mc("lightning_rod"), impossible(), 150, [(mc("golden_apple"), 1)], False,
@@ -364,6 +368,7 @@ BOOK = [(icon, zt, et, zb + quest_section(ids)[0], eb + quest_section(ids)[1]) f
 assert sorted(tid for entry in guide_handbook.BOOK for tid in entry[5]) == sorted(
     t[0] for t in TASKS if t[0] not in HEADER_IDS), "every quest appears in exactly one handbook chapter"
 BOOK_ENTRIES = len(BOOK)
+assert len({t[0] for t in TASKS}) == len(TASKS), "no two quests share an id: the later one would silently replace the other"
 
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)

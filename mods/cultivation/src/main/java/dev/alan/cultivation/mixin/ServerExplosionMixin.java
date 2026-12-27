@@ -7,6 +7,7 @@ import dev.alan.cultivation.array.Arrays;
 import dev.alan.cultivation.beast.BeastKind;
 import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.talisman.Charms;
+import dev.alan.cultivation.talisman.StrawMen;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,8 +23,8 @@ abstract class ServerExplosionMixin {
     @ModifyReturnValue(method = "calculateExplodedPositions", at = @At("RETURN"))
     private List<BlockPos> cultivation$shelter(List<BlockPos> blocks) {
         var self = (ServerExplosion) (Object) this;
-        // What fights for a player leaves the land alone.
-        if (Charms.charmed(self.getIndirectSourceEntity())) blocks.clear();
+        // What fights for a player, or for a likeness of one, leaves the land alone.
+        if (Charms.charmed(self.getIndirectSourceEntity()) || StrawMen.fooled(self.getIndirectSourceEntity())) blocks.clear();
         else if (!(self.getIndirectSourceEntity() instanceof Player)) blocks.removeIf(pos -> Arrays.shelters(self.level(), pos));
         return blocks;
     }

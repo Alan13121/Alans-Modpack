@@ -1,6 +1,8 @@
 package dev.alan.cultivation.talisman;
 
 import dev.alan.cultivation.Guide;
+import dev.alan.cultivation.beast.InnerCoreItem;
+import java.util.ArrayList;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -38,7 +40,7 @@ public final class TalismanMenu extends AbstractContainerMenu {
     /** How many batches the player can pay for. */
     public static int affordable(Player player, Talisman talisman) {
         return player.hasInfiniteMaterials() ? Talisman.MAX_BATCHES
-            : Talisman.batches(count(player, Items.PAPER), count(player, Items.CINNABAR), count(player, Items.REDSTONE), count(player, talisman.material()));
+            : Talisman.batches(count(player, Items.PAPER), count(player, Items.CINNABAR), count(player, Items.REDSTONE), talisman.materials().stream().mapToInt(item -> count(player, item)).toArray());
     }
 
     public static int count(Player player, Item item) {
@@ -71,7 +73,7 @@ public final class TalismanMenu extends AbstractContainerMenu {
         if (affordable(player, talisman) < batches) return false;
         if (!player.hasInfiniteMaterials()) {
             take(player, Items.PAPER, batches * Talisman.PAPER);
-            take(player, talisman.material(), batches);
+            for (Item item : talisman.materials()) take(player, item, batches);
             int cinnabar = Math.min(batches, count(player, Items.CINNABAR));
             take(player, Items.CINNABAR, cinnabar);
             take(player, Items.REDSTONE, (batches - cinnabar) * Talisman.REDSTONE);
@@ -81,14 +83,12 @@ public final class TalismanMenu extends AbstractContainerMenu {
         return true;
     }
 
+    /** Of inner cores the lowest grade goes first. */
     private static void take(Player player, Item item, int count) {
-        for (ItemStack stack : player.getInventory()) {
-            if (count <= 0) return;
-            if (!stack.is(item)) continue;
-            int some = Math.min(count, stack.getCount());
-            stack.shrink(some);
-            count -= some;
-        }
+        var stacks = new ArrayList<ItemStack>();
+        for (ItemStack stack : player.getInventory()) if (stack.is(item)) stacks.add(stack);
+        int[] taken = Talisman.take(stacks.stream().mapToInt(ItemStack::getCount).toArray(), stacks.stream().mapToInt(s -> s.getItem() instanceof InnerCoreItem ? InnerCoreItem.grade(s) : 0).toArray(), count);
+        for (int i = 0; i < taken.length; i++) stacks.get(i).shrink(taken[i]);
         player.getInventory().setChanged();
     }
 

@@ -48,6 +48,8 @@ final class TalismanTests {
                 drawing();
                 making();
                 forged();
+                costly();
+                combinations();
                 chinese();
             }
             if ("talisman_desk".equals(part)) return;
@@ -216,6 +218,56 @@ final class TalismanTests {
         close();
     }
 
+    /** Thunder takes two things besides paper, quelling any inner core. */
+    private void costly() {
+        open("paper 64", "cinnabar 8", "lightning_rod 3");
+        server.runOnServer(s -> player(s).setAttached(TalismanContent.BOOK, new TalismanBook(java.util.Map.of(Talisman.THUNDER, 3, Talisman.QUELL, 2))));
+        choose(Talisman.THUNDER);
+        context.takeScreenshot("cultivation-talisman-thunder-lacking");
+        check(!server.computeOnServer(s -> player(s).containerMenu.clickMenuButton(player(s), TalismanMenu.make(Talisman.THUNDER, 1))), "a lightning rod alone is not enough for thunder");
+        commands("give @p cultivation:mid_grade_spirit_stone 2");
+        context.waitTicks(4);
+        context.takeScreenshot("cultivation-talisman-thunder");
+        click(16);
+        check(sheets(Talisman.THUNDER, 3) == 16 && count("lightning_rod") == 1 && count("mid_grade_spirit_stone") == 0 && count("paper") == 48, "with two spirit stones it makes sixteen and takes one of both for eight (" + count("lightning_rod") + ", " + count("mid_grade_spirit_stone") + ")");
+        server.runOnServer(s -> {
+            player(s).getInventory().add(dev.alan.cultivation.beast.InnerCoreItem.stack(dev.alan.cultivation.spell.Element.FIRE, 4, 1));
+            player(s).getInventory().add(dev.alan.cultivation.beast.InnerCoreItem.stack(dev.alan.cultivation.spell.Element.WATER, 1, 2));
+            player(s).getInventory().add(dev.alan.cultivation.beast.InnerCoreItem.stack(dev.alan.cultivation.spell.Element.WOOD, 2, 2));
+        });
+        context.waitTicks(4);
+        choose(Talisman.QUELL);
+        context.takeScreenshot("cultivation-talisman-quell");
+        for (int i = 0; i < 3; i++) click(8);
+        check(sheets(Talisman.QUELL, 2) == 24 && cores(1) == 0 && cores(2) == 1 && cores(4) == 1, "the lowest cores go first (" + cores(1) + ", " + cores(2) + ", " + cores(4) + ")");
+        close();
+    }
+
+    private int cores(int grade) {
+        return server.computeOnServer(s -> {
+            int sum = 0;
+            for (var stack : player(s).getInventory()) if (stack.getItem() instanceof dev.alan.cultivation.beast.InnerCoreItem && dev.alan.cultivation.beast.InnerCoreItem.grade(stack) == grade) sum += stack.getCount();
+            return sum;
+        });
+    }
+
+    /** The other page: a riddle until it was set off. */
+    private void combinations() {
+        open("paper 64", "cinnabar 8", "string 8");
+        choose(Talisman.BINDING);
+        server.runOnServer(s -> player(s).setAttached(TalismanContent.BOOK, new TalismanBook(java.util.Map.of(Talisman.FLAME, 5), java.util.Set.of(dev.alan.cultivation.talisman.Combo.IMPLOSION, dev.alan.cultivation.talisman.Combo.STRAW_MAN, dev.alan.cultivation.talisman.Combo.FLYING_STONE))));
+        context.waitTicks(4);
+        press(Component.translatable("cultivation.talisman.page.combos"));
+        check(context.computeOnClient(mc -> ((TalismanScreen) mc.gui.screen()).combos()), "a button opens the page of combinations");
+        context.takeScreenshot("cultivation-talisman-combos");
+        stroke(Talisman.BINDING.strokes.getFirst(), 0);
+        check(strokes() == 0, "nothing can be drawn there");
+        press(Component.translatable("cultivation.talisman.page.draw"));
+        stroke(Talisman.BINDING.strokes.getFirst(), 0);
+        check(strokes() == 1 && context.computeOnClient(mc -> !((TalismanScreen) mc.gui.screen()).combos()), "and it leads back to the paper");
+        close();
+    }
+
     /** Buttons no honest screen would send. */
     private void forged() {
         open("paper 64", "cinnabar 64", "string 64", "sugar 64");
@@ -234,11 +286,13 @@ final class TalismanTests {
     private void everyKind() {
         server.runOnServer(s -> player(s).setAttached(TalismanContent.BOOK, TalismanBook.EMPTY));
         for (Talisman talisman : Talisman.values()) {
-            open("paper 8", "cinnabar", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(talisman.material()).getPath());
+            open("paper 8", "cinnabar");
+            server.runOnServer(s -> { for (var material : talisman.materials()) player(s).getInventory().add(new net.minecraft.world.item.ItemStack(material)); });
+            context.waitTicks(3);
             choose(talisman);
             draw(talisman, 0);
             context.waitTicks(3);
-            check(judged() == 5 && sheets(talisman, 5) == 8, "drawing " + talisman.key + " (" + judged() + ")");
+            check(judged() == 5 && sheets(talisman, 5) == 8 && server.computeOnServer(s -> talisman.materials().stream().allMatch(m -> TalismanMenu.count(player(s), m) == 0)), "drawing " + talisman.key + " (" + judged() + ")");
             context.takeScreenshot("cultivation-talisman-kind-" + talisman.key);
             close();
         }
@@ -272,6 +326,11 @@ final class TalismanTests {
         context.takeScreenshot("cultivation-talisman-chinese-done");
         press(Component.translatable("cultivation.talisman.again"));
         context.takeScreenshot("cultivation-talisman-chinese");
+        press(Component.translatable("cultivation.talisman.page.combos"));
+        context.takeScreenshot("cultivation-talisman-chinese-combos");
+        server.runOnServer(s -> player(s).setAttached(TalismanContent.BOOK, new TalismanBook(java.util.Map.of(Talisman.BINDING, 3), java.util.Set.of(dev.alan.cultivation.talisman.Combo.values()))));
+        context.waitTicks(4);
+        context.takeScreenshot("cultivation-talisman-chinese-combos-all");
         close();
         language(before);
     }

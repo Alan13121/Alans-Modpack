@@ -1703,7 +1703,7 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 - 描完看兩件事：離線多遠、漏掉多少，分成下品到仙品五種品質。不限時間，方向不拘，最後一筆放開前都能按「重來」。
 - 不會失敗：畫得再歪也是下品，照樣能用。
 - 每種符記住你畫過最好的一次，之後按「製作」就直接做出那個品質，一次最多 64 張。想要更好的再畫一次，畫差了也不會變差。
-- 每次 8 張：紙 ×8、硃砂 ×1、專屬材料 ×1，直接從背包拿。硃砂在硫磺洞裡很多；還沒找到時可以用紅石粉 ×4 代替。
+- 每次 8 張：紙 ×8、硃砂 ×1、專屬材料 ×1（天雷符要兩種），直接從背包拿。硃砂在硫磺洞裡很多；還沒找到時可以用紅石粉 ×4 代替。
 # 丟出去，碰到什麼就貼在什麼上面
 - 右鍵：往準心丟，最遠 32 格。
 - 蹲下＋右鍵：貼在自己身上（神行符、隱身符）。
@@ -1721,6 +1721,21 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 - 疊符：第一張貼上後 1 秒內，再貼同種的符會一起發動。每多一張傷害 +50%，範圍 +0.5 格，最多 8 格。
 - 連鎖：發動時，範圍內其他敵人身上的五行符也跟著發動。
 - 敵人剛受傷時有短暫無敵，所以疊起來一次爆，比一張一張丟強得多。
+# 萬符齊發
+拿著一疊五行符按住右鍵：先丟出一張，按滿 1 秒後符開始繞著你轉，最多 32 張。放開就飛向 24 格內看得到的敵人，由近到遠平均分配。
+- 符在飛出去之前都還在手上，切換物品或中途放開都不會少。附近沒有敵人時不會飛出去。
+- 飛到一半目標死了會改找別的，找不到就回到你的背包。
+# 組合
+兩種符先後貼在同一個敵人、或同一個方塊的同一面，就變成新的效果。一共八種，符案右上角的「組合」頁會提示其中一種符，發動過就寫出名稱與效果。
+- 在敵人身上湊成就立刻發動；在方塊上變成一張組合陷阱，敵人走近才發動。撕下陷阱會拿回每一張。
+- 定身符、攝心符、神行符平常不能貼方塊，但方塊上已有湊得起來的符時可以丟上去。
+- 巨靈符、神行符、隱身符也可以直接丟到已經貼了另一半的敵人身上。
+- 先疊了好幾張同種五行符，全部一起算進組合。品質取最高的一張。
+- 不是每種都能兩邊用：有兩種只能貼在敵人身上，有一種只能貼在方塊上。
+- Boss 和妖王只會受傷，不會被吸走、凍住、攝心、傳送或撞飛。
+# 高階符
+- 天雷符（避雷針、中品靈石）：貼法和五行符一樣，也能當陷阱、疊符、連鎖。召來一道天雷，傷害 36／48／66／90／120 再加上境界攻擊力的三倍，然後彈到 6 格內最近的 4 個敵人。不會點火，也不是天劫：沒有雷淬。不能組合，也不能萬符齊發。
+- 鎮妖符（任一顆內丹，從低階的開始用）：只對妖獸有用。定住 15 秒，妖王 3 秒，出招到一半也會停下來；期間受到的傷害 +30%。妖王掙脫後 15 秒內不會再被定住。品質沒有影響。
 # 控制符
 貼在敵人身上，下品到仙品的時間不同。對 Boss 和妖王沒有作用，會提示，符也會還給你。
 - 定身符（線）：站住不動、不能傷人，4／5／6／8／10 秒。被打不會解除。
@@ -1733,7 +1748,7 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 - 傳送符（終界珍珠）：貼在方塊上。同一個維度、128 格內的兩張自動配成一對，走上去就到另一邊，可以一直用。撕掉一邊，另一邊就等下一張。靈獸會跟過去，怪物不行。品質沒有影響。
 # 其他
 - 封印陣裡的怪物不受符影響；被定身符或鎮魂鐘定住的照樣會受傷。
-- 雷池和劍廊的試煉中，傳送符和神行符沒有作用。
+- 雷池和劍廊的試煉中，傳送符和神行符沒有作用，用傳送符做的組合陷阱也一樣。
 - 拿著符對靈獸按右鍵是丟符，不會騎上去。
 - 符打倒的敵人算你的，掉落物、經驗、靈魂和形態照拿。""",
      """# The talisman desk
@@ -1744,7 +1759,7 @@ A warehouse to carry with you. Anyone can use one, no cultivation needed. Everyt
 - What counts is how far you were off the line and how much you missed. That gives one of five qualities, from low to immortal grade. Take your time, draw in either direction, and start over as often as you like before the last stroke ends.
 - It never fails: even the most crooked one is low grade and works.
 - Your best drawing of each kind is remembered. After that a button makes more of that quality, up to 64 at a time. Draw again for a better one; a worse one changes nothing.
-- 8 sheets take 8 paper, 1 cinnabar and 1 material of its own, straight from your inventory. Sulfur caves are full of cinnabar; until you find one, 4 redstone dust will do.
+- 8 sheets take 8 paper, 1 cinnabar and 1 material of its own (Thunder takes two), straight from your inventory. Sulfur caves are full of cinnabar; until you find one, 4 redstone dust will do.
 # Throw it, and it sticks to whatever it hits
 - Right-click: throw it where you look, up to 32 blocks.
 - Sneak and right-click: use it on yourself (Swiftness and Stealth).
@@ -1762,6 +1777,21 @@ On an enemy they go off after 1 second. On a block they are traps that go off wh
 - Stacking: more of the same kind within 1 second of the first go off together. Each one adds 50% damage and half a block of range, up to 8 blocks.
 - Chains: element talismans on other enemies in range go off as well.
 - An enemy that was just hurt is safe for a moment, so a stack that goes off at once does far more than one after the other.
+# A volley
+Hold right-click with a stack of one of these five: one flies at once, and after a second up to 32 begin to circle around you. Let go, and they spread over the enemies you can see within 24 blocks, the nearest first.
+- They stay in your hand until they fly, so switching items or letting go too early costs nothing. Without an enemy they do not fly.
+- When an enemy dies before they arrive they look for another one, or return to your inventory.
+# Combinations
+Two kinds on the same enemy, or on the same side of a block, become something new. There are eight. The Combinations page of the desk (top right) gives away one of the two; once you have set one off it shows the name and what it does.
+- On an enemy they go off at once. On a block they become one trap that waits for an enemy. Tearing it off gives every sheet back.
+- Binding, Charm and Swiftness do not stick to blocks, unless the other half is already there.
+- Giant, Swiftness and Stealth can be thrown at an enemy that already wears the other half.
+- A whole stack of one element counts. The best quality among them decides.
+- Not all of them work on both: two are for enemies only, one for blocks only.
+- Bosses and beast kings are only hurt, never pulled, frozen, charmed, carried off or thrown.
+# High talismans
+- Thunder (lightning rod, middle-grade spirit stone): sticks like the five elements and can be a trap, stacked and chained. Lightning strikes for 36/48/66/90/120 plus three times the attack of your realm, then leaps to the 4 nearest enemies within 6 blocks. It sets no fires and is no tribulation: it tempers nobody. It neither combines nor flies in a volley.
+- Quelling (any inner core, the lowest grade first): only for spirit beasts. Holds them for 15 seconds and kings for 3, even in the middle of a move; they take 30% more damage meanwhile. A king that broke free cannot be held again for 15 seconds. The quality makes no difference.
 # Control talismans
 For enemies. The time grows from low to immortal grade. They do nothing to bosses and beast kings: you are told so and get them back.
 - Binding (string): it cannot move or hurt anyone for 4/5/6/8/10 seconds, even when it is hit.
@@ -1774,10 +1804,10 @@ Another one starts the time again; they do not add up. Death ends them.
 - Passage (ender pearl): for blocks. Two within 128 blocks in one dimension become a pair: step on one to come out of the other, as often as you like. Tear one off and the other waits for the next. Spirit pets come along, monsters do not. The quality makes no difference.
 # Good to know
 - Monsters inside a sealing array are not affected. Those held by a binding talisman or the Soul Bell still take damage.
-- During the trials of the thunder pool and the sword gallery, Passage and Swiftness do nothing.
+- During the trials of the thunder pool and the sword gallery, Passage and Swiftness do nothing, and neither does a combined trap made with Passage.
 - Right-clicking a spirit pet with a talisman throws it instead of mounting.
 - What talismans bring down counts as yours: drops, experience, souls and forms.""",
-     ["ch7/first_talisman", "ch7/talisman_stack", "ch7/talisman_trap", "ch7/immortal_talisman"]),
+     ["ch7/first_talisman", "ch7/talisman_stack", "ch7/talisman_trap", "ch7/talisman_combo", "ch7/all_combos", "ch7/immortal_talisman"]),
 
     ("cultivation:flame_fox_spawn_egg", "妖獸與內丹", "Beasts and Cores",
      """# 妖獸

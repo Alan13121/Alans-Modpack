@@ -47,26 +47,26 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** What talismans do once they are thrown. Every group has a world of its own, so that CULTIVATION_PART=talisman_element, _control, _support, _passage, _trap and _look can run at the same time. */
-final class TalismanEffectTests {
-    private static final String STURDY = "attributes:[{id:\"minecraft:max_health\",base:1000d},{id:\"minecraft:armor\",base:0d}],Health:1000f";
+class TalismanEffectTests {
+    static final String STURDY = "attributes:[{id:\"minecraft:max_health\",base:1000d},{id:\"minecraft:armor\",base:0d}],Health:1000f";
     /** Has a mind and falls, but stays where it is. */
-    private static final String SLOW = "attributes:[{id:\"minecraft:max_health\",base:1000d},{id:\"minecraft:armor\",base:0d},{id:\"minecraft:movement_speed\",base:0d}],Health:1000f";
-    private final ClientGameTestContext context;
-    private final List<String> failures;
-    private TestServerContext server;
+    static final String SLOW = "attributes:[{id:\"minecraft:max_health\",base:1000d},{id:\"minecraft:armor\",base:0d},{id:\"minecraft:movement_speed\",base:0d}],Health:1000f";
+    final ClientGameTestContext context;
+    final List<String> failures;
+    TestServerContext server;
 
     TalismanEffectTests(ClientGameTestContext context, List<String> failures) {
         this.context = context;
         this.failures = failures;
     }
 
-    private void check(boolean ok, String what) {
+    void check(boolean ok, String what) {
         if (!ok) failures.add(what);
         System.out.println((ok ? "[cultivation] ok: " : "[cultivation] FAILED: ") + what);
     }
 
-    private static ServerPlayer player(MinecraftServer s) { return s.getPlayerList().getPlayers().get(0); }
-    private void commands(String... commands) { for (String command : commands) server.runCommand(command.startsWith("cultivation ") ? "execute as @p at @s run " + command : command); }
+    static ServerPlayer player(MinecraftServer s) { return s.getPlayerList().getPlayers().get(0); }
+    void commands(String... commands) { for (String command : commands) server.runCommand(command.startsWith("cultivation ") ? "execute as @p at @s run " + command : command); }
 
     void run(String part) {
         String only = part == null || "talisman".equals(part) ? null : part.substring("talisman_".length());
@@ -78,7 +78,7 @@ final class TalismanEffectTests {
         if (only == null || only.equals("look")) world(this::look);
     }
 
-    private TestWorldSave world(Runnable tests) {
+    TestWorldSave world(Runnable tests) {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             server = world.getServer();
             world.getConnection().waitForChunksRender();
@@ -91,7 +91,7 @@ final class TalismanEffectTests {
 
     // --- shorthands
 
-    private void place(double x, double y, double z, float yaw, float pitch) {
+    void place(double x, double y, double z, float yaw, float pitch) {
         commands("tp @p " + x + " " + y + " " + z + " " + yaw + " " + pitch);
         context.waitTicks(3);
         context.getInput().lookAt(yaw, pitch);
@@ -99,61 +99,61 @@ final class TalismanEffectTests {
     }
 
     /** Whoever stands four blocks ahead is hit in the chest. */
-    private void ready() { place(0.5, 120, 0.5, 180, 6); }
+    void ready() { place(0.5, 120, 0.5, 180, 6); }
 
-    private void hold(Talisman talisman, int quality, int count) {
+    void hold(Talisman talisman, int quality, int count) {
         commands("item replace entity @p weapon.mainhand with cultivation:" + talisman.key + "_talisman[cultivation:quality=" + quality + "] " + count);
         context.waitTicks(2);
     }
 
-    private void empty() {
+    void empty() {
         commands("item replace entity @p weapon.mainhand with air");
         context.waitTicks(10);
     }
 
-    private void click() {
+    void click() {
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
         context.waitTicks(5);
     }
 
-    private void throwAt(Talisman talisman, int quality) {
+    void throwAt(Talisman talisman, int quality) {
         hold(talisman, quality, 4);
         click();
     }
 
-    private int held() { return server.computeOnServer(s -> player(s).getMainHandItem().getCount()); }
+    int held() { return server.computeOnServer(s -> player(s).getMainHandItem().getCount()); }
 
-    private void summon(String type, String tag, double x, double z, String more) { summon(type, tag, x, 120, z, more); }
-    private void summon(String type, String tag, double x, double y, double z, String more) {
+    void summon(String type, String tag, double x, double z, String more) { summon(type, tag, x, 120, z, more); }
+    void summon(String type, String tag, double x, double y, double z, String more) {
         commands("summon " + type + " " + x + " " + y + " " + z + " {Tags:[\"foe\",\"" + tag + "\"],PersistenceRequired:1b" + (more.isEmpty() ? "" : "," + more) + "}");
         context.waitTicks(2);
     }
 
-    private static LivingEntity foe(MinecraftServer s, String tag) {
+    static LivingEntity foe(MinecraftServer s, String tag) {
         for (var level : s.getAllLevels()) for (var entity : level.getAllEntities()) if (entity instanceof LivingEntity living && living.isAlive() && living.entityTags().contains(tag)) return living;
         return null;
     }
 
-    private <T> T of(String tag, Function<LivingEntity, T> what) { return server.computeOnServer(s -> what.apply(foe(s, tag))); }
-    private float lost(String tag) { return of(tag, e -> e == null ? 9999f : e.getMaxHealth() - e.getHealth()); }
-    private int worn(String tag) { return of(tag, e -> e == null ? 0 : e.getAttachedOrElse(TalismanContent.WORN, List.of()).size()); }
-    private boolean about(double value, double wanted) { return Math.abs(value - wanted) < 0.06; }
-    private float health() { return server.computeOnServer(s -> player(s).getHealth()); }
-    private void health(float amount) { server.runOnServer(s -> player(s).setHealth(amount)); }
-    private Vec3 me() { return server.computeOnServer(s -> player(s).position()); }
-    private int kills() { return server.computeOnServer(s -> player(s).getStats().getValue(Stats.ENTITY_KILLED.get(EntityTypes.HUSK))); }
+    <T> T of(String tag, Function<LivingEntity, T> what) { return server.computeOnServer(s -> what.apply(foe(s, tag))); }
+    float lost(String tag) { return of(tag, e -> e == null ? 9999f : e.getMaxHealth() - e.getHealth()); }
+    int worn(String tag) { return of(tag, e -> e == null ? 0 : e.getAttachedOrElse(TalismanContent.WORN, List.of()).size()); }
+    boolean about(double value, double wanted) { return Math.abs(value - wanted) < 0.06; }
+    float health() { return server.computeOnServer(s -> player(s).getHealth()); }
+    void health(float amount) { server.runOnServer(s -> player(s).setHealth(amount)); }
+    Vec3 me() { return server.computeOnServer(s -> player(s).position()); }
+    int kills() { return server.computeOnServer(s -> player(s).getStats().getValue(Stats.ENTITY_KILLED.get(EntityTypes.HUSK))); }
 
     /** Also what someone else brought down for the player. */
-    private int mobKills() { return server.computeOnServer(s -> player(s).getStats().getValue(Stats.CUSTOM.get(Stats.MOB_KILLS))); }
+    int mobKills() { return server.computeOnServer(s -> player(s).getStats().getValue(Stats.CUSTOM.get(Stats.MOB_KILLS))); }
 
     /** What it lost right after the talismans on it went off, before anything burns or falls. */
-    private float blast(String tag) {
+    float blast(String tag) {
         for (int i = 0; i < 60 && worn(tag) > 0; i++) context.waitTick();
         context.waitTicks(1);
         return lost(tag);
     }
 
-    private void clear() {
+    void clear() {
         commands("kill @e[tag=foe]", "kill @e[type=cultivation:stuck_talisman]", "kill @e[type=cultivation:thrown_talisman]");
         context.waitTicks(3);
         commands("kill @e[type=item]", "kill @e[type=experience_orb]", "effect clear @p", "fill -24 120 -24 24 128 24 minecraft:air", "fill -24 119 -24 24 119 24 minecraft:grass_block");
@@ -162,13 +162,13 @@ final class TalismanEffectTests {
         health(20);
     }
 
-    private boolean says(String key) {
+    boolean says(String key) {
         String wanted = context.computeOnClient(mc -> net.minecraft.client.resources.language.I18n.get(key, "%s", "%s"));
         for (String part : wanted.split("%s")) if (!overlay().contains(part.trim())) return false;
         return true;
     }
 
-    private String overlay() {
+    String overlay() {
         return context.computeOnClient(mc -> {
             try {
                 var field = mc.gui.hud.getClass().getDeclaredField("overlayMessageString");
@@ -180,12 +180,12 @@ final class TalismanEffectTests {
         });
     }
 
-    private StuckTalisman put(Talisman talisman, int quality, Vec3 at, BlockPos block, Direction face) {
+    StuckTalisman put(Talisman talisman, int quality, Vec3 at, BlockPos block, Direction face) {
         return server.computeOnServer(s -> StuckTalisman.put(s.overworld(), player(s), talisman, quality, new BlockHitResult(at, face, block, false)));
     }
-    private void onFloor(Talisman talisman, int quality, double x, double z) { put(talisman, quality, new Vec3(x, 120, z), BlockPos.containing(x, 119, z), Direction.UP); }
-    private int traps() { return server.computeOnServer(s -> Traps.count(s.overworld())); }
-    private int stuck() {
+    void onFloor(Talisman talisman, int quality, double x, double z) { put(talisman, quality, new Vec3(x, 120, z), BlockPos.containing(x, 119, z), Direction.UP); }
+    int traps() { return server.computeOnServer(s -> Traps.count(s.overworld())); }
+    int stuck() {
         return server.computeOnServer(s -> {
             int sum = 0;
             for (var entity : s.overworld().getAllEntities()) if (entity instanceof StuckTalisman) sum++;
@@ -209,7 +209,7 @@ final class TalismanEffectTests {
         check(health() == 20 && server.computeOnServer(s -> !player(s).isOnFire()), "the thrower standing there is not hurt");
         clear();
 
-        // A whole stack with the button held.
+        // Five in a row.
         ready();
         summon("husk", "a", 0.5, -3.5, "NoAI:1b," + STURDY);
         summon("husk", "b", 3.5, -3.5, "NoAI:1b," + STURDY);
@@ -219,11 +219,14 @@ final class TalismanEffectTests {
         commands("setblock 2 120 -5 minecraft:glass", "setblock 1 120 -5 minecraft:oak_planks");
         hold(Talisman.BLADES, 1, 5);
         hold(Talisman.FLAME, 3, 5);
-        context.getInput().holdMouseFor(InputConstants.MOUSE_BUTTON_RIGHT, 18);
+        for (int i = 0; i < 5; i++) {
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            context.waitTicks(2);
+        }
         context.waitTicks(1);
         int together = worn("a"), thrown = 5 - held();
         float stack = blast("a"), beside = lost("b");
-        check(thrown == 5 && together >= 4, "holding the button throws the whole stack (" + thrown + ", " + together + ")");
+        check(thrown == 5 && together >= 4, "one click each throws five of them (" + thrown + ", " + together + ")");
         check(stack >= 66 && stack <= 67.1 && beside >= 66 && beside <= 67.1, "five go off as one, half as much again for each, also for the one beside it (" + stack + ", " + beside + ")");
         check(lost("cow") == 0 && lost("villager") == 0 && lost("golem") == 0 && health() == 20, "cow, villager, golem and thrower are unhurt");
         check(server.computeOnServer(s -> s.overworld().getBlockState(new BlockPos(2, 120, -5)).is(Blocks.GLASS) && s.overworld().getBlockState(new BlockPos(1, 120, -5)).is(Blocks.OAK_PLANKS)
@@ -339,7 +342,8 @@ final class TalismanEffectTests {
         ready();
         summon("husk", "a", 0.5, -3.5, STURDY);
         server.runOnServer(s -> TalismanArts.stick(player(s), foe(s, "a"), Talisman.BINDING, 5));
-        throwAt(Talisman.FLAME, 1);
+        // Not flame: together with this one that would be an implosion.
+        throwAt(Talisman.BLADES, 1);
         check(of("a", Arrays::sealed) && !of("a", Arrays::imprisoned) && worn("a") == 2, "on one that a talisman holds more of them stick");
         for (int i = 0; i < 40 && lost("a") == 0; i++) context.waitTick();
         check(lost("a") >= 12 && lost("a") < 13.1 && of("a", Arrays::sealed), "and hurt it, without freeing it (" + lost("a") + ")");
@@ -611,7 +615,7 @@ final class TalismanEffectTests {
         check(server.computeOnServer(s -> Avatar.active(player(s)) && player(s).getAttachedOrElse(TalismanContent.BOOK, TalismanBook.EMPTY).quality(Talisman.FLAME) == 4), "an avatar draws as well as its other body");
     }
 
-    private void pet(BeastKind kind, int grade) {
+    void pet(BeastKind kind, int grade) {
         server.runOnServer(s -> {
             var player = player(s);
             Pets.stow(player);
@@ -624,7 +628,7 @@ final class TalismanEffectTests {
         context.waitTicks(20);
     }
 
-    private double body(Function<LivingEntity, Double> what) { return server.computeOnServer(s -> what.apply(Pets.body(player(s)))); }
+    double body(Function<LivingEntity, Double> what) { return server.computeOnServer(s -> what.apply(Pets.body(player(s)))); }
 
     /** Blocks in one second, straight ahead. */
     private double ride() {
@@ -712,7 +716,7 @@ final class TalismanEffectTests {
         check(says("cultivation.talisman.passage.waiting"), "more than 128 blocks apart they do not find each other: " + overlay());
     }
 
-    private void walk() {
+    void walk() {
         context.getInput().holdKey(o -> o.keyUp);
         var from = me();
         for (int i = 0; i < 40; i++) {
@@ -855,7 +859,7 @@ final class TalismanEffectTests {
 
         // On walls, on the floor and under a ceiling.
         commands("fill -8 120 -5 8 124 -5 minecraft:stone", "fill -8 124 -5 8 124 -2 minecraft:stone");
-        for (int i = 0; i < 11; i++) put(Talisman.values()[i], 3, new Vec3(-4.5 + i, 121.6, -4), new BlockPos(-5 + i, 121, -5), Direction.SOUTH);
+        for (int i = 0; i < 12; i++) put(Talisman.values()[i], 3, new Vec3(-5 + i, 121.6, -4), BlockPos.containing(-5 + i, 121, -5), Direction.SOUTH);
         for (int i = 0; i < 5; i++) {
             put(Talisman.values()[i], 3, new Vec3(-2.5 + i * 1.5, 120, -2.5), BlockPos.containing(-2.5 + i * 1.5, 119, -2.5), Direction.UP);
             put(Talisman.values()[i], 3, new Vec3(-2.5 + i * 1.5, 124, -2.5), BlockPos.containing(-2.5 + i * 1.5, 124, -2.5), Direction.DOWN);

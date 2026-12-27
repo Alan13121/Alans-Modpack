@@ -1,0 +1,1 @@
+{"display": {"icon": {"id": "cultivation:passage_talisman"}, "title": {"translate": "advancement.guide.ch7.all_combos.title"}, "description": {"translate": "advancement.guide.ch7.all_combos.desc"}, "frame": "challenge", "show_toast": true, "announce_to_chat": false, "hidden": false}, "criteria": {"done": {"trigger": "minecraft:impossible"}}, "parent": "guide:ch7/talisman_combo"}

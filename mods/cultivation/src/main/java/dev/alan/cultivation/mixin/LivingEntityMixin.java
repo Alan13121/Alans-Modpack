@@ -34,6 +34,7 @@ abstract class LivingEntityMixin {
         var self = (LivingEntity) (Object) this;
         if (Arrays.wards(self, source) || Charms.spares(self, source)) return false;
         Charms.credit(self, source);
+        amount *= Charms.might(source);
         if (self instanceof ServerPlayer player) return BodyArts.endure(player, level, source, amount, left ->
             original.call(level, source, CauldronSkills.warded(player, source, PillEffects.hardened(player, source, SpellArts.shielded(player, source, left)))));
         return original.call(level, source, CauldronSkills.warded(self, source, PillEffects.hardened(self, source, amount)));

@@ -25,6 +25,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -70,6 +72,8 @@ public final class Passages {
             if (other.other.isEmpty() && other.owner.equals(end.owner) && other.level == end.level && other.at.distanceTo(end.at) <= RANGE && (best == null || other.at.distanceToSqr(end.at) < best.at.distanceToSqr(end.at))) best = other;
         ends.put(end.with(best == null ? null : best.id));
         if (best != null) ends.put(best.with(end.id));
+        // It may have been a jar all along that led nowhere.
+        if (best != null && level.getEntity(best.id) instanceof StuckTalisman there && there.waits()) Traps.wake(there, level);
         // Whoever stands there already has to step off first.
         if (sheet.getBoundingBox().inflate(0.06).intersects(Pets.space(owner))) sheet.standing.add(owner.getUUID());
         owner.sendOverlayMessage(best == null ? Component.translatable("cultivation.talisman.passage.waiting", (int) RANGE) : Component.translatable("cultivation.talisman.passage.open", (int) Math.round(best.at.distanceTo(end.at))));
@@ -105,7 +109,7 @@ public final class Passages {
             closed(level, other.id);
             return;
         }
-        Vec3 to = room(level, player, other);
+        Vec3 to = room(level, player.getDimensions(net.minecraft.world.entity.Pose.STANDING), other);
         if (to == null) {
             player.sendOverlayMessage(Component.translatable("cultivation.talisman.passage.blocked"));
             return;
@@ -119,9 +123,30 @@ public final class Passages {
         puff(player);
     }
 
-    /** Room for someone on foot in front of that end, as low as possible. */
-    private static @Nullable Vec3 room(ServerLevel level, ServerPlayer player, End end) {
-        EntityDimensions size = player.getDimensions(net.minecraft.world.entity.Pose.STANDING);
+    /** Carries off an enemy that did not want to go. @return whether it went */
+    static boolean send(ServerLevel level, Mob mob, StuckTalisman sheet) {
+        var ends = Ends.get(level.getServer());
+        End end = ends.all.get(sheet.getUUID()), other = end == null ? null : end.other.map(ends.all::get).orElse(null);
+        if (other == null) return false;
+        if (level.getBlockState(other.block).getCollisionShape(level, other.block).isEmpty()) {
+            closed(level, other.id);
+            return false;
+        }
+        Vec3 to = room(level, mob.getDimensions(mob.getPose()), other);
+        if (to == null) return false;
+        puff(mob);
+        mob.stopRiding();
+        mob.ejectPassengers();
+        mob.teleportTo(to.x, to.y, to.z);
+        mob.setDeltaMovement(Vec3.ZERO);
+        mob.resetFallDistance();
+        Traps.arrived(mob, other.id);
+        puff(mob);
+        return true;
+    }
+
+    /** Room for someone of this size in front of that end, as low as possible. */
+    private static @Nullable Vec3 room(ServerLevel level, EntityDimensions size, End end) {
         Vec3 out = end.at.add(end.face.getUnitVec3().multiply(size.width() / 2 + 0.25, 0, size.width() / 2 + 0.25));
         double low = end.face == Direction.UP ? 0 : end.face == Direction.DOWN ? -size.height() - 0.3 : -1.3, high = end.face == Direction.DOWN ? -size.height() - 0.05 : 0.6;
         for (double dy = low; dy <= high; dy += 0.1) {
@@ -131,8 +156,8 @@ public final class Passages {
         return null;
     }
 
-    private static void puff(ServerPlayer player) {
-        player.level().sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1, player.getZ(), 50, 0.4, 0.8, 0.4, 0.4);
+    private static void puff(LivingEntity player) {
+        ((ServerLevel) player.level()).sendParticles(ParticleTypes.PORTAL, player.getX(), player.getY() + 1, player.getZ(), 50, 0.4, 0.8, 0.4, 0.4);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_TELEPORT, SoundSource.PLAYERS, 1, 1.2f);
     }
 }

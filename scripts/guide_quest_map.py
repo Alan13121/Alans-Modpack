@@ -86,6 +86,7 @@ PAGES = [
     ("talisman", "cultivation:flame_talisman", "cultivation", "符籙", "Talismans", [
         ("畫符", "Drawing", ["ch7/first_talisman"]),
         ("用符", "Using them", ["ch7/talisman_stack", "ch7/talisman_trap"]),
+        ("組合", "Combining", ["ch7/talisman_combo", "ch7/all_combos"]),
         ("仙品", "Immortal", ["ch7/immortal_talisman"]),
     ]),
     ("beast", "cultivation:flame_fox_spawn_egg", "cultivation", "妖獸與秘境", "Beasts", [
@@ -111,6 +112,7 @@ COUNTERS = {
     "ch7/sword_flight": ("劍意", "Sword intent"),
     "ch7/sword_domain": ("劍意", "Sword intent"),
     "ch7/five_elements": ("法術", "Spells"),
+    "ch7/all_combos": ("試過", "Tried"),
     "ch7/five_pets": ("收服過", "Tamed"),
     "ch7/full_tempering": ("最高的淬體", "Best tempering"),
 }

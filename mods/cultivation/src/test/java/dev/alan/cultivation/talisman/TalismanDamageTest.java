@@ -21,6 +21,10 @@ class TalismanDamageTest {
         assertEquals(12, Talisman.FLAME.damage(1, 0, 0), 1e-3);
     }
 
+    @Test void thunderIsThreeTimesAsStrong() {
+        for (int quality = 1; quality <= 5; quality++) assertEquals(Talisman.FLAME.damage(quality, 7, 3) * 3, Talisman.THUNDER.damage(quality, 7, 3), 1e-2);
+    }
+
     @Test void rangeGrowsUpToEightBlocks() {
         assertEquals(4, Talisman.FLAME.reach(1));
         assertEquals(6, Talisman.FLAME.reach(5));
@@ -34,6 +38,7 @@ class TalismanDamageTest {
             assertEquals(talisman.element(), talisman.damage(3, 5, 2) > 0, talisman.key);
             assertEquals(!talisman.element() && talisman != Talisman.PASSAGE, talisman.seconds(3) > 0, talisman.key);
         }
+        for (int quality = 1; quality <= 5; quality++) assertEquals(15, Talisman.QUELL.seconds(quality));
         assertEquals(10, Talisman.BINDING.seconds(5));
         assertEquals(60, Talisman.CHARM.seconds(5));
         assertEquals(180, Talisman.STEALTH.seconds(5));
