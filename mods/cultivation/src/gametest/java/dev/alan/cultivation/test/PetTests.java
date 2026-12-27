@@ -1037,6 +1037,8 @@ final class PetTests {
             trace("jumping off", 15);
             check(pet().z > -7 && pet().y < 122, "jumping lets go (" + pet() + ")");
         }
+        // Whoever flies later would run into the cliff.
+        commands("fill -24 120 -24 24 132 24 minecraft:air", "fill -24 133 -24 24 145 24 minecraft:air");
     }
 
     private void swimming() {
