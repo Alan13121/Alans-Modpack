@@ -308,7 +308,7 @@ public final class CheatPackGameTest implements FabricClientGameTest {
             check(owned("cultivation:" + bag + "_storage_bag") == 1, bag + " bag");
         }
         clear();
-        for (Plant plant : Plant.values()) {
+        for (Plant plant : Plant.WILD) {
             run("cultivation", "garden", plant.getSerializedName());
             context.waitTicks(10);
             check(server.computeOnServer(s -> {
@@ -320,6 +320,19 @@ public final class CheatPackGameTest implements FabricClientGameTest {
             }), "a towering " + plant.getSerializedName());
             context.waitTicks(60);
         }
+
+        clear();
+        run("cultivation", "hybrids");
+        context.waitTicks(10);
+        check(server.computeOnServer(s -> {
+            var level = player(s).level();
+            var roots = List.copyOf(Garden.roots(level));
+            boolean right = roots.stream().map(r -> r.plant()).collect(java.util.stream.Collectors.toSet()).equals(java.util.Set.of(Plant.JIANMU, Plant.GOURD_VINE)) && roots.stream().allMatch(r -> r.growth().stage() == PlantStage.ANCIENT);
+            for (var root : roots) level.removeBlock(root.getBlockPos(), false);
+            return right;
+        }), "a towering jianmu and a towering gourd vine");
+        for (String gourd : new String[] {"fire", "water", "catching"}) check(owned("cultivation:" + gourd + "_gourd") == 1, "a " + gourd + " gourd");
+        context.waitTicks(200);
 
         for (BeastKind kind : BeastKind.values()) {
             run("cultivation", "pet", kind.key(), Map.of("grade", "king"));

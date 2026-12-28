@@ -137,7 +137,7 @@ write(f"{ASSETS}/blockstates/vortex.json", {"variants": variants})
 write(f"{DATA}/worldgen/structure/secret_gate.json", {"type": "cultivation:gate", "biomes": "#minecraft:is_overworld", "spawn_overrides": {}, "step": "surface_structures", "terrain_adaptation": "beard_thin"})
 write(f"{DATA}/worldgen/structure_set/secret_gate.json", {"placement": {"type": "minecraft:random_spread", "salt": 730184265, "separation": 10, "spacing": 20},
     "structures": [{"structure": "cultivation:secret_gate", "weight": 1}]})
-for tag in ("dragon_immune", "wither_immune"): write(f"{MC_TAGS}/block/{tag}.json", {"values": [f"cultivation:{b}" for b in ("gate_core", "vortex", "trial_stele", "tea_tree_root", "sword_bamboo_root", "moon_lotus_root", "ember_maple_root", "ginseng_tree_root")]})
+for tag in ("dragon_immune", "wither_immune"): write(f"{MC_TAGS}/block/{tag}.json", {"values": [f"cultivation:{b}" for b in ("gate_core", "vortex", "trial_stele", "tea_tree_root", "sword_bamboo_root", "moon_lotus_root", "ember_maple_root", "ginseng_tree_root", "jianmu_root", "gourd_vine_root", "listening_bamboo_root", "soul_lotus_root", "falling_pear_root", "dusk_osmanthus_root", "jade_flute_bamboo_root", "firecracker_bamboo_root", "rainbow_bamboo_root", "firefly_locust_root")]})
 
 # --- the stele of a trial
 

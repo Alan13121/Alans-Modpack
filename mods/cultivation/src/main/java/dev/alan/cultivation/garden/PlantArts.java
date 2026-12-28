@@ -30,7 +30,9 @@ import org.jspecify.annotations.Nullable;
 /** What spirit plants do for those around them. A sapling has three tenths of a full-grown plant's power, a great one six. */
 public final class PlantArts {
     /** Blocks to the side, for a full-grown plant; the smaller ones reach just as far, but for the maple. */
-    public static final int TEA_RANGE = 12, BAMBOO_RANGE = 16, LOTUS_RANGE = 12, MAPLE_RANGE = 24;
+    public static final int TEA_RANGE = 12, BAMBOO_RANGE = 16, LOTUS_RANGE = 12, MAPLE_RANGE = 24, SOUL_RANGE = 24;
+    /** How many times as fast pets recover beside a full-grown soul lotus. */
+    public static final int NURSING = 3;
     public static final float BLADE = 10, HEAL = 2;
     /** Seconds under a maple before its warmth stays with someone, for how long, and how far its crown reaches. */
     public static final int WARM_UP = 5, WARMTH = 12000;
@@ -38,14 +40,14 @@ public final class PlantArts {
     private PlantArts() {}
 
     /** Whether something is around a plant: beside it, or anywhere up in it. */
-    private static boolean near(SpiritRootBlockEntity root, Vec3 at, double range) {
+    static boolean near(SpiritRootBlockEntity root, Vec3 at, double range) {
         var pos = root.getBlockPos();
-        return at.y > pos.getY() - BELOW && at.y < pos.getY() + TreeShape.TOP + 2 && Math.hypot(at.x - pos.getX() - 0.5, at.z - pos.getZ() - 0.5) <= range;
+        return at.y > pos.getY() - BELOW && at.y < pos.getY() + root.plant().top() + 2 && Math.hypot(at.x - pos.getX() - 0.5, at.z - pos.getZ() - 0.5) <= range;
     }
 
-    private static AABB around(SpiritRootBlockEntity root, double range) {
+    static AABB around(SpiritRootBlockEntity root, double range) {
         var pos = root.getBlockPos();
-        return new AABB(pos).inflate(range, 0, range).expandTowards(0, TreeShape.TOP, 0).expandTowards(0, -BELOW, 0);
+        return new AABB(pos).inflate(range, 0, range).expandTowards(0, root.plant().top(), 0).expandTowards(0, -BELOW, 0);
     }
 
     /** How much faster meditation goes next to a tea tree. Only the best one counts. */
@@ -53,6 +55,13 @@ public final class PlantArts {
         double best = 0;
         for (var root : Garden.roots(player.level())) if (root.plant() == Plant.TEA_TREE && near(root, player.position(), TEA_RANGE)) best = Math.max(best, Harvest.strength(root.shown()));
         return 1 + best;
+    }
+
+    /** How much a soul lotus does for the spirit pets of whoever is near: 0 without one, 1 for a full-grown one. The pets themselves may be out of this world at the moment. */
+    public static double nursing(Player player) {
+        double best = 0;
+        for (var root : Garden.roots(player.level())) if (root.plant() == Plant.SOUL_LOTUS && near(root, player.position(), SOUL_RANGE)) best = Math.max(best, Harvest.strength(root.shown()));
+        return best;
     }
 
     /** Whether a maple keeps monsters from appearing here. */

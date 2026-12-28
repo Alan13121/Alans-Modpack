@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "cultivation:block/firefly_locust_log",
+    "side": "cultivation:block/firefly_locust_log"
+  }
+}

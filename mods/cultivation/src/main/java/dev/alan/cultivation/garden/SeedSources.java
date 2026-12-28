@@ -31,7 +31,7 @@ public final class SeedSources {
 
     /** The plant whose seeds a kind of beast carries: that of its own element. The spider's grows in realms instead. */
     public static @Nullable Plant carried(BeastKind kind) {
-        for (Plant plant : Plant.values()) if (plant.element == kind.element && plant != Plant.TEA_TREE) return plant;
+        for (Plant plant : Plant.WILD) if (plant.element == kind.element && plant != Plant.TEA_TREE) return plant;
         return null;
     }
 

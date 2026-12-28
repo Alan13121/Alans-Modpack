@@ -68,10 +68,16 @@ public record Pet(UUID id, BeastKind kind, Optional<String> name, int level, int
     }
 
     /** A second of rest while it is not out. */
-    public Pet rest() {
+    public Pet rest() { return rest(1); }
+
+    /** Back on its feet at once, as good as new. */
+    public Pet risen() { return new Pet(id, kind, name, level, experience, maxHealth(), eager, compact, 0, borrowed); }
+
+    /** @param speed how many times as fast it recovers */
+    public Pet rest(double speed) {
         if (recover > 1) return new Pet(id, kind, name, level, experience, 0, eager, compact, recover - 1, borrowed);
         if (recover == 1) return new Pet(id, kind, name, level, experience, maxHealth(), eager, compact, 0, borrowed);
-        return health >= maxHealth() ? this : withHealth(health + maxHealth() * RESTING);
+        return health >= maxHealth() ? this : withHealth(health + (float) (maxHealth() * RESTING * speed));
     }
 
     public BeastKind borrowing() { return borrowed.orElse(next(kind)); }

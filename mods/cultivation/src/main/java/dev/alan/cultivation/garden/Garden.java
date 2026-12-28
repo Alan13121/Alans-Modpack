@@ -126,7 +126,7 @@ public final class Garden {
     /** Why nothing can be planted here, or null. */
     static @Nullable Component problem(ServerLevel level, BlockPos pos, Plant plant) {
         if (SecretRealms.in(level)) return Component.translatable("cultivation.garden.not_in_realm");
-        if (plant.floats()) return water(level, pos.below()) ? null : Component.translatable("cultivation.garden.needs_water");
+        if (plant.floats()) return water(level, pos.below()) ? null : Component.translatable("cultivation.garden.needs_water", Component.translatable(plant.translationKey()));
         return level.getBlockState(pos.below()).is(GardenContent.SOIL) ? null : Component.translatable("cultivation.garden.needs_soil");
     }
 

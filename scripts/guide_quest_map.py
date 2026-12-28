@@ -98,6 +98,7 @@ PAGES = [
         ("種植", "Planting", ["ch7/first_plant"]),
         ("成長", "Growing", ["ch7/ancient_plant", "ch7/five_plants"]),
         ("品茶", "Tea", ["ch7/five_teas"]),
+        ("雜交", "Crossing", ["ch7/first_hybrid", "ch7/jianmu", "ch7/full_almanac"]),
     ]),
     ("pet", "cultivation:spirit_pet_ring", "cultivation", "靈獸", "Spirit Pets", [
         ("收服", "Taming", ["ch7/first_pet", "ch7/ride_pet"]),
@@ -119,6 +120,7 @@ COUNTERS = {
     "ch7/five_elements": ("法術", "Spells"),
     "ch7/all_combos": ("試過", "Tried"),
     "ch7/five_pets": ("收服過", "Tamed"),
+    "ch7/full_almanac": ("圖鑑", "Almanac"),
     "ch7/full_tempering": ("最高的淬體", "Best tempering"),
 }
 

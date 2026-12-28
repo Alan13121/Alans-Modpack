@@ -2,7 +2,7 @@
 """Generates the spirit plants: pictures, models, loot and tags.
 Data files are always rewritten; pictures only when they do not exist yet (--force redraws them).
 The tag for axes is written by gen_cultivation_talismans.py, those against the dragon and the wither by gen_cultivation_secret.py."""
-import json, math, os, random, struct, sys, zlib
+import colorsys, json, math, os, random, struct, sys, zlib
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "mods", "cultivation", "src", "main", "resources")
 ASSETS, DATA = os.path.join(ROOT, "assets", "cultivation"), os.path.join(ROOT, "data", "cultivation")
@@ -21,6 +21,17 @@ def tex(kind, name, px):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "wb") as f:
         f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", len(px[0]), len(px), 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+HUES = 8
+def turning(kind, name, draw):
+    """One picture for each hue, which the game fades into each other. @param draw makes the picture from a function that dyes a color"""
+    def dye(hue):
+        def dyed(color):
+            value, grey = max(color) / 255, 1 - min(color) / max(color)
+            return [255 * c for c in colorsys.hsv_to_rgb(hue, min(1, 0.5 + 0.35 * grey), min(1, value))]
+        return dyed
+    tex(kind, name, [row for i in range(HUES) for row in draw(dye(i / HUES))])
+    write(os.path.join(ASSETS, "textures", kind, name + ".png.mcmeta"), {"animation": {"interpolate": True, "frametime": 50}})
 
 def empty(n=16): return [[[0, 0, 0, 0] for _ in range(n)] for _ in range(n)]
 def item(name, model): write(f"{ASSETS}/items/{name}.json", {"model": {"type": "minecraft:model", "model": model}})
@@ -152,6 +163,52 @@ def tips(name, color, gold, count):
         if len(taken) % 2: px[y][(x + 1) % 16] = [v * 0.72 for v in c] + [255]
     return px
 
+def rope(name, base, moss):
+    """Three cords twisted around each other. Repeats in both directions."""
+    rng, px = random.Random(name), empty()
+    for y in range(16):
+        for x in range(16):
+            u = (x + y) % 16 / 16 * 3 % 1
+            color = moss if rng.random() < 0.12 else base
+            px[y][x] = [c * (0.62 + 0.72 * math.sin(u * math.pi)) * rng.uniform(0.94, 1.06) for c in color] + [255]
+    return px
+
+def hearts(name, dark, light, holes, count):
+    """Broad leaves shaped like hearts, each with a pale rib."""
+    rng, px = random.Random(name), empty()
+    for y in range(16):
+        for x in range(16):
+            if rng.random() > holes: px[y][x] = [c * rng.uniform(0.74, 0.92) for c in dark] + [255]
+    rows = ((-2, -1, 1, 2), (-3, -2, -1, 0, 1, 2, 3), (-3, -2, -1, 0, 1, 2, 3), (-2, -1, 0, 1, 2), (-1, 0, 1), (0,))
+    for _ in range(count):
+        cx, cy, t = rng.randrange(16), rng.randrange(16), rng.uniform(0.15, 1)
+        for dy, row in enumerate(rows):
+            for dx in row:
+                edge = dx in (row[0], row[-1])
+                f = 0.8 if edge else 1.22 if dx == 0 else 1.0
+                px[(cy + dy) % 16][(cx + dx) % 16] = [(a + (b - a) * t) * f * rng.uniform(0.97, 1.03) for a, b in zip(dark, light)] + [255]
+    return px
+
+def blossoms(name, petal, heart, count):
+    """Small flowers with five petals; everything else is clear."""
+    rng, px, taken = random.Random(name), empty(), []
+    while len(taken) < count:
+        x, y = rng.randrange(2, 14), rng.randrange(2, 14)
+        if any(abs(x - a) + abs(y - b) < 6 for a, b in taken): continue
+        taken.append((x, y))
+        for dx, dy, f in ((0, -1, 1), (-1, 0, 0.94), (1, 0, 0.94), (-1, 1, 0.82), (1, 1, 0.82)): px[y + dy][x + dx] = [c * f for c in petal] + [255]
+        px[y][x] = [*heart, 255]
+    return px
+
+def blooming(name, dark, light, petals, count, leaves=True):
+    """Leaves that all but vanish under small clusters of flowers, or only the flowers, in the same places."""
+    rng, px = random.Random(name + "bloom"), foliage(name, dark, light, 0.14) if leaves else empty()
+    for _ in range(count):
+        x, y, color = rng.randrange(16), rng.randrange(16), rng.choice(petals)
+        for dx, dy, f in ((0, 0, 1.0), (1, 0, 0.94), (0, 1, 0.9), (-1, 0, 0.96), (0, -1, 1.03)):
+            if rng.random() < 0.86: px[(y + dy) % 16][(x + dx) % 16] = [min(255, c * f) for c in color] + [255]
+    return px
+
 def veins(name, color):
     """Light that runs up through the cracks of a root."""
     rng, px = random.Random(name), empty()
@@ -204,35 +261,73 @@ SEEDS = {"tea_tree": SEED,
         "...dbBWWBbbbd...", "...dbBWBbbbbd...", "...dbBBbblbbd...", "...ddbbblbbdd...", "....ddbbbbdd....", ".....dddddd.....", "................", "................"],
     "ember_maple": ["................", "................", ".............Gg.", "...........GGGg.", ".........GGLLG..", "........GLLGG...", ".......GLGGg....", ".....ddGGgg.....",
         "....dbBdg.......", "...dbBWBd.......", "...dbBBbbd......", "...dbblbbd......", "....dbbbd.......", ".....ddd........", "................", "................"],
+    "jianmu": ["................", ".......LL.......", "......LGGL......", ".....LG..GL.....", ".......ss.......", "......dssd......", ".....dbLbbd.....", "....dbBbLbbd....",
+        "....dBWbbLbd....", "....dbBbLbbd....", "....dbbLbbbd....", ".....dbbLbd.....", ".....ddbbdd.....", "......dddd......", ".......dd.......", "................"],
+    "gourd_vine": ["................", "..........s.....", ".........s......", "........ss......", ".......dbbd.....", "......dbWBbd....", "......dbBBbd....", ".......dbbd.....",
+        "......dbbbbd....", ".....dbWBBbbd...", "....dbWBBBbbbd..", "....dbBBBBbbbd..", "....dbbBBbbbdd..", ".....ddbbbbdd...", "......dddddd....", "................"],
     "ginseng_tree": ["................", ".......gG.......", "......gGLg......", ".......ss.......", "......dbbd......", ".....dbBBbd.....", ".....dbWBbd.....", "......dbbd......",
         ".....dbBbbd.....", "....dbBWBbbd....", "...dbBBbbbbbd...", "...dbBbblbbbd...", "...ddbblbbbdd...", "....ddbbbbdd....", ".....dddddd.....", "................"]}
-PACKS = {"tea_tree": PACKED, "ember_maple": PACKED, "ginseng_tree": PACKED,
+PACKS = {"jianmu": [".....gGLLGg.....", "...gGG....GGg...", "..gGLgGssGgLGg..", ".gg...gsSg...gg.", "...gGGgssgGGg...", "..gGLg.sL.gLGg..", ".gg....Ls....gg.", ".......sS.......",
+        ".......sL.......", ".......Ls.......", "......ssSs......", "....eEsEeEe.....", "...eEEeEEeEe....", "...eEleEElEe....", "....eeEEeee.....", "......eee......."],
+    "gourd_vine": ["....gGGgg.......", "..gGLGgGGGg.....", ".gGGsgsssgGGg...", ".gGg.gG.s.gLGg..", "..g.s.gg..sgGg..", "...bBb...s..g...", "...bBb..bBb.....", "..bBWBb.bBb.....",
+        "..bBBBb.bWBb....", "...bbb..bBBb....", "....s....bb.....", "....eEsEeEe.....", "...eEEeEEeEe....", "...eEleEElEe....", "....eeEEeee.....", "......eee......."],
+    "tea_tree": PACKED, "ember_maple": PACKED, "ginseng_tree": PACKED,
     "sword_bamboo": ["....L......L....", "....G..LG..G....", "..L.bG.GG.gb.L..", "..G.B.GbG..B.G..", "..gGb..B..Gb.b..", "...bBG.b.gGBgB..", "...Bb.gBG..b.b..", "..Gbb..b..gb.B..",
         "...bB.gB...Bbb..", "...Bb..b...bB...", "....b.bB..bb....", "....eEsEeEe.....", "...eEEeEEeEe....", "...eEleEElEe....", "....eeEEeee.....", "......eee......."],
     "moon_lotus": [".......L........", "......LWL.......", "...L..WPW..L....", "...WL.WPW.LW....", "...WPLPPPLPW....", "....WPPlPPW.....", ".....WPlPW......", "......WWW.......",
         ".......s........", "..gGG..s..GGg...", ".gGLGGgsgGGLGg..", "..gGGggsggGGg...", "....eEsEeEe.....", "...eEEeEEeEe....", "....eeEEeee.....", "......eee......."]}
 
+# Those that look like one of their parents, in other colors.
+FAMILY = {"listening_bamboo": "sword_bamboo", "jade_flute_bamboo": "sword_bamboo", "firecracker_bamboo": "sword_bamboo", "rainbow_bamboo": "sword_bamboo", "soul_lotus": "moon_lotus",
+    "falling_pear": "tea_tree", "dusk_osmanthus": "ember_maple", "firefly_locust": "ginseng_tree"}
+# Colors of flowers, and how many clusters of them a block of leaves has.
+BLOOMS = {"falling_pear": (((255, 255, 255), (248, 250, 246), (255, 244, 246)), 34), "dusk_osmanthus": (((255, 196, 62), (255, 224, 120), (250, 168, 44)), 26), "firefly_locust": (((248, 246, 214), (236, 236, 184)), 9)}
 # plant: bark, moss, wood, dark leaf, light leaf, light, gold
 PLANTS = {"tea_tree": ((104, 82, 62), (92, 122, 66), (186, 148, 104), (44, 100, 50), (112, 168, 78), (196, 255, 176), (255, 232, 140)),
     "sword_bamboo": ((118, 160, 150), (198, 214, 206), (206, 222, 208), (70, 122, 118), (164, 208, 202), (226, 250, 255), (255, 244, 196)),
     "moon_lotus": ((78, 128, 94), (120, 168, 112), (164, 198, 140), (34, 92, 78), (98, 164, 118), (226, 238, 255), (255, 224, 130)),
     "ember_maple": ((92, 66, 58), (124, 70, 54), (196, 128, 92), (150, 28, 22), (238, 96, 40), (255, 190, 90), (255, 236, 150)),
-    "ginseng_tree": ((122, 100, 68), (112, 116, 62), (208, 172, 112), (70, 88, 38), (162, 166, 72), (255, 236, 150), (255, 206, 96))}
-PETAL, PETAL_HEART = (240, 243, 255), (208, 158, 220)
+    "ginseng_tree": ((122, 100, 68), (112, 116, 62), (208, 172, 112), (70, 88, 38), (162, 166, 72), (255, 236, 150), (255, 206, 96)),
+    "jianmu": ((98, 74, 104), (170, 138, 72), (186, 150, 168), (26, 96, 88), (104, 188, 152), (255, 226, 128), (255, 246, 200)),
+    "gourd_vine": ((122, 112, 62), (98, 134, 58), (196, 178, 116), (58, 114, 38), (158, 204, 86), (255, 250, 232), (255, 196, 84)),
+    "listening_bamboo": ((74, 112, 88), (178, 160, 96), (182, 200, 158), (30, 84, 72), (112, 190, 150), (182, 255, 230), (255, 222, 132)),
+    "soul_lotus": ((80, 70, 128), (132, 116, 184), (170, 160, 214), (36, 42, 98), (102, 112, 194), (206, 246, 255), (142, 255, 232)),
+    "falling_pear": ((96, 86, 80), (140, 136, 124), (206, 184, 156), (110, 142, 96), (196, 214, 178), (255, 255, 255), (255, 232, 196)),
+    "dusk_osmanthus": ((106, 84, 68), (128, 118, 74), (200, 162, 112), (34, 76, 40), (96, 142, 62), (255, 206, 84), (255, 240, 170)),
+    "jade_flute_bamboo": ((172, 212, 184), (242, 250, 238), (226, 240, 222), (84, 150, 112), (196, 234, 202), (242, 255, 246), (214, 236, 160)),
+    "firecracker_bamboo": ((188, 38, 30), (250, 202, 88), (232, 176, 120), (118, 24, 18), (234, 86, 42), (255, 214, 116), (255, 244, 190)),
+    "rainbow_bamboo": ((196, 150, 150), (255, 226, 226), (240, 214, 200), (170, 84, 84), (250, 170, 170), (255, 214, 214), (255, 240, 200)),
+    "firefly_locust": ((86, 72, 56), (104, 108, 62), (190, 160, 110), (34, 70, 42), (118, 156, 82), (222, 255, 108), (255, 244, 140))}
+PETALS = {"moon_lotus": ((240, 243, 255), (208, 158, 220)), "soul_lotus": ((206, 198, 255), (84, 206, 214))}
 # A stalk is half as wide as a block; its nodes go all around.
 STALK = {"from": [4, 0, 4], "to": [12, 16, 12], "faces": {**{f: {"uv": [0, 0, 8, 16], "texture": "#side"} for f in FACES[:4]}, **{f: {"uv": [4, 4, 12, 12], "texture": "#end", "cullface": f} for f in ("up", "down")}}}
+# The cord of a vine is a little thinner than a block.
+CORD = {"from": [2, 0, 2], "to": [14, 16, 14], "faces": {**{f: {"uv": [2, 0, 14, 16], "texture": "#side"} for f in FACES[:4]}, **{f: {"uv": [2, 2, 14, 14], "texture": "#end", "cullface": f} for f in ("up", "down")}}}
 for name, (wood, moss, core, dark, light, shine, gold) in PLANTS.items():
-    bamboo, lotus = name == "sword_bamboo", name == "moon_lotus"
-    tex("block", f"{name}_log", stalk(name, wood, moss) if bamboo else stem(name, wood, moss) if lotus else bark(name, wood, moss))
+    family = FAMILY.get(name, name)
+    bamboo, lotus, vine = family == "sword_bamboo", family == "moon_lotus", family == "gourd_vine"
+    if name == "rainbow_bamboo":
+        # Drawn first: what has been drawn is left alone below.
+        for part, draw in {"log": lambda dye: stalk(name, dye(wood), dye(moss)), "log_top": lambda dye: rings(name, dye(wood), dye(core)), "leaves": lambda dye: blades(name, dye(dark), dye(light), dye(shine), 7),
+                "sprays": lambda dye: blades(name + "sprays", dye(dark), dye(light), dye(shine), 6), "tips": lambda dye: tips(name, dye(shine), dye(gold), 9), "veins": lambda dye: veins(name, dye(shine))}.items():
+            turning("block", f"{name}_{part}", draw)
+    if name in BLOOMS: tex("block", f"{name}_leaves", blooming(name, dark, light, *BLOOMS[name]))
+    # In the evening it is the flowers that shine.
+    if name == "dusk_osmanthus": tex("block", f"{name}_tips", blooming(name, dark, light, *BLOOMS[name], leaves=False))
+    tex("block", f"{name}_log", stalk(name, wood, moss) if bamboo else stem(name, wood, moss) if lotus else rope(name, wood, moss) if vine else bark(name, wood, moss))
     tex("block", f"{name}_log_top", rings(name, wood, core))
-    tex("block", f"{name}_leaves", blades(name, dark, light, shine, 7) if bamboo else pad(name, dark, light) if lotus else stars(name, dark, light, 0.2) if name == "ember_maple" else foliage(name, dark, light, 0.14))
-    tex("block", f"{name}_sprays", blades(name + "sprays", dark, light, shine, 6) if bamboo else foliage(name + "sprays", dark, [c * 1.08 for c in light], 0.8))
-    tex("block", f"{name}_tips", tips(name, shine, gold, 9))
+    tex("block", f"{name}_leaves", blades(name, dark, light, shine, 7) if bamboo else pad(name, dark, light) if lotus else stars(name, dark, light, 0.2) if name == "ember_maple" else hearts(name, dark, light, 0.5, 6) if vine else foliage(name, dark, light, 0.14))
+    tex("block", f"{name}_sprays", blades(name + "sprays", dark, light, shine, 6) if bamboo else hearts(name + "sprays", dark, light, 1, 3) if vine else foliage(name + "sprays", dark, [c * 1.08 for c in light], 0.8))
+    tex("block", f"{name}_tips", blossoms(name, shine, gold, 3) if vine else tips(name, shine, gold, 9))
     tex("block", f"{name}_veins", veins(name, shine))
     palette = {"g": [c * 0.8 for c in dark], "G": light, "L": shine, "s": [c * 0.75 for c in wood], "S": [c * 1.25 for c in wood], "d": [c * 0.5 for c in wood], "b": [c * 0.95 for c in wood],
-               "B": [c * 1.35 for c in wood], "W": (246, 226, 190), "l": shine, "e": (74, 52, 36), "E": (116, 84, 56), "P": PETAL_HEART}
-    tex("item", f"{name}_seed", drawn(SEEDS[name], palette))
-    tex("item", f"packed_{name}", drawn(PACKS[name], palette))
+               "B": [c * 1.35 for c in wood], "W": (246, 226, 190), "l": shine, "e": (74, 52, 36), "E": (116, 84, 56), "P": PETALS.get(name, PETALS["moon_lotus"])[1]}
+    if name in BLOOMS: palette["G"] = BLOOMS[name][0][0]
+    for i, rows in ((f"{name}_seed", SEEDS[family]), (f"packed_{name}", PACKS[family])):
+        px = drawn(rows, palette)
+        # Every color at once.
+        if name == "rainbow_bamboo": px = [[[255 * c for c in colorsys.hsv_to_rgb((x + y) / 24 % 1, 0.6, max(p[:3]) / 255)] + [255] if p[3] and rows[y][x] not in "eE" else p for x, p in enumerate(row)] for y, row in enumerate(px)]
+        tex("item", i, px)
     for i in (f"{name}_seed", f"packed_{name}"):
         write(f"{ASSETS}/models/item/{i}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"cultivation:item/{i}"}})
         item(i, f"cultivation:item/{i}")
@@ -241,7 +336,7 @@ for name, (wood, moss, core, dark, light, shine, gold) in PLANTS.items():
     # Wood: cut ends show rings, a grown branch is bark all around.
     log = f"{name}_log"
     for suffix, end in (("", "log_top"), ("_grown", "log_top" if bamboo else "log")):
-        write(f"{ASSETS}/models/block/{log}{suffix}.json", {"parent": "minecraft:block/block", "textures": {"particle": "#side", "end": block(end), "side": block("log")}, "elements": [STALK]} if bamboo
+        write(f"{ASSETS}/models/block/{log}{suffix}.json", {"parent": "minecraft:block/block", "textures": {"particle": "#side", "end": block(end), "side": block("log")}, "elements": [CORD if vine else STALK]} if bamboo or vine
             else {"parent": "minecraft:block/cube_column", "textures": {"end": block(end), "side": block("log")}})
     turned = {"x": {"x": 90, "y": 90}, "y": {}, "z": {"x": 90}}
     write(f"{ASSETS}/blockstates/{log}.json", {"variants": {f"axis={axis},grown={grown}": {"model": f"cultivation:block/{log}{'_grown' if grown == 'true' else ''}", **turn}
@@ -252,6 +347,8 @@ for name, (wood, moss, core, dark, light, shine, gold) in PLANTS.items():
     if bamboo: shapes = [[*planes("#all", -2, 18), *tufts(-2, 18, "#sprays")], [*planes("#all", -2, 18), *tufts(-2, 18, "#sprays"), *[lit(p) for p in planes("#tips", -3, 19)]]]
     # Its glowing part is the heart of the flower, full of stamens.
     elif lotus: shapes = [[{**box(0, 0, 0, 16, 2, 16, "#all")}], [cube("#heart"), lit(cube("#tips")), *[lit(p) for p in planes("#tips", -3, 19)]]]
+    # Loose, so that a trellis shows through.
+    elif vine: shapes = [[cube("#all"), *planes("#sprays", -3, 19)], [cube("#all"), *planes("#sprays", -3, 19), lit(cube("#tips"))]]
     else: shapes = None
     if shapes:
         for leaves, elements in zip((f"{name}_leaves", f"{name}_glowing_leaves"), shapes):
@@ -266,10 +363,21 @@ for name, (wood, moss, core, dark, light, shine, gold) in PLANTS.items():
             **({"tips": block("tips"), "sprays": block("sprays")} if len(elements) > 1 else {})}, "elements": elements})
           write(f"{ASSETS}/blockstates/{leaves}.json", {"variants": {"": [{"model": f"cultivation:block/{leaves}", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]}})
           item(leaves, f"cultivation:block/{leaves}")
+    if vine:
+        # A cord with leaves to both sides: up a post, or down from a beam.
+        tendrils = f"{name}_tendrils"
+        px = hearts(tendrils, dark, light, 1, 3)
+        for y in range(16):
+            for x in (7, 8): px[y][x] = [c * (0.8 if (x + y) % 3 else 1.15) for c in moss] + [255]
+        tex("block", tendrils, px)
+        write(f"{ASSETS}/models/block/{tendrils}.json", {"parent": "minecraft:block/block", "textures": {"particle": "#all", "all": f"cultivation:block/{tendrils}"},
+            "elements": [{**p, "from": [p["from"][0], 0, p["from"][2]], "to": [p["to"][0], 16, p["to"][2]]} for p in planes("#all", -1, 17)]})
+        write(f"{ASSETS}/blockstates/{tendrils}.json", {"variants": {"": [{"model": f"cultivation:block/{tendrils}", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]}})
+        item(tendrils, f"cultivation:block/{tendrils}")
     if lotus:
         petals = f"{name}_petals"
-        tex("block", petals, petal(petals, PETAL, PETAL_HEART))
-        tex("block", f"{name}_heart", petal(f"{name}_heart", gold, (226, 150, 52)))
+        tex("block", petals, petal(petals, *PETALS[name]))
+        tex("block", f"{name}_heart", petal(f"{name}_heart", gold, (60, 150, 190) if name == "soul_lotus" else (226, 150, 52)))
         write(f"{ASSETS}/models/block/{petals}.json", {"parent": "minecraft:block/block", "textures": {"particle": "#all", "all": f"cultivation:block/{petals}"},
             # Moonlight of its own.
             "elements": [{**cube("#all"), "light_emission": 11}]})
@@ -307,7 +415,7 @@ for name, (wood, moss, core, dark, light, shine, gold) in PLANTS.items():
         for s in ("seed", "seedling", "sapling", "great", "ancient")}})
 
     # What breaks can be built with.
-    for b in (log, f"{name}_leaves", f"{name}_glowing_leaves", *([f"{name}_petals"] if lotus else [])):
+    for b in (log, f"{name}_leaves", f"{name}_glowing_leaves", *([f"{name}_petals"] if lotus else [f"{name}_tendrils"] if vine else [])):
         write(f"{DATA}/loot_table/blocks/{b}.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": f"cultivation:{b}"}]}]})
 
 # --- the fruit: a little child asleep on its stem
@@ -333,6 +441,40 @@ write(f"{ASSETS}/models/block/ginseng_fruit_block.json", {"parent": "minecraft:b
     part(7.5, 13, 7.5, 8.5, 16, 8.5, (0, 12)), part(5, 12, 7, 11, 12.5, 9, (0, 12)), part(7, 12, 5, 9, 12.6, 11, (0, 12)), part(5.5, 7, 5.5, 10.5, 12, 10.5, (0, 0)), part(6, 3, 6, 10, 7, 10),
     part(4.5, 4.5, 7, 6, 6, 9), part(10, 4.5, 7, 11.5, 6, 9), part(5.5, 1.5, 5, 7.5, 3.5, 8.5), part(8.5, 1.5, 5, 10.5, 3.5, 8.5)]})
 write(f"{ASSETS}/blockstates/ginseng_fruit_block.json", {"variants": {"": [{"model": "cultivation:block/ginseng_fruit_block", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]}})
+
+# --- gourds: two round bellies on a stem, with a band around the waist
+def shell(name, base, band):
+    rng, px = random.Random(name), empty()
+    for y in range(16):
+        for x in range(16):
+            f = 1.16 - 0.3 * (y / 15) + 0.1 * math.sin(x / 16 * math.tau * 2) + rng.uniform(-0.04, 0.04)
+            px[y][x] = [c * f for c in base] + [255]
+    # A gleam near the shoulder, and pale specks.
+    for x, y in ((3, 2), (3, 3), (4, 2), (11, 3), (11, 4)): px[y][x] = [min(255, c * 1.3 + 70) for c in base] + [255]
+    for _ in range(7): px[rng.randrange(5, 14)][rng.randrange(16)] = [min(255, c * 1.2 + 26) for c in base] + [255]
+    for x in range(16): px[15][x] = [c * (1.1 if x % 3 else 0.8) for c in band] + [255]
+    for x in range(16): px[14][x] = [c * (0.9 if x % 3 else 1.1) for c in (98, 132, 58)] + [255]
+    return px
+GOURDS = {"fire_gourd": (206, 52, 34), "water_gourd": (48, 108, 206), "catching_gourd": (136, 62, 182)}
+for name, color in GOURDS.items():
+    tex("block", name, shell(name, color, (246, 200, 92)))
+    skin = lambda x0, y0, z0, x1, y1, z1, row=None: {"from": [x0, y0, z0], "to": [x1, y1, z1], "light_emission": 5, "faces": {f:
+        {"uv": [8 - (x1 - x0) / 2, 1 if row is None else row, 8 + (x1 - x0) / 2, min(14, 1 + y1 - y0) if row is None else row + 1] if f in FACES[:4] else [2, 5, 2 + min(12, x1 - x0), 5 + min(8, z1 - z0)], "texture": "#skin"} for f in FACES}}
+    write(f"{ASSETS}/models/block/{name}_block.json", {"parent": "minecraft:block/block", "textures": {"particle": "#skin", "skin": f"cultivation:block/{name}"}, "elements": [
+        skin(7.25, 13.5, 7.25, 8.75, 16, 8.75, 14), skin(6.5, 12.5, 6.5, 9.5, 13.5, 9.5),
+        skin(5, 8.5, 5, 11, 12.5, 11), skin(4.5, 9.3, 5.8, 11.5, 11.7, 10.2), skin(5.8, 9.3, 4.5, 10.2, 11.7, 11.5), skin(5.7, 7.4, 5.7, 10.3, 8.5, 10.3, 15),
+        skin(3.5, 0.8, 3.5, 12.5, 7.4, 12.5), skin(2.5, 1.8, 4.6, 13.5, 6.2, 11.4), skin(4.6, 1.8, 2.5, 11.4, 6.2, 13.5), skin(5, 0, 5, 11, 0.8, 11)]})
+    write(f"{ASSETS}/blockstates/{name}_block.json", {"variants": {"": [{"model": f"cultivation:block/{name}_block", **({"y": y} if y else {})} for y in (0, 90, 180, 270)]}})
+    item(name, f"cultivation:block/{name}_block")
+    write(f"{DATA}/loot_table/blocks/{name}_block.json", {"type": "minecraft:block", "pools": [{"rolls": 1, "condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": f"cultivation:{name}"}]}]})
+
+# --- petals in the air, white so that the plant can color them
+
+PETAL_SHAPES = ("..... .##.. ####. .###. .....", "..... ..##. .###. .##.. .....", ".##.. .###. .###. ..#.. .....", "..... .#... ####. .##.. .....", "..... ..... .###. ####. .....", "..#.. .##.. .##.. .#... .....")
+for i, shape in enumerate(PETAL_SHAPES):
+    rows = shape.split()
+    tex("particle", f"petal_{i}", [[[255 - 14 * ((x + y) % 2) - 5 * y] * 3 + [255] if c == "#" else [0, 0, 0, 0] for x, c in enumerate(row)] for y, row in enumerate(rows)])
+write(f"{ASSETS}/particles/petal.json", {"textures": [f"cultivation:petal_{i}" for i in range(len(PETAL_SHAPES))]})
 
 # --- what is picked, and what is brewed from it
 def plain(name, rows, palette):
@@ -377,10 +519,11 @@ for name, extra in {"clear_tea": "cultivation:moon_dew", "sight_tea": "cultivati
     write(f"{DATA}/recipe/{name}.json", {"type": "minecraft:crafting_shapeless", "category": "misc", "ingredients": ["cultivation:spirit_tea_leaf", "cultivation:spirit_tea_leaf", WATER, extra], "result": {"id": f"cultivation:{name}", "count": 3}})
 
 # --- tags
-LEAVES = [f"cultivation:{n}_{l}" for n in PLANTS for l in ("leaves", "glowing_leaves")] + ["cultivation:moon_lotus_petals"]
+LEAVES = [f"cultivation:{n}_{l}" for n in PLANTS for l in ("leaves", "glowing_leaves")] + [f"cultivation:{n}_petals" for n in PETALS] + ["cultivation:gourd_vine_tendrils"]
 LOGS = [f"cultivation:{n}_log" for n in PLANTS]
 write(f"{DATA}/tags/block/spirit_plant_soil.json", {"values": ["#minecraft:supports_vegetation", "#minecraft:dirt"]})
 write(f"{DATA}/tags/block/yields_to_spirit_plants.json", {"values": [f"minecraft:{g}" for g in ("short_grass", "tall_grass", "fern", "large_fern", "bush", "dead_bush", "short_dry_grass", "tall_dry_grass", "leaf_litter")]})
+write(f"{DATA}/tags/block/gourd_trellis.json", {"values": ["#minecraft:fences", "#minecraft:fence_gates", "#minecraft:walls", "#minecraft:bars", "#minecraft:chains", "#minecraft:trapdoors", "minecraft:scaffolding"]})
 write(f"{MC_TAGS}/block/mineable/shovel.json", {"values": [f"cultivation:{n}_root" for n in PLANTS]})
 write(f"{MC_TAGS}/block/mineable/hoe.json", {"values": LEAVES})
 for kind in ("block", "item"):

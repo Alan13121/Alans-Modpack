@@ -99,7 +99,7 @@ public final class PackClientGameTest implements FabricClientGameTest {
                 context.takeScreenshot("10e-core-inlay-card-" + page);
             }
             // Spirit plants: where the seeds are, what makes them grow, and the teas.
-            for (var plant : dev.alan.cultivation.garden.Plant.values()) {
+            for (var plant : dev.alan.cultivation.garden.Plant.WILD) {
                 var seed = dev.alan.cultivation.garden.GardenContent.SEEDS.get(plant);
                 check(context.computeOnClient(mc -> RecipeIndex.producing(seed).stream().anyMatch(v -> v.categoryKey().equals("cultivation:seeds"))) && hasUse(context, seed, "cultivation:plant_food"), "lookup knows where to find " + plant);
                 context.runOnClient(mc -> RecipeScreen.show(mc, mc.gui.screen(), seed, false));

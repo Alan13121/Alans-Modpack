@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "stage=seed": {
+      "model": "cultivation:block/jade_flute_bamboo_root_seed"
+    },
+    "stage=seedling": {
+      "model": "cultivation:block/jade_flute_bamboo_root_seedling"
+    },
+    "stage=sapling": {
+      "model": "cultivation:block/jade_flute_bamboo_root"
+    },
+    "stage=great": {
+      "model": "cultivation:block/jade_flute_bamboo_root"
+    },
+    "stage=ancient": {
+      "model": "cultivation:block/jade_flute_bamboo_root"
+    }
+  }
+}

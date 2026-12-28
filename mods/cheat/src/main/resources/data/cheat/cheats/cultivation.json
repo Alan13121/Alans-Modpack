@@ -404,6 +404,12 @@
         {"id": "ginseng_tree", "name": "cultivation.garden.plant.ginseng_tree", "values": {"kind": "ginseng_tree"}}
       ]
     },
+    {
+      "id": "hybrids",
+      "icon": "cultivation:catching_gourd",
+      "commands": ["cultivation plant jianmu 5", "execute rotated ~90 ~ run cultivation plant gourd_vine 5"],
+      "items": ["cultivation:fire_gourd", "cultivation:water_gourd", "cultivation:catching_gourd"]
+    },
     {"id": "reset", "icon": "minecraft:barrier", "commands": ["cultivation reset"]}
   ]
 }

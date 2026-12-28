@@ -2,6 +2,7 @@ package dev.alan.cultivation.client.mixin;
 
 import dev.alan.cultivation.client.DemonFormLayer;
 import dev.alan.cultivation.client.GoldenBodyLayer;
+import dev.alan.cultivation.client.BambooHearing;
 import dev.alan.cultivation.client.SoulSight;
 import dev.alan.cultivation.client.TalismanPainter;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -25,5 +26,6 @@ abstract class EntityRendererMixin {
         }
         if (entity instanceof LivingEntity) TalismanPainter.mark(state, entity);
         if (state.outlineColor == 0) state.outlineColor = SoulSight.color(entity);
+        if (state.outlineColor == 0) state.outlineColor = BambooHearing.color(entity);
     }
 }

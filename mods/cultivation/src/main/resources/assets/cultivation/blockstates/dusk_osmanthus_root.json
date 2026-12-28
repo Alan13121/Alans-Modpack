@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "stage=seed": {
+      "model": "cultivation:block/dusk_osmanthus_root_seed"
+    },
+    "stage=seedling": {
+      "model": "cultivation:block/dusk_osmanthus_root_seedling"
+    },
+    "stage=sapling": {
+      "model": "cultivation:block/dusk_osmanthus_root"
+    },
+    "stage=great": {
+      "model": "cultivation:block/dusk_osmanthus_root"
+    },
+    "stage=ancient": {
+      "model": "cultivation:block/dusk_osmanthus_root"
+    }
+  }
+}

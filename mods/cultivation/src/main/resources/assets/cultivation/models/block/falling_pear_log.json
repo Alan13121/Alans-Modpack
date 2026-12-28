@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "cultivation:block/falling_pear_log_top",
+    "side": "cultivation:block/falling_pear_log"
+  }
+}
