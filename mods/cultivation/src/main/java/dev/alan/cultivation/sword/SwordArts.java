@@ -32,6 +32,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import org.jspecify.annotations.Nullable;
 
 /** The sword path: practice from hitting things, and the four layers of sword intent. */
 public final class SwordArts implements Path.Arts {
@@ -58,6 +59,9 @@ public final class SwordArts implements Path.Arts {
     /** Practice factor of the art hit being dealt right now; 1 outside of arts. */
     private static double practice = 1;
     private static boolean artHit;
+    /** Whose native sword is striking right now, and that sword. */
+    private static @Nullable ServerPlayer striker;
+    private static @Nullable ItemStack striking;
     private SwordArts() {}
 
     private static State state(ServerPlayer player) { return STATES.computeIfAbsent(player.getUUID(), id -> new State()); }
@@ -73,10 +77,12 @@ public final class SwordArts implements Path.Arts {
 
     public static void clear() {
         STATES.clear();
+        NativeSwords.clear();
         SwordFlight.clear();
     }
 
     public static void register() {
+        NativeSwords.register();
         // Vanilla resets the attack charge inside attack(), before the swing packet arrives: remember it here.
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             if (player instanceof ServerPlayer server && server.getAttackStrengthScale(0.5f) > 0.9f) {
@@ -86,7 +92,10 @@ public final class SwordArts implements Path.Arts {
             }
             return InteractionResult.PASS;
         });
-        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> practise(entity, source));
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
+            practise(entity, source);
+            if (entity instanceof ServerPlayer player) NativeSwords.avenge(player, source, taken);
+        });
         ServerLivingEntityEvents.AFTER_DEATH.register(SwordArts::practise);
     }
 
@@ -167,9 +176,29 @@ public final class SwordArts implements Path.Arts {
 
     /** One hit of an art with the given sword: its damage, the player's realm and its enchantments, scaled. */
     static boolean hit(ServerPlayer player, ItemStack weapon, LivingEntity target, float share, boolean auto) {
+        return deal(player, weapon, target, damage(player, weapon), share * DemonArts.share(player), auto);
+    }
+
+    /** One hit of the native sword. Its enchantments count for the loot as well, whatever is in the hand. */
+    static boolean strike(ServerPlayer player, ItemStack sword, LivingEntity target, double damage, boolean auto) {
+        striker = player;
+        striking = sword;
+        try {
+            return deal(player, sword, target, damage, 1, auto);
+        } finally {
+            striker = null;
+            striking = null;
+        }
+    }
+
+    /** The native sword of this one, while it strikes; otherwise null. */
+    public static @Nullable ItemStack striking(LivingEntity entity) { return entity == striker ? striking : null; }
+
+    /** @param share what the damage is multiplied by after the enchantments */
+    private static boolean deal(ServerPlayer player, ItemStack weapon, LivingEntity target, double base, float share, boolean auto) {
         var level = player.level();
         var source = level.damageSources().playerAttack(player);
-        float damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, (float) damage(player, weapon)) * share * DemonArts.share(player);
+        float damage = EnchantmentHelper.modifyDamage(level, weapon, target, source, (float) base) * share;
         artHit = true;
         practice = auto ? AUTO_PRACTICE : 1;
         try {
@@ -202,9 +231,15 @@ public final class SwordArts implements Path.Arts {
                 return;
             }
             State state = state(player);
+            if (layer == SwordIntent.SWORD_FLIGHT && NativeSwords.usable(player)) {
+                // Its own sword carries it, with empty hands as well.
+                SwordFlight.toggle(player, NativeSwords.sword(player));
+                sync(player, state);
+                return;
+            }
             if (!on(player, state, layer)) {
                 if (isSword(player.getMainHandItem())) state.weapon = player.getMainHandItem().copy();
-                else if (state.weapon.isEmpty() || !state.hunting && !state.domain && !SwordFlight.active(player)) {
+                else if (state.weapon.isEmpty() || !state.hunting && !state.domain && (!SwordFlight.active(player) || NativeSwords.usable(player))) {
                     player.sendOverlayMessage(Component.translatable("cultivation.message.need_sword"));
                     return;
                 }
@@ -221,6 +256,7 @@ public final class SwordArts implements Path.Arts {
     }
 
     @Override public void tick(ServerPlayer player) {
+        NativeSwords.tick(player);
         State state = STATES.get(player.getUUID());
         if (state == null) return;
         if (!SwordFlight.active(player) && !state.hunting && !state.domain) return;
@@ -237,6 +273,7 @@ public final class SwordArts implements Path.Arts {
     }
 
     @Override public void stop(ServerPlayer player) {
+        NativeSwords.recall(player);
         State state = STATES.get(player.getUUID());
         if (state == null) return;
         SwordFlight.end(player);
@@ -280,10 +317,11 @@ public final class SwordArts implements Path.Arts {
 
     /** Whether this sword still has a job; asked by the sword itself every tick. */
     static boolean serves(ServerPlayer owner, SwordEntity sword) {
+        if (sword.role() == SwordEntity.Role.NATIVE) return NativeSwords.serves(owner, sword);
         State state = STATES.get(owner.getUUID());
         if (state == null || !owner.isAlive() || sword.level() != owner.level() || !state.swords.contains(sword)) return false;
         return switch (sword.role()) {
-            case MOUNT -> false;
+            case MOUNT, NATIVE -> false;
             case HUNTER -> state.hunting && sword.count() == huntingSwords(Cultivations.progress(owner).realm());
             case DOMAIN -> state.domain;
         };

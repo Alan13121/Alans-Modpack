@@ -21,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 /** A storage bag: scrolls through its places, searches them, tidies up and switches the refilling of the hand. */
 public final class StorageBagScreen extends AbstractContainerScreen<BagMenu> {
     private static final int GOLD = 0xFFF0DC9A, GREY = 0xFF9AA5A8, FRAME = 0xFF4A7A8C, BAR_X = BagMenu.LEFT + BagMenu.COLUMNS * 18 + 3, BAR_W = 8;
+    private final CloseKey closeKey = new CloseKey(CultivationClient.BAG);
     private final int rows;
     private EditBox search;
     private Button refill;
@@ -137,11 +138,13 @@ public final class StorageBagScreen extends AbstractContainerScreen<BagMenu> {
 
     @Override public boolean keyPressed(KeyEvent event) {
         if (search.isFocused() && !event.isEscape()) return search.keyPressed(event) || search.canConsumeInput();
-        if (CultivationClient.BAG.matches(event)) {
-            onClose();
-            return true;
-        }
-        return super.keyPressed(event);
+        return closeKey.pressed(event) || super.keyPressed(event);
+    }
+
+    @Override public boolean keyReleased(KeyEvent event) {
+        if (!closeKey.released(event)) return super.keyReleased(event);
+        onClose();
+        return true;
     }
 
     @Override public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {

@@ -15,6 +15,7 @@ import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.spell.SoulWalk;
 import dev.alan.cultivation.spell.Spell;
 import dev.alan.cultivation.spell.SpellArts;
+import dev.alan.cultivation.sword.NativeSwords;
 import dev.alan.cultivation.tribulation.Tribulations;
 import io.netty.buffer.ByteBuf;
 import java.util.UUID;
@@ -38,9 +39,24 @@ public final class CultivationPayloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    public record UseArt(int slot) implements CustomPacketPayload {
+    /** @param held the key was down already: only moves that repeat care */
+    public record UseArt(int slot, boolean held) implements CustomPacketPayload {
         public static final Type<UseArt> TYPE = new Type<>(CultivationMod.id("use_art"));
-        static final StreamCodec<ByteBuf, UseArt> CODEC = ByteBufCodecs.VAR_INT.map(UseArt::new, UseArt::slot);
+        static final StreamCodec<ByteBuf, UseArt> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, UseArt::slot, ByteBufCodecs.BOOL, UseArt::held, UseArt::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** The key that steers the native sword went down or up. Where it flies is worked out from the player's view. */
+    public record HoldSword(boolean down) implements CustomPacketPayload {
+        public static final Type<HoldSword> TYPE = new Type<>(CultivationMod.id("hold_sword"));
+        static final StreamCodec<ByteBuf, HoldSword> CODEC = ByteBufCodecs.BOOL.map(HoldSword::new, HoldSword::down);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** The button for the screen of the native sword. */
+    public record OpenSword() implements CustomPacketPayload {
+        public static final Type<OpenSword> TYPE = new Type<>(CultivationMod.id("open_sword"));
+        static final StreamCodec<ByteBuf, OpenSword> CODEC = StreamCodec.unit(new OpenSword());
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
@@ -202,6 +218,10 @@ public final class CultivationPayloads {
         });
         PayloadTypeRegistry.serverboundPlay().register(SelectPath.TYPE, SelectPath.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(UseArt.TYPE, UseArt.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(OpenSword.TYPE, OpenSword.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(OpenSword.TYPE, (payload, context) -> NativeSwords.open(context.player()));
+        PayloadTypeRegistry.serverboundPlay().register(HoldSword.TYPE, HoldSword.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(HoldSword.TYPE, (payload, context) -> NativeSwords.hold(context.player(), payload.down()));
         PayloadTypeRegistry.serverboundPlay().register(StartTribulation.TYPE, StartTribulation.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SelectPath.TYPE, (payload, context) -> Cultivations.select(context.player(), payload.path()));
         ServerPlayNetworking.registerGlobalReceiver(StartTribulation.TYPE, (payload, context) -> Tribulations.start(context.player()));
@@ -209,6 +229,7 @@ public final class CultivationPayloads {
             var player = context.player();
             Path path = Cultivations.path(player);
             if (path == null || !player.isAlive() || player.isSpectator() && !SoulWalk.away(player)) return;
+            if (payload.held() && !path.arts().repeats(player, payload.slot())) return;
             if (ShapeshiftLink.transformed(player)) player.sendOverlayMessage(Component.translatable("cultivation.message.human_only"));
             else path.arts().use(player, payload.slot());
         });

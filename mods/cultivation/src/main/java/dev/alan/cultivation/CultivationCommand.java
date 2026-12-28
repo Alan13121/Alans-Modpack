@@ -40,6 +40,7 @@ import dev.alan.cultivation.soul.SoulContent;
 import dev.alan.cultivation.soul.SoulKind;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.SpellArts;
+import dev.alan.cultivation.sword.NativeSwords;
 import dev.alan.cultivation.talisman.Talisman;
 import dev.alan.cultivation.talisman.TalismanItem;
 import dev.alan.cultivation.talisman.Tracing;
@@ -63,7 +64,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.phys.Vec3;
 
-/** {@code /cultivation path|realm|progress|mastery|energy|elements|alchemist|souls|mains|tempering|thunder|avatar|tribulation|grotto|beast|pet|king|core|secret|plant|garden|reset}: set your own cultivation, for testing and fixing saves. */
+/** {@code /cultivation path|realm|progress|mastery|sword|energy|elements|alchemist|souls|mains|tempering|thunder|avatar|tribulation|grotto|beast|pet|king|core|secret|plant|garden|reset}: set your own cultivation, for testing and fixing saves. */
 final class CultivationCommand {
     private CultivationCommand() {}
 
@@ -81,6 +82,12 @@ final class CultivationCommand {
                 .executes(c -> set(c, p -> new PathProgress(p.realm(), value(c), p.mastery())))))
             .then(Commands.literal("mastery").then(Commands.argument("value", IntegerArgumentType.integer(0))
                 .executes(c -> set(c, p -> new PathProgress(p.realm(), p.cultivation(), value(c))))))
+            .then(Commands.literal("sword").then(Commands.argument("value", IntegerArgumentType.integer(0)).executes(c -> {
+                var player = c.getSource().getPlayerOrException();
+                NativeSwords.bind(player, value(c));
+                c.getSource().sendSuccess(() -> Component.translatable("cultivation.message.native_sword", NativeSwords.sword(player).getHoverName(), value(c)), false);
+                return 1;
+            })))
             .then(Commands.literal("energy").then(Commands.argument("value", IntegerArgumentType.integer(0)).executes(c -> {
                 var player = c.getSource().getPlayerOrException();
                 SpellArts.setEnergy(player, value(c));
@@ -356,6 +363,8 @@ final class CultivationCommand {
     /** Back to a mortal who never cultivated. The grotto and the spirit pets stay. */
     private static void reset(ServerPlayer player) {
         Cultivations.stopArts(player);
+        // It is a real sword; nothing makes it disappear.
+        NativeSwords.giveBack(player);
         Avatar.discard(player);
         player.removeAttached(DemonContent.STATE);
         player.removeAttached(CultivationMod.SPELL_BOOK);

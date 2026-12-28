@@ -92,7 +92,8 @@ public final class SwordFlight {
             return true;
         }
         player.resetFallDistance();
-        ItemStack held = player.getMainHandItem();
+        // The native sword before any other.
+        ItemStack held = NativeSwords.usable(player) ? NativeSwords.sword(player) : player.getMainHandItem();
         if (SwordArts.isSword(held) && !ItemStack.isSameItemSameComponents(held, flight.weapon)) flight.weapon = held.copy();
         if (!player.getAbilities().flying) {
             if (player.level().getGameTime() - flight.takeOff >= TAKE_OFF) {

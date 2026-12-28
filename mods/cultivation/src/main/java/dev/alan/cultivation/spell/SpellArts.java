@@ -52,6 +52,8 @@ public final class SpellArts implements Path.Arts {
         return damage * (1 - shield(Cultivations.progress(player).realm()));
     }
 
+    @Override public boolean repeats(ServerPlayer player, int slot) { return slot == CAST; }
+
     @Override public void use(ServerPlayer player, int slot) {
         // A soul without its body can only go back.
         if (slot != SOUL && SoulWalk.away(player)) return;

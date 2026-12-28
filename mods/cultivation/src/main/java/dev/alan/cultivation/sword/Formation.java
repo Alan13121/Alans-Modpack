@@ -16,6 +16,12 @@ public final class Formation {
         return owner.add(back.scale(0.7)).add(side.scale(Math.sin(angle) * 1.4)).add(0, 1.1 + Math.cos(angle) * 1.3 + bob, 0);
     }
 
+    /** The native sword floats across its owner's back. */
+    public static Vec3 sheathed(Vec3 owner, float bodyYaw, double time) {
+        double yaw = Math.toRadians(bodyYaw);
+        return owner.add(Math.sin(yaw) * 0.6, 1.25 + Math.sin(time * 0.08) * 0.05, -Math.cos(yaw) * 0.6);
+    }
+
     /** Tilt of a waiting sword away from straight up, in degrees. */
     public static float fan(int index, int count) { return count < 2 ? 0 : -75 + 150f * index / (count - 1); }
 

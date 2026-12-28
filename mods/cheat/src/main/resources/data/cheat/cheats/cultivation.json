@@ -29,6 +29,18 @@
       ]
     },
     {
+      "id": "native_sword",
+      "icon": "minecraft:golden_sword",
+      "commands": ["cultivation path cultivation:sword", "cultivation realm ${realm}", "cultivation mastery ${mastery}", "cultivation progress 1000000000", "cultivation sword ${devoured}"],
+      "choices": [
+        {"id": "qi_condensation", "name": "cultivation.realm.qi_condensation", "values": {"realm": "0", "mastery": "200", "devoured": "0"}},
+        {"id": "foundation", "name": "cultivation.realm.foundation", "values": {"realm": "1", "mastery": "1000", "devoured": "3"}},
+        {"id": "golden_core", "name": "cultivation.realm.golden_core", "values": {"realm": "2", "mastery": "4000", "devoured": "10"}},
+        {"id": "nascent_soul", "name": "cultivation.realm.nascent_soul", "values": {"realm": "3", "mastery": "12000", "devoured": "25"}},
+        {"id": "deity", "name": "cultivation.realm.deity", "values": {"realm": "4", "mastery": "24000", "devoured": "50"}}
+      ]
+    },
+    {
       "id": "pill",
       "icon": "cultivation:nine_dragons_cauldron",
       "items": ["cultivation:five_element_ding"],

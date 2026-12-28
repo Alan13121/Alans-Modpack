@@ -15,11 +15,14 @@ import dev.alan.cultivation.secret.SecretContent;
 import dev.alan.cultivation.soul.SoulBannerItem;
 import dev.alan.cultivation.soul.SoulContent;
 import dev.alan.cultivation.spell.SpellArts;
+import dev.alan.cultivation.sword.NativeSwordMenu;
+import dev.alan.cultivation.sword.NativeSwords;
 import dev.alan.cultivation.talisman.StuckTalisman;
 import dev.alan.cultivation.talisman.TalismanContent;
 import dev.alan.cultivation.treasure.RingEntity;
 import dev.alan.cultivation.treasure.SealEntity;
 import dev.alan.cultivation.treasure.TreasureContent;
+import java.util.Arrays;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -91,6 +94,7 @@ public final class CultivationClient implements ClientModInitializer {
         BlockEntityRenderers.register(SecretContent.CORE_ENTITY, GateRenderer::new);
         BeastRenderers.register();
         EntityRenderers.register(CultivationMod.SEAT, NoopRenderer::new);
+        MenuScreens.register(NativeSwordMenu.TYPE, NativeSwordScreen::new);
         MenuScreens.register(TreasureContent.MENU, ForgeScreen::new);
         MenuScreens.register(TalismanContent.MENU, TalismanScreen::new);
         EntityRenderers.register(TalismanContent.THROWN, TalismanPainter.Thrown::new);
@@ -105,34 +109,43 @@ public final class CultivationClient implements ClientModInitializer {
         EntityRenderers.register(TreasureContent.RING_ENTITY, context -> new ModelRenderer<>(context, "cosmos_ring_thrown", ring -> 1f, RingEntity::core));
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, CultivationMod.id("realm"), CultivationHud::extract);
         HudElementRegistry.addLast(CultivationMod.id("soul"), CultivationHud::soul);
+        HeldKey menu = new HeldKey(MENU), tribulation = new HeldKey(TRIBULATION), meditate = new HeldKey(MEDITATE), swap = new HeldKey(SWAP), bag = new HeldKey(BAG), grotto = new HeldKey(GROTTO);
+        HeldKey[] arts = Arrays.stream(ARTS).map(HeldKey::new).toArray(HeldKey[]::new);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (MENU.consumeClick())
-                if (client.gui.screen() == null && client.player != null) client.gui.setScreen(new CultivationScreen());
-            while (TRIBULATION.consumeClick())
-                if (client.player != null) ClientPlayNetworking.send(new CultivationPayloads.StartTribulation());
-            while (MEDITATE.consumeClick())
-                if (client.player != null) ClientPlayNetworking.send(new CultivationPayloads.Meditate());
-            while (SWAP.consumeClick())
-                if (client.player != null && client.gui.screen() == null) ClientPlayNetworking.send(new CultivationPayloads.SwapBody());
-            while (BAG.consumeClick())
-                if (client.player != null && client.gui.screen() == null) ClientPlayNetworking.send(new CultivationPayloads.OpenBag());
-            while (GROTTO.consumeClick())
-                if (client.player != null && client.gui.screen() == null) ClientPlayNetworking.send(new CultivationPayloads.ToggleGrotto());
+            // Every key does its work once per press, however long it is held.
+            if (menu.pressed(client)) client.gui.setScreen(new CultivationScreen());
+            if (tribulation.pressed(client)) ClientPlayNetworking.send(new CultivationPayloads.StartTribulation());
+            if (meditate.pressed(client)) ClientPlayNetworking.send(new CultivationPayloads.Meditate());
+            if (swap.pressed(client)) ClientPlayNetworking.send(new CultivationPayloads.SwapBody());
+            if (bag.pressed(client)) ClientPlayNetworking.send(new CultivationPayloads.OpenBag());
+            if (grotto.pressed(client)) ClientPlayNetworking.send(new CultivationPayloads.ToggleGrotto());
             PetKey.tick(client);
             LightStep.tick(client);
             TeaSenses.tick(client);
             FlightCamera.tick(client);
-            for (int slot = 0; slot < ARTS.length; slot++)
-                while (ARTS[slot].consumeClick()) {
-                    if (client.player == null) continue;
-                    var path = Cultivations.path(client.player);
-                    if (slot == SpellArts.WHEEL && path == CultivationMod.SOUL) {
-                        if (client.gui.screen() == null) client.gui.setScreen(new SoulBannerScreen());
-                    } else if (slot != SpellArts.WHEEL || path != CultivationMod.SPELL && path != CultivationMod.PILL && path != CultivationMod.DEMON) ClientPlayNetworking.send(new CultivationPayloads.UseArt(slot));
-                    // The wheel is a client matter, and only stays while the key is held.
-                    else if (ARTS[slot].isDown() && client.gui.screen() == null && !client.player.isSpectator() && !ShapeshiftLink.transformed(client.player))
-                        client.gui.setScreen(path == CultivationMod.PILL ? new CauldronWheelScreen(client.player) : path == CultivationMod.DEMON ? new DemonWheelScreen() : new SpellWheelScreen());
-                }
+            for (int slot = 0; slot < ARTS.length; slot++) {
+                var change = arts[slot].tick(client);
+                if (client.player != null) art(client, slot, change, arts[slot].repeats());
+            }
         });
+    }
+
+    private static void art(Minecraft client, int slot, HeldKey.Change change, int repeats) {
+        var path = Cultivations.path(client.player);
+        boolean pressed = change == HeldKey.Change.BEGAN || change == HeldKey.Change.TAPPED;
+        if (path == CultivationMod.SWORD && slot == NativeSwords.KEY) {
+            // Held, not pressed.
+            if (change == HeldKey.Change.BEGAN || change == HeldKey.Change.ENDED) ClientPlayNetworking.send(new CultivationPayloads.HoldSword(change == HeldKey.Change.BEGAN));
+        } else if (slot == SpellArts.WHEEL && path == CultivationMod.SOUL) {
+            if (pressed) client.gui.setScreen(new SoulBannerScreen());
+        } else if (slot == SpellArts.WHEEL && (path == CultivationMod.SPELL || path == CultivationMod.PILL || path == CultivationMod.DEMON)) {
+            // The wheel is a client matter, and only stays while the key is held.
+            if (change == HeldKey.Change.BEGAN && !client.player.isSpectator() && !ShapeshiftLink.transformed(client.player))
+                client.gui.setScreen(path == CultivationMod.PILL ? new CauldronWheelScreen(client.player) : path == CultivationMod.DEMON ? new DemonWheelScreen() : new SpellWheelScreen());
+        } else {
+            if (pressed) ClientPlayNetworking.send(new CultivationPayloads.UseArt(slot, false));
+            // Blows and spells go on for as long as the key is held; the server knows which moves those are.
+            for (int i = 0; i < repeats; i++) ClientPlayNetworking.send(new CultivationPayloads.UseArt(slot, true));
+        }
     }
 }
