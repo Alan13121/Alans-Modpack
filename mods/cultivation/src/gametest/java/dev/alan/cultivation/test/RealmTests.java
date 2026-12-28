@@ -785,6 +785,7 @@ final class RealmTests {
     // --- pictures
 
     private void landscapes() {
+        int distance = context.computeOnClient(mc -> mc.options.renderDistance().get());
         context.runOnClient(mc -> mc.options.renderDistance().set(16));
         server.runOnServer(s -> s.getPlayerList().setViewDistance(16));
         server.runCommand("gamemode spectator @p");
@@ -811,6 +812,8 @@ final class RealmTests {
             context.takeScreenshot("realm-king-" + element.getSerializedName());
             server.runCommand("gamemode spectator @p");
         }
+        // Whatever world is made next waits for all it can see.
+        context.runOnClient(mc -> mc.options.renderDistance().set(distance));
     }
 
     // --- where gates stand
