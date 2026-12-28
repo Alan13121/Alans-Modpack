@@ -23,6 +23,7 @@ import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.Spell;
 import dev.alan.cultivation.spell.SpellArts;
+import dev.alan.cultivation.sword.NativeSwords;
 import dev.alan.cultivation.sword.SwordIntent;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -40,7 +41,7 @@ public final class CultivationScreen extends Screen {
     private static final int WIDTH = 340, HEIGHT = 212, LIST = 100, ROW = 24;
     private static final int WHITE = 0xFFFFFFFF, GREY = 0xFFA0A0A0, BLUE = 0xFF7FD4FF, GOLD = 0xFFE6C66B, GREEN = 0xFF7CFFB2;
     private final Map<Path, Button> paths = new LinkedHashMap<>();
-    private Button tribulation, store;
+    private Button tribulation, store, sword;
     private int left, top;
 
     private final CloseKey closeKey = new CloseKey(CultivationClient.MENU);
@@ -66,6 +67,8 @@ public final class CultivationScreen extends Screen {
         }).bounds(left + LIST + 10, top + HEIGHT - 28, WIDTH - LIST - 20, 20).build());
         store = addRenderableWidget(Button.builder(Component.translatable("cultivation.screen.store"), b -> ClientPlayNetworking.send(new CultivationPayloads.OpenStore()))
             .bounds(left + WIDTH - 98, top + 3, 90, 16).build());
+        sword = addRenderableWidget(Button.builder(Component.translatable("cultivation.native_sword"), b -> ClientPlayNetworking.send(new CultivationPayloads.OpenSword()))
+            .bounds(left + WIDTH - 98, top + 3, 90, 16).build());
         tick();
     }
 
@@ -74,6 +77,8 @@ public final class CultivationScreen extends Screen {
         Path current = Cultivations.path(minecraft.player);
         paths.forEach((path, button) -> button.active = path.open() && path != current && path != CultivationMod.DEMON && current != CultivationMod.DEMON);
         store.visible = ElementStore.nativeCauldron(minecraft.player).bound();
+        sword.visible = NativeSwords.opens(minecraft.player);
+        sword.setX(left + WIDTH - (store.visible ? 192 : 98));
         tribulation.visible = current != null && !Cultivations.progress(minecraft.player).atLastRealm(current.realms());
         tribulation.active = tribulation.visible && Cultivations.nextRealm(minecraft.player) >= 0;
     }
@@ -107,7 +112,7 @@ public final class CultivationScreen extends Screen {
         g.text(font, Component.translatable("cultivation.screen.bonus", (int) realm.health(), (int) realm.attack()), x, y + 31, GREY, false);
         y += 47;
         if (path == CultivationMod.SPELL) y = energy(g, x, y, progress.realm());
-        if (path == CultivationMod.SWORD) y = intent(g, x, y, progress.mastery());
+        if (path == CultivationMod.SWORD) y = intent(g, x, y, progress.realm(), progress.mastery());
         if (path == CultivationMod.PILL) y = alchemy(g, x, y, progress.realm());
         if (path == CultivationMod.DEMON) y = demon(g, x, y, progress);
         if (path == CultivationMod.BODY) y = body(g, x, y, progress.realm());
@@ -229,7 +234,7 @@ public final class CultivationScreen extends Screen {
         return y + 11;
     }
 
-    private int intent(GuiGraphicsExtractor g, int x, int y, int intent) {
+    private int intent(GuiGraphicsExtractor g, int x, int y, int realm, int intent) {
         g.text(font, Component.translatable("cultivation.screen.intent", intent), x, y, WHITE, true);
         y += 13;
         for (SwordIntent layer : SwordIntent.values()) {
@@ -241,7 +246,14 @@ public final class CultivationScreen extends Screen {
             g.text(font, line, x, y, learned ? GREEN : GREY, false);
             y += 11;
         }
-        return y;
+        if (NativeSwords.sword(minecraft.player).isEmpty()) {
+            g.text(font, Component.translatable("cultivation.screen.no_native_sword"), x, y, GREY, false);
+            return y + 11;
+        }
+        g.text(font, Component.translatable("cultivation.screen.hold_key", Component.translatable("cultivation.art.sword_steering"), CultivationClient.ARTS[NativeSwords.KEY].getTranslatedKeyMessage()), x, y, GREEN, false);
+        y += 11;
+        if (realm >= NativeSwords.GUARD_REALM) g.text(font, Component.translatable(NativeSwords.guards(minecraft.player) ? "cultivation.screen.guarding" : "cultivation.screen.unguarded"), x, y, NativeSwords.guards(minecraft.player) ? GREEN : GREY, false);
+        return y + 11;
     }
 
     @Override public boolean keyPressed(KeyEvent event) {

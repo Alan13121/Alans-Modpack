@@ -46,12 +46,12 @@ BOOK = [
 - 背包左上角的「任務書」按鈕：任務書。L：原版進度畫面，也看得到同樣的任務。
 - V：變身選單。R（在世界裡）：使用形態技能。
 - K：飾品欄。
-- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐；煉魂是查看魂幡、揮幡、附魂、戰魂、百鬼夜行；體修是鐵山靠、金身、撼地、破空拳、收力；魔修是魔功輪盤（按住）、施展魔功、血遁、奪元魔手、天魔降世。B：打坐（法修、煉魂、魔修）或扎馬步（體修）。Y：切換本體和分身（魔修）。I：打開儲物袋。U：進出洞天（築基以後）。
+- H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域、御物（按住）；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐；煉魂是查看魂幡、揮幡、附魂、戰魂、百鬼夜行；體修是鐵山靠、金身、撼地、破空拳、收力；魔修是魔功輪盤（按住）、施展魔功、血遁、奪元魔手、天魔降世。B：打坐（法修、煉魂、魔修）或扎馬步（體修）。Y：切換本體和分身（魔修）。I：打開儲物袋。U：進出洞天（築基以後）。
 - R／U（在背包、箱子等畫面裡指著物品）：看合成配方／用途。A：加入書籤。F9：作弊模式（有權限才能用）。
 - F8：作弊者模式選單，直接進入想玩的玩法（有權限才能用，見「指令與問答」）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 105 個任務。
+- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 119 個任務。
 - 總覽：每個模組一列，寫著目前在哪一階段和下一步，點一下就跳到那一頁。修仙只列出已經開始的路線。
 - 左邊選模組（點「修仙」展開各條路線），右邊是任務節點，由左到右是一個個階段。拖曳或滾輪可以移動。
 - 節點：灰色是還沒輪到，藍框是現在可以做，金框閃爍加「!」是可以領獎，綠色打勾是領過了。標「支線」的任務不影響階段。
@@ -80,12 +80,12 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - The Quests button in the top-left corner of your inventory: the quest book. L: the vanilla advancements screen, which lists the same quests.
 - V: shapeshift menu. R (in the world): use your form's skill.
 - K: trinket slots.
-- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain. Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. Soul: banner, wave, possession, war soul, night parade. Body: iron mountain charge, golden body, earthshaker, void-breaking fist, hold back. Demonic: demon wheel (hold), borrowed move, blood escape, demon hand, demon descent. B: meditate (Spell, Soul, Demonic) or horse stance (Body). Y: swap between demon and avatar. I: open your storage bag. U: enter and leave your grotto-heaven (from foundation).
+- H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain, steer the native sword (hold). Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. Soul: banner, wave, possession, war soul, night parade. Body: iron mountain charge, golden body, earthshaker, void-breaking fist, hold back. Demonic: demon wheel (hold), borrowed move, blood escape, demon hand, demon descent. B: meditate (Spell, Soul, Demonic) or horse stance (Body). Y: swap between demon and avatar. I: open your storage bag. U: enter and leave your grotto-heaven (from foundation).
 - R / U (in an inventory or chest screen, pointing at an item): recipes / uses. A: bookmark. F9: cheat mode (if allowed).
 - F8: cheat menu that puts you straight into any gameplay (if allowed, see Commands & FAQ).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 105 quests.
+- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 119 quests.
 - Overview: one row per module with the stage you are in and what to do next; click a row to go to its page. Of Cultivation only the paths you have started are listed.
 - Pick a module on the left (click Cultivation to unfold its paths). On the right are its quests as nodes, stage by stage from left to right. Drag or use the wheel to move around.
 - Nodes: grey is not your turn yet, a blue border is ready to do, a flashing gold border with "!" has a reward waiting, green with a tick is claimed. Side quests do not hold a stage back.
@@ -929,8 +929,20 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
 - 御劍（1000）：按 Z 踩著劍飛行，速度是創造模式的 2 倍，不限時間。再按一次、落地或連按兩下跳躍就結束；從高處跳下來不會受傷。飛行時自動切成第三人稱，結束後恢復；想換視角可以按 F5。
 - 萬劍訣（4000）：按 X 放出 6 把飛劍（每升一個境界多 2 把），自動追擊 16 格內的怪物，每下是劍的一半傷害。再按一次收回。
 - 劍域（12000）：按 C 展開半徑 8 格的領域，裡面的怪物每半秒被斬一次，每下是劍的一半傷害。再按一次收回。
+# 本命飛劍
+- 練氣就能煉：按 H 點「本命飛劍」，放一把劍進去就完成，附魔和名字都保留。劍收在體內，不佔物品欄、死亡不掉、不會耗損，手上可以繼續拿別的東西。
+- 隨時可以取出來，養成會留在劍上，放回去接著養。轉修別的路線時不能用，但還是能取出；魔修的分身走劍修時和本尊共用同一把。
+- 御物：按住 N，飛劍一直追著準星飛，沿路斬敵；放開就飛回來，回程也會傷敵。練氣時最遠 24 格，打中就彈開。
+- 穿雲（築基）：最遠 64 格、速度兩倍，直接穿過整排敵人。
+- 護主（金丹）：飛劍浮在背後，打掉敵人射到 3 格內的箭和火球；有敵人打傷你就飛出去刺一下。不擋近戰、爆炸、妖獸的衝撞和天雷。正在御物時沒有護主。可以在飛劍畫面關掉。
+- 不會誤傷：沿路只傷敵人。要打動物或村民，準星要停在牠身上一下子。自己的寵物和靈獸永遠打不到。
+- 每下傷害是（劍的攻擊力＋境界攻擊力）× 劍意倍率，再算附魔。劍意 0 是 ×1、200 是 ×1.25、1000 是 ×1.5、4000 是 ×2、12000 是 ×3，之後每多 12000 再 +0.5，沒有上限，中間照比例算。手上的劍和劍氣不吃這個倍率。
+- 飛劍打死的敵人會套用飛劍上的搶奪，不看手上拿什麼。
+- 吞劍：在飛劍畫面放進另一把劍，按「吞劍」。沒有的附魔學起來，等級較高的取高的，同級就升一級，最高到原版上限；鋒利、不死剋星、節肢剋星可以同時擁有，詛咒不會學。吞到攻擊力更高的劍，材質和外觀也跟著換。
+- 吞過 3、10、25、50 把時，飛劍的外形會越來越華麗。
+- 有本命飛劍時，御劍踩的就是它，手上不用拿劍，還可以一邊飛一邊御物。
 # 使用提醒
-- 發動招式時手上要有劍；飛劍和劍域發動後可以換拿別的東西，例如一邊挖礦一邊讓飛劍打怪。
+- 發動萬劍訣和劍域時手上要有劍，御劍有本命飛劍就不用；飛劍和劍域發動後可以換拿別的東西，例如一邊挖礦一邊讓飛劍打怪。
 - 飛劍和劍域只打怪物和正在攻擊你的生物，不會主動打終界使者、殭屍豬布林、動物、寵物和城市居民。
 - 劍氣會打中路上所有的生物（自己的寵物除外），在城市和牧場裡揮劍要小心。
 - 變身時不能用招式，變身會收回正在用的招式。""",
@@ -970,12 +982,24 @@ Each realm's bonus (it replaces the one before) and the cultivation it takes:
 - Sword Flight (1000): press Z to fly on your sword at twice creative speed, with no time limit. Press it again, land or double-tap jump to stop; stepping off high up does not hurt. The view switches to third person in flight and back afterwards; F5 still changes it.
 - Myriad Swords (4000): press X to release 6 flying swords (2 more per realm) that chase monsters within 16 blocks, each hit doing half the sword's damage. Press again to call them back.
 - Sword Domain (12000): press C to open a domain with a radius of 8 blocks; monsters inside are cut every half second for half the sword's damage. Press again to close it.
+# The native sword
+- Open to everyone on the sword path: press H, click Native Sword and put a sword in. It keeps its enchantments and name, stays in your body, takes no slot, is not dropped on death and never wears out. Your hands stay free for other things.
+- Take it out whenever you like; what it has grown into stays on the sword. On other paths it cannot be used, only taken out. A demon's avatar on the sword path shares it with the main body.
+- Steering: hold N and the sword flies wherever the crosshair points, cutting enemies on its way; let go and it returns, cutting again. In Qi Condensation it reaches 24 blocks and bounces off what it hits.
+- Piercing (Foundation): 64 blocks, twice as fast, and straight through a whole row of enemies.
+- Guard (Golden Core): it floats at your back, knocks down arrows and fireballs from enemies within 3 blocks, and stabs whoever hurts you once. It does not stop melee, explosions, the charges of beasts or tribulation lightning, and it cannot guard while you steer it. The sword's screen switches it off.
+- No accidents: on its way it only cuts enemies. To hit an animal or a villager, rest the crosshair on it for a moment. Your own pets are never hit.
+- Each hit does (sword attack + realm attack) x intent, then enchantments. Intent 0 gives x1, 200 x1.25, 1000 x1.5, 4000 x2, 12000 x3 and every further 12000 another 0.5 without limit, evenly in between. The sword in your hand and sword qi do not get this.
+- Looting on the native sword counts for what it kills, whatever you hold.
+- Devouring: put another sword into its screen and press Devour. New enchantments are learned, higher levels taken over, and equal levels go up by one to the usual limit. Sharpness, Smite and Bane of Arthropods can go together; curses are not learned. A stronger sword also passes on its material and look.
+- After 3, 10, 25 and 50 swords it looks finer and finer.
+- With a native sword, sword flight uses it and needs nothing in your hand, and you can steer it while you fly.
 # Good to know
-- You need a sword in hand to start an art. Once flying swords or the domain are out you can hold something else, such as a pickaxe, and mine while they fight.
+- You need a sword in hand to start myriad swords or the domain; sword flight does without once you have a native sword. Once flying swords or the domain are out you can hold something else, such as a pickaxe, and mine while they fight.
 - They only attack monsters and whatever is attacking you: never endermen, zombified piglins, animals, pets or city residents unprovoked.
 - Sword qi cuts every creature in its way except your pets, so mind your swings in cities and pastures.
 - Arts do not work while shapeshifted, and transforming ends the running ones.""",
-     ["ch7/first_path", "ch7/sword_qi", "ch7/sword_flight", "ch7/sword_domain", "ch7/foundation", "ch7/golden_core", "ch7/nascent_soul", "ch7/deity"]),
+     ["ch7/first_path", "ch7/sword_qi", "ch7/sword_flight", "ch7/sword_domain", "ch7/native_sword", "ch7/sword_steering", "ch7/sword_devour", "ch7/five_in_a_row", "ch7/sword_guard", "ch7/foundation", "ch7/golden_core", "ch7/nascent_soul", "ch7/deity"]),
 
     ("minecraft:amethyst_shard", "法修", "Spell Path",
      """# 法修是什麼
@@ -2334,6 +2358,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - /combat trinkets：裝上全部飾品。/combat gear：給予滿級強化的盔甲和弓。
 - /cultivation path <路線>：踏上某條修煉路線。
 - /cultivation realm <0～4，丹修 0～8>、progress <數字>、mastery <數字>、energy <數字>：設定境界、修為、劍意、五行靈氣。
+- /cultivation sword <吞劍數>：把手上的劍煉成本命飛劍（手上沒有就用體內那把，再沒有就用背包裡的，都沒有就給一把獄髓劍），並設定吞過幾把。
 - /cultivation elements <數字>：五行元素各加這麼多（要有五行鼎或本命丹爐）。
 - /cultivation souls <生物> <數量>：加入靈魂和對應的魂力。
 - /cultivation avatar：直接煉出分身（要先入魔）。用 path 指令也能入魔或離開魔修。
@@ -2342,7 +2367,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - /cultivation plant <種類> <1～5>：在前方種下指定階段的靈植。/cultivation garden grow：附近的靈植各長一階。
 - /cultivation mains：把最強的靈魂凝成主魂，直到境界的上限。
 - /cultivation alchemist <1～9>：設定煉丹紀錄和本命丹爐，足以渡到下一品。
-- /cultivation tribulation：開始渡劫。/cultivation grotto：進出洞天。/cultivation reset：重設成凡人。
+- /cultivation tribulation：開始渡劫。/cultivation grotto：進出洞天。/cultivation reset：重設成凡人，本命飛劍會退回背包。
 - /mineworld new：建立並進入新的礦世界。enter [編號]：進入最新或指定的世界。leave：離開。
 - /mineworld city、ancient_city、biome <洞穴>：前往怪物城市、古城、指定的洞穴。wanted <c、b、a>：生成通緝犯。
 - /logistics demo：在面前蓋一座小倉庫。
@@ -2389,6 +2414,7 @@ These need operator rights (cheats on in single-player).
 - /combat trinkets: wear every trinket. /combat gear: fully upgraded armor and bow.
 - /cultivation path <path>: walk a cultivation path.
 - /cultivation realm <0-4, alchemy 0-8>, progress <number>, mastery <number>, energy <number>: set your realm, cultivation, sword intent or spirit energy.
+- /cultivation sword <number>: make the sword in your hand your native sword (or else the one in your body, one from your inventory, or a new netherite sword) and set how many it has devoured.
 - /cultivation elements <number>: add this many of each element (needs a ding or a bound cauldron).
 - /cultivation souls <creature> <number>: add souls and their power.
 - /cultivation avatar: make the avatar at once (demonic path only). The path command can also make you fall or leave the demonic path.
@@ -2397,7 +2423,7 @@ These need operator rights (cheats on in single-player).
 - /cultivation plant <kind> <1-5>: plant a spirit plant of that stage ahead of you. /cultivation garden grow: every plant nearby grows one stage.
 - /cultivation mains: condense the strongest souls into main souls, up to what your realm allows.
 - /cultivation alchemist <1-9>: set your alchemy record and bound cauldron, enough for the next grade's tribulation.
-- /cultivation tribulation: start a tribulation. /cultivation grotto: enter or leave the grotto. /cultivation reset: back to a mortal.
+- /cultivation tribulation: start a tribulation. /cultivation grotto: enter or leave the grotto. /cultivation reset: back to a mortal; the native sword is handed back.
 - /mineworld new: make and enter a new mine world. enter [id]: enter the newest or the given one. leave: go back.
 - /mineworld city, ancient_city, biome <cave>: go to the monster city, the ancient city or a cave. wanted <c, b, a>: spawn a wanted mob.
 - /logistics demo: build a small warehouse ahead of you.

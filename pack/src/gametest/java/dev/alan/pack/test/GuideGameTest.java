@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 114 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
+            // 1. Everything the book promises loads: 119 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -50,8 +50,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         Identifier.fromNamespaceAndPath("guide", "rewards/" + quest.id()))) == LootTable.EMPTY) missingTables++;
                 boolean paysByItself = all.stream().anyMatch(h -> h.value().rewards().experience() != 0 || !h.value().rewards().loot().equals(net.minecraft.core.HolderSet.empty()));
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 120 && dev.alan.guide.quest.QuestBook.get().quests().size() == 114 && roots == 7 && missingTables == 0 && !paysByItself;
-            }), "120 advancements (114 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 125 && dev.alan.guide.quest.QuestBook.get().quests().size() == 119 && roots == 7 && missingTables == 0 && !paysByItself;
+            }), "125 advancements (119 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -532,6 +532,48 @@ public final class GuideGameTest implements FabricClientGameTest {
             server.runOnServer(s -> dev.alan.cultivation.Cultivations.breakthrough(player(s), 1));
             context.waitTicks(2);
             check(done(server, "ch7/foundation") && !done(server, "ch7/golden_core"), "reaching a realm is noticed");
+            // The native sword: bound, steered through five enemies, guarding and devouring.
+            check(!done(server, "ch7/native_sword"), "no native sword so far");
+            server.runCommand("clear @p");
+            server.runCommand("execute as @p run cultivation sword 0");
+            server.runCommand("tp @p 0 120 0 180 0");
+            for (int i = 1; i <= 5; i++) server.runCommand("summon minecraft:husk 0 120 " + (-2 - i) + " {NoAI:1b,Health:1f,equipment:{head:{id:\"minecraft:stone_button\"}}}");
+            context.waitTicks(10);
+            check(done(server, "ch7/native_sword") && !done(server, "ch7/sword_steering"), "the native sword is noticed");
+            context.getInput().lookAt(180, 5);
+            context.getInput().holdKeyFor(dev.alan.cultivation.client.CultivationClient.ARTS[3], 20);
+            context.waitTicks(20);
+            check(done(server, "ch7/sword_steering") && done(server, "ch7/five_in_a_row") && !done(server, "ch7/sword_guard"), "so is what it does when it is steered");
+            server.runCommand("execute as @p run cultivation realm 2");
+            server.runCommand("summon minecraft:husk 0 120 -9 {NoAI:1b,Tags:[\"shooter\"]}");
+            context.waitTicks(10);
+            server.runOnServer(s -> {
+                var level = s.overworld();
+                net.minecraft.world.entity.LivingEntity shooter = null;
+                for (var entity : level.getAllEntities()) if (entity.entityTags().contains("shooter")) shooter = (net.minecraft.world.entity.LivingEntity) entity;
+                var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(level, shooter, new ItemStack(Items.ARROW), null);
+                arrow.setPos(player(s).getX(), 121.2, -8);
+                arrow.setDeltaMovement(0, 0.05, 1.5);
+                level.addFreshEntity(arrow);
+            });
+            context.waitTicks(15);
+            check(done(server, "ch7/sword_guard") && !done(server, "ch7/sword_devour"), "an arrow it stops is noticed");
+            server.runCommand("kill @e[tag=shooter]");
+            server.runOnServer(s -> {
+                dev.alan.cultivation.sword.NativeSwords.open(player(s));
+                var menu = (dev.alan.cultivation.sword.NativeSwordMenu) player(s).containerMenu;
+                menu.getSlot(dev.alan.cultivation.sword.NativeSwordMenu.FOOD).set(new ItemStack(Items.WOODEN_SWORD));
+                menu.clickMenuButton(player(s), dev.alan.cultivation.sword.NativeSwordMenu.DEVOUR);
+                player(s).closeContainer();
+            });
+            check(done(server, "ch7/sword_devour"), "and what it devours");
+            check(server.computeOnServer(s -> {
+                var raised = dev.alan.cultivation.sword.NativeSwords.sword(player(s));
+                return dev.alchemy.EnergyValues.canConvert(new ItemStack(raised.getItem()), false) && !dev.alchemy.EnergyValues.canConvert(raised, false);
+            }), "a raised sword cannot be turned into energy");
+            server.runOnServer(s -> player(s).removeAttached(dev.alan.cultivation.sword.NativeSwords.SWORD));
+            server.runCommand("execute as @p run cultivation realm 1");
+            context.waitTicks(5);
             server.runCommand("execute as @p run cultivation path cultivation:spell");
             server.runCommand("execute as @p run cultivation energy 120");
             server.runOnServer(s -> player(s).setHealth(player(s).getMaxHealth()));

@@ -995,6 +995,69 @@
    ]
   },
   {
+   "id": "ch7/native_sword",
+   "page": "realm",
+   "stage": 0,
+   "row": 2,
+   "side": true,
+   "parent": "ch7/first_path",
+   "frame": "task",
+   "icon": "minecraft:golden_sword",
+   "steps": 1,
+   "counted": false,
+   "chapter": 15,
+   "exp": 80,
+   "rewards": [
+    {
+     "item": "minecraft:iron_ingot",
+     "count": 8,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/sword_steering",
+   "page": "realm",
+   "stage": 0,
+   "row": 3,
+   "side": true,
+   "parent": "ch7/native_sword",
+   "frame": "task",
+   "icon": "minecraft:ender_eye",
+   "steps": 1,
+   "counted": false,
+   "chapter": 15,
+   "exp": 100,
+   "rewards": [
+    {
+     "item": "minecraft:gold_ingot",
+     "count": 8,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/sword_devour",
+   "page": "realm",
+   "stage": 0,
+   "row": 4,
+   "side": true,
+   "parent": "ch7/native_sword",
+   "frame": "task",
+   "icon": "minecraft:anvil",
+   "steps": 1,
+   "counted": false,
+   "chapter": 15,
+   "exp": 100,
+   "rewards": [
+    {
+     "item": "minecraft:lapis_lazuli",
+     "count": 16,
+     "label": ""
+    }
+   ]
+  },
+  {
    "id": "ch7/foundation",
    "page": "realm",
    "stage": 1,
@@ -1037,6 +1100,27 @@
    ]
   },
   {
+   "id": "ch7/five_in_a_row",
+   "page": "realm",
+   "stage": 1,
+   "row": 2,
+   "side": true,
+   "parent": "ch7/sword_steering",
+   "frame": "challenge",
+   "icon": "minecraft:spectral_arrow",
+   "steps": 1,
+   "counted": false,
+   "chapter": 15,
+   "exp": 400,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 2,
+     "label": ""
+    }
+   ]
+  },
+  {
    "id": "ch7/golden_core",
    "page": "realm",
    "stage": 2,
@@ -1053,6 +1137,27 @@
     {
      "item": "minecraft:golden_carrot",
      "count": 16,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/sword_guard",
+   "page": "realm",
+   "stage": 2,
+   "row": 1,
+   "side": true,
+   "parent": "ch7/sword_steering",
+   "frame": "task",
+   "icon": "minecraft:shield",
+   "steps": 1,
+   "counted": false,
+   "chapter": 15,
+   "exp": 300,
+   "rewards": [
+    {
+     "item": "minecraft:arrow",
+     "count": 32,
      "label": ""
     }
    ]

@@ -51,6 +51,9 @@ public final class PillArts implements Path.Arts {
             player.sendSystemMessage(Component.translatable("cultivation.message.may_bind", Component.keybind("key.cultivation.art_5")).withStyle(ChatFormatting.GOLD));
     }
 
+    /** All skills but the spirit, which is called and sent away. */
+    @Override public boolean repeats(ServerPlayer player, int slot) { return slot == CAST && selected(player) != CauldronSkill.SPIRIT; }
+
     @Override public void use(ServerPlayer player, int slot) {
         int realm = Cultivations.progress(player).realm();
         switch (slot) {

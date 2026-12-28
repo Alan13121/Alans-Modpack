@@ -118,7 +118,27 @@ def tree_spirit():
         for y in (12, 13): px[y][x] = [190, 255, 120, 255]
     return px
 
-for name, make in {"sword_qi": sword_qi, "leaf_blade": leaf_blade, "phoenix_wing": phoenix_wing, "phoenix_body": phoenix_body, "mud": mud, "tree_spirit": tree_spirit}.items():
+def sword_aura():
+    """Soft light around a blade, brightest in the middle."""
+    px = empty(16, 48)
+    for y in range(48):
+        for x in range(16):
+            d = math.hypot((x + 0.5 - 8) / 8, (y + 0.5 - 24) / 24)
+            fade = max(0, 1 - d) ** 1.4
+            px[y][x] = [int(150 + 90 * fade), int(215 + 40 * fade), 255, int(230 * fade)]
+    return px
+
+def sword_tail():
+    """The light a fine sword draws behind it: full at the top, thinning out towards the bottom."""
+    px = empty(16, 64)
+    for y in range(64):
+        rest = 1 - (y + 0.5) / 64
+        for x in range(16):
+            fade = max(0, 1 - abs(x + 0.5 - 8) / (8 * (0.25 + 0.75 * rest))) * rest
+            px[y][x] = [int(130 + 110 * fade), int(205 + 50 * fade), 255, int(220 * fade)]
+    return px
+
+for name, make in {"sword_qi": sword_qi, "sword_aura": sword_aura, "sword_tail": sword_tail, "leaf_blade": leaf_blade, "phoenix_wing": phoenix_wing, "phoenix_body": phoenix_body, "mud": mud, "tree_spirit": tree_spirit}.items():
     path = os.path.join(OUT, name + ".png")
     if os.path.exists(path) and "--force" not in sys.argv: print("kept", name)
     else: png(path, make()); print("wrote", name)

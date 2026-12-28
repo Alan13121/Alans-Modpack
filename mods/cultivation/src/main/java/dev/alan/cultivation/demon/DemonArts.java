@@ -257,6 +257,12 @@ public final class DemonArts implements Path.Arts {
         if (is(player) && move.learned(Cultivations.progress(player))) update(player, s -> s.select(move));
     }
 
+    @Override public boolean repeats(ServerPlayer player, int slot) {
+        if (slot != CAST) return slot == ESCAPE || slot == HAND;
+        DemonMove move = selected(player);
+        return move != null && (move.spell != null || move == DemonMove.BURST || move == DemonMove.CHARGE);
+    }
+
     @Override public void use(ServerPlayer player, int slot) {
         int realm = Cultivations.progress(player).realm();
         if (Meditation.active(player)) player.stopRiding();

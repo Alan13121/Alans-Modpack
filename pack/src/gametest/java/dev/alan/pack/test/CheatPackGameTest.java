@@ -11,6 +11,7 @@ import dev.alan.cheat.client.CheatScreen;
 import dev.alan.combat.Trinkets;
 import dev.alan.combat.boss.FormKingFights;
 import net.minecraft.world.entity.EntitySpawnReason;
+import dev.alan.cultivation.sword.NativeSwords;
 import dev.alan.shapeshift.Shapeshifter;
 import dev.alan.cultivation.pet.PetOrder;
 import dev.alan.cultivation.pet.Pets;
@@ -252,6 +253,13 @@ public final class CheatPackGameTest implements FabricClientGameTest {
             walks(path, i);
         }
         check(is(p -> BodyArts.tempering(p).thunder() == 36 && BodyArts.tempering(p).full(Element.FIRE) && p.getMaxHealth() == 20 + 80 + 36), "a deity's body is fully tempered");
+        int[] devoured = {0, 3, 10, 25, 50};
+        for (int i = 0; i < realms.length; i++) {
+            run("cultivation", "native_sword", realms[i]);
+            walks("sword", i);
+            int expected = devoured[i];
+            check(is(p -> NativeSwords.usable(p) && NativeSwords.devoured(NativeSwords.sword(p)) == expected), "a native sword that has devoured " + expected);
+        }
         check(owned("cultivation:soul_banner") == 1, "one banner, however often it is asked for");
         for (int grade = 1; grade <= 9; grade++) {
             run("cultivation", "pill", "grade_" + grade);

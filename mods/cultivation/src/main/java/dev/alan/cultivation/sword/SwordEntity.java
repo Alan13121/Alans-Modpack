@@ -24,9 +24,9 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** A sword in the air: the one being ridden, one that hunts, or one circling the domain. A picture of the real sword, never an item. */
+/** A sword in the air: the one being ridden, one that hunts, one circling the domain, or the native sword on its flight. A picture of the real sword, never an item. */
 public final class SwordEntity extends Entity {
-    public enum Role { MOUNT, HUNTER, DOMAIN }
+    public enum Role { MOUNT, HUNTER, DOMAIN, NATIVE }
 
     private static final EntityDataAccessor<ItemStack> ITEM = SynchedEntityData.defineId(SwordEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Integer> OWNER = SynchedEntityData.defineId(SwordEntity.class, EntityDataSerializers.INT);
@@ -52,7 +52,7 @@ public final class SwordEntity extends Entity {
         sword.entityData.set(OWNER, owner.getId());
         sword.entityData.set(PLACE, role.ordinal() | index << 8 | count << 16);
         Vec3 home = sword.home(owner);
-        sword.snapTo(home.x, home.y, home.z);
+        sword.snapTo(home.x, home.y, home.z, owner.getYRot(), owner.getXRot());
         owner.level().addFreshEntity(sword);
         return sword;
     }
@@ -78,6 +78,7 @@ public final class SwordEntity extends Entity {
             case MOUNT -> owner.position();
             case HUNTER -> Formation.waiting(owner.position(), owner instanceof LivingEntity living ? living.yBodyRot : owner.getYRot(), index(), count(), time);
             case DOMAIN -> Formation.circling(owner.position(), index(), count(), time);
+            case NATIVE -> Formation.sheathed(owner.position(), owner instanceof LivingEntity living ? living.yBodyRot : owner.getYRot(), time);
         };
     }
 
@@ -97,6 +98,11 @@ public final class SwordEntity extends Entity {
         }
         if (!(owner() instanceof ServerPlayer owner) || !SwordArts.serves(owner, this)) {
             discard();
+            return;
+        }
+        // Steered by its owner, not by itself, unless it waits at the back.
+        if (role() == Role.NATIVE) {
+            if (!striking()) setPos(home(owner));
             return;
         }
         ItemStack weapon = SwordArts.weapon(owner);
@@ -143,13 +149,35 @@ public final class SwordEntity extends Entity {
         Vec3 way = aim.subtract(position());
         Vec3 step = way.length() <= SPEED ? way : way.normalize().scale(SPEED);
         if (way.lengthSqr() > 1e-4) {
-            setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
-            setXRot((float) Math.toDegrees(-Math.atan2(way.y, way.horizontalDistance())));
+            face(way);
             // Keep full speed for the overshoot even when the last step was a short one.
             setDeltaMovement(way.normalize().scale(SPEED));
         }
         setPos(position().add(step));
     }
+
+    private void face(Vec3 way) {
+        setYRot((float) Math.toDegrees(Math.atan2(-way.x, way.z)));
+        setXRot((float) Math.toDegrees(-Math.atan2(way.y, way.horizontalDistance())));
+    }
+
+    /** Leaves its place at the owner's back, over the right shoulder, or is there again. */
+    void away(boolean away) {
+        if (away && !striking() && owner() instanceof LivingEntity owner) {
+            setPos(owner.getEyePosition().add(Vec3.directionFromRotation(0, owner.getYRot() + 90).scale(0.7)));
+            setRot(owner.getYRot(), owner.getXRot());
+        }
+        entityData.set(STRIKING, away);
+    }
+
+    /** To this place, with the tip that way. */
+    void glide(Vec3 to, Vec3 way) {
+        face(way);
+        setPos(to);
+    }
+
+    /** So small a thing would not be drawn beyond 25 blocks; the native sword flies further. */
+    @Override public boolean shouldRenderAtSqrDistance(double distance) { return role() == Role.NATIVE ? distance < 128 * 128 : super.shouldRenderAtSqrDistance(distance); }
 
     /** The nearest few enemies, spread over the flock so it does not all chase the same one. */
     private @Nullable LivingEntity choose(ServerLevel level, ServerPlayer owner) {

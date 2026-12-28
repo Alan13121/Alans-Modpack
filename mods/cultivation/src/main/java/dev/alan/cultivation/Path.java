@@ -29,6 +29,8 @@ public record Path(Identifier id, List<Realm> realms, boolean open, Arts arts) {
         default int nascentRealm() { return 3; }
         /** An art key was pressed. */
         default void use(ServerPlayer player, int slot) {}
+        /** Whether the move on this key goes on for as long as the key is held, as blows and spells do. Whatever is switched on and off does not. */
+        default boolean repeats(ServerPlayer player, int slot) { return false; }
         /** The meditation key was pressed. */
         default void meditate(ServerPlayer player) { player.sendOverlayMessage(Component.translatable("cultivation.message.no_meditation")); }
         /** The player just reached a new realm on this path. */

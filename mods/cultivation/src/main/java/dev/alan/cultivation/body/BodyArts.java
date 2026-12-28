@@ -346,6 +346,8 @@ public final class BodyArts implements Path.Arts {
         });
     }
 
+    @Override public boolean repeats(ServerPlayer player, int slot) { return slot == CHARGE || slot == QUAKE || slot == VOID_FIST; }
+
     @Override public void use(ServerPlayer player, int slot) {
         int realm = Cultivations.progress(player).realm();
         switch (slot) {

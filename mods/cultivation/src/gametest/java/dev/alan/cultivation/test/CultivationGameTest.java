@@ -108,7 +108,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
     @Override public void runTest(ClientGameTestContext context) {
         this.context = context;
         net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave save = null;
-        // CULTIVATION_PART=sword, =spell, =pill, =soul, =body, =demon, =array, =bag, =treasure, =beast, =grotto, =pet, =talisman, =realm, =garden or =tabs runs one path only while working on it.
+        // CULTIVATION_PART=sword, =spell, =pill, =soul, =body, =demon, =array, =bag, =treasure, =beast, =grotto, =pet, =talisman, =realm, =garden, =flying or =tabs runs one path only while working on it.
         String part = System.getenv("CULTIVATION_PART");
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             server = world.getServer();
@@ -261,6 +261,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
         if (part == null || part.equals("grotto")) grotto();
         if (part == null || part.equals("realm")) new RealmTests(context, FAILURES).run();
         if (part == null || part.startsWith("garden")) new GardenTests(context, FAILURES).run(part);
+        if (part == null || part.startsWith("flying")) new FlyingTests(context, FAILURES).run(part);
         if (part == null || part.equals("tabs")) new dev.alan.test.CreativeTabGameTest().runTest(context);
         // Split for scripts/test_all.py, which looks for part.equals; plain talisman runs all of them one after the other.
         boolean talismans = part == null || "talisman".equals(part);

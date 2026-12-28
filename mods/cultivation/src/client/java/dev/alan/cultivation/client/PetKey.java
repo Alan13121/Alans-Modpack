@@ -13,8 +13,7 @@ import org.jspecify.annotations.Nullable;
 final class PetKey {
     /** Ticks after which it is no tap any more. */
     private static final int HOLD = 8;
-    /** Ticks it has been down, 0 when it is not, or -1 once it has done its work and only waits to be let go of. */
-    private static int held;
+    private static final HeldKey KEY = new HeldKey(CultivationClient.PET);
     /** What the server knows about the pet below the player. */
     private static @Nullable SpiritPet ridden;
     private static boolean flying;
@@ -22,22 +21,11 @@ final class PetKey {
 
     static void tick(Minecraft client) {
         reins(client);
-        boolean pressed = false;
-        while (CultivationClient.PET.consumeClick()) pressed = true;
-        if (client.player == null || client.gui.screen() != null) {
-            // Closing a screen with the key still down is no new press.
-            held = CultivationClient.PET.isDown() ? -1 : 0;
-            return;
-        }
-        if (!CultivationClient.PET.isDown()) {
-            // Also a press that began and ended between two ticks.
-            if (held > 0 || held == 0 && pressed) tap(client);
-            held = 0;
-        } else if (held > 0 || held == 0 && pressed) {
-            if (++held < HOLD) return;
-            held = -1;
-            open(client);
-        }
+        var change = KEY.tick(client);
+        // A screen that gets in between ends the press as well, but that is no tap.
+        if (client.player == null || !client.player.isAlive() || client.gui.screen() != null) return;
+        if (change == HeldKey.Change.TAPPED || change == HeldKey.Change.ENDED && KEY.ticks() < HOLD) tap(client);
+        else if (change == HeldKey.Change.NONE && KEY.ticks() == HOLD) open(client);
     }
 
     /** Tells the server when the ridden pet takes off or stops flying, which is decided here. */

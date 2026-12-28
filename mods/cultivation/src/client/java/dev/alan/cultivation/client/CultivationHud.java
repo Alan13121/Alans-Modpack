@@ -12,6 +12,7 @@ import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.soul.SoulKind;
 import dev.alan.cultivation.soul.SoulSkill;
 import dev.alan.cultivation.spell.SpellArts;
+import dev.alan.cultivation.sword.NativeSwords;
 import dev.alan.cultivation.sword.SwordIntent;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -102,6 +103,7 @@ final class CultivationHud {
             return;
         }
         if (path != CultivationMod.SWORD) return;
+        if (NativeSwords.usable(mc.player)) plain(g, right, y -= 10, NativeSwords.KEY, "cultivation.art.sword_steering");
         for (SwordIntent layer : SwordIntent.values()) {
             if (layer.slot < 0 || !layer.learned(progress.mastery())) continue;
             art(g, right, y -= 10, layer.slot, Component.translatable(layer.translationKey()), active);
