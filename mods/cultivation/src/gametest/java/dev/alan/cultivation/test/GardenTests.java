@@ -109,7 +109,10 @@ final class GardenTests {
             server = world.getServer();
             world.getConnection().waitForChunksRender();
             prepare();
+            int distance = context.computeOnClient(mc -> mc.options.renderDistance().get());
             test.run();
+            // The next world would wait forever for the corners of a wide view: the server never sends those.
+            context.runOnClient(mc -> mc.options.renderDistance().set(distance));
         }
     }
 
