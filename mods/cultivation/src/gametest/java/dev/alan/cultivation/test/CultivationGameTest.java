@@ -674,7 +674,8 @@ public final class CultivationGameTest implements FabricClientGameTest {
     private void combinations() {
         set("realm 3");
         server.runOnServer(s -> player(s).setHealth(player(s).getMaxHealth()));
-        wheel("cultivation-wheel-combo", new int[] {0, -60}, new int[] {80, -20});
+        // A window out of focus opens the wheel with the cursor wherever the real mouse is, and that may count as a pick. Passing metal first makes it drop out.
+        wheel("cultivation-wheel-combo", new int[] {-35, 49}, new int[] {0, -60}, new int[] {80, -20});
         check(selected() == Spell.FIRE_PHOENIX, "two elements make a combination (" + selected() + ")");
         String ravager = "minecraft:ravager 0 120 -9 {NoAI:1b}";
         for (Spell spell : new Spell[] {Spell.ICE_LANCE, Spell.MOLTEN_RAIN, Spell.EARTH_SPIKES, Spell.FIRE_PHOENIX, Spell.METEOR, Spell.SWAMP}) {
