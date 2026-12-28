@@ -125,17 +125,21 @@ public final class CultivationClient implements ClientModInitializer {
             FlightCamera.tick(client);
             for (int slot = 0; slot < ARTS.length; slot++) {
                 var change = arts[slot].tick(client);
-                if (client.player != null) art(client, slot, change, arts[slot].repeats());
+                if (client.player != null) art(client, slot, change, arts[slot]);
             }
         });
     }
 
-    private static void art(Minecraft client, int slot, HeldKey.Change change, int repeats) {
+    private static void art(Minecraft client, int slot, HeldKey.Change change, HeldKey key) {
         var path = Cultivations.path(client.player);
         boolean pressed = change == HeldKey.Change.BEGAN || change == HeldKey.Change.TAPPED;
         if (path == CultivationMod.SWORD && slot == NativeSwords.KEY) {
             // Held, not pressed.
             if (change == HeldKey.Change.BEGAN || change == HeldKey.Change.ENDED) ClientPlayNetworking.send(new CultivationPayloads.HoldSword(change == HeldKey.Change.BEGAN));
+        } else if (path == CultivationMod.SWORD && slot == NativeSwords.GREAT_KEY) {
+            // Which move it is depends on how long it is held. Cut short, it is none.
+            if (pressed) ClientPlayNetworking.send(new CultivationPayloads.GreatMove(NativeSwords.BEGIN));
+            if (change == HeldKey.Change.TAPPED || change == HeldKey.Change.ENDED) ClientPlayNetworking.send(new CultivationPayloads.GreatMove(key.cut() ? NativeSwords.CANCEL : NativeSwords.RELEASE));
         } else if (slot == SpellArts.WHEEL && path == CultivationMod.SOUL) {
             if (pressed) client.gui.setScreen(new SoulBannerScreen());
         } else if (slot == SpellArts.WHEEL && (path == CultivationMod.SPELL || path == CultivationMod.PILL || path == CultivationMod.DEMON)) {
@@ -145,7 +149,7 @@ public final class CultivationClient implements ClientModInitializer {
         } else {
             if (pressed) ClientPlayNetworking.send(new CultivationPayloads.UseArt(slot, false));
             // Blows and spells go on for as long as the key is held; the server knows which moves those are.
-            for (int i = 0; i < repeats; i++) ClientPlayNetworking.send(new CultivationPayloads.UseArt(slot, true));
+            for (int i = 0; i < key.repeats(); i++) ClientPlayNetworking.send(new CultivationPayloads.UseArt(slot, true));
         }
     }
 }

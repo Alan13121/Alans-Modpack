@@ -44,6 +44,7 @@ import dev.alan.cultivation.sword.NativeSwords;
 import dev.alan.cultivation.talisman.Talisman;
 import dev.alan.cultivation.talisman.TalismanItem;
 import dev.alan.cultivation.talisman.Tracing;
+import dev.alan.cultivation.treasure.Inlay;
 import dev.alan.cultivation.tribulation.Tribulations;
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -82,12 +83,15 @@ final class CultivationCommand {
                 .executes(c -> set(c, p -> new PathProgress(p.realm(), value(c), p.mastery())))))
             .then(Commands.literal("mastery").then(Commands.argument("value", IntegerArgumentType.integer(0))
                 .executes(c -> set(c, p -> new PathProgress(p.realm(), p.cultivation(), value(c))))))
-            .then(Commands.literal("sword").then(Commands.argument("value", IntegerArgumentType.integer(0)).executes(c -> {
-                var player = c.getSource().getPlayerOrException();
-                NativeSwords.bind(player, value(c));
-                c.getSource().sendSuccess(() -> Component.translatable("cultivation.message.native_sword", NativeSwords.sword(player).getHoverName(), value(c)), false);
-                return 1;
-            })))
+            .then(Commands.literal("sword").then(Commands.argument("value", IntegerArgumentType.integer(0)).executes(CultivationCommand::sword)
+                .then(Commands.literal("none").executes(c -> sword(c, null))
+                    // So that the menu of the cheats can leave the grade in.
+                    .then(Commands.argument("grade", IntegerArgumentType.integer(1, BeastGrade.MAX)).executes(c -> sword(c, null))))
+                .then(Commands.argument("element", StringArgumentType.word()).suggests((context, builder) -> words(builder, Element.values(), Element::getSerializedName))
+                    .then(Commands.argument("grade", IntegerArgumentType.integer(1, BeastGrade.MAX)).executes(c -> {
+                        var element = constant(c, Element.class, "element");
+                        return element == null ? 0 : sword(c, new Inlay(element, IntegerArgumentType.getInteger(c, "grade")));
+                    })))))
             .then(Commands.literal("energy").then(Commands.argument("value", IntegerArgumentType.integer(0)).executes(c -> {
                 var player = c.getSource().getPlayerOrException();
                 SpellArts.setEnergy(player, value(c));
@@ -199,6 +203,20 @@ final class CultivationCommand {
         for (T value : type.getEnumConstants()) if (value.name().equals(word.toUpperCase(Locale.ROOT))) return value;
         context.getSource().sendFailure(Component.translatable("cultivation.message.no_such", word));
         return null;
+    }
+
+    /** Whatever core is in it stays. */
+    private static int sword(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        var player = context.getSource().getPlayerOrException();
+        NativeSwords.bind(player, value(context));
+        context.getSource().sendSuccess(() -> Component.translatable("cultivation.message.native_sword", NativeSwords.sword(player).getHoverName(), value(context)), false);
+        return 1;
+    }
+
+    private static int sword(CommandContext<CommandSourceStack> context, @org.jspecify.annotations.Nullable Inlay inlay) throws CommandSyntaxException {
+        sword(context);
+        NativeSwords.inlay(context.getSource().getPlayerOrException(), inlay);
+        return 1;
     }
 
     /** In a peaceful world a beast would be gone at once. Says so, in the words of /summon. */
@@ -365,6 +383,7 @@ final class CultivationCommand {
         Cultivations.stopArts(player);
         // It is a real sword; nothing makes it disappear.
         NativeSwords.giveBack(player);
+        player.removeAttached(NativeSwords.AWAKENED);
         Avatar.discard(player);
         player.removeAttached(DemonContent.STATE);
         player.removeAttached(CultivationMod.SPELL_BOOK);

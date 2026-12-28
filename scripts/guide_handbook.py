@@ -7,6 +7,7 @@ and scrolls, so length is free. Numbers here mirror the mods' code and docs/mods
 
 # Display names for quest reward items: (zh, en).
 REWARD_NAMES = {
+    "minecraft:amethyst_shard": ("紫水晶碎片", "amethyst shards"),
     "minecraft:paper": ("紙", "paper"),
     "minecraft:gunpowder": ("火藥", "gunpowder"),
     "minecraft:bread": ("麵包", "bread"),
@@ -51,7 +52,7 @@ BOOK = [
 - F8：作弊者模式選單，直接進入想玩的玩法（有權限才能用，見「指令與問答」）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 119 個任務。
+- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 124 個任務。
 - 總覽：每個模組一列，寫著目前在哪一階段和下一步，點一下就跳到那一頁。修仙只列出已經開始的路線。
 - 左邊選模組（點「修仙」展開各條路線），右邊是任務節點，由左到右是一個個階段。拖曳或滾輪可以移動。
 - 節點：灰色是還沒輪到，藍框是現在可以做，金框閃爍加「!」是可以領獎，綠色打勾是領過了。標「支線」的任務不影響階段。
@@ -85,7 +86,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - F8: cheat menu that puts you straight into any gameplay (if allowed, see Commands & FAQ).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 119 quests.
+- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 124 quests.
 - Overview: one row per module with the stage you are in and what to do next; click a row to go to its page. Of Cultivation only the paths you have started are listed.
 - Pick a module on the left (click Cultivation to unfold its paths). On the right are its quests as nodes, stage by stage from left to right. Drag or use the wheel to move around.
 - Nodes: grey is not your turn yet, a blue border is ready to do, a flashing gold border with "!" has a reward waiting, green with a tick is claimed. Side quests do not hold a stage back.
@@ -935,14 +936,20 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
 - 御物：按住 N，飛劍一直追著準星飛，沿路斬敵；放開就飛回來，回程也會傷敵。練氣時最遠 24 格，打中就彈開。
 - 穿雲（築基）：最遠 64 格、速度兩倍，直接穿過整排敵人。
 - 護主（金丹）：飛劍浮在背後，打掉敵人射到 3 格內的箭和火球；有敵人打傷你就飛出去刺一下。不擋近戰、爆炸、妖獸的衝撞和天雷。正在御物時沒有護主。可以在飛劍畫面關掉。
+- 人劍合一（元嬰）：點一下 M，化成劍光衝到飛劍的位置；劍在身邊時往準星方向衝 24 格。沿路的敵人受 150% 傷害，途中不受傷，落地也不會摔傷，被擋住就停在路上站得下的地方。按住 N 把劍甩遠再點 M，就能一路衝過去。
+- 一劍開天（化神）：按住 M，飛劍升上天空變成巨劍，準星下方有蓄力條；約 1 秒後變成金色，放開就劈出 32 格長、5 格寬的一道，造成 500% 傷害，不破壞方塊。太早放開算人劍合一；蓄力時打開畫面、死亡或變身就取消。
+- 劍靈（元嬰）：飛劍有了自己的個性，要開著護主才看得到。16 格內有敵人盯上你，劍尖會指著牠，隔著牆也會；每個敵人的第一下近戰會被它擋下並震退（同時刺牠一下），牠停手 10 秒後又算第一下。爆炸、火焰和妖獸的招式不擋。閒著時會繞著你飛、擦過水面，你換上別的劍還會湊過來看。
+- 內丹：飛劍畫面右上角可以嵌一顆妖獸內丹，隨時能換，換下來的退回背包。強弱和法寶嵌丹一樣（一到五階）：金 傷害 +10／15／20／30／40%、木 回復造成傷害的 5／8／12／16／20%、水 緩速 II 2～4 秒、火 點燃 3～8 秒、土 定住 0.5～1.5 秒（Boss 與妖王除外）。劍身與光尾會染上那種顏色，劍靈的性情也跟著變：金沉穩、木活潑、水慢悠悠、火急躁、土幾乎不動。
+- 內丹記在劍上，取出再放回還在。吞掉嵌了內丹的劍時，那顆內丹會退回背包。
 - 不會誤傷：沿路只傷敵人。要打動物或村民，準星要停在牠身上一下子。自己的寵物和靈獸永遠打不到。
 - 每下傷害是（劍的攻擊力＋境界攻擊力）× 劍意倍率，再算附魔。劍意 0 是 ×1、200 是 ×1.25、1000 是 ×1.5、4000 是 ×2、12000 是 ×3，之後每多 12000 再 +0.5，沒有上限，中間照比例算。手上的劍和劍氣不吃這個倍率。
 - 飛劍打死的敵人會套用飛劍上的搶奪，不看手上拿什麼。
 - 吞劍：在飛劍畫面放進另一把劍，按「吞劍」。沒有的附魔學起來，等級較高的取高的，同級就升一級，最高到原版上限；鋒利、不死剋星、節肢剋星可以同時擁有，詛咒不會學。吞到攻擊力更高的劍，材質和外觀也跟著換。
 - 吞過 3、10、25、50 把時，飛劍的外形會越來越華麗。
 - 有本命飛劍時，御劍踩的就是它，手上不用拿劍，還可以一邊飛一邊御物。
+- 有本命飛劍時，萬劍訣和劍域的劍都是它的分身：外形、附魔、內丹和劍意倍率都跟著它，每下是它的一半傷害，手上也不用拿劍。
 # 使用提醒
-- 發動萬劍訣和劍域時手上要有劍，御劍有本命飛劍就不用；飛劍和劍域發動後可以換拿別的東西，例如一邊挖礦一邊讓飛劍打怪。
+- 沒有本命飛劍時，發動御劍、萬劍訣和劍域手上要有劍；飛劍和劍域發動後可以換拿別的東西，例如一邊挖礦一邊讓飛劍打怪。
 - 飛劍和劍域只打怪物和正在攻擊你的生物，不會主動打終界使者、殭屍豬布林、動物、寵物和城市居民。
 - 劍氣會打中路上所有的生物（自己的寵物除外），在城市和牧場裡揮劍要小心。
 - 變身時不能用招式，變身會收回正在用的招式。""",
@@ -988,18 +995,24 @@ Each realm's bonus (it replaces the one before) and the cultivation it takes:
 - Steering: hold N and the sword flies wherever the crosshair points, cutting enemies on its way; let go and it returns, cutting again. In Qi Condensation it reaches 24 blocks and bounces off what it hits.
 - Piercing (Foundation): 64 blocks, twice as fast, and straight through a whole row of enemies.
 - Guard (Golden Core): it floats at your back, knocks down arrows and fireballs from enemies within 3 blocks, and stabs whoever hurts you once. It does not stop melee, explosions, the charges of beasts or tribulation lightning, and it cannot guard while you steer it. The sword's screen switches it off.
+- One With the Sword (Nascent Soul): tap M to dash to where the sword is, or 24 blocks ahead when it is at your side. Enemies on the way take 150% damage, nothing hurts you meanwhile, landing does not either, and you stop at the last place with room for you. Hold N to throw the sword far ahead, then tap M to follow it.
+- Sky-Splitting Sword (Deity): hold M and the sword rises as a giant, with a meter under the crosshair. After about a second it turns gold: let go to strike 32 blocks far and 5 wide for 500% damage. No block breaks. Let go too early and it is the dash; a screen, death or another form calls it off.
+- Sword spirit (Nascent Soul): the sword has a mind of its own, as long as it guards. When an enemy within 16 blocks is after you the tip points at it, even through walls. The first melee blow of every foe is stopped, paid back with a stab and answered with a shove; after 10 quiet seconds a foe counts as new. Explosions, fire and the moves of beasts get through. When it is bored it circles you, skims over water, or has a look at another sword in your hand.
+- Core: the slot at the top right of its screen takes one inner core of a beast. Swap it whenever you like; the old one comes back. It is as strong as in a treasure (grades 1 to 5): metal +10/15/20/30/40% damage, wood heals you by 5/8/12/16/20% of the damage, water Slowness II for 2 to 4 s, fire burns for 3 to 8 s, earth holds for 0.5 to 1.5 s (not bosses or beast kings). Blade and tail take its colour, and the spirit its temper: metal steady, wood lively, water unhurried, fire restless, earth hardly moves.
+- The core stays in the sword when you take it out. When a sword with a core is devoured, that core comes back to you.
 - No accidents: on its way it only cuts enemies. To hit an animal or a villager, rest the crosshair on it for a moment. Your own pets are never hit.
 - Each hit does (sword attack + realm attack) x intent, then enchantments. Intent 0 gives x1, 200 x1.25, 1000 x1.5, 4000 x2, 12000 x3 and every further 12000 another 0.5 without limit, evenly in between. The sword in your hand and sword qi do not get this.
 - Looting on the native sword counts for what it kills, whatever you hold.
 - Devouring: put another sword into its screen and press Devour. New enchantments are learned, higher levels taken over, and equal levels go up by one to the usual limit. Sharpness, Smite and Bane of Arthropods can go together; curses are not learned. A stronger sword also passes on its material and look.
 - After 3, 10, 25 and 50 swords it looks finer and finer.
 - With a native sword, sword flight uses it and needs nothing in your hand, and you can steer it while you fly.
+- With a native sword, myriad swords and the domain are images of it: they share its look, enchantments, core and intent, each hit does half of its damage, and your hand can be empty.
 # Good to know
-- You need a sword in hand to start myriad swords or the domain; sword flight does without once you have a native sword. Once flying swords or the domain are out you can hold something else, such as a pickaxe, and mine while they fight.
+- Without a native sword you need a sword in hand to start sword flight, myriad swords or the domain. Once flying swords or the domain are out you can hold something else, such as a pickaxe, and mine while they fight.
 - They only attack monsters and whatever is attacking you: never endermen, zombified piglins, animals, pets or city residents unprovoked.
 - Sword qi cuts every creature in its way except your pets, so mind your swings in cities and pastures.
 - Arts do not work while shapeshifted, and transforming ends the running ones.""",
-     ["ch7/first_path", "ch7/sword_qi", "ch7/sword_flight", "ch7/sword_domain", "ch7/native_sword", "ch7/sword_steering", "ch7/sword_devour", "ch7/five_in_a_row", "ch7/sword_guard", "ch7/foundation", "ch7/golden_core", "ch7/nascent_soul", "ch7/deity"]),
+     ["ch7/first_path", "ch7/sword_qi", "ch7/sword_flight", "ch7/sword_domain", "ch7/native_sword", "ch7/sword_steering", "ch7/sword_devour", "ch7/five_in_a_row", "ch7/sword_guard", "ch7/sword_core", "ch7/sword_spirit", "ch7/sword_unity", "ch7/sword_cleave", "ch7/boundless_intent", "ch7/foundation", "ch7/golden_core", "ch7/nascent_soul", "ch7/deity"]),
 
     ("minecraft:amethyst_shard", "法修", "Spell Path",
      """# 法修是什麼
@@ -2358,7 +2371,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - /combat trinkets：裝上全部飾品。/combat gear：給予滿級強化的盔甲和弓。
 - /cultivation path <路線>：踏上某條修煉路線。
 - /cultivation realm <0～4，丹修 0～8>、progress <數字>、mastery <數字>、energy <數字>：設定境界、修為、劍意、五行靈氣。
-- /cultivation sword <吞劍數>：把手上的劍煉成本命飛劍（手上沒有就用體內那把，再沒有就用背包裡的，都沒有就給一把獄髓劍），並設定吞過幾把。
+- /cultivation sword <吞劍數> [none 或五行] [一到五階]：把手上的劍煉成本命飛劍（手上沒有就用體內那把，再沒有就用背包裡的，都沒有就給一把獄髓劍），並設定吞過幾把；後面可以再指定內丹，例如 /cultivation sword 25 fire 5。
 - /cultivation elements <數字>：五行元素各加這麼多（要有五行鼎或本命丹爐）。
 - /cultivation souls <生物> <數量>：加入靈魂和對應的魂力。
 - /cultivation avatar：直接煉出分身（要先入魔）。用 path 指令也能入魔或離開魔修。
@@ -2414,7 +2427,7 @@ These need operator rights (cheats on in single-player).
 - /combat trinkets: wear every trinket. /combat gear: fully upgraded armor and bow.
 - /cultivation path <path>: walk a cultivation path.
 - /cultivation realm <0-4, alchemy 0-8>, progress <number>, mastery <number>, energy <number>: set your realm, cultivation, sword intent or spirit energy.
-- /cultivation sword <number>: make the sword in your hand your native sword (or else the one in your body, one from your inventory, or a new netherite sword) and set how many it has devoured.
+- /cultivation sword <number> [none or an element] [grade 1-5]: make the sword in your hand your native sword (or else the one in your body, one from your inventory, or a new netherite sword) and set how many it has devoured. A core can follow, such as /cultivation sword 25 fire 5.
 - /cultivation elements <number>: add this many of each element (needs a ding or a bound cauldron).
 - /cultivation souls <creature> <number>: add souls and their power.
 - /cultivation avatar: make the avatar at once (demonic path only). The path command can also make you fall or leave the demonic path.

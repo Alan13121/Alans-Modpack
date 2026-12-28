@@ -53,6 +53,13 @@ public final class CultivationPayloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** The key for the great moves of the native sword. @param what {@link NativeSwords#BEGIN}, RELEASE or CANCEL; how long it was held is counted by the server */
+    public record GreatMove(int what) implements CustomPacketPayload {
+        public static final Type<GreatMove> TYPE = new Type<>(CultivationMod.id("great_move"));
+        static final StreamCodec<ByteBuf, GreatMove> CODEC = ByteBufCodecs.VAR_INT.map(GreatMove::new, GreatMove::what);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     /** The button for the screen of the native sword. */
     public record OpenSword() implements CustomPacketPayload {
         public static final Type<OpenSword> TYPE = new Type<>(CultivationMod.id("open_sword"));
@@ -222,6 +229,8 @@ public final class CultivationPayloads {
         ServerPlayNetworking.registerGlobalReceiver(OpenSword.TYPE, (payload, context) -> NativeSwords.open(context.player()));
         PayloadTypeRegistry.serverboundPlay().register(HoldSword.TYPE, HoldSword.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(HoldSword.TYPE, (payload, context) -> NativeSwords.hold(context.player(), payload.down()));
+        PayloadTypeRegistry.serverboundPlay().register(GreatMove.TYPE, GreatMove.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(GreatMove.TYPE, (payload, context) -> NativeSwords.great(context.player(), payload.what()));
         PayloadTypeRegistry.serverboundPlay().register(StartTribulation.TYPE, StartTribulation.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(SelectPath.TYPE, (payload, context) -> Cultivations.select(context.player(), payload.path()));
         ServerPlayNetworking.registerGlobalReceiver(StartTribulation.TYPE, (payload, context) -> Tribulations.start(context.player()));

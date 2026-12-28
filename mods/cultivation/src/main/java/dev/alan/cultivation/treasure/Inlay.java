@@ -64,7 +64,7 @@ public record Inlay(Element element, int grade) {
      * @param healed who gets the life a wood core takes, or null
      * @param blow   deals the damage, {@link #factor} included, and tells whether it counted
      */
-    static boolean strike(@Nullable Inlay inlay, ServerLevel level, LivingEntity victim, @Nullable LivingEntity healed, BooleanSupplier blow) {
+    public static boolean strike(@Nullable Inlay inlay, ServerLevel level, LivingEntity victim, @Nullable LivingEntity healed, BooleanSupplier blow) {
         if (inlay == null) return blow.getAsBoolean();
         float health = victim.getHealth(), extra = victim.getAbsorptionAmount();
         if (!blow.getAsBoolean()) return false;

@@ -38,6 +38,7 @@ final class CultivationHud {
         }
         int active = mc.player.getAttachedOrElse(CultivationMod.ACTIVE_ARTS, 0);
         if (mc.player.isSpectator()) return;
+        charge(g, NativeSwords.meter(mc.player), delta.getGameTimeDeltaPartialTick(false));
         var progress = Cultivations.progress(mc.player);
         var line = line(mc.player, path);
         int right = g.guiWidth() - 4, y = g.guiHeight() - 6;
@@ -104,10 +105,25 @@ final class CultivationHud {
         }
         if (path != CultivationMod.SWORD) return;
         if (NativeSwords.usable(mc.player)) plain(g, right, y -= 10, NativeSwords.KEY, "cultivation.art.sword_steering");
+        if (NativeSwords.usable(mc.player) && progress.realm() >= NativeSwords.UNITY_REALM)
+            plain(g, right, y -= 10, NativeSwords.GREAT_KEY, progress.realm() >= NativeSwords.CLEAVE_REALM ? "cultivation.hud.great_moves" : "cultivation.art.sword_unity");
         for (SwordIntent layer : SwordIntent.values()) {
             if (layer.slot < 0 || !layer.learned(progress.mastery())) continue;
             art(g, right, y -= 10, layer.slot, Component.translatable(layer.translationKey()), active);
         }
+    }
+
+    /** Below the crosshair: how far the sky-splitting blow is. Full, it flashes, turns gold, and says what to do. */
+    private static void charge(GuiGraphicsExtractor g, int meter, float partial) {
+        if (meter <= 0) return;
+        // Low enough for the game's own attack indicator to fit in between.
+        int width = 82, x = (g.guiWidth() - width) / 2, y = g.guiHeight() / 2 + 20;
+        boolean full = meter >= NativeSwords.METER;
+        boolean flash = full && meter < NativeSwords.METER + NativeSwords.FLASH;
+        int color = flash ? 0xFFFFFFFF : full ? 0xFFFFC83D : 0xFF7FD4FF;
+        g.fill(x - 1, y - 1, x + width + 1, y + 6, full ? color : 0xFF000000);
+        bar(g, x, y, width, 5, full ? 1 : (meter - 1 + partial) / (NativeSwords.METER - 1), color);
+        if (full) g.centeredText(Minecraft.getInstance().font, Component.translatable("cultivation.hud.cleave_ready", CultivationClient.ARTS[NativeSwords.GREAT_KEY].getTranslatedKeyMessage()), g.guiWidth() / 2, y + 10, color);
     }
 
     /** "Sword · Foundation, middle stage", marked when it is the avatar's. */
@@ -132,7 +148,8 @@ final class CultivationHud {
     /** How to get back into the body. A layer of its own: spectators have no hotbar for the other one to follow. */
     static void soul(GuiGraphicsExtractor g, DeltaTracker delta) {
         var mc = Minecraft.getInstance();
-        if (mc.player == null || (mc.player.getAttachedOrElse(CultivationMod.ACTIVE_ARTS, 0) >> SpellArts.SOUL & 1) == 0) return;
+        // Other paths have other arts in that place.
+        if (mc.player == null || !mc.player.isSpectator() || (mc.player.getAttachedOrElse(CultivationMod.ACTIVE_ARTS, 0) >> SpellArts.SOUL & 1) == 0) return;
         g.centeredText(mc.font, Component.translatable("cultivation.hud.soul", CultivationClient.ARTS[SpellArts.SOUL].getTranslatedKeyMessage()), g.guiWidth() / 2, g.guiHeight() - 40, 0xFFB8E8FF);
     }
 

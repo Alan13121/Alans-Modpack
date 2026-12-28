@@ -138,7 +138,11 @@ def sword_tail():
             px[y][x] = [int(130 + 110 * fade), int(205 + 50 * fade), 255, int(220 * fade)]
     return px
 
-for name, make in {"sword_qi": sword_qi, "sword_aura": sword_aura, "sword_tail": sword_tail, "leaf_blade": leaf_blade, "phoenix_wing": phoenix_wing, "phoenix_body": phoenix_body, "mud": mud, "tree_spirit": tree_spirit}.items():
+def pale(px):
+    """The same without a colour of its own, for the cores to dye."""
+    return [[[255, 255, 255, a] for _, _, _, a in row] for row in px]
+
+for name, make in {"sword_qi": sword_qi, "sword_aura": sword_aura, "sword_tail": sword_tail, "sword_aura_pale": lambda: pale(sword_aura()), "sword_tail_pale": lambda: pale(sword_tail()), "leaf_blade": leaf_blade, "phoenix_wing": phoenix_wing, "phoenix_body": phoenix_body, "mud": mud, "tree_spirit": tree_spirit}.items():
     path = os.path.join(OUT, name + ".png")
     if os.path.exists(path) and "--force" not in sys.argv: print("kept", name)
     else: png(path, make()); print("wrote", name)

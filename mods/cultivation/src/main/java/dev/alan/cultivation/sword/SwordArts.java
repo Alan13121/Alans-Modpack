@@ -7,6 +7,7 @@ import dev.alan.cultivation.Path;
 import dev.alan.cultivation.ShapeshiftLink;
 import dev.alan.cultivation.Targets;
 import dev.alan.cultivation.demon.DemonArts;
+import dev.alan.cultivation.treasure.TreasureContent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -48,7 +49,8 @@ public final class SwordArts implements Path.Arts {
 
     /** What a player is doing right now. Never saved. */
     private static final class State {
-        ItemStack weapon = ItemStack.EMPTY;
+        /** The sword that was last in the hand, and what it looks like in the air: like any other, whatever it has grown into. */
+        ItemStack weapon = ItemStack.EMPTY, plain = ItemStack.EMPTY;
         boolean hunting, domain;
         long lastSwing = Long.MIN_VALUE / 2, chargedHit = Long.MIN_VALUE / 2;
         int hitEntity = -1;
@@ -62,6 +64,8 @@ public final class SwordArts implements Path.Arts {
     /** Whose native sword is striking right now, and that sword. */
     private static @Nullable ServerPlayer striker;
     private static @Nullable ItemStack striking;
+    /** What the last quest about intent asks for. */
+    public static final int BOUNDLESS = 24000;
     private SwordArts() {}
 
     private static State state(ServerPlayer player) { return STATES.computeIfAbsent(player.getUUID(), id -> new State()); }
@@ -127,7 +131,15 @@ public final class SwordArts implements Path.Arts {
         int before = Cultivations.progress(player).mastery();
         Cultivations.practise(player, cultivation, intent);
         announce(player, before, Cultivations.progress(player).mastery());
+        boundless(player);
     }
+
+    private static void boundless(ServerPlayer player) {
+        if (Cultivations.path(player) == CultivationMod.SWORD && Cultivations.progress(player).mastery() >= BOUNDLESS) Guide.grant(player, "ch7/boundless_intent");
+    }
+
+    /** Also when the path is taken up again. */
+    @Override public void brokeThrough(ServerPlayer player) { boundless(player); }
 
     private static void announce(ServerPlayer player, int before, int after) {
         for (SwordIntent layer : SwordIntent.values()) {
@@ -231,15 +243,17 @@ public final class SwordArts implements Path.Arts {
                 return;
             }
             State state = state(player);
-            if (layer == SwordIntent.SWORD_FLIGHT && NativeSwords.usable(player)) {
+            boolean mirrored = NativeSwords.usable(player);
+            if (layer == SwordIntent.SWORD_FLIGHT && mirrored) {
                 // Its own sword carries it, with empty hands as well.
                 SwordFlight.toggle(player, NativeSwords.sword(player));
                 sync(player, state);
                 return;
             }
-            if (!on(player, state, layer)) {
-                if (isSword(player.getMainHandItem())) state.weapon = player.getMainHandItem().copy();
-                else if (state.weapon.isEmpty() || !state.hunting && !state.domain && (!SwordFlight.active(player) || NativeSwords.usable(player))) {
+            // The other two are images of it.
+            if (!mirrored && !on(player, state, layer)) {
+                if (isSword(player.getMainHandItem())) hold(state, player.getMainHandItem());
+                else if (state.weapon.isEmpty() || !state.hunting && !state.domain && !SwordFlight.active(player)) {
                     player.sendOverlayMessage(Component.translatable("cultivation.message.need_sword"));
                     return;
                 }
@@ -266,9 +280,14 @@ public final class SwordArts implements Path.Arts {
         }
         // A better sword in hand is picked up by the running arts at once.
         if (isSword(player.getMainHandItem()) && !ItemStack.isSameItemSameComponents(player.getMainHandItem(), state.weapon))
-            state.weapon = player.getMainHandItem().copy();
+            hold(state, player.getMainHandItem());
+        // The native sword was taken out, and there is no other.
+        if ((state.hunting || state.domain) && state.weapon.isEmpty() && !NativeSwords.usable(player)) {
+            state.hunting = state.domain = false;
+            sync(player, state);
+        }
         if (SwordFlight.tick(player)) sync(player, state);
-        if (state.domain && player.level().getGameTime() % DOMAIN_INTERVAL == 0) slash(player, state);
+        if (state.domain && player.level().getGameTime() % DOMAIN_INTERVAL == 0) slash(player);
         muster(player, state);
     }
 
@@ -311,7 +330,7 @@ public final class SwordArts implements Path.Arts {
         for (int i = 0; i < count; i++) {
             final int index = i;
             if (state.swords.stream().anyMatch(s -> s.role() == role && s.index() == index)) continue;
-            state.swords.add(SwordEntity.summon(player, state.weapon, role, index, count));
+            state.swords.add(SwordEntity.summon(player, look(player), role, index, count));
         }
     }
 
@@ -327,15 +346,28 @@ public final class SwordArts implements Path.Arts {
         };
     }
 
-    static ItemStack weapon(ServerPlayer owner) { return state(owner).weapon; }
+    private static void hold(State state, ItemStack sword) {
+        state.weapon = sword.copy();
+        state.plain = sword.copy();
+        state.plain.remove(NativeSwords.DEVOURED);
+        state.plain.remove(TreasureContent.INLAY);
+    }
 
-    private static void slash(ServerPlayer player, State state) {
+    /** What the flying swords and those of the domain look like: the native sword, if there is one to use. */
+    static ItemStack look(ServerPlayer owner) { return NativeSwords.usable(owner) ? NativeSwords.sword(owner) : state(owner).plain; }
+
+    /** One hit of a sword that fights by itself. As an image of the native sword it has all of its strength. */
+    static boolean cut(ServerPlayer owner, LivingEntity target, float share) {
+        return NativeSwords.usable(owner) ? NativeSwords.strike(owner, target, share, true) : hit(owner, state(owner).weapon, target, share, true);
+    }
+
+    private static void slash(ServerPlayer player) {
         var level = player.level();
         double radius = Formation.DOMAIN_RADIUS;
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius, 4, radius), e -> Targets.isEnemy(player, e))) {
             double dx = target.getX() - player.getX(), dz = target.getZ() - player.getZ();
             if (dx * dx + dz * dz > radius * radius) continue;
-            if (hit(player, state.weapon, target, DOMAIN_DAMAGE, true))
+            if (cut(player, target, DOMAIN_DAMAGE))
                 level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY(0.5), target.getZ(), 1, 0.2, 0.2, 0.2, 0);
         }
     }

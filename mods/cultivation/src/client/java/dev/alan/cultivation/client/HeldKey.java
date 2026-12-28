@@ -17,6 +17,7 @@ final class HeldKey {
     /** Ticks it has been down, 0 when it is not, or -1 when it only waits to be let go of. */
     private int held;
     private int lasted, repeats;
+    private boolean cut;
 
     HeldKey(KeyMapping key) { this.key = key; }
 
@@ -25,8 +26,9 @@ final class HeldKey {
         int presses = 0;
         while (key.consumeClick()) presses++;
         repeats = 0;
+        cut = false;
         if (client.player == null || !client.player.isAlive() || client.gui.screen() != null) {
-            boolean cut = held > 0;
+            cut = held > 0;
             held = touched() ? -1 : 0;
             lasted = 0;
             return cut ? Change.ENDED : Change.NONE;
@@ -66,6 +68,9 @@ final class HeldKey {
 
     /** How many ticks the press has taken so far, or took if it has just ended; otherwise 0. */
     int ticks() { return lasted; }
+
+    /** Whether the press that has just ended was cut short by a screen or by death, and not let go of. */
+    boolean cut() { return cut; }
 
     /** Whether a finger is on it. Opening a screen makes the game forget that, and the next repeat would look like a new press. */
     private boolean touched() {
