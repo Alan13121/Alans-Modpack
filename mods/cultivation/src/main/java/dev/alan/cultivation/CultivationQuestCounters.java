@@ -9,6 +9,7 @@ import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.Spell;
 import dev.alan.cultivation.spell.SpellArts;
+import dev.alan.cultivation.sword.SwordArts;
 import dev.alan.cultivation.sword.SwordIntent;
 import dev.alan.cultivation.talisman.Combo;
 import dev.alan.cultivation.talisman.TalismanBook;
@@ -22,6 +23,7 @@ public final class CultivationQuestCounters implements QuestCounterPlugin {
         registry.add("ch7/sword_qi", player -> new Count(intent(player), SwordIntent.SWORD_QI.need));
         registry.add("ch7/sword_flight", player -> new Count(intent(player), SwordIntent.SWORD_FLIGHT.need));
         registry.add("ch7/sword_domain", player -> new Count(Cultivations.of(player).on(CultivationMod.SWORD.id()).mastery(), SwordIntent.SWORD_DOMAIN.need));
+        registry.add("ch7/boundless_intent", player -> new Count(Cultivations.of(player).on(CultivationMod.SWORD.id()).mastery(), SwordArts.BOUNDLESS));
         registry.add("ch7/five_elements", player -> new Count(spells(player), Element.values().length));
         registry.add("ch7/full_tempering", player -> new Count(tempering(player), Tempering.FULL));
         registry.add("ch7/all_combos", player -> new Count(player.getAttachedOrElse(TalismanContent.BOOK, TalismanBook.EMPTY).combos().size(), Combo.values().length));

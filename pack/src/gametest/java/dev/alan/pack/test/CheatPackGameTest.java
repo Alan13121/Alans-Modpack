@@ -180,7 +180,7 @@ public final class CheatPackGameTest implements FabricClientGameTest {
                 return "";
             });
             check(wrong.isEmpty(), "the layout fits in " + language + ": " + wrong);
-            for (String row : new String[] {"beast", "secret", "inlay"}) {
+            for (String row : new String[] {"beast", "secret", "inlay", "native_sword"}) {
                 scrollTo(s -> s.entries().stream().filter(e -> e.row().equals(row)).reduce((a, b) -> b).orElseThrow());
                 context.getInput().setCursorPos(0, 0);
                 context.waitTicks(3);
@@ -254,8 +254,18 @@ public final class CheatPackGameTest implements FabricClientGameTest {
         }
         check(is(p -> BodyArts.tempering(p).thunder() == 36 && BodyArts.tempering(p).full(Element.FIRE) && p.getMaxHealth() == 20 + 80 + 36), "a deity's body is fully tempered");
         int[] devoured = {0, 3, 10, 25, 50};
+        String[] cores = {"none", "metal", "wood", "water", "fire", "earth"};
+        for (int i = 0; i < cores.length; i++) {
+            int grade = Math.max(1, i);
+            String core = cores[i];
+            run("cultivation", "native_sword", "qi_condensation", Map.of("core", core, "grade", "grade_" + grade));
+            check(is(p -> {
+                var inlay = dev.alan.cultivation.treasure.Inlay.of(NativeSwords.sword(p));
+                return inlay == null ? core.equals("none") : inlay.element().getSerializedName().equals(core) && inlay.grade() == grade;
+            }), "the native sword holds the picked core: " + core + " " + grade);
+        }
         for (int i = 0; i < realms.length; i++) {
-            run("cultivation", "native_sword", realms[i]);
+            run("cultivation", "native_sword", realms[i], Map.of("core", "none", "grade", "grade_1"));
             walks("sword", i);
             int expected = devoured[i];
             check(is(p -> NativeSwords.usable(p) && NativeSwords.devoured(NativeSwords.sword(p)) == expected), "a native sword that has devoured " + expected);

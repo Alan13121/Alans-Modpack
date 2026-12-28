@@ -4,7 +4,10 @@ import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.alchemy.CauldronSkill;
 import dev.alan.cultivation.alchemy.PillArts;
+import dev.alan.cultivation.array.Arrays;
+import dev.alan.cultivation.beast.BeastContent;
 import dev.alan.cultivation.beast.BeastKind;
+import dev.alan.cultivation.beast.InnerCoreItem;
 import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.client.CultivationClient;
 import dev.alan.cultivation.client.CultivationScreen;
@@ -17,6 +20,7 @@ import dev.alan.cultivation.demon.DemonMove;
 import dev.alan.cultivation.grotto.Grottos;
 import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.soul.SoulArts;
+import dev.alan.cultivation.spell.Element;
 import dev.alan.cultivation.spell.SoulWalk;
 import dev.alan.cultivation.spell.Spell;
 import dev.alan.cultivation.spell.SpellArts;
@@ -24,6 +28,8 @@ import dev.alan.cultivation.sword.NativeSwordMenu;
 import dev.alan.cultivation.sword.NativeSwords;
 import dev.alan.cultivation.sword.SwordEntity;
 import dev.alan.cultivation.sword.SwordFlight;
+import dev.alan.cultivation.sword.SwordSpirit;
+import dev.alan.cultivation.treasure.Inlay;
 import dev.alan.shapeshift.ShapeshiftMod;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,8 +44,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
@@ -51,9 +60,9 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 
-/** The native sword. CULTIVATION_PART=flying runs all of it, flying_steer, _strike, _break, _screen, _guard, _look, _toggles1 to _toggles5 or _attacks one group only, so that they can run at the same time. */
+/** The native sword. CULTIVATION_PART=flying runs all of it, flying_steer, _strike, _break, _screen, _guard, _look, _toggles1 to _toggles5 or _attacks, _unite, _cleave, _core, _clones or _spirit one group only, so that they can run at the same time. */
 final class FlyingTests {
-    private static final KeyMapping KEY = CultivationClient.ARTS[3];
+    private static final KeyMapping KEY = CultivationClient.ARTS[3], GREAT = CultivationClient.ARTS[4];
     private final ClientGameTestContext context;
     private final List<String> failures;
     private TestServerContext server;
@@ -101,6 +110,30 @@ final class FlyingTests {
         if (all || part.equals("flying_toggles4")) world(this::demonToggles);
         if (all || part.equals("flying_toggles5")) world(this::screenKeys);
         if (all || part.equals("flying_attacks")) world(this::attacks);
+        if (all || part.equals("flying_unite")) world(() -> {
+            uniting();
+            chaining();
+            landing();
+            saddled();
+            theVoid();
+        });
+        if (all || part.equals("flying_cleave")) world(() -> {
+            cleaving();
+            capped();
+            combined();
+            cancelled();
+        });
+        if (all || part.equals("flying_core")) coreWorld();
+        if (all || part.equals("flying_clones")) world(() -> {
+            images();
+            imagesLooting();
+            withoutOne();
+        });
+        if (all || part.equals("flying_spirit")) world(() -> {
+            warning();
+            warding();
+            whims();
+        });
     }
 
     private void world(Runnable tests) {
@@ -696,6 +729,849 @@ final class FlyingTests {
         check(server.computeOnServer(s -> SwordFlight.active(player(s))), "as before");
         tap(CultivationClient.ARTS[0]);
         context.waitTicks(20);
+    }
+
+    // --- its core
+
+    /** Cores everywhere: carried, on the cursor, on the ground and in the native sword or any other. There must always be as many as before. */
+    private int cores() {
+        return server.computeOnServer(s -> {
+            var player = player(s);
+            var all = new ArrayList<ItemStack>(List.of(kept(s), player.containerMenu.getCarried()));
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) all.add(player.getInventory().getItem(i));
+            if (player.containerMenu instanceof NativeSwordMenu menu) all.add(menu.food());
+            for (var entity : s.overworld().getAllEntities()) if (entity instanceof ItemEntity item) all.add(item.getItem());
+            return all.stream().mapToInt(i -> i.is(BeastContent.CORE) ? i.getCount() : Inlay.of(i) != null ? 1 : 0).sum();
+        });
+    }
+
+    private Inlay core() { return Inlay.of(kept()); }
+    private boolean core(Element element, int grade) { return new Inlay(element, grade).equals(core()); }
+
+    /** The slot of these cores in the inventory. */
+    private int coreSlot(Element element) {
+        return context.computeOnClient(mc -> {
+            var slots = mc.player.containerMenu.slots;
+            for (int i = NativeSwordMenu.SLOTS; i < slots.size(); i++) if (slots.get(i).getItem().is(BeastContent.CORE) && InnerCoreItem.element(slots.get(i).getItem()) == element) return i;
+            return -1;
+        });
+    }
+
+    /** What the client shows in the third slot is what the sword really holds. */
+    private boolean shown() {
+        var there = context.computeOnClient(mc -> mc.player.containerMenu.getSlot(NativeSwordMenu.CORE).getItem().copy());
+        return core() == null ? there.isEmpty() : ItemStack.matches(there, core().core());
+    }
+
+    private void inlaying() {
+        commands("clear @p", "cultivation realm 4", "cultivation mastery 12000", "give @p minecraft:diamond_sword[minecraft:custom_name=\"Frost\"]", "cultivation sword 3", "clear @p", "cultivation core fire 3 2", "cultivation core metal 5 4");
+        open();
+        move(coreSlot(Element.FIRE));
+        check(core(Element.FIRE, 3) && cores() == 6 && shown(), "a core goes into the sword");
+        move(coreSlot(Element.METAL));
+        check(core(Element.METAL, 5) && cores() == 6 && shown(), "another one takes its place, once, and the old one comes back (" + core() + ", " + cores() + ")");
+        context.takeScreenshot("cultivation-native-sword-screen-core");
+        pick(coreSlot(Element.FIRE));
+        pick(NativeSwordMenu.CORE);
+        check(core(Element.FIRE, 3) && cores() == 6 && shown(), "the same with several in the hand (" + core() + ", " + cores() + ")");
+        close();
+        check(cores() == 6 && dropped() == 0, "what was in the hand is carried again");
+        open();
+        move(NativeSwordMenu.CORE);
+        check(core() == null && cores() == 6 && shown() && kept().getHoverName().getString().equals("Frost"), "it can be taken out");
+        move(coreSlot(Element.FIRE));
+        move(NativeSwordMenu.NATIVE);
+        check(kept().isEmpty() && cores() == 6 && context.computeOnClient(mc -> mc.player.containerMenu.getSlot(NativeSwordMenu.CORE).getItem().isEmpty()), "it leaves with the sword");
+        move(coreSlot(Element.METAL));
+        check(cores() == 6 && server.computeOnServer(s -> ((NativeSwordMenu) player(s).containerMenu).core().isEmpty()), "without a sword there is no place for one");
+        move(carried());
+        check(core(Element.FIRE, 3) && NativeSwords.devoured(kept()) == 3 && cores() == 6 && shown(), "and is still there when the sword comes back");
+        // On the cursor in death.
+        pick(NativeSwordMenu.CORE);
+        commands("kill @p");
+        context.waitTicks(20);
+        check(core() == null && !kept().isEmpty() && cores() == 6, "a core on the cursor survives death, and only once (" + cores() + ")");
+        commands("kill @e[type=minecraft:item]", "clear @p", "cultivation core wood 2 1");
+        open();
+        move(coreSlot(Element.WOOD));
+        commands("kill @p");
+        context.waitTicks(20);
+        check(core(Element.WOOD, 2) && cores() == 1, "the one in the sword stays in there (" + cores() + ")");
+        // Full: nothing comes out.
+        for (int i = 0; i < 36; i++) commands("give @p minecraft:cobblestone 64");
+        open();
+        move(NativeSwordMenu.CORE);
+        check(core(Element.WOOD, 2) && cores() == 1 && shown(), "with a full inventory it stays");
+        pick(NativeSwordMenu.CORE);
+        close();
+        check(core() == null && cores() == 1, "or is dropped, once, from the cursor (" + cores() + ")");
+        commands("clear @p", "kill @e[type=minecraft:item]");
+        // The sword it devours has one as well.
+        commands("cultivation sword 9 water 1", "give @p minecraft:diamond_sword[cultivation:inlay={element:\"earth\",grade:4}]");
+        open();
+        move(carried());
+        context.clickScreenButton("cultivation.native.devour");
+        context.waitTicks(5);
+        check(core(Element.WATER, 1) && NativeSwords.devoured(kept()) == 10 && cores() == 2 && swordsCarried() == 0, "only the sword is devoured, its core comes back (" + core() + ", " + cores() + ")");
+        close();
+        commands("cultivation path cultivation:body");
+        open();
+        move(NativeSwordMenu.CORE);
+        check(core() == null && cores() == 2, "on another path it can be taken out");
+        move(coreSlot(Element.WATER));
+        check(core() == null && cores() == 2, "but not put in");
+        close();
+        commands("cultivation path cultivation:sword", "clear @p", "cultivation sword 25 fire 5", "cultivation sword 25");
+        check(core(Element.FIRE, 5), "the command leaves the core alone when it is not mentioned");
+    }
+
+    /** The five elements do what they do in a treasure. */
+    private void elements() {
+        commands("clear @p", "cultivation realm 1", "cultivation mastery 0", "cultivation sword 0 none");
+        for (Element element : new Element[] {Element.METAL, Element.WOOD, Element.WATER, Element.FIRE, Element.EARTH}) {
+            commands("cultivation mastery 0", "cultivation sword 0 " + element.getSerializedName() + " 5", "clear @p");
+            target("n1", 0.5, -6);
+            place();
+            heal();
+            commands("damage @p 10 minecraft:generic_kill");
+            float hurt = health();
+            context.getInput().lookAt(180, 5);
+            context.waitTicks(3);
+            double each = server.computeOnServer(s -> NativeSwords.damage(player(s), kept(s)));
+            press(true);
+            for (int t = 0; t < 20 && health("n1") == 1000; t++) context.waitTick();
+            float taken = 1000 - health("n1");
+            boolean works = server.computeOnServer(s -> {
+                for (var entity : s.overworld().getAllEntities()) if (entity instanceof Mob mob && mob.entityTags().contains("n1")) return switch (element) {
+                    case METAL -> true;
+                    case WOOD -> player(s).getHealth() > hurt;
+                    case WATER -> mob.hasEffect(MobEffects.SLOWNESS);
+                    case FIRE -> mob.getRemainingFireTicks() > 100;
+                    case EARTH -> Arrays.sealed(mob);
+                };
+                return false;
+            });
+            press(false);
+            check(works && Math.abs(taken - each) < 0.6 && Math.abs(each - (element == Element.METAL ? 10 * 1.4 : 10)) < 0.1, element + " does what it does (" + taken + " of " + each + ")");
+            clear();
+        }
+        // A beast king does not stand still for it.
+        commands("cultivation king mountain_bear 1");
+        place();
+        server.runOnServer(s -> {
+            for (var entity : s.overworld().getAllEntities()) if (entity instanceof dev.alan.cultivation.beast.Beast beast) {
+                beast.setNoAi(true);
+                beast.snapTo(0, 120, -8);
+            }
+        });
+        context.getInput().lookAt(180, 0);
+        float before = king(true);
+        press(true);
+        context.waitTicks(12);
+        check(king(true) < before && server.computeOnServer(s -> {
+            for (var entity : s.overworld().getAllEntities()) if (entity instanceof dev.alan.cultivation.beast.Beast beast && Arrays.sealed(beast)) return false;
+            return true;
+        }), "a beast king is hit but not held");
+        press(false);
+        clear();
+    }
+
+    private void colours() {
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        commands("cultivation realm 2", "cultivation mastery 0");
+        for (Element element : Element.values()) for (int devoured : new int[] {0, 25}) {
+            commands("cultivation sword " + devoured + " " + element.getSerializedName() + " 3", "clear @p");
+            place();
+            context.getInput().lookAt(180, 5);
+            context.waitTicks(5);
+            context.takeScreenshot("cultivation-native-sword-core-" + element.getSerializedName() + "-" + devoured + "-back");
+            context.getInput().lookAt(140, 0);
+            press(true);
+            context.waitTicks(12);
+            context.getInput().lookAt(200, 0);
+            context.waitTicks(3);
+            context.takeScreenshot("cultivation-native-sword-core-" + element.getSerializedName() + "-" + devoured);
+            press(false);
+            context.waitTicks(30);
+        }
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+    }
+
+    private void coreWorld() {
+        TestWorldSave save;
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            begin(world);
+            inlaying();
+            elements();
+            colours();
+            commands("clear @p", "cultivation sword 7 water 4", "clear @p");
+            save = world.getWorldSave();
+        }
+        try (TestSingleplayerContext world = save.open()) {
+            server = world.getServer();
+            world.getConnection().waitForChunksRender();
+            check(core(Element.WATER, 4) && NativeSwords.devoured(kept()) == 7 && cores() == 1, "the core is saved with the sword");
+        }
+    }
+
+    // --- its images
+
+    private boolean running(int slot) { return server.computeOnServer(s -> art(player(s), slot)); }
+
+    /** Myriad swords and the domain with a native sword, and nothing in the hand. */
+    private void images() {
+        commands("clear @p", "give @p minecraft:netherite_sword", "cultivation sword 25 metal 5", "clear @p", "cultivation realm 2", "cultivation mastery 12000");
+        server.runOnServer(s -> player(s).setAttached(NativeSwords.UNGUARDED, true));
+        for (int slot = 1; slot <= 2; slot++) {
+            boolean domain = slot == 2;
+            var role = domain ? SwordEntity.Role.DOMAIN : SwordEntity.Role.HUNTER;
+            place();
+            context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            int before = mastery();
+            tap(CultivationClient.ARTS[slot]);
+            context.waitTicks(10);
+            check(running(slot) && count(role) == (domain ? 12 : 10), "with empty hands " + role + " come out, as many as ever (" + count(role) + ")");
+            check(server.computeOnServer(s -> swords(s, role).stream().allMatch(e -> ItemStack.isSameItemSameComponents(e.item(), kept(s)))), "and look like the native sword");
+            context.takeScreenshot("cultivation-native-sword-images-" + role);
+            target("n1", 0.5, -6);
+            target("far", 0.5, domain ? -10 : -30);
+            commands("summon minecraft:villager 3.5 120 -3 {NoAI:1b,Tags:[\"villager\"]}");
+            context.waitTicks(20);
+            context.takeScreenshot("cultivation-native-sword-images-" + role + "-fighting");
+            double each = server.computeOnServer(s -> 0.5 * NativeSwords.damage(player(s), kept(s)));
+            tap(CultivationClient.ARTS[slot]);
+            context.waitTicks(10);
+            double hits = (1000 - health("n1")) / each;
+            check(hits > 0.9 && Math.abs(hits - Math.round(hits)) < 0.05 * Math.max(1, hits / 4), "each hit does half of what the native sword does, core and intent included (" + hits + " hits of " + each + ")");
+            check(health("far") == 1000 && health("villager") == 20, "no further than before, and no one else");
+            double learned = (mastery() - before) / (double) Math.round(hits);
+            check(learned > 49 && learned < 52, "for a quarter of the practice (" + learned + ")");
+            check(!running(slot) && count(role) == 0, "and they go away again");
+            clear();
+        }
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+    }
+
+    private void imagesLooting() {
+        commands("gamerule mob_drops true", "give @p minecraft:diamond_sword[minecraft:enchantments={\"minecraft:looting\":200}]", "cultivation sword 0 none", "clear @p", "cultivation mastery 1000000");
+        for (int slot = 1; slot <= 2; slot++) {
+            place();
+            commands("summon minecraft:husk 0 120 -5 {NoAI:1b}", "summon minecraft:husk 0 120 -7 {NoAI:1b}");
+            tap(CultivationClient.ARTS[slot]);
+            context.waitTicks(40);
+            tap(CultivationClient.ARTS[slot]);
+            int flesh = server.computeOnServer(s -> {
+                int sum = 0;
+                for (var entity : s.overworld().getAllEntities()) if (entity instanceof ItemEntity item && item.getItem().is(Items.ROTTEN_FLESH)) sum += item.getItem().getCount();
+                return sum;
+            });
+            check(flesh > 30, "looting on the native sword counts for " + (slot == 1 ? "its images" : "the domain") + " (" + flesh + ")");
+            commands("kill @e[type=!minecraft:player]", "kill @e[type=minecraft:item]", "clear @p");
+        }
+        commands("gamerule mob_drops false", "cultivation mastery 12000");
+    }
+
+    /** The native sword comes and goes while they are out, and those who may not use it get what they always got. */
+    private void withoutOne() {
+        commands("clear @p", "cultivation sword 25 fire 3");
+        place();
+        tap(CultivationClient.ARTS[1]);
+        context.waitTicks(5);
+        server.runOnServer(s -> player(s).removeAttached(NativeSwords.SWORD));
+        context.waitTicks(5);
+        check(!running(1) && count(SwordEntity.Role.HUNTER) == 0, "taken out, and none in the hand: its images are gone");
+        tap(CultivationClient.ARTS[1]);
+        check(!running(1), "without any sword they do not come");
+        commands("give @p minecraft:iron_sword[cultivation:native_sword=25,cultivation:inlay={element:\"fire\",grade:5}]");
+        tap(CultivationClient.ARTS[1]);
+        context.waitTicks(5);
+        check(running(1) && server.computeOnServer(s -> swords(s, SwordEntity.Role.HUNTER).stream().allMatch(e -> e.item().is(Items.IRON_SWORD) && NativeSwords.devoured(e.item()) == 0 && Inlay.of(e.item()) == null)), "with one in the hand it is as it was before");
+        target("n1", 0.5, -6);
+        double each = server.computeOnServer(s -> 0.5 * player(s).getAttributeValue(Attributes.ATTACK_DAMAGE));
+        context.waitTicks(20);
+        double hits = (1000 - health("n1")) / each;
+        check(hits > 0.9 && Math.abs(hits - Math.round(hits)) < 0.05 && server.computeOnServer(s -> {
+            for (var entity : s.overworld().getAllEntities()) if (entity.entityTags().contains("n1")) return entity.getRemainingFireTicks() <= 0;
+            return false;
+        }), "without intent or core (" + hits + " hits of " + each + ")");
+        tap(CultivationClient.ARTS[1]);
+        clear();
+        // A demon borrows the move, not the sword.
+        commands("clear @p", "cultivation sword 25 fire 5", "cultivation path cultivation:demon", "cultivation realm 3", "cultivation avatar", "cultivation mastery 12000");
+        server.runOnServer(s -> DemonArts.select(player(s), DemonMove.MYRIAD_SWORDS));
+        tap(CultivationClient.ARTS[DemonArts.CAST]);
+        context.waitTicks(5);
+        check(count(SwordEntity.Role.HUNTER) == 0, "a demon with empty hands has none, native sword or not");
+        commands("give @p minecraft:iron_sword");
+        tap(CultivationClient.ARTS[DemonArts.CAST]);
+        context.waitTicks(5);
+        check(count(SwordEntity.Role.HUNTER) > 0 && server.computeOnServer(s -> swords(s, SwordEntity.Role.HUNTER).stream().allMatch(e -> e.item().is(Items.IRON_SWORD))), "and otherwise that of its hand");
+        tap(CultivationClient.ARTS[DemonArts.CAST]);
+        commands("clear @p");
+        tap(CultivationClient.SWAP);
+        context.waitTicks(15);
+        commands("cultivation path cultivation:sword", "cultivation realm 2", "cultivation mastery 12000");
+        tap(CultivationClient.ARTS[1]);
+        context.waitTicks(5);
+        check(server.computeOnServer(s -> Avatar.active(player(s)) && swords(s, SwordEntity.Role.HUNTER).size() == 10 && swords(s, SwordEntity.Role.HUNTER).stream().allMatch(e -> Inlay.of(e.item()) != null)), "its avatar on the sword path uses the native sword");
+        tap(CultivationClient.ARTS[1]);
+    }
+
+    // --- its spirit
+
+    private SwordSpirit.Whim whim() {
+        return context.computeOnClient(mc -> {
+            for (var entity : mc.level.entitiesForRendering()) if (entity instanceof SwordEntity sword && sword.role() == SwordEntity.Role.NATIVE) return sword.spirit().whim();
+            return null;
+        });
+    }
+
+    private boolean out() {
+        return context.computeOnClient(mc -> {
+            for (var entity : mc.level.entitiesForRendering()) if (entity instanceof SwordEntity sword && sword.role() == SwordEntity.Role.NATIVE) return sword.spirit().out();
+            return false;
+        });
+    }
+
+    /** Waits for it to do this, for so many ticks at most. */
+    private boolean awaits(SwordSpirit.Whim whim, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            if (whim() == whim) return true;
+            context.waitTick();
+        }
+        return false;
+    }
+
+    private void chase(String tag) {
+        server.runOnServer(s -> { for (var entity : s.overworld().getAllEntities()) if (entity instanceof Mob mob && mob.entityTags().contains(tag)) mob.setTarget(player(s)); });
+        context.waitTicks(12);
+    }
+
+    private void warning() {
+        commands("clear @p", "give @p minecraft:diamond_sword[minecraft:custom_name=\"Frost\"]", "cultivation sword 0", "clear @p", "cultivation realm 2", "cultivation mastery 0");
+        check(!server.computeOnServer(s -> player(s).getAttachedOrElse(NativeSwords.AWAKENED, false)), "below the nascent soul it sleeps");
+        commands("summon minecraft:zombie 6 120 0 {NoAI:1b,Tags:[\"n1\"],equipment:{head:{id:\"minecraft:stone_button\"}}}");
+        place();
+        chase("n1");
+        check(whim() == SwordSpirit.Whim.NONE, "and does not warn");
+        commands("cultivation realm 3");
+        context.waitTicks(3);
+        check(server.computeOnServer(s -> player(s).getAttachedOrElse(NativeSwords.AWAKENED, false)), "from there on it is awake");
+        context.takeScreenshot("cultivation-native-sword-spirit-awake");
+        // Behind a wall, and behind the back of its owner.
+        commands("kill @e[type=!minecraft:player]", "fill -3 120 6 3 124 6 minecraft:stone", "summon minecraft:zombie 0 120 9 {NoAI:1b,Tags:[\"n1\"],equipment:{head:{id:\"minecraft:stone_button\"}}}", "summon minecraft:zombie 9 120 0 {NoAI:1b,Tags:[\"n2\"],equipment:{head:{id:\"minecraft:stone_button\"}}}");
+        place();
+        context.waitTicks(10);
+        check(whim() != SwordSpirit.Whim.WARN, "it says nothing about those who are not after its owner");
+        chase("n1");
+        check(whim() == SwordSpirit.Whim.WARN, "but about those who are, behind a wall as well (" + whim() + ")");
+        context.takeScreenshot("cultivation-native-sword-spirit-warning");
+        commands("kill @e[tag=n1]");
+        context.waitTicks(15);
+        check(whim() != SwordSpirit.Whim.WARN, "until they are gone");
+        commands("fill -3 120 6 3 124 6 minecraft:air", "tp @e[tag=n2] 18 120 0");
+        chase("n2");
+        check(whim() != SwordSpirit.Whim.WARN, "and not from more than 16 blocks away");
+        clear();
+    }
+
+    /** The first blow of every foe is stopped, the next ones are not. */
+    private void warding() {
+        for (int realm = 2; realm <= 3; realm++) {
+            commands("cultivation realm " + realm, "cultivation mastery 0", "summon minecraft:husk 0 120 -1.5 {NoAI:1b,Tags:[\"n1\"],attributes:[{id:\"minecraft:max_health\",base:100}],Health:100f}");
+            place();
+            heal();
+            int before = mastery();
+            commands("damage @p 5 minecraft:mob_attack by @e[tag=n1,limit=1]");
+            context.waitTicks(15);
+            if (realm == 2) {
+                check(health() < full(), "below the nascent soul blows get through");
+                clear();
+                continue;
+            }
+            check(health() == full() && health("n1") < 100, "the first blow is stopped, and paid back (" + health() + ", " + health("n1") + ")");
+            check(mastery() - before > 3 && mastery() - before < 8, "for a quarter of the practice (" + (mastery() - before) + ")");
+            check(back() < 1, "then it is back (" + back() + ")");
+            commands("damage @p 5 minecraft:mob_attack by @e[tag=n1,limit=1]");
+            check(health() < full(), "the second one gets through (" + health() + ")");
+            context.waitTicks(20);
+            heal();
+            commands("summon minecraft:husk 1.5 120 0 {NoAI:1b,Tags:[\"n2\"]}", "damage @p 5 minecraft:mob_attack by @e[tag=n2,limit=1]");
+            check(health() == full(), "the first one of another foe does not (" + health() + ")");
+            context.waitTicks(20);
+            commands("damage @p 5 minecraft:explosion by @e[tag=n2,limit=1]");
+            check(health() < full(), "explosions are not its business (" + health() + ")");
+            clear();
+            heal();
+        }
+        // A real one, which can be pushed.
+        commands("cultivation king mountain_bear 1");
+        server.runOnServer(s -> { for (var entity : s.overworld().getAllEntities()) if (entity instanceof dev.alan.cultivation.beast.Beast beast) {
+            beast.setNoAi(true);
+            beast.addTag("bear");
+        } });
+        place();
+        commands("damage @p 2 minecraft:mob_attack by @e[tag=bear,limit=1]");
+        check(health() < full(), "the moves of beasts are there to be dodged (" + health() + ")");
+        clear();
+        heal();
+        commands("summon minecraft:husk 0 120 -4 {Tags:[\"n1\"],attributes:[{id:\"minecraft:max_health\",base:1000}],Health:1000f}");
+        place();
+        chase("n1");
+        double nearest = 9, thrown = 0;
+        for (int i = 0; i < 80 && health("n1") == 1000; i++) context.waitTick();
+        check(health("n1") < 1000 && health() == full(), "a husk that walks up is stopped (" + health("n1") + ", " + health() + ")");
+        for (int i = 0; i < 10; i++) {
+            double far = server.computeOnServer(s -> {
+                for (var entity : s.overworld().getAllEntities()) if (entity.entityTags().contains("n1")) return entity.distanceTo(player(s)) + 0.0;
+                return 0.0;
+            });
+            nearest = Math.min(nearest, far);
+            thrown = Math.max(thrown, far);
+            if (i == 2) context.takeScreenshot("cultivation-native-sword-spirit-ward");
+            context.waitTick();
+        }
+        check(thrown > nearest + 0.8, "and thrown back (" + nearest + " to " + thrown + ")");
+        clear();
+        heal();
+    }
+
+    /** What it does when nothing happens. */
+    private void whims() {
+        commands("clear @p", "kill @e[type=!minecraft:player]", "cultivation realm 3", "cultivation sword 3 wood 1");
+        place();
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        check(awaits(SwordSpirit.Whim.CIRCLE, 300), "a lively one soon flies around its owner");
+        for (int i = 0; i < 3; i++) {
+            context.waitTicks(10);
+            context.takeScreenshot("cultivation-native-sword-spirit-circle-" + i);
+        }
+        check(awaits(SwordSpirit.Whim.NONE, 100), "and comes back");
+        context.waitTicks(10);
+        check(!out(), "to its place");
+        commands("give @p minecraft:iron_sword");
+        check(awaits(SwordSpirit.Whim.LOOK, 10), "it has a look at another sword in the hand");
+        context.waitTicks(12);
+        context.takeScreenshot("cultivation-native-sword-spirit-look");
+        commands("clear @p", "fill -4 119 -7 4 119 -2 minecraft:water");
+        check(awaits(SwordSpirit.Whim.SKIM, 900), "and flies across water");
+        context.waitTicks(16);
+        context.takeScreenshot("cultivation-native-sword-spirit-water");
+        commands("fill -4 119 -7 4 119 -2 minecraft:grass_block", "cultivation sword 3 earth 1", "clear @p");
+        boolean still = true;
+        for (int i = 0; i < 200; i++) {
+            context.waitTick();
+            still &= whim() == SwordSpirit.Whim.NONE;
+            if (i == 100) commands("give @p minecraft:iron_sword");
+        }
+        check(still, "one with an earth core hardly ever moves");
+        commands("clear @p");
+        // The hold on the key comes first.
+        context.getInput().lookAt(180, -20);
+        press(true);
+        context.waitTicks(5);
+        check(count() == 1 && whim() == SwordSpirit.Whim.NONE && !out(), "steered it does as it is told");
+        press(false);
+        context.waitTicks(30);
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+    }
+
+    // --- one with the sword
+
+    private Vec3 at() { return server.computeOnServer(s -> player(s).position()); }
+    private boolean free() { return server.computeOnServer(s -> player(s).level().noBlockCollision(player(s), player(s).getBoundingBox().deflate(1.0e-3))); }
+
+    /** Held for so many ticks, with everything the system sends meanwhile. */
+    private void great(int ticks) {
+        context.getInput().holdKey(GREAT);
+        for (int i = 0; i < ticks; i++) {
+            context.waitTick();
+            repeat(GREAT);
+        }
+        context.getInput().releaseKey(GREAT);
+        context.waitTicks(3);
+    }
+
+    /** What the meter under the crosshair is told. */
+    private int meter() { return context.computeOnClient(mc -> NativeSwords.meter(mc.player)); }
+
+    /** No armour, no knockback, and more health than anything here takes. */
+    private void target(String tag, double x, double z) {
+        commands("summon minecraft:zombie " + x + " 120 " + z + " {NoAI:1b,Tags:[\"" + tag + "\"],attributes:[{id:\"minecraft:max_health\",base:1000},{id:\"minecraft:armor\",base:0},{id:\"minecraft:knockback_resistance\",base:1}],Health:1000f,equipment:{head:{id:\"minecraft:stone_button\"}}}");
+    }
+
+    private void uniting() {
+        commands("clear @p", "give @p minecraft:netherite_sword", "cultivation sword 0", "clear @p", "cultivation realm 2", "cultivation mastery 0");
+        place();
+        context.getInput().lookAt(180, 0);
+        great(2);
+        check(at().z > 0, "below the nascent soul the key does nothing (" + at() + ")");
+        commands("cultivation realm 3");
+        server.runOnServer(s -> player(s).setAttached(NativeSwords.UNGUARDED, true));
+        target("n1", 0.5, -10);
+        target("n2", 3.5, -10);
+        commands("summon minecraft:villager 0.5 120 -15 {NoAI:1b,Tags:[\"villager\"]}");
+        place();
+        heal();
+        context.getInput().lookAt(180, 0);
+        double each = server.computeOnServer(s -> NativeSwords.damage(player(s), kept(s)));
+        int before = mastery();
+        great(2);
+        context.waitTicks(5);
+        check(Math.abs(at().z + 23.5) < 1, "a tap carries 24 blocks ahead (" + at() + ")");
+        check(Math.abs(1000 - health("n1") - 1.5 * each) < 0.6 && health("n2") == 1000 && health("villager") == 20, "who stands in the way takes 150% of " + each + ", once, and nobody else (" + health("n1") + ", " + health("n2") + ", " + health("villager") + ")");
+        check(mastery() - before == 203, "for all of the practice (" + (mastery() - before) + ")");
+        context.takeScreenshot("cultivation-native-sword-unity");
+        // In this realm there is no other move, however long the key is held.
+        commands("kill @e[type=!minecraft:player]");
+        place();
+        context.getInput().lookAt(180, 0);
+        context.getInput().holdKey(GREAT);
+        boolean still = true;
+        for (int i = 0; i < 100; i++) {
+            repeat(GREAT);
+            context.waitTick();
+            still &= at().z > 0 && count() == 0 && meter() == 0;
+        }
+        context.getInput().releaseKey(GREAT);
+        context.waitTicks(5);
+        Vec3 there = at();
+        context.waitTicks(20);
+        check(still && Math.abs(there.z + 23.5) < 1 && at().distanceTo(there) < 0.1, "held for five seconds nothing happens until it is let go of, and then once (" + still + ", " + there + ", " + at() + ")");
+        // On the way nothing hurts, and soon after everything does again.
+        place();
+        heal();
+        check(server.computeOnServer(s -> {
+            NativeSwords.great(player(s), NativeSwords.BEGIN);
+            NativeSwords.great(player(s), NativeSwords.RELEASE);
+            return !player(s).hurtServer(s.overworld(), s.overworld().damageSources().generic(), 5) && player(s).getHealth() == player(s).getMaxHealth();
+        }), "on the way nothing hurts");
+        context.waitTicks(15);
+        commands("damage @p 5");
+        check(health() < full(), "but soon after it does");
+        heal();
+    }
+
+    /** The steered sword goes ahead, its owner follows, and the key that steers it is never let go of. */
+    private void chaining() {
+        place();
+        heal();
+        context.getInput().lookAt(180, -25);
+        press(true);
+        for (int i = 0; i < 50; i++) {
+            context.waitTick();
+            repeat();
+        }
+        Vec3 first = sword();
+        great(2);
+        Vec3 up = at();
+        check(first != null && up.add(0, 1, 0).distanceTo(first) < 3 && first.y > 135, "to where the steered sword is (" + first + ", " + up + ")");
+        check(count() == 1 && server.computeOnServer(s -> swords(s).getFirst().striking()), "which stays out");
+        for (int i = 0; i < 8; i++) {
+            context.waitTick();
+            repeat();
+        }
+        Vec3 second = sword();
+        great(2);
+        check(second != null && second.distanceTo(up) > 8 && at().add(0, 1, 0).distanceTo(second) < 6, "and again, out of the air (" + second + ", " + at() + ")");
+        press(false);
+        context.waitTicks(100);
+        check(count() == 0 && server.computeOnServer(s -> player(s).onGround()) && health() == full(), "the fall afterwards does not hurt (" + health() + ", " + at() + ")");
+    }
+
+    private void landing() {
+        commands("fill -4 120 -20 4 128 -10 minecraft:stone");
+        place();
+        context.getInput().lookAt(180, 0);
+        great(2);
+        check(at().z > -9.3 && at().z < -7 && free(), "a wall ends the way (" + at() + ")");
+        // Eyes and sword fit in, the rest does not.
+        commands("fill -4 120 -40 4 128 -20 minecraft:stone", "fill -4 121 -40 4 121 -10 minecraft:air");
+        place();
+        context.getInput().lookAt(180, 0);
+        great(2);
+        check(at().z > -9.3 && at().z < -7 && free(), "so does a gap that is too low to stand in (" + at() + ")");
+        place();
+        context.getInput().lookAt(180, 0);
+        press(true);
+        context.waitTicks(30);
+        Vec3 beyond = sword();
+        great(2);
+        check(beyond != null && beyond.z < -45 && at().add(0, 1, 0).distanceTo(beyond) < 2 && free(), "but where the sword went through, a streak of light does too (" + beyond + ", " + at() + ")");
+        press(false);
+        context.waitTicks(40);
+        commands("fill -4 120 -40 4 128 -10 minecraft:air");
+        // Into the ground and up to a ceiling.
+        commands("fill -4 125 -20 4 125 4 minecraft:stone");
+        for (int pitch : new int[] {25, -14}) {
+            place();
+            context.getInput().lookAt(180, pitch);
+            press(true);
+            context.waitTicks(30);
+            Vec3 there = sword();
+            great(2);
+            check(there != null && free() && at().y >= 119.9 && at().y < 123.3 && Math.abs(at().z - there.z) < 1.5, "there is room beside the " + (pitch > 0 ? "ground" : "ceiling") + " (" + there + ", " + at() + ")");
+            press(false);
+            context.waitTicks(40);
+        }
+        commands("fill -4 125 -20 4 125 4 minecraft:air", "worldborder center 0 0", "worldborder set 20");
+        place();
+        context.getInput().lookAt(180, 0);
+        great(2);
+        check(at().z > -9.8 && at().z < -8.5, "the world border ends it too (" + at() + ")");
+        commands("worldborder set 59999968");
+    }
+
+    /** What one rides is handled as by every other move that takes someone elsewhere. */
+    private void saddled() {
+        place();
+        commands("cultivation mastery 1000");
+        context.getInput().lookAt(180, 0);
+        tap(CultivationClient.ARTS[0]);
+        context.waitTicks(15);
+        double before = at().z;
+        great(2);
+        check(Math.abs(before - at().z - 24) < 1.5 && server.computeOnServer(s -> SwordFlight.active(player(s))), "on the flying sword one keeps flying (" + before + ", " + at() + ")");
+        tap(CultivationClient.ARTS[0]);
+        context.waitTicks(40);
+        place();
+        commands("summon minecraft:minecart 0 120 0 {Tags:[\"cart\"]}", "ride @p mount @e[tag=cart,limit=1]");
+        context.getInput().lookAt(180, 0);
+        context.waitTicks(3);
+        check(server.computeOnServer(s -> player(s).isPassenger()), "sits in a cart");
+        great(2);
+        check(at().z < -20 && !server.computeOnServer(s -> player(s).isPassenger()), "a cart stays behind (" + at() + ")");
+        clear();
+        place();
+        server.runOnServer(s -> {
+            Pets.add(player(s), BeastKind.FLAME_FOX, 10, 10000);
+            Pets.order(player(s), dev.alan.cultivation.pet.PetOrder.CALL, null, "");
+            player(s).startRiding(Pets.body(player(s)));
+        });
+        context.waitTicks(10);
+        context.getInput().lookAt(180, 0);
+        check(server.computeOnServer(s -> player(s).getVehicle() == Pets.body(player(s))), "rides the fox");
+        great(2);
+        context.waitTicks(10);
+        check(at().z < -20 && server.computeOnServer(s -> player(s).getVehicle() == Pets.body(player(s)) && Pets.body(player(s)) != null), "a pet comes along and is ridden again (" + at() + ")");
+        server.runOnServer(s -> Pets.stow(player(s)));
+        context.waitTicks(10);
+    }
+
+    private void theVoid() {
+        commands("execute in minecraft:the_end run forceload add 480 -48 528 16", "execute in minecraft:the_end run fill 497 99 -3 503 99 3 minecraft:stone", "execute in minecraft:the_end run tp @p 500 100 0 180 0");
+        context.waitTicks(60);
+        context.getInput().lookAt(180, 0);
+        great(2);
+        context.waitTicks(20);
+        check(at().y > 99 && at().z > -3.4 && at().z < -1.5, "nobody is dropped into the void: the edge is the end (" + at() + ")");
+        commands("execute in minecraft:the_end run fill 497 99 -23 503 99 -17 minecraft:stone", "execute in minecraft:the_end run tp @p 500 100 0 180 0");
+        context.waitTicks(10);
+        great(2);
+        context.waitTicks(20);
+        check(at().y > 99 && at().z < -16, "across a gap there is something to stand on (" + at() + ")");
+    }
+
+    // --- the blow that splits the sky
+
+    private float size() { return server.computeOnServer(s -> swords(s).stream().findFirst().map(e -> e.scale()).orElse(0f)); }
+
+    private void cleaving() {
+        commands("clear @p", "give @p minecraft:netherite_sword", "cultivation sword 0", "clear @p", "cultivation realm 4", "cultivation mastery 12000");
+        String[] in = {"a1", "a2", "a3", "a4"}, out = {"b1", "b2", "b3"};
+        target("a1", 0.5, -3);
+        target("a2", 2.5, -12);
+        target("a3", -1.5, -20);
+        target("a4", 0.5, -31);
+        target("b1", 4.5, -12);
+        target("b2", 0.5, -35);
+        target("b3", 0.5, 4);
+        commands("summon minecraft:villager 0.5 120 -8 {NoAI:1b,Tags:[\"villager\"]}", "setblock 1 120 -15 minecraft:glass");
+        place();
+        heal();
+        context.getInput().lookAt(180, 5);
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        context.getInput().holdKey(GREAT);
+        boolean still = true, rises = meter() == 0;
+        int last = 0;
+        for (int i = 0; i < 100; i++) {
+            repeat(GREAT);
+            context.waitTick();
+            int now = meter();
+            rises &= now >= last && (i > 2 || now == 0);
+            last = now;
+            still &= at().z > 0 && count() == 1 && health("a1") == 1000;
+            if (i == 12) context.takeScreenshot("cultivation-native-sword-cleave-rising");
+        }
+        check(still && size() > 20, "held for five seconds the giant sword waits in the sky (" + size() + ")");
+        context.takeScreenshot("cultivation-native-sword-cleave-raised");
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        context.waitTicks(2);
+        context.takeScreenshot("cultivation-native-sword-cleave-raised-first");
+        check(rises && last == NativeSwords.METER + NativeSwords.FLASH && meter() == last, "the meter fills once and stays full (" + rises + ", " + last + ")");
+        int before = mastery();
+        // Every hit teaches, so the later ones are a little stronger.
+        double blow = server.computeOnServer(s -> 5 * NativeSwords.damage(player(s), kept(s)));
+        context.getInput().releaseKey(GREAT);
+        context.waitTicks(4);
+        check(meter() == 0, "and is gone with the blow (" + meter() + ")");
+        context.takeScreenshot("cultivation-native-sword-cleave-falling");
+        context.waitTicks(4);
+        context.takeScreenshot("cultivation-native-sword-cleave-down");
+        for (String tag : in) check(Math.abs(1000 - health(tag) - blow) < 6, "the blow deals 500% once along 32 blocks: " + tag + " (" + health(tag) + ")");
+        for (String tag : out) check(health(tag) == 1000, "and not beyond its length and width: " + tag + " (" + health(tag) + ")");
+        check(health("villager") == 20 && at().z > 0, "it spares villagers, and its user stays where they are");
+        check(mastery() - before == 4 * 203, "for all of the practice (" + (mastery() - before) + ")");
+        check(server.computeOnServer(s -> s.overworld().getBlockState(new net.minecraft.core.BlockPos(1, 120, -15)).is(net.minecraft.world.level.block.Blocks.GLASS)
+            && s.overworld().getBlockState(new net.minecraft.core.BlockPos(0, 119, -15)).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)), "no block is broken");
+        context.waitTicks(20);
+        context.takeScreenshot("cultivation-native-sword-cleave-scar");
+        context.waitTicks(40);
+        check(Math.abs(1000 - health("a1") - blow) < 6 && back() < 1 && size() == 1, "it struck once, and is at the back again, as small as before (" + health("a1") + ", " + back() + ")");
+        clear();
+        commands("setblock 1 120 -15 minecraft:air");
+        // Let go of too early.
+        commands("cultivation mastery 0");
+        target("a1", 0.5, -10);
+        place();
+        context.getInput().lookAt(180, 0);
+        context.getInput().holdKey(GREAT);
+        context.waitTicks(14);
+        context.takeScreenshot("cultivation-native-sword-cleave-charging");
+        check(meter() > 0 && meter() < NativeSwords.METER, "half way the meter is not full (" + meter() + ")");
+        context.getInput().releaseKey(GREAT);
+        context.waitTicks(3);
+        context.waitTicks(10);
+        check(Math.abs(at().z + 23.5) < 1 && Math.abs(1000 - health("a1") - 48) < 0.6 && size() == 1, "let go of early it is the other move (" + at() + ", " + health("a1") + ")");
+        clear();
+        // Loot looks at the native sword here as well.
+        commands("gamerule mob_drops true", "give @p minecraft:diamond_sword[minecraft:enchantments={\"minecraft:looting\":200}]", "cultivation sword 0", "clear @p", "cultivation mastery 100000");
+        for (int i = 0; i < 2; i++) {
+            commands("summon minecraft:husk 0 120 -5 {NoAI:1b}", "summon minecraft:husk 0 120 -7 {NoAI:1b}");
+            place();
+            context.getInput().lookAt(180, 0);
+            great(i == 0 ? 2 : 24);
+            context.waitTicks(30);
+            int flesh = server.computeOnServer(s -> {
+                int sum = 0;
+                for (var entity : s.overworld().getAllEntities()) if (entity instanceof ItemEntity item && item.getItem().is(Items.ROTTEN_FLESH)) sum += item.getItem().getCount();
+                var inventory = player(s).getInventory();
+                for (int k = 0; k < inventory.getContainerSize(); k++) if (inventory.getItem(k).is(Items.ROTTEN_FLESH)) sum += inventory.getItem(k).getCount();
+                return sum;
+            });
+            check(flesh > 30, "its looting counts for " + (i == 0 ? "the dash" : "the blow") + " (" + flesh + ")");
+            commands("kill @e[type=!minecraft:player]", "kill @e[type=minecraft:item]", "clear @p");
+        }
+        commands("gamerule mob_drops false", "cultivation mastery 0", "give @p minecraft:netherite_sword", "cultivation sword 0", "clear @p");
+        context.waitTicks(20);
+    }
+
+    /** A beast king loses a twentieth of its health at most, whatever hits it. */
+    private void capped() {
+        commands("cultivation mastery 1000000", "execute in minecraft:overworld run tp @p 0 120 -8 180 0", "cultivation king mountain_bear 3");
+        server.runOnServer(s -> { for (var entity : s.overworld().getAllEntities()) if (entity instanceof dev.alan.cultivation.beast.Beast beast) beast.setNoAi(true); });
+        place();
+        context.getInput().lookAt(180, 0);
+        context.waitTicks(5);
+        float full = king(false), before = king(true);
+        great(24);
+        context.waitTicks(10);
+        float lost = before - king(true);
+        check(lost > 0 && lost <= full * 0.05f + 0.1f, "a beast king loses a twentieth at most (" + lost + " of " + full + ")");
+        clear();
+        commands("cultivation mastery 0");
+    }
+
+    private float king(boolean now) {
+        return server.computeOnServer(s -> {
+            for (var entity : s.overworld().getAllEntities()) if (entity instanceof dev.alan.cultivation.beast.Beast beast && beast.isAlive()) return now ? beast.getHealth() : beast.getMaxHealth();
+            return 0f;
+        });
+    }
+
+    /** Both keys at once: the blow comes out of the steering, and leads back into it. */
+    private void combined() {
+        target("a1", 0.5, -10);
+        place();
+        context.getInput().lookAt(180, -20);
+        press(true);
+        context.waitTicks(30);
+        context.getInput().holdKey(GREAT);
+        for (int i = 0; i < 24; i++) {
+            repeat();
+            repeat(GREAT);
+            context.waitTick();
+        }
+        check(size() > 20 && count() == 1, "the steered sword rises (" + size() + ")");
+        context.getInput().lookAt(180, 5);
+        context.waitTicks(2);
+        context.getInput().releaseKey(GREAT);
+        context.waitTicks(10);
+        check(Math.abs(1000 - health("a1") - 160) < 0.6, "and strikes (" + health("a1") + ")");
+        context.getInput().lookAt(180, -20);
+        for (int i = 0; i < 70; i++) {
+            repeat();
+            context.waitTick();
+        }
+        check(count() == 1 && size() == 1 && off(64) < 1.5, "then it follows the eyes again (" + off(64) + ")");
+        press(false);
+        context.waitTicks(60);
+        clear();
+    }
+
+    /** Cut short, the blow does not happen, and neither does the dash. */
+    private void cancelled() {
+        cancel("a screen", () -> {
+            context.setScreen(CultivationScreen::new);
+            context.waitTicks(10);
+            context.setScreen(() -> null);
+        });
+        cancel("another form", () -> {
+            server.runOnServer(s -> player(s).setAttached(ShapeshiftMod.FORM, "minecraft:pig"));
+            context.waitTicks(5);
+            server.runOnServer(s -> player(s).removeAttached(ShapeshiftMod.FORM));
+        });
+        cancel("another path", () -> {
+            commands("cultivation path cultivation:body");
+            context.waitTicks(3);
+            commands("cultivation path cultivation:sword");
+        });
+        cancel("death", () -> {
+            commands("kill @p");
+            context.waitTicks(10);
+        });
+        commands("execute in minecraft:the_nether run forceload add 0 0", "execute in minecraft:the_nether run fill -3 99 -3 3 99 3 minecraft:stone", "execute in minecraft:the_nether run fill -3 100 -3 3 103 3 minecraft:air");
+        cancel("another world", () -> {
+            commands("execute in minecraft:the_nether run tp @p 0 100 0");
+            context.waitTicks(40);
+        });
+    }
+
+    private void cancel(String what, Runnable interruption) {
+        for (boolean charged : new boolean[] {false, true}) {
+            String when = what + (charged ? " after charging" : " while charging");
+            commands("execute in minecraft:overworld run kill @e[tag=a1]");
+            place();
+            target("a1", 0.5, -10);
+            context.getInput().lookAt(180, 0);
+            context.getInput().holdKey(GREAT);
+            for (int i = 0; i < (charged ? 26 : 12); i++) {
+                context.waitTick();
+                repeat(GREAT);
+            }
+            check(size() > 1, "it rises before " + when + " (" + size() + ")");
+            interruption.run();
+            Vec3 at = at();
+            for (int i = 0; i < 40; i++) {
+                context.waitTick();
+                repeat(GREAT);
+            }
+            boolean quiet = meter() == 0 && size() <= 1 && at().distanceTo(at) < 0.5;
+            context.getInput().releaseKey(GREAT);
+            context.waitTicks(15);
+            check(quiet && at().distanceTo(at) < 0.5 && (health("a1") == 1000 || what.equals("another world")) && size() <= 1, "neither blow nor dash after " + when + " (" + at + ", " + at() + ", " + health("a1") + ", " + size() + ")");
+            check(server.computeOnServer(s -> kept(s).is(Items.NETHERITE_SWORD)) && swordsCarried() == 0, "there is still exactly one sword after " + when);
+        }
     }
 
     // --- every key of the mod, held for five seconds

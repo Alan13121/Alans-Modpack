@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 119 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
+            // 1. Everything the book promises loads: 124 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -50,8 +50,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         Identifier.fromNamespaceAndPath("guide", "rewards/" + quest.id()))) == LootTable.EMPTY) missingTables++;
                 boolean paysByItself = all.stream().anyMatch(h -> h.value().rewards().experience() != 0 || !h.value().rewards().loot().equals(net.minecraft.core.HolderSet.empty()));
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 125 && dev.alan.guide.quest.QuestBook.get().quests().size() == 119 && roots == 7 && missingTables == 0 && !paysByItself;
-            }), "125 advancements (119 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 130 && dev.alan.guide.quest.QuestBook.get().quests().size() == 124 && roots == 7 && missingTables == 0 && !paysByItself;
+            }), "130 advancements (124 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -571,7 +571,33 @@ public final class GuideGameTest implements FabricClientGameTest {
                 var raised = dev.alan.cultivation.sword.NativeSwords.sword(player(s));
                 return dev.alchemy.EnergyValues.canConvert(new ItemStack(raised.getItem()), false) && !dev.alchemy.EnergyValues.canConvert(raised, false);
             }), "a raised sword cannot be turned into energy");
+            // Its core, its spirit, both great moves, and intent without end.
+            check(!done(server, "ch7/sword_core") && !done(server, "ch7/sword_spirit"), "neither core nor spirit so far");
+            server.runOnServer(s -> {
+                dev.alan.cultivation.sword.NativeSwords.open(player(s));
+                player(s).containerMenu.getSlot(dev.alan.cultivation.sword.NativeSwordMenu.CORE).set(dev.alan.cultivation.beast.InnerCoreItem.stack(dev.alan.cultivation.spell.Element.WOOD, 1, 1));
+                player(s).closeContainer();
+            });
+            check(done(server, "ch7/sword_core"), "a core in the sword is noticed");
+            server.runCommand("execute as @p run cultivation realm 4");
+            context.waitTicks(5);
+            check(done(server, "ch7/sword_spirit") && !done(server, "ch7/sword_unity"), "so is its spirit");
+            var great = dev.alan.cultivation.client.CultivationClient.ARTS[dev.alan.cultivation.sword.NativeSwords.GREAT_KEY];
+            context.getInput().lookAt(180, 0);
+            context.getInput().pressKey(great);
+            context.waitTicks(30);
+            check(done(server, "ch7/sword_unity") && !done(server, "ch7/sword_cleave"), "a dash as one with the sword is noticed");
+            server.runCommand("tp @p 0 120 0 180 0");
+            context.waitTicks(5);
+            context.getInput().holdKeyFor(great, 40);
+            context.waitTicks(40);
+            check(done(server, "ch7/sword_cleave") && !done(server, "ch7/boundless_intent"), "so is the great blow");
+            server.runCommand("execute as @p run cultivation mastery 24000");
+            context.waitTicks(3);
+            check(done(server, "ch7/boundless_intent"), "and intent without end");
+            server.runCommand("tp @p 0 120 0 180 0");
             server.runOnServer(s -> player(s).removeAttached(dev.alan.cultivation.sword.NativeSwords.SWORD));
+            server.runCommand("execute as @p run cultivation mastery 0");
             server.runCommand("execute as @p run cultivation realm 1");
             context.waitTicks(5);
             server.runCommand("execute as @p run cultivation path cultivation:spell");

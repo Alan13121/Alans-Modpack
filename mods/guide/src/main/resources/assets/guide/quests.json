@@ -1058,6 +1058,27 @@
    ]
   },
   {
+   "id": "ch7/sword_core",
+   "page": "realm",
+   "stage": 0,
+   "row": 5,
+   "side": true,
+   "parent": "ch7/native_sword",
+   "frame": "task",
+   "icon": "cultivation:inner_core",
+   "steps": 1,
+   "counted": false,
+   "chapter": 15,
+   "exp": 200,
+   "rewards": [
+    {
+     "item": "minecraft:gold_ingot",
+     "count": 8,
+     "label": ""
+    }
+   ]
+  },
+  {
    "id": "ch7/foundation",
    "page": "realm",
    "stage": 1,
@@ -1205,10 +1226,73 @@
    ]
   },
   {
-   "id": "ch7/sword_domain",
+   "id": "ch7/sword_spirit",
    "page": "realm",
    "stage": 3,
    "row": 2,
+   "side": true,
+   "parent": "ch7/sword_guard",
+   "frame": "task",
+   "icon": "minecraft:bell",
+   "steps": 1,
+   "counted": false,
+   "chapter": 15,
+   "exp": 400,
+   "rewards": [
+    {
+     "item": "minecraft:amethyst_shard",
+     "count": 16,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/sword_unity",
+   "page": "realm",
+   "stage": 3,
+   "row": 3,
+   "side": true,
+   "parent": "ch7/sword_steering",
+   "frame": "task",
+   "icon": "minecraft:wind_charge",
+   "steps": 1,
+   "counted": false,
+   "chapter": 15,
+   "exp": 400,
+   "rewards": [
+    {
+     "item": "minecraft:lapis_lazuli",
+     "count": 16,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/sword_cleave",
+   "page": "realm",
+   "stage": 3,
+   "row": 4,
+   "side": true,
+   "parent": "ch7/sword_unity",
+   "frame": "goal",
+   "icon": "minecraft:mace",
+   "steps": 1,
+   "counted": false,
+   "chapter": 15,
+   "exp": 800,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 4,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/sword_domain",
+   "page": "realm",
+   "stage": 3,
+   "row": 5,
    "side": true,
    "parent": "ch7/sword_flight",
    "frame": "goal",
@@ -1221,6 +1305,27 @@
     {
      "item": "minecraft:diamond",
      "count": 4,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/boundless_intent",
+   "page": "realm",
+   "stage": 3,
+   "row": 6,
+   "side": true,
+   "parent": "ch7/sword_domain",
+   "frame": "challenge",
+   "icon": "minecraft:netherite_sword",
+   "steps": 1,
+   "counted": false,
+   "chapter": 15,
+   "exp": 1500,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 8,
      "label": ""
     }
    ]

@@ -38,10 +38,10 @@ PAGES = [
         ("形態之王", "The Form King", ["ch6/form_king", "ch6/form_seed", "ch6/master_charm"]),
     ]),
     ("realm", "minecraft:diamond_sword", "cultivation", "境界與劍修", "Realms", [
-        ("練氣", "Qi", ["ch7/first_path", "~ch7/sword_qi", "~ch7/native_sword", "~ch7/sword_steering", "~ch7/sword_devour"]),
+        ("練氣", "Qi", ["ch7/first_path", "~ch7/sword_qi", "~ch7/native_sword", "~ch7/sword_steering", "~ch7/sword_devour", "~ch7/sword_core"]),
         ("築基", "Foundation", ["ch7/foundation", "~ch7/sword_flight", "~ch7/five_in_a_row"]),
         ("金丹", "Golden Core", ["ch7/golden_core", "~ch7/sword_guard"]),
-        ("元嬰以上", "Beyond", ["ch7/nascent_soul", "ch7/deity", "~ch7/sword_domain"]),
+        ("元嬰以上", "Beyond", ["ch7/nascent_soul", "ch7/deity", "~ch7/sword_spirit", "~ch7/sword_unity", "~ch7/sword_cleave", "~ch7/sword_domain", "~ch7/boundless_intent"]),
     ]),
     ("spell", "minecraft:amethyst_shard", "cultivation", "法修", "Spells", [
         ("吐納", "Breathing", ["ch7/meditation"]),

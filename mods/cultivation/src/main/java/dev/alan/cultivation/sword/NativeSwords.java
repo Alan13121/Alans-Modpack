@@ -3,8 +3,14 @@ package dev.alan.cultivation.sword;
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Cultivations;
 import dev.alan.cultivation.Guide;
+import dev.alan.cultivation.Realm;
 import dev.alan.cultivation.ShapeshiftLink;
 import dev.alan.cultivation.Targets;
+import dev.alan.cultivation.beast.BeastBody;
+import dev.alan.cultivation.spell.Spells;
+import dev.alan.cultivation.treasure.Inlay;
+import dev.alan.cultivation.treasure.TreasureContent;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
@@ -13,6 +19,8 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -26,14 +34,17 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -56,6 +67,8 @@ public final class NativeSwords {
         .persistent(ItemStack.CODEC)
         .copyOnDeath()
         .syncWith(ItemStack.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
+    /** See {@link #meter(Player)}. Never saved. */
+    private static final AttachmentType<Integer> CHARGE = AttachmentRegistry.create(CultivationMod.id("sword_charge"), b -> b.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 
     /** Swords this one has devoured. Stays on it outside of the body. */
     public static final DataComponentType<Integer> DEVOURED = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, CultivationMod.id("native_sword"),
@@ -66,14 +79,21 @@ public final class NativeSwords {
         .copyOnDeath()
         .syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
 
-    /** The art key that steers it. */
-    public static final int KEY = 3;
+    /** Set once the spirit of the native sword has woken up, so that it only says so the first time. */
+    public static final AttachmentType<Boolean> AWAKENED = AttachmentRegistry.create(CultivationMod.id("sword_spirit_awakened"), b -> b
+        .persistent(com.mojang.serialization.Codec.BOOL)
+        .copyOnDeath());
+
+    /** The art key that steers it, and the one for the two great moves. */
+    public static final int KEY = 3, GREAT_KEY = 4;
+    /** What happened to the second key: it went down, up, or something got in between. */
+    public static final int BEGIN = 0, RELEASE = 1, CANCEL = 2;
 
     /** How a sword handles. Distances in blocks, times in ticks. */
     record Handling(double range, double speed, boolean pierces) {}
     static final Handling GUIDED = new Handling(24, 1, false), PIERCING = new Handling(64, 2, true);
     /** The realms from which on the sword goes through what it hits, and guards. */
-    public static final int PIERCING_REALM = 1, GUARD_REALM = 2;
+    public static final int PIERCING_REALM = 1, GUARD_REALM = 2, UNITY_REALM = 3, CLEAVE_REALM = 4;
     /** How close to its owner a projectile may come. */
     private static final double GUARDED = 3;
     /** Ticks it looks for whoever struck its owner. */
@@ -95,10 +115,41 @@ public final class NativeSwords {
     private static final int INTENT = 5;
     /** Further away than this it is called in at once. */
     private static final double LOST = 100;
+    /** Share of the damage the sky-splitting blow deals. */
+    static final double CLEAVE_DAMAGE = 5;
+    /** Ticks the key is held before the sword begins to rise, so that a tap leaves it where it is, and until the blow is ready. */
+    private static final int RISE = 6;
+    public static final int CHARGED = 20;
+    /** How long the full meter flashes. */
+    public static final int FLASH = 6;
+    /** Ticks from the first sign of the meter until it is full. */
+    public static final int METER = CHARGED - RISE + 1;
+    /** Ticks the blow takes to come down, and how long the sword lies there. */
+    private static final int FALL = 5, REST = 8;
+    /** How many times its size it is by then. The picture of a sword is about 1.41 long. */
+    private static final float GIANT = (float) (Slash.LENGTH / Math.sqrt(2));
+    /** Ticks the cut goes on glowing. */
+    private static final int SCAR = 70;
 
-    private enum Mode { WAITING, STEERED, AVENGING, RETURNING }
+    /** The realm the sword has a mind of its own from. */
+    public static final int SPIRIT_REALM = 3;
+    /** From how far it feels that someone is after its owner. */
+    static final double SENSES = 16;
+    /** How close someone has to be for the sword to step in between, how hard it pushes, and after how many quiet ticks a foe counts as a new one. */
+    private static final double WARDED = 6, SHOVE = 1.1;
+    private static final int PEACE = 200;
+
+    private enum Mode { WAITING, STEERED, AVENGING, RETURNING, RISING, FALLING }
 
     private static final DustParticleOptions LIGHT = new DustParticleOptions(0x9FDCFF, 1.2f);
+
+    /** The light it leaves behind, in the colour of its core. */
+    private static DustParticleOptions light(ItemStack sword) {
+        Inlay inlay = Inlay.of(sword);
+        return inlay == null ? LIGHT : new DustParticleOptions(inlay.element().color, 1.2f);
+    }
+
+    static DustParticleOptions light(ServerPlayer player) { return light(sword(player)); }
 
     private static final class Flight {
         final SwordEntity sword;
@@ -118,6 +169,12 @@ public final class NativeSwords {
         final Map<Integer, Long> struck = new HashMap<>();
         /** Enemies hit within the last second. */
         final Map<Integer, Long> row = new HashMap<>();
+        /** The key that steers it is down. Outlasts the great moves, so that it goes on where the eyes point afterwards. */
+        boolean held;
+        /** Where the giant sword comes down, from where, and for how long already. */
+        @Nullable Slash slash;
+        Vec3 hilt = Vec3.ZERO;
+        int falling;
         Flight(SwordEntity sword) { this.sword = sword; }
 
         void launch(Mode next, Vec3 way, boolean alone) {
@@ -134,17 +191,70 @@ public final class NativeSwords {
             returning = 0;
             foe = null;
         }
+
+        /** Out because its owner sent it, not on an errand of its own. */
+        boolean sent() { return mode == Mode.STEERED || mode == Mode.RETURNING && !errand; }
+
+        /** After a great move: small again, and back to the eyes or home. */
+        void settle() {
+            sword.resize(1);
+            slash = null;
+            velocity = Vec3.ZERO;
+            if (held) mode = Mode.STEERED;
+            else {
+                // It has done its work: on the way home it harms nobody.
+                errand = true;
+                turnBack();
+            }
+        }
     }
 
     private record Aim(Vec3 point, @Nullable LivingEntity target) {}
 
+    /** The second key is down. */
+    private static final class Charge {
+        final ServerLevel level;
+        final long began;
+        /** Where the sword was before it rose, if it was out. A blow that is not finished leads there. */
+        @Nullable Vec3 place;
+        Vec3 start = Vec3.ZERO;
+        boolean risen;
+        Charge(ServerLevel level) {
+            this.level = level;
+            began = level.getGameTime();
+        }
+        long age() { return level.getGameTime() - began; }
+    }
+
     private static final Map<UUID, Flight> FLIGHTS = new HashMap<>();
+    private static final Map<UUID, Charge> CHARGES = new HashMap<>();
+    /** When whom of a player's foes last struck, by entity id. */
+    private static final Map<UUID, Map<Integer, Long>> BLOWS = new HashMap<>();
     private NativeSwords() {}
 
     /** Attachments and the menu have to exist before the first player is loaded. */
-    static void register() { Objects.requireNonNull(NativeSwordMenu.TYPE); }
+    static void register() {
+        Objects.requireNonNull(NativeSwordMenu.TYPE);
+        Unity.register();
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player) || !ward(player, source, amount));
+    }
 
-    static void clear() { FLIGHTS.clear(); }
+    /** How far the great blow is, for its owner's screen: nothing, up to METER while it charges, then ready and up to FLASH more. Told by the server, so that a full meter never lies. */
+    public static int meter(Player player) { return player.getAttachedOrElse(CHARGE, 0); }
+
+    private static void meter(ServerPlayer player, @Nullable Charge charge) {
+        int now = charge == null || !charge.risen ? 0 : (int) Math.min(charge.age() - RISE + 1, METER + FLASH);
+        if (now == meter(player)) return;
+        if (now == 0) player.removeAttached(CHARGE);
+        else player.setAttached(CHARGE, now);
+    }
+
+    static void clear() {
+        FLIGHTS.clear();
+        CHARGES.clear();
+        BLOWS.clear();
+        Unity.clear();
+    }
 
     /** The sword in the body, or an empty stack. Not to be changed. */
     public static ItemStack sword(Player player) { return player.getAttachedOrElse(SWORD, ItemStack.EMPTY); }
@@ -176,6 +286,7 @@ public final class NativeSwords {
         }
         player.setAttached(SWORD, stack.copy());
         Guide.grant(player, "ch7/native_sword");
+        if (Inlay.of(stack) != null) Guide.grant(player, "ch7/sword_core");
     }
 
     /** Hands it out, whatever the path. */
@@ -207,6 +318,23 @@ public final class NativeSwords {
     /** Somebody may be sorry about this one. */
     public static boolean precious(ItemStack stack) { return stack.has(DataComponents.CUSTOM_NAME) || stack.isEnchanted() || devoured(stack) > 0; }
 
+    /** The same sword with this core in it, or with none. */
+    static ItemStack inlaid(ItemStack sword, @Nullable Inlay inlay) {
+        ItemStack next = sword.copy();
+        if (inlay == null) next.remove(TreasureContent.INLAY);
+        else next.set(TreasureContent.INLAY, inlay);
+        return next;
+    }
+
+    /** For commands: this core, or none, is in the native sword now. The old one comes back. */
+    public static void inlay(ServerPlayer player, @Nullable Inlay inlay) {
+        Inlay before = Inlay.of(sword(player));
+        if (sword(player).isEmpty() || Objects.equals(before, inlay)) return;
+        player.closeContainer();
+        keep(player, inlaid(sword(player), inlay));
+        if (before != null) player.getInventory().placeItemBackInInventory(before.core(), Prediction.SERVER_ONLY);
+    }
+
     private static double attack(ItemStack stack, double base) {
         return stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).compute(Attributes.ATTACK_DAMAGE, base, EquipmentSlot.MAINHAND);
     }
@@ -233,7 +361,10 @@ public final class NativeSwords {
         return levels;
     }
 
-    static void devoured(ServerPlayer player) {
+    /** @param fed what the sword is like now */
+    static void devoured(ServerPlayer player, ItemStack fed) {
+        if (Growth.stage(devoured(fed)) > Growth.stage(devoured(fed) - 1))
+            player.sendSystemMessage(Component.translatable("cultivation.message.native_look", fed.getHoverName()).withStyle(ChatFormatting.AQUA));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 0.8f, 1.4f);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.8f);
         Guide.grant(player, "ch7/sword_devour");
@@ -251,12 +382,13 @@ public final class NativeSwords {
     /** What intent makes of the damage. */
     public static double factor(Player player) { return Growth.factor(Cultivations.progress(player).mastery()); }
 
-    /** One hit with this sword, before its enchantments. Both sides ask. */
-    public static double damage(Player player, ItemStack sword) { return attack(sword, player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) + Cultivations.attackBonus(player)) * factor(player); }
+    /** One hit with this sword and its core, before its enchantments. Both sides ask. */
+    public static double damage(Player player, ItemStack sword) { return attack(sword, player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE) + Cultivations.attackBonus(player)) * factor(player) * Inlay.factor(Inlay.of(sword)); }
 
-    private static boolean strike(ServerPlayer player, LivingEntity victim, boolean auto) {
+    /** @param move what the move multiplies the damage by */
+    static boolean strike(ServerPlayer player, LivingEntity victim, double move, boolean auto) {
         ItemStack sword = sword(player);
-        return SwordArts.strike(player, sword, victim, damage(player, sword), auto);
+        return Inlay.strike(Inlay.of(sword), player.level(), victim, player, () -> SwordArts.strike(player, sword, victim, damage(player, sword) * move, auto));
     }
 
     // --- flying
@@ -267,33 +399,45 @@ public final class NativeSwords {
     public static void hold(ServerPlayer player, boolean down) {
         Flight flight = FLIGHTS.get(player.getUUID());
         if (!down) {
-            if (flight != null && flight.mode == Mode.STEERED) flight.turnBack();
+            if (flight == null) return;
+            flight.held = false;
+            if (flight.mode == Mode.STEERED) flight.turnBack();
             return;
         }
-        if (Cultivations.path(player) != CultivationMod.SWORD || !player.isAlive() || player.isSpectator()) return;
-        if (ShapeshiftLink.transformed(player)) {
-            player.sendOverlayMessage(Component.translatable("cultivation.message.human_only"));
-            return;
-        }
-        if (sword(player).isEmpty()) {
-            player.sendOverlayMessage(Component.translatable("cultivation.message.no_native_sword", Component.keybind("key.cultivation.menu")));
-            return;
-        }
+        if (!ready(player)) return;
         // It may be waiting at the back, or still be on its way there.
         if (flight == null || flight.sword.level() != player.level() || flight.sword.isRemoved()) flight = summon(player);
+        flight.held = true;
+        // A great move is finished first.
+        if (flight.mode == Mode.RISING || flight.mode == Mode.FALLING) return;
         flight.launch(Mode.STEERED, player.getViewVector(1).scale(handling(player).speed), false);
         SwordFlight.sound(player, true);
     }
 
+    /** Whether there is a sword to be used right now. Says so when there is not. */
+    private static boolean ready(ServerPlayer player) {
+        if (Cultivations.path(player) != CultivationMod.SWORD || !player.isAlive() || player.isSpectator()) return false;
+        if (ShapeshiftLink.transformed(player)) player.sendOverlayMessage(Component.translatable("cultivation.message.human_only"));
+        else if (sword(player).isEmpty()) player.sendOverlayMessage(Component.translatable("cultivation.message.no_native_sword", Component.keybind("key.cultivation.menu")));
+        else return true;
+        return false;
+    }
+
     private static Flight summon(ServerPlayer player) {
-        recall(player);
+        dismiss(player);
         var flight = new Flight(SwordEntity.summon(player, sword(player), SwordEntity.Role.NATIVE, 0, 1));
         FLIGHTS.put(player.getUUID(), flight);
         return flight;
     }
 
-    /** Back in the body at once, from wherever it is. */
+    /** Back in the body at once, from wherever it is. Whatever it was about to do does not happen. */
     static void recall(ServerPlayer player) {
+        CHARGES.remove(player.getUUID());
+        meter(player, null);
+        dismiss(player);
+    }
+
+    private static void dismiss(ServerPlayer player) {
         Flight flight = FLIGHTS.remove(player.getUUID());
         if (flight != null) flight.sword.discard();
     }
@@ -313,13 +457,19 @@ public final class NativeSwords {
             recall(player);
             flight = null;
         }
+        if (awake(player)) awaken(player);
         // Under the feet it needs no second place at the back.
         boolean guards = guards(player), waits = guards && !SwordFlight.active(player);
         if (flight == null && waits) flight = summon(player);
         if (guards && (flight == null || flight.mode == Mode.WAITING || flight.errand)) parry(player, flight);
+        Charge charge = CHARGES.get(player.getUUID());
+        if (charge != null) flight = charging(player, flight, charge);
+        meter(player, CHARGES.get(player.getUUID()));
         if (flight == null) return;
         switch (flight.mode) {
-            case WAITING -> { if (!waits) recall(player); }
+            case RISING -> { if (charge == null) flight.settle(); else rise(player, flight, charge); }
+            case FALLING -> fall(player, flight);
+            case WAITING -> { if (!waits) recall(player); else if (player.tickCount % 5 == 0) flight.sword.heed(awake(player), awake(player) ? follower(player) : null); }
             case AVENGING -> avenge(player, flight);
             case RETURNING -> comeBack(player, flight, waits);
             case STEERED -> steer(player, flight);
@@ -353,6 +503,127 @@ public final class NativeSwords {
         }
         sword.glide(to, bouncer == null && flight.velocity.lengthSqr() > 0.04 ? flight.velocity : player.getViewVector(1));
         trail(player.level(), flight, from, to, handling);
+    }
+
+    // --- the great moves
+
+    /** The second key went down or up. Which move it is only shows when it is let go of; when something gets in between it is none. */
+    public static void great(ServerPlayer player, int what) {
+        Charge charge = CHARGES.remove(player.getUUID());
+        meter(player, null);
+        Flight flight = FLIGHTS.get(player.getUUID());
+        if (charge != null && charge.level != player.level()) charge = null;
+        if (what == RELEASE && charge != null && usable(player) && free(player)) {
+            if (charge.age() >= CHARGED && Cultivations.progress(player).realm() >= CLEAVE_REALM) {
+                bringDown(player, flight != null ? flight : summon(player));
+                return;
+            }
+            Vec3 place = charge.risen ? charge.place : flight != null && flight.sent() ? flight.sword.position() : null;
+            if (charge.risen && flight != null) flight.settle();
+            Unity.go(player, place);
+            // It was on its way to the sky: from here on it is where its owner is.
+            if (charge.risen && flight != null) flight.sword.glide(player.getBoundingBox().getCenter(), player.getViewVector(1));
+            return;
+        }
+        if (flight != null && flight.mode == Mode.RISING) flight.settle();
+        if (what != BEGIN || !ready(player)) return;
+        if (Cultivations.progress(player).realm() < UNITY_REALM) {
+            player.sendOverlayMessage(Component.translatable("cultivation.message.needs_realm", Component.translatable("cultivation.art.sword_unity"), Component.translatable(Realm.COMMON.get(UNITY_REALM).translationKey())));
+            return;
+        }
+        CHARGES.put(player.getUUID(), new Charge(player.level()));
+    }
+
+    /** Once the key is held for longer than a tap, the sword leaves for the sky, wherever it is. */
+    private static @Nullable Flight charging(ServerPlayer player, @Nullable Flight flight, Charge charge) {
+        if (charge.level != player.level()) {
+            CHARGES.remove(player.getUUID());
+            return flight;
+        }
+        if (charge.risen || charge.age() < RISE || Cultivations.progress(player).realm() < CLEAVE_REALM || flight != null && flight.mode == Mode.FALLING) return flight;
+        if (flight == null) flight = summon(player);
+        charge.risen = true;
+        charge.place = flight.sent() ? flight.sword.position() : null;
+        flight.launch(Mode.RISING, Vec3.ZERO, false);
+        charge.start = flight.sword.position();
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1f, 1.6f);
+        return flight;
+    }
+
+    /** Where the giant sword is held: upright, a few steps ahead, high enough to look past. */
+    private static Vec3 raised(ServerPlayer player) { return player.position().add(Slash.way(player.getYRot(), 0).scale(6)).add(0, 2.5, 0); }
+
+    private static void rise(ServerPlayer player, Flight flight, Charge charge) {
+        var level = player.level();
+        double share = Math.clamp((charge.age() - RISE + 1) / (double) (CHARGED - RISE), 0, 1);
+        float size = (float) (1 + (GIANT - 1) * share * share);
+        Vec3 middle = raised(player).add(0, Slash.LENGTH / 2 * size / GIANT, 0);
+        flight.sword.resize(size);
+        flight.sword.pose(charge.start.lerp(middle, share), player.getYRot(), -90 * (float) share);
+        Vec3 at = flight.sword.position();
+        level.sendParticles(light(player), true, true, at.x, at.y, at.z, 6, 0.4, size / 3, 0.4, 0);
+        if (charge.age() != CHARGED) return;
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.5f, 1.8f);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_RETURN, SoundSource.PLAYERS, 1.5f, 0.6f);
+        level.sendParticles(ParticleTypes.END_ROD, true, true, at.x, at.y, at.z, 80, 0.6, Slash.LENGTH / 4, 0.6, 0.08);
+    }
+
+    private static void bringDown(ServerPlayer player, Flight flight) {
+        var level = player.level();
+        Vec3 eye = player.getEyePosition(), view = player.getViewVector(1);
+        var seen = level.clip(new ClipContext(eye, eye.add(view.scale(loaded(level, eye, view, 2 * Slash.LENGTH))), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+        flight.launch(Mode.FALLING, Vec3.ZERO, false);
+        flight.slash = Slash.aimed(player.position(), player.getYRot(), player.getXRot(), seen.getType() == HitResult.Type.MISS ? null : seen.getLocation());
+        flight.hilt = raised(player);
+        flight.falling = 0;
+        flight.sword.resize(GIANT);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.MACE_SMASH_AIR, SoundSource.PLAYERS, 2f, 0.5f);
+    }
+
+    private static void fall(ServerPlayer player, Flight flight) {
+        Slash slash = flight.slash;
+        if (slash == null || ++flight.falling > FALL + REST) {
+            flight.settle();
+            return;
+        }
+        double share = Math.min(1, flight.falling / (double) FALL);
+        float pitch = Slash.falling(share, slash.pitch());
+        Vec3 hilt = flight.hilt.lerp(slash.from().add(0, 0.6, 0), share);
+        flight.sword.pose(hilt.add(Slash.way(slash.yaw(), pitch).scale(Slash.LENGTH / 2)), slash.yaw(), pitch);
+        if (flight.falling == FALL) land(player, slash);
+    }
+
+    private static void land(ServerPlayer player, Slash slash) {
+        var level = player.level();
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, slash.box(), e -> Targets.isEnemy(player, e) && slash.cuts(e.getBoundingBox())))
+            strike(player, victim, CLEAVE_DAMAGE, false);
+        for (double far : new double[] {4, 16, 28}) {
+            Vec3 at = slash.at(far);
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 2f, 0.6f);
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 1.2f, 0.8f);
+        }
+        Guide.grant(player, "ch7/sword_cleave");
+        var light = light(player);
+        var scar = new ArrayList<Vec3>();
+        for (double far = 1; far <= Slash.LENGTH; far += 0.5) {
+            Vec3 at = slash.at(far);
+            if (!level.getChunkSource().hasChunk(Mth.floor(at.x) >> 4, Mth.floor(at.z) >> 4)) break;
+            // On the ground below, or in the air when there is none near.
+            var ground = level.clip(new ClipContext(at.add(0, 2, 0), at.add(0, -4, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
+            scar.add(ground.getType() == HitResult.Type.MISS ? at : ground.getLocation().add(0, 0.15, 0));
+        }
+        Vec3 side = Slash.way(slash.yaw() + 90, 0).scale(Slash.WIDTH / 2);
+        for (Vec3 at : scar) {
+            level.sendParticles(ParticleTypes.CLOUD, true, true, at.x, at.y + 0.3, at.z, 3, Math.abs(side.x) / 2, 0.2, Math.abs(side.z) / 2, 0.06);
+            for (int edge = -1; edge <= 1; edge += 2) level.sendParticles(light, true, true, at.x + side.x * edge, at.y + 0.2, at.z + side.z * edge, 2, 0.1, 0.4, 0.1, 0);
+        }
+        Spells.run(Spells.aim(player, 0, 1, 1), null, age -> {
+            if (age % 5 == 0) for (Vec3 at : scar) {
+                level.sendParticles(light, true, true, at.x, at.y, at.z, 2, 0.12, 0.05, 0.12, 0);
+                if ((age / 5 + (int) (at.x + at.z)) % 3 == 0) level.sendParticles(ParticleTypes.END_ROD, true, true, at.x, at.y, at.z, 1, 0.1, 0.05, 0.1, 0.005);
+            }
+            return age < SCAR;
+        });
     }
 
     /** @param waits whether it stays at the back instead of going into the body */
@@ -430,11 +701,62 @@ public final class NativeSwords {
         flight.velocity = flight.velocity.lerp(foe.getBoundingBox().getCenter().subtract(from).normalize().scale(PIERCING.speed), TURN_BACK);
         Vec3 to = from.add(flight.velocity);
         if (meets(foe, from, to)) {
-            if (strike(player, foe, true)) player.level().playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1f, 1.4f);
+            if (strike(player, foe, 1, true)) player.level().playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1f, 1.4f);
             flight.turnBack();
         }
         flight.sword.glide(to, flight.velocity);
         trail(player.level(), flight, from, to, PIERCING);
+    }
+
+    // --- its spirit
+
+    /** Whether the sword has a mind of its own. It only shows at the back, so a sword that does not guard sleeps on. */
+    public static boolean awake(Player player) { return usable(player) && Cultivations.progress(player).realm() >= SPIRIT_REALM; }
+
+    private static void awaken(ServerPlayer player) {
+        if (player.getAttachedOrElse(AWAKENED, false)) return;
+        player.setAttached(AWAKENED, true);
+        player.sendSystemMessage(Component.translatable("cultivation.message.sword_spirit", sword(player).getHoverName()).withStyle(ChatFormatting.GOLD));
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1f, 1.6f);
+        Guide.grant(player, "ch7/sword_spirit");
+    }
+
+    /** The nearest one nearby who is after the player, behind walls as well. */
+    private static @Nullable LivingEntity follower(ServerPlayer player) {
+        return player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(SENSES), m -> m.getTarget() == player && m.distanceToSqr(player) <= SENSES * SENSES && Targets.isEnemy(player, m))
+            .stream().min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
+    }
+
+    /** Whether this is a plain blow, from someone standing there. Not what they shoot, breathe or blow up, and none of the moves of beasts: those are there to be dodged. */
+    private static boolean blow(DamageSource source, LivingEntity foe) {
+        return source.getDirectEntity() == foe && !(foe instanceof BeastBody) && !source.is(DamageTypes.THORNS) && !source.is(DamageTypeTags.IS_PROJECTILE) && !source.is(DamageTypeTags.IS_EXPLOSION)
+            && !source.is(DamageTypeTags.IS_FIRE) && !source.is(DamageTypeTags.BYPASSES_ARMOR) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
+    /** Steps in between when a foe strikes for the first time, and throws it back. Whoever keeps on striking gets through until there has been peace for a while. */
+    private static boolean ward(ServerPlayer player, DamageSource source, float amount) {
+        if (amount <= 0 || !(source.getEntity() instanceof LivingEntity foe) || !blow(source, foe) || !awake(player) || !guards(player) || !free(player) || player.getAbilities().invulnerable
+            // It would not have hurt anyway.
+            || player.damageCooldownTime > 10 || !Targets.isEnemy(player, foe) || foe.distanceToSqr(player) > WARDED * WARDED) return false;
+        long now = player.level().getGameTime();
+        var blows = BLOWS.computeIfAbsent(player.getUUID(), id -> new HashMap<>());
+        blows.values().removeIf(at -> now - at > PEACE);
+        Flight flight = FLIGHTS.get(player.getUUID());
+        boolean known = blows.containsKey(foe.getId());
+        // One it had no hand free for still has its first blow to come.
+        if (!known && (flight == null || flight.mode != Mode.WAITING)) return false;
+        blows.put(foe.getId(), now);
+        if (known) return false;
+        var level = player.level();
+        Vec3 heart = player.getBoundingBox().getCenter(), way = foe.getBoundingBox().getCenter().subtract(heart), at = heart.add(way.scale(0.6));
+        flight.launch(Mode.RETURNING, way.normalize().scale(0.3), true);
+        flight.sword.glide(at, way);
+        level.sendParticles(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+        level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 12, 0.2, 0.2, 0.2, 0.3);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1f, 1.3f);
+        strike(player, foe, 1, true);
+        foe.knockback(SHOVE, player.getX() - foe.getX(), player.getZ() - foe.getZ(), level.damageSources().playerAttack(player), 0);
+        return true;
     }
 
     // --- aiming and cutting
@@ -443,8 +765,7 @@ public final class NativeSwords {
     private static Aim aim(ServerPlayer player, Flight flight, double range) {
         var level = player.level();
         Vec3 eye = player.getEyePosition(), view = player.getViewVector(1);
-        // Never load chunks just to look at them.
-        while (range > 16 && !level.getChunkSource().hasChunk(Mth.floor(eye.x + view.x * range) >> 4, Mth.floor(eye.z + view.z * range) >> 4)) range -= 8;
+        range = loaded(level, eye, view, range);
         Vec3 end = eye.add(view.scale(range));
         var block = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         boolean blocked = block.getType() != HitResult.Type.MISS;
@@ -473,6 +794,12 @@ public final class NativeSwords {
         return new Aim(blocked ? end.subtract(view.scale(Math.min(0.6, end.distanceTo(eye)))) : end, null);
     }
 
+    /** How much of a distance lies in chunks that are there: none is loaded just to look at it. */
+    static double loaded(ServerLevel level, Vec3 eye, Vec3 view, double range) {
+        while (range > 16 && !level.getChunkSource().hasChunk(Mth.floor(eye.x + view.x * range) >> 4, Mth.floor(eye.z + view.z * range) >> 4)) range -= 8;
+        return range;
+    }
+
     /** Hits what lies between two places. Returns the one that stopped the sword, if anything can. */
     private static @Nullable LivingEntity cut(ServerPlayer player, Flight flight, @Nullable LivingEntity target, Vec3 from, Vec3 to, boolean pierces) {
         var level = player.level();
@@ -488,7 +815,7 @@ public final class NativeSwords {
             if (last != null && now - last < HIT_INTERVAL) continue;
             flight.struck.put(victim.getId(), now);
             boolean enemy = Targets.isEnemy(player, victim);
-            if (strike(player, victim, false)) {
+            if (strike(player, victim, 1, false)) {
                 level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1f, 1.4f);
                 if (enemy) flight.row.put(victim.getId(), now);
                 if (enemy && !victim.isAlive()) Guide.grant(player, "ch7/sword_steering");
@@ -508,16 +835,19 @@ public final class NativeSwords {
     private static void trail(ServerLevel level, Flight flight, Vec3 from, Vec3 to, Handling handling) {
         double length = from.distanceTo(to);
         if (length < 0.15) return;
-        int stage = Growth.stage(devoured(flight.sword.item())), count = (handling.pierces ? 4 : flight.sword.tickCount % 2) + (stage >= Growth.LAST_STAGE ? 4 : 0);
+        ItemStack sword = flight.sword.item();
+        var light = light(sword);
+        boolean dyed = Inlay.of(sword) != null;
+        int stage = Growth.stage(devoured(sword)), count = (handling.pierces ? 4 : flight.sword.tickCount % 2) + (stage >= Growth.LAST_STAGE ? 4 : 0);
         for (int i = 0; i < count; i++) {
             Vec3 at = from.lerp(to, (double) i / count);
             // Seen from further away than particles usually are.
-            level.sendParticles(ParticleTypes.END_ROD, true, true, at.x, at.y + 0.2, at.z, 1, 0, 0, 0, 0);
+            level.sendParticles(dyed ? light : ParticleTypes.END_ROD, true, true, at.x, at.y + 0.2, at.z, 1, 0, 0, 0, 0);
         }
         // The finer it looks, the more light it leaves behind.
         if (stage >= 2) for (int i = 0; i < 2 * stage; i++) {
             Vec3 at = from.lerp(to, i / (2.0 * stage));
-            level.sendParticles(LIGHT, true, true, at.x, at.y + 0.2, at.z, 1, 0.06, 0.06, 0.06, 0);
+            level.sendParticles(light, true, true, at.x, at.y + 0.2, at.z, 1, 0.06, 0.06, 0.06, 0);
         }
         if (handling.pierces && length > 1.2 && flight.sword.tickCount % 6 == 0)
             level.playSound(null, to.x, to.y, to.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.5f, 1.9f);

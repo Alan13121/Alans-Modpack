@@ -2,6 +2,7 @@ package dev.alan.cultivation.sword;
 
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Targets;
+import dev.alan.cultivation.treasure.Inlay;
 import java.util.Comparator;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -11,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -33,12 +35,19 @@ public final class SwordEntity extends Entity {
     /** Role, index and count packed as {@code role | index << 8 | count << 16}. */
     private static final EntityDataAccessor<Integer> PLACE = SynchedEntityData.defineId(SwordEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> STRIKING = SynchedEntityData.defineId(SwordEntity.class, EntityDataSerializers.BOOLEAN);
+    /** How many times its usual size it is. */
+    private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(SwordEntity.class, EntityDataSerializers.FLOAT);
+    /** What the spirit of the native sword is up to: 0 while it sleeps, 1 when all is quiet, else the id of whoever is after its owner plus 2. */
+    private static final EntityDataAccessor<Integer> SPIRIT = SynchedEntityData.defineId(SwordEntity.class, EntityDataSerializers.INT);
     private static final double SPEED = 1.1;
     /** Ticks a sword flies on after a hit before it turns around. */
     private static final int OVERSHOOT = 5;
 
     private @Nullable LivingEntity target;
     private int overshoot;
+    /** On the client: size and turn around its own length, now and a tick ago. */
+    private final SwordSpirit spirit = new SwordSpirit();
+    private float size = 1, sizeO = 1, roll, rollO;
 
     public SwordEntity(EntityType<? extends SwordEntity> type, Level level) {
         super(type, level);
@@ -61,7 +70,7 @@ public final class SwordEntity extends Entity {
     void follow(Entity owner) { if (entityData.get(OWNER) != owner.getId()) entityData.set(OWNER, owner.getId()); }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder data) {
-        data.define(ITEM, ItemStack.EMPTY).define(OWNER, 0).define(PLACE, 0).define(STRIKING, false);
+        data.define(ITEM, ItemStack.EMPTY).define(OWNER, 0).define(PLACE, 0).define(STRIKING, false).define(SIZE, 1f).define(SPIRIT, 0);
     }
 
     public ItemStack item() { return entityData.get(ITEM); }
@@ -84,7 +93,17 @@ public final class SwordEntity extends Entity {
 
     @Override public void tick() {
         super.tick();
-        if (!(level() instanceof ServerLevel level)) return;
+        if (!(level() instanceof ServerLevel level)) {
+            if (role() == Role.NATIVE && owner() instanceof LivingEntity owner) spirit.tick(this, owner);
+            sizeO = size;
+            size = entityData.get(SIZE);
+            rollO = roll;
+            // The giant sword turns while it stands in the sky, and comes down edge first.
+            if (size > 1.01f && getXRot() < -80) roll += 6;
+            else if (size <= 1.01f) roll = rollO = 0;
+            else roll += Math.clamp(Math.round(roll / 180) * 180 - roll, -60, 60);
+            return;
+        }
         if (role() == Role.MOUNT) {
             // Its rider may also be the body a wandering soul left behind.
             Entity rider = owner();
@@ -105,9 +124,8 @@ public final class SwordEntity extends Entity {
             if (!striking()) setPos(home(owner));
             return;
         }
-        ItemStack weapon = SwordArts.weapon(owner);
-        show(weapon);
-        if (role() == Role.HUNTER) hunt(level, owner, weapon);
+        show(SwordArts.look(owner));
+        if (role() == Role.HUNTER) hunt(level, owner);
         else setPos(home(owner));
     }
 
@@ -115,7 +133,7 @@ public final class SwordEntity extends Entity {
         if (!ItemStack.isSameItemSameComponents(weapon, item())) entityData.set(ITEM, weapon.copyWithCount(1));
     }
 
-    private void hunt(ServerLevel level, ServerPlayer owner, ItemStack weapon) {
+    private void hunt(ServerLevel level, ServerPlayer owner) {
         if (overshoot > 0) {
             overshoot--;
             setPos(position().add(getDeltaMovement()));
@@ -137,9 +155,9 @@ public final class SwordEntity extends Entity {
         entityData.set(STRIKING, true);
         Vec3 aim = target.getBoundingBox().getCenter();
         flyTowards(aim);
-        if (tickCount % 2 == 0) level.sendParticles(ParticleTypes.END_ROD, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
+        if (tickCount % 2 == 0) level.sendParticles(Inlay.of(item()) == null ? ParticleTypes.END_ROD : NativeSwords.light(owner), getX(), getY(), getZ(), 1, 0, 0, 0, 0);
         if (target.getBoundingBox().inflate(0.4).contains(position())) {
-            if (SwordArts.hit(owner, weapon, target, SwordArts.MYRIAD_DAMAGE, true))
+            if (SwordArts.cut(owner, target, SwordArts.MYRIAD_DAMAGE))
                 level.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.35f, 1.5f);
             overshoot = OVERSHOOT;
         }
@@ -175,6 +193,25 @@ public final class SwordEntity extends Entity {
         face(way);
         setPos(to);
     }
+
+    /** Held rather than flying: somewhere, turned this way. */
+    void pose(Vec3 at, float yaw, float pitch) {
+        setPos(at);
+        setRot(yaw, pitch);
+    }
+
+    /** @param foe whom it warns about, or null */
+    void heed(boolean awake, @Nullable LivingEntity foe) { entityData.set(SPIRIT, !awake ? 0 : foe == null ? 1 : foe.getId() + 2); }
+    boolean awake() { return entityData.get(SPIRIT) > 0; }
+    @Nullable Entity foe() { return entityData.get(SPIRIT) > 1 ? level().getEntity(entityData.get(SPIRIT) - 2) : null; }
+    /** Client only. */
+    public SwordSpirit spirit() { return spirit; }
+
+    void resize(float size) { entityData.set(SIZE, size); }
+    /** How big it is meant to be right now. */
+    public float scale() { return entityData.get(SIZE); }
+    public float size(float partialTicks) { return Mth.lerp(partialTicks, sizeO, size); }
+    public float roll(float partialTicks) { return Mth.lerp(partialTicks, rollO, roll); }
 
     /** So small a thing would not be drawn beyond 25 blocks; the native sword flies further. */
     @Override public boolean shouldRenderAtSqrDistance(double distance) { return role() == Role.NATIVE ? distance < 128 * 128 : super.shouldRenderAtSqrDistance(distance); }

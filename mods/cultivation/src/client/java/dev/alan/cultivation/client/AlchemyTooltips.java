@@ -20,6 +20,7 @@ import dev.alan.cultivation.beast.BeastContent;
 import dev.alan.cultivation.beast.CoreEffects;
 import dev.alan.cultivation.beast.InnerCoreItem;
 import dev.alan.cultivation.sword.NativeSwords;
+import dev.alan.cultivation.sword.SwordArts;
 import dev.alan.cultivation.treasure.Inlay;
 import java.util.List;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
@@ -37,6 +38,8 @@ final class AlchemyTooltips {
 
     private static void add(ItemStack stack, List<Component> lines) {
         if (NativeSwords.devoured(stack) > 0) lines.add(Component.translatable("cultivation.tooltip.native_sword", NativeSwords.devoured(stack)).withStyle(ChatFormatting.AQUA));
+        Inlay inlay = Inlay.of(stack);
+        if (inlay != null && SwordArts.isSword(stack)) lines.add(Component.translatable("cultivation.inlay", inlay.core().getHoverName(), inlay.description()).withColor(inlay.element().color));
         if (stack.getItem() instanceof dev.alan.cultivation.soul.SoulBannerItem) {
             lines.add(Component.translatable("cultivation.tooltip.soul_banner").withStyle(ChatFormatting.GRAY));
             lines.add(Component.translatable("cultivation.tooltip.soul_banner_use").withStyle(ChatFormatting.DARK_GRAY));

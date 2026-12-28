@@ -31,7 +31,24 @@
     {
       "id": "native_sword",
       "icon": "minecraft:golden_sword",
-      "commands": ["cultivation path cultivation:sword", "cultivation realm ${realm}", "cultivation mastery ${mastery}", "cultivation progress 1000000000", "cultivation sword ${devoured}"],
+      "commands": ["cultivation path cultivation:sword", "cultivation realm ${realm}", "cultivation mastery ${mastery}", "cultivation progress 1000000000", "cultivation sword ${devoured} ${core} ${grade}"],
+      "options": [
+        {"id": "core", "choices": [
+          {"id": "none", "values": {"core": "none"}},
+          {"id": "metal", "name": "cultivation.element.metal", "values": {"core": "metal"}},
+          {"id": "wood", "name": "cultivation.element.wood", "values": {"core": "wood"}},
+          {"id": "water", "name": "cultivation.element.water", "values": {"core": "water"}},
+          {"id": "fire", "name": "cultivation.element.fire", "values": {"core": "fire"}},
+          {"id": "earth", "name": "cultivation.element.earth", "values": {"core": "earth"}}
+        ]},
+        {"id": "grade", "choices": [
+          {"id": "grade_1", "name": "cultivation.beast.grade.1", "values": {"grade": "1"}},
+          {"id": "grade_2", "name": "cultivation.beast.grade.2", "values": {"grade": "2"}},
+          {"id": "grade_3", "name": "cultivation.beast.grade.3", "values": {"grade": "3"}},
+          {"id": "grade_4", "name": "cultivation.beast.grade.4", "values": {"grade": "4"}},
+          {"id": "grade_5", "name": "cultivation.beast.grade.5", "values": {"grade": "5"}}
+        ]}
+      ],
       "choices": [
         {"id": "qi_condensation", "name": "cultivation.realm.qi_condensation", "values": {"realm": "0", "mastery": "200", "devoured": "0"}},
         {"id": "foundation", "name": "cultivation.realm.foundation", "values": {"realm": "1", "mastery": "1000", "devoured": "3"}},
