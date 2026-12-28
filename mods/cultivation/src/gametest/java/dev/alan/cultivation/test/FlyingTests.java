@@ -103,6 +103,7 @@ final class FlyingTests {
         if (all || part.equals("flying_look")) world(() -> {
             looks();
             riding();
+            ownEyes();
         });
         if (all || part.equals("flying_toggles1")) world(this::toggles);
         if (all || part.equals("flying_toggles2")) world(this::spellToggles);
@@ -698,6 +699,57 @@ final class FlyingTests {
         }
         commands("fill -5 120 -6 5 123 -6 minecraft:air");
         context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+    }
+
+    /** The largest sword there is, seen through its owner's own eyes: nothing of its light may cover the view. For the eye only. */
+    private void ownEyes() {
+        commands("clear @p", "cultivation realm 3", "cultivation mastery 12000", "cultivation sword 50 fire 5");
+        place();
+        for (int pitch : new int[] {0, 45}) {
+            ownEyes("back-" + pitch, pitch);
+        }
+        commands("summon minecraft:zombie 0 120 -9 {NoAI:1b,Tags:[\"n1\"]}");
+        server.runOnServer(s -> s.overworld().getEntities(net.minecraft.world.level.entity.EntityTypeTest.forClass(net.minecraft.world.entity.Mob.class), e -> true).forEach(m -> m.setTarget(player(s))));
+        context.waitTicks(20);
+        ownEyes("warning", 10);
+        clear();
+        tap(CultivationClient.ARTS[1]);
+        context.waitTicks(10);
+        ownEyes("myriad", 0);
+        tap(CultivationClient.ARTS[1]);
+        context.waitTicks(10);
+        tap(CultivationClient.ARTS[0]);
+        context.waitTicks(15);
+        for (int pitch : new int[] {0, 60}) ownEyes("ridden-" + pitch, pitch);
+        // From behind, hovering and at full speed.
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+        context.getInput().lookAt(180, 10);
+        context.waitTicks(20);
+        context.takeScreenshot("cultivation-flight-stance-still");
+        context.getInput().holdKey(o -> o.keyUp);
+        for (int i = 0; i < 3; i++) {
+            context.waitTicks(i == 0 ? 15 : 3);
+            context.takeScreenshot("cultivation-flight-stance-fast-" + i);
+        }
+        context.getInput().releaseKey(o -> o.keyUp);
+        // Sideways the body turns, and shows its lean.
+        place();
+        context.getInput().lookAt(180, 0);
+        context.getInput().holdKey(o -> o.keyRight);
+        context.waitTicks(18);
+        context.takeScreenshot("cultivation-flight-stance-side");
+        context.getInput().releaseKey(o -> o.keyRight);
+        tap(CultivationClient.ARTS[0]);
+        context.waitTicks(40);
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        place();
+    }
+
+    private void ownEyes(String name, int pitch) {
+        context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+        context.getInput().lookAt(180, pitch);
+        context.waitTicks(5);
+        context.takeScreenshot("cultivation-native-sword-own-eyes-" + name);
     }
 
     /** Sword flight on the native sword, with nothing in the hand. */

@@ -831,6 +831,21 @@ public final class CultivationGameTest implements FabricClientGameTest {
         context.waitTicks(20);
         check(near(server.computeOnServer(s -> player(s).getScale()), 4), "four times as tall");
         context.takeScreenshot("cultivation-giant");
+        check(near(server.computeOnServer(s -> (float) player(s).getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT)), 3), "three blocks are one step");
+        // The view gets no wider than it did when giants were slow.
+        float wide = context.computeOnClient(mc -> mc.player.getFieldOfViewModifier(true, 1));
+        check(Math.abs(wide - 1.25f) < 0.01, "and its view is not stretched (" + wide + ")");
+        server.runCommand("fill -3 120 3 3 122 8 minecraft:stone");
+        place();
+        context.getInput().lookAt(0, 0);
+        context.waitTicks(3);
+        double from = server.computeOnServer(s -> player(s).getZ());
+        context.getInput().holdKeyFor(o -> o.keyUp, 20);
+        double way = server.computeOnServer(s -> player(s).getZ()) - from;
+        check(way > 9 && server.computeOnServer(s -> player(s).getY()) < 123.1, "a giant strides on, over a wall of three blocks (" + way + ")");
+        server.runCommand("fill -3 120 3 3 122 8 minecraft:air");
+        place();
+        context.waitTicks(5);
         cast(Spell.STONE_WALL, null, 5);
         check(blocks(CultivationMod.CONJURED_STONE) >= 9 * 5, "its walls are bigger (" + blocks(CultivationMod.CONJURED_STONE) + ")");
         press(CultivationClient.MENU);
@@ -1391,7 +1406,13 @@ public final class CultivationGameTest implements FabricClientGameTest {
     // --- the soul path
 
     private void gathering() {
-        set("path cultivation:soul");
+        server.runCommand("clear @p");
+        check(!server.computeOnServer(s -> Cultivations.select(player(s), CultivationMod.id("soul"))), "the soul path needs a banner first");
+        server.runCommand("item replace entity @p inventory.20 with cultivation:soul_banner");
+        check(server.computeOnServer(s -> Cultivations.select(player(s), CultivationMod.id("soul"))), "carried anywhere it opens the soul path");
+        server.runCommand("clear @p");
+        context.waitTicks(4);
+        check(server.computeOnServer(s -> Cultivations.path(player(s)) == CultivationMod.SOUL), "losing the banner afterwards does not end it");
         set("realm 0");
         context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
         // Without a banner the soul is lost.
@@ -2340,6 +2361,11 @@ public final class CultivationGameTest implements FabricClientGameTest {
         check(!server.computeOnServer(s -> Cultivations.select(player(s), CultivationMod.id("demon"))), "an avatar cannot fall");
         press(CultivationClient.MENU);
         context.takeScreenshot("cultivation-screen-avatar");
+        context.clickScreenButton("cultivation.path.cultivation.soul");
+        context.waitTicks(4);
+        check(server.computeOnServer(s -> Cultivations.path(player(s)) == null), "no soul path without a banner, not even for an avatar");
+        server.runCommand("give @p cultivation:soul_banner");
+        context.waitTicks(4);
         context.clickScreenButton("cultivation.path.cultivation.soul");
         context.waitTicks(4);
         context.setScreen(() -> null);

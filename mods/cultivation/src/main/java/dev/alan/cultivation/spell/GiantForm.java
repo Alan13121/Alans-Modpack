@@ -6,32 +6,41 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 
 /** Law of Heaven and Earth: four times as tall, with spells to match. The modifiers are never saved. */
-final class GiantForm {
+public final class GiantForm {
     private static final Identifier ID = CultivationMod.id("giant");
     static final double HEIGHT = 4;
     /** How much larger and stronger a giant's spells are. */
     static final float SIZE = 2, POWER = 1.5f;
 
+    /** Added to the walking speed: legs four times as long should not feel slow. */
+    private static final double QUICK = 2;
+    /** The part of it that widens the view; with all of it the picture would be stretched even at rest. */
+    private static final double SEEN = 0.5;
+    /** What the walking speed counts for in the width of the view. */
+    public static final double VIEW = (1 + SEEN) / (1 + QUICK);
+
     private record Change(Holder<Attribute> attribute, double amount, Operation operation) {}
 
     private static final List<Change> CHANGES = List.of(
         new Change(Attributes.SCALE, HEIGHT - 1, Operation.ADD_VALUE),
-        new Change(Attributes.STEP_HEIGHT, 1.5, Operation.ADD_VALUE),
+        new Change(Attributes.STEP_HEIGHT, 2.4, Operation.ADD_VALUE),
         new Change(Attributes.JUMP_STRENGTH, 0.4, Operation.ADD_VALUE),
         new Change(Attributes.SAFE_FALL_DISTANCE, 12, Operation.ADD_VALUE),
         new Change(Attributes.BLOCK_INTERACTION_RANGE, 6, Operation.ADD_VALUE),
         new Change(Attributes.ENTITY_INTERACTION_RANGE, 6, Operation.ADD_VALUE),
-        new Change(Attributes.MOVEMENT_SPEED, 0.5, Operation.ADD_MULTIPLIED_BASE),
+        new Change(Attributes.MOVEMENT_SPEED, QUICK, Operation.ADD_MULTIPLIED_BASE),
         new Change(Attributes.ATTACK_DAMAGE, 0.5, Operation.ADD_MULTIPLIED_TOTAL));
     private GiantForm() {}
 
-    static boolean active(ServerPlayer player) { return player.getAttribute(Attributes.SCALE).hasModifier(ID); }
+    /** Also on the client, which is told of every change. */
+    public static boolean active(Player player) { return player.getAttribute(Attributes.SCALE).hasModifier(ID); }
 
     static void toggle(ServerPlayer player) {
         if (active(player)) {
