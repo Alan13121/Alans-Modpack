@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "cultivation:block/gourd_vine_leaves"
+      },
+      {
+        "model": "cultivation:block/gourd_vine_leaves",
+        "y": 90
+      },
+      {
+        "model": "cultivation:block/gourd_vine_leaves",
+        "y": 180
+      },
+      {
+        "model": "cultivation:block/gourd_vine_leaves",
+        "y": 270
+      }
+    ]
+  }
+}

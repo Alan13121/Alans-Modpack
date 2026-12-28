@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "cultivation:block/gourd_vine_tendrils"
+      },
+      {
+        "model": "cultivation:block/gourd_vine_tendrils",
+        "y": 90
+      },
+      {
+        "model": "cultivation:block/gourd_vine_tendrils",
+        "y": 180
+      },
+      {
+        "model": "cultivation:block/gourd_vine_tendrils",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -97,7 +97,7 @@ class GardenTest {
 
     @Test void theOtherPlantsKeepTheirSizeAndHangTogether() {
         // Heights of a sapling, a great and an ancient one, in the order of the plants.
-        int[][] low = {{5, 12, 23}, {5, 12, 21}, {5, 10, 17}, {5, 11, 19}, {5, 10, 17}}, high = {{7, 15, 26}, {8, 16, 27}, {10, 16, 27}, {8, 15, 27}, {8, 14, 24}};
+        int[][] low = {{5, 12, 23}, {5, 12, 21}, {5, 10, 17}, {5, 11, 19}, {5, 10, 17}, {9, 36, 76}, {5, 7, 10}}, high = {{7, 15, 26}, {8, 16, 27}, {10, 16, 27}, {8, 15, 27}, {8, 14, 24}, {12, 42, 84}, {8, 11, 15}};
         for (Plant plant : Plant.values()) {
             if (plant == Plant.TEA_TREE) continue;
             var most = new int[PlantStage.values().length];
@@ -110,17 +110,18 @@ class GardenTest {
                 int height = 0;
                 for (int place : shape.parts.keySet()) {
                     int x = TreeShape.x(place), y = TreeShape.y(place), z = TreeShape.z(place);
-                    assertTrue(Math.abs(x) <= TreeShape.REACH && Math.abs(z) <= TreeShape.REACH && y >= 0 && y < TreeShape.TOP, what + " at " + x + " " + y + " " + z);
+                    assertTrue(Math.abs(x) <= plant.reach() && Math.abs(z) <= plant.reach() && y >= 0 && y < plant.top(), what + " at " + x + " " + y + " " + z);
                     height = Math.max(height, y + 1);
                 }
                 int i = stage.ordinal() - 2;
                 if (i >= 0) {
-                    assertTrue(height >= low[plant.ordinal()][i] && height <= high[plant.ordinal()][i], what + " is " + height + " high");
+                    assertTrue(height >= low[plant.family().ordinal()][i] && height <= high[plant.family().ordinal()][i], what + " is " + height + " high");
                     assertEquals(shape.parts.size(), connected(shape), what + " hangs together");
                     assertTrue(reachable(shape), what + " leaves a side of the root free");
                 } else assertEquals(0, shape.parts.size(), what);
                 most[stage.ordinal()] = Math.max(most[stage.ordinal()], shape.parts.size());
                 for (int place : shape.fruit) assertTrue(!shape.parts.containsKey(place) && shape.parts.get(TreeShape.pack(TreeShape.x(place), TreeShape.y(place) + 1, TreeShape.z(place))) == TreeShape.Part.LEAVES, what);
+                if (plant.fruits() && i >= 0) assertTrue(shape.fruit.size() >= Harvest.share(plant.most, stage), what + " has " + shape.fruit.size() + " places for fruit");
                 if (plant == Plant.GINSENG_TREE && i >= 0) {
                     assertTrue(shape.fruit.size() >= Harvest.share(plant.most, stage), what + " has " + shape.fruit.size() + " places for fruit");
                     // A hand reaches five blocks up from the ground, more or less.
@@ -128,7 +129,97 @@ class GardenTest {
                 }
             }
             System.out.println("[garden] largest " + plant + ": " + java.util.Arrays.toString(most));
-            assertTrue(most[4] < 4000, plant + " " + most[4]);
+            assertTrue(most[4] < (plant == Plant.JIANMU ? 13000 : 4000), plant + " " + most[4]);
+        }
+    }
+
+    @Test void everyTwoOfTheWildOnesHaveOneResult() {
+        var results = new java.util.HashSet<Plant>();
+        for (Plant one : Plant.WILD) for (Plant other : Plant.WILD) {
+            var result = Crossing.of(one, other);
+            assertEquals(result, Crossing.of(other, one));
+            if (one == other) assertNull(result);
+            else {
+                assertNotNull(result, one + " and " + other);
+                assertFalse(result.wild());
+                results.add(result);
+            }
+        }
+        assertEquals(10, results.size());
+        assertEquals(10, Crossing.ALL.size());
+        assertEquals(Plant.values().length, Plant.WILD.size() + results.size(), "every other plant can be bred");
+        assertNull(Crossing.of(Plant.JIANMU, Plant.TEA_TREE));
+        assertEquals(Plant.JIANMU, Crossing.of(Plant.GINSENG_TREE, Plant.TEA_TREE));
+        assertEquals(Plant.GOURD_VINE, Crossing.of(Plant.EMBER_MAPLE, Plant.MOON_LOTUS));
+    }
+
+    @Test void theAlmanacFillsUp() {
+        var record = GardenRecord.NONE;
+        assertEquals(0, record.entries());
+        // Planting the seed of a hybrid is not breeding it.
+        record = record.with(Plant.JIANMU);
+        assertEquals(0, record.entries());
+        assertFalse(record.knows(Plant.JIANMU));
+        for (Plant plant : Plant.WILD) record = record.with(plant).with(plant);
+        assertEquals(5, record.entries());
+        for (Crossing crossing : Crossing.ALL) {
+            assertFalse(record.knows(crossing.result()));
+            record = record.withBred(crossing.result()).withBred(crossing.result());
+            assertTrue(record.knows(crossing.result()));
+        }
+        assertEquals(15, GardenRecord.ENTRIES);
+        assertEquals(GardenRecord.ENTRIES, record.entries());
+    }
+
+    @Test void pairsTakeFiveMinutesAndOnlyOnce() {
+        var pair = new Pairing(net.minecraft.core.BlockPos.ZERO, Plant.TEA_TREE, 100, false);
+        assertFalse(pair.due(100 + Breeding.TIME - 1));
+        assertTrue(pair.due(100 + Breeding.TIME));
+        assertFalse(pair.finished().due(1000000));
+        assertFalse(pair.finished().again(50000).due(50000 + Breeding.TIME - 1));
+        assertTrue(pair.finished().again(50000).due(50000 + Breeding.TIME));
+    }
+
+    @Test void gourdsAreWeakerWhenTheyRunLowButNeverUseless() {
+        assertEquals(1, Gourd.power(Gourd.FULL), 1e-6);
+        assertEquals(Gourd.WEAK, Gourd.power(0), 1e-6);
+        assertTrue(Gourd.power(50) > Gourd.power(20));
+    }
+
+    @Test void oneCanStandOnTopOfAJianmu() {
+        for (long seed = 0; seed < 100; seed++) for (PlantStage stage : new PlantStage[] {PlantStage.GREAT, PlantStage.ANCIENT}) {
+            var shape = Plant.JIANMU.shape(stage, seed * 7919, true);
+            int feet = Jianmu.landing(stage);
+            for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+                assertTrue(shape.parts.get(TreeShape.pack(x, feet - 1, z)).wood(), "the deck of " + seed);
+                for (int up = feet; up < Plant.JIANMU.top(); up++) assertFalse(shape.parts.containsKey(TreeShape.pack(x, up, z)), "nothing above it, " + seed + " at " + up);
+            }
+        }
+    }
+
+    /** A pergola of four by four posts under a lattice. */
+    private static it.unimi.dsi.fastutil.ints.IntArrayList pergola() {
+        var out = new it.unimi.dsi.fastutil.ints.IntArrayList();
+        for (int y = 0; y < 4; y++) for (int x = 1; x <= 10; x += 3) for (int z = 0; z <= 9; z += 3) out.add(TreeShape.pack(x, y, z));
+        for (int x = 1; x <= 10; x++) for (int z = 0; z <= 9; z++) if (x % 3 == 1 || z % 3 == 0) out.add(TreeShape.pack(x, 4, z));
+        // The nearest first, as they are found in a world.
+        out.sort((int a, int b) -> Integer.compare(TreeShape.x(a) + TreeShape.y(a) + TreeShape.z(a), TreeShape.x(b) + TreeShape.y(b) + TreeShape.z(b)));
+        return out;
+    }
+
+    @Test void vinesKeepToTheirTrellis() {
+        var trellis = pergola();
+        for (long seed = 0; seed < 100; seed++) {
+            int before = 0;
+            for (PlantStage stage : new PlantStage[] {PlantStage.SAPLING, PlantStage.GREAT, PlantStage.ANCIENT}) {
+                var shape = Plant.GOURD_VINE.shape(stage, seed, true, trellis);
+                assertEquals(shape.parts, Plant.GOURD_VINE.shape(stage, seed, true, trellis).parts);
+                for (int place : trellis) assertFalse(shape.parts.containsKey(place) || shape.trunk.contains(place) || shape.fruit.contains(place), "a piece of the trellis is never the vine's");
+                for (int place : shape.fruit) assertTrue(trellis.contains(TreeShape.pack(TreeShape.x(place), TreeShape.y(place) + 1, TreeShape.z(place))) || shape.parts.containsKey(TreeShape.pack(TreeShape.x(place), TreeShape.y(place) + 1, TreeShape.z(place))));
+                assertTrue(shape.fruit.size() >= Harvest.share(Plant.GOURD_VINE.most, stage), stage + " " + shape.fruit.size());
+                assertTrue(shape.parts.size() > before, "it spreads: " + shape.parts.size());
+                before = shape.parts.size();
+            }
         }
     }
 

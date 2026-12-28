@@ -1,5 +1,6 @@
 package dev.alan.cultivation.pet;
 
+import dev.alan.cultivation.garden.PlantArts;
 import dev.alan.cultivation.CultivationMod;
 import dev.alan.cultivation.Guide;
 import dev.alan.cultivation.SafeFall;
@@ -75,6 +76,8 @@ public final class Pets {
     private static final AttributeModifier STANDS = new AttributeModifier(CultivationMod.id("bear_guard"), 1, AttributeModifier.Operation.ADD_VALUE);
 
     private static final Map<UUID, Out> OUT = new HashMap<>();
+    /** Pets that fell beside a soul lotus and are about to come back. */
+    private static final Map<UUID, UUID> RISING = new HashMap<>();
     /** Set while someone is taken off a pet on purpose. */
     private static boolean leaving;
 
@@ -82,6 +85,7 @@ public final class Pets {
 
     static void clear() {
         OUT.clear();
+        RISING.clear();
         PetFeeding.clear();
     }
 
@@ -372,7 +376,9 @@ public final class Pets {
         OUT.remove(player.getUUID());
         player.removeAttached(PetContent.OUT);
         change(player, r -> r.update(out.pet, Pet::fall));
-        roster(player).get(out.pet).ifPresent(p -> player.sendSystemMessage(Component.translatable("cultivation.pet.fell", p.title(), Pet.RECOVERY).withStyle(ChatFormatting.RED)));
+        boolean nursed = PlantArts.nursing(player) > 0;
+        if (nursed) RISING.put(player.getUUID(), out.pet);
+        roster(player).get(out.pet).ifPresent(p -> player.sendSystemMessage(Component.translatable(nursed ? "cultivation.pet.nursed" : "cultivation.pet.fell", p.title(), Pet.RECOVERY).withStyle(nursed ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.RED)));
     }
 
     /** Whether this body is the one that is out. */
@@ -442,7 +448,11 @@ public final class Pets {
         Out out = OUT.get(player.getUUID());
         UUID active = out == null || out.body == null ? null : out.pet;
         if (active != null) note(player, out);
-        change(player, r -> r.map(p -> p.id().equals(active) ? p : p.rest()));
+        double nursing = PlantArts.nursing(player);
+        change(player, r -> r.map(p -> p.id().equals(active) ? p : p.fallen() && nursing > 0 ? p.risen() : p.rest(1 + (PlantArts.NURSING - 1) * nursing)));
+        // Whoever fell beside a soul lotus comes straight back, unless another has been called since.
+        UUID rising = RISING.remove(player.getUUID());
+        if (rising != null && OUT.get(player.getUUID()) == null && player.isAlive()) roster(player).get(rising).filter(p -> !p.fallen()).ifPresent(p -> call(player, p));
     }
 
     private static void follow(ServerPlayer player, Out out) {

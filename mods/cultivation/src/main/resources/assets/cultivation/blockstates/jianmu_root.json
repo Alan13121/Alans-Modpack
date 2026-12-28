@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "stage=seed": {
+      "model": "cultivation:block/jianmu_root_seed"
+    },
+    "stage=seedling": {
+      "model": "cultivation:block/jianmu_root_seedling"
+    },
+    "stage=sapling": {
+      "model": "cultivation:block/jianmu_root"
+    },
+    "stage=great": {
+      "model": "cultivation:block/jianmu_root"
+    },
+    "stage=ancient": {
+      "model": "cultivation:block/jianmu_root"
+    }
+  }
+}

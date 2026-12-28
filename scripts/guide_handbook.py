@@ -2134,6 +2134,22 @@ Right-click with one in your hand: half the cultivation your current realm needs
 # 搬家
 連挖兩次靈根，整棵樹收成一個樹種，種類、階段和年歲都保留，種下後很快長回原樣。你蓋的樹屋會留在原地。
 參天滿 100 天叫百年，1000 天叫千年。
+# 雜交
+- 兩棵不同的靈植都長到大樹以上，相距 12 格內，5 分鐘後會在中間長出一株幼苗。只有上面五種野生的能當親代。
+- 兩種靈植配出來的結果永遠一樣，一共十種組合。配出什麼要自己試。
+- 中間要有空的土地，有些品種要長在水面上。沒地方長就先等著，空手對親代按右鍵會說原因。
+- 想再要一株：對其中一棵的靈根餵任何一顆靈石（仙品除外），重新等 5 分鐘。附近有好幾對時，先長圖鑑裡還沒有的。
+- 新品種一樣能搬家、餵食、記年歲，參天後也會結自己的種子。
+# 靈植圖鑑
+蹲下、空手對任何靈根按右鍵打開。列出五種靈植和十種組合，沒試過的顯示「？」。每個人各記各的；親代是你種的，長出來的就記在你的圖鑑裡。
+# 新品種的本事
+- 建木：大樹以上，空手對靈根按右鍵升到樹頂，在樹頂按右鍵下來。同一個世界有別棵建木時會跳出清單，可以直接過去。大樹約 40 格高，參天約 80 格，世界高度不夠就會停住。
+- 葫蘆藤：會爬架子。架子是柵欄、柵欄門、牆、鐵欄杆、鎖鏈、活板門和鷹架，要有一塊在靈根 2 格內，彼此相連，最遠爬 12 格。架子還是你的，藤只長在旁邊的空位。沒有架子就自己長成一叢。
+- 紅葫蘆噴火、藍葫蘆噴水（推開敵人並滅火），按住右鍵使用。用完會慢慢回滿，沒滿時威力較低，照樣能用。不傷自己人，也不會燒掉或沖壞東西。
+- 紫葫蘆收怪：對生物按右鍵收進去，再按右鍵放出來，還是同一隻。不收首領、妖王、妖獸、城市居民和有主人的。
+- 聽風竹：敵人進到 32 格內就響起風鈴，並讓附近的玩家看到牠們發光。
+- 養魂蓮：你在 24 格內時，收回的靈獸恢復速度 ×3，倒下的立刻回來。
+- 其他六種好看好玩，種出來就知道。
 # 五種靈植的本事
 小樹有三成效果，大樹六成，參天全部。同一種種很多棵，打坐和回血只算最強的一棵。
 - 悟道茶樹（木）：12 格內打坐的修為與靈氣 ×2，和聚靈陣相乘。每 10 分鐘長出茶葉（參天一次 4 片，最多存 32）。
@@ -2169,6 +2185,22 @@ Right-click with one in your hand: half the cultivation your current realm needs
 # Moving
 Dig the root twice and the whole tree becomes one item that keeps its kind, stage and age. Planted again it soon stands as before. A tree house stays where it is.
 After 100 days of towering it is called a hundred-year plant, after 1000 a thousand-year one.
+# Crossing
+- Two different plants, both great or larger and within 12 blocks of each other, have a seedling halfway between them after 5 minutes. Only the five wild kinds can be parents.
+- The same two always bring forth the same, and there are ten pairs. What comes of them is for you to find out.
+- The seedling needs free soil in the middle, some kinds free water. Without it they wait; right-click a parent with an empty hand to read why.
+- For another one, feed any spirit stone but an immortal one to either root and wait 5 minutes again. With several pairs around, one that is missing in your almanac comes first.
+- The new kinds can be moved, fed and grow old like all others, and set seeds of their own once they tower.
+# The almanac
+Sneak and right-click any root with an empty hand. It lists the five plants and the ten crossings; whatever you have not tried is a "?". Everybody has their own: what comes up between plants of yours goes into yours.
+# What the new kinds do
+- Jianmu: once it is great, right-click the root with an empty hand to go up to its top, and right-click up there to come down. With another jianmu in the same world a list opens and takes you there. A great one is about 40 blocks high, a towering one about 80; it stops where the world ends.
+- Gourd vine: climbs trellises, which are fences, gates, walls, metal bars, chains, trapdoors and scaffolding. One piece has to be within 2 blocks of the root and the others connected to it, up to 12 blocks away. They stay yours; the vine only takes the free space beside them. Without a trellis it grows into a bush.
+- The red gourd breathes fire, the blue one water, which pushes enemies back and puts out fires: hold right-click. They refill by themselves and are weaker until they are full, but always work. They spare your own side, and burn or wash away nothing.
+- The purple gourd takes in a creature with a right-click and lets the very same one out with another. No bosses, kings, spirit beasts, city folk or anything with an owner.
+- Wind-listening bamboo: chimes when an enemy comes within 32 blocks and makes it glow for the players nearby.
+- Soul-nursing lotus: while you are within 24 blocks, spirit pets that are not out recover three times as fast, and the fallen come back at once.
+- The other six are there to be looked at. Grow them and see.
 # What the five do
 A young one has three tenths of the effect, a great one six, a towering one all of it. Of several of one kind only the best counts for meditation and healing.
 - Enlightenment tea tree (wood): x2 cultivation and spirit energy from meditating within 12 blocks, multiplied with gathering arrays. Tea leaves every 10 minutes (4 when towering, up to 32).
@@ -2183,7 +2215,7 @@ A young one has three tenths of the effect, a great one six, a towering one all 
 - Light Step Tea (feather): walk up two blocks at once and across water. Sneak to sink.
 - Insight Tea (any spirit stone): all cultivation gained x1.5.
 - Drunken Immortal Tea (honey bottle): now large, now small, never quite straight, flowers in your footsteps. Just for fun.""",
-     ["ch7/first_plant", "ch7/ancient_plant", "ch7/five_plants", "ch7/five_teas"]),
+     ["ch7/first_plant", "ch7/ancient_plant", "ch7/five_plants", "ch7/five_teas", "ch7/first_hybrid", "ch7/jianmu", "ch7/full_almanac"]),
 
     ("minecraft:cherry_sapling", "洞天", "Grotto-Heaven",
      """# 洞天是什麼

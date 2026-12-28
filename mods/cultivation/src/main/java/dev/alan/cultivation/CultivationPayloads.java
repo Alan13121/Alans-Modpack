@@ -7,6 +7,7 @@ import dev.alan.cultivation.bag.Bags;
 import dev.alan.cultivation.demon.Avatar;
 import dev.alan.cultivation.demon.DemonArts;
 import dev.alan.cultivation.demon.DemonMove;
+import dev.alan.cultivation.garden.JianmuTravel;
 import dev.alan.cultivation.grotto.Grottos;
 import dev.alan.cultivation.pet.PetOrder;
 import dev.alan.cultivation.pet.Pets;
@@ -134,7 +135,33 @@ public final class CultivationPayloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** Server to client: the jianmus one can go to from this one. @param top whether the player stands on top of it */
+    public record JianmuPlaces(BlockPos root, boolean top, java.util.List<JianmuTravel.Place> places) implements CustomPacketPayload {
+        public static final Type<JianmuPlaces> TYPE = new Type<>(CultivationMod.id("jianmu_places"));
+        static final StreamCodec<ByteBuf, JianmuPlaces> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, JianmuPlaces::root, ByteBufCodecs.BOOL, JianmuPlaces::top,
+            JianmuTravel.Place.STREAM_CODEC.apply(ByteBufCodecs.list()), JianmuPlaces::places, JianmuPlaces::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** From this jianmu to that one; to itself means to its other end. */
+    public record JianmuGo(BlockPos root, boolean top, BlockPos to) implements CustomPacketPayload {
+        public static final Type<JianmuGo> TYPE = new Type<>(CultivationMod.id("jianmu_go"));
+        static final StreamCodec<ByteBuf, JianmuGo> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, JianmuGo::root, ByteBufCodecs.BOOL, JianmuGo::top, BlockPos.STREAM_CODEC, JianmuGo::to, JianmuGo::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server to client: enemies that a listening bamboo hears right now. */
+    public record Heard(java.util.List<Integer> entities) implements CustomPacketPayload {
+        public static final Type<Heard> TYPE = new Type<>(CultivationMod.id("heard"));
+        static final StreamCodec<ByteBuf, Heard> CODEC = ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).map(Heard::new, Heard::entities);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     static void register() {
+        PayloadTypeRegistry.clientboundPlay().register(JianmuPlaces.TYPE, JianmuPlaces.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Heard.TYPE, Heard.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(JianmuGo.TYPE, JianmuGo.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(JianmuGo.TYPE, (payload, context) -> JianmuTravel.choose(context.player(), payload.root(), payload.top(), payload.to()));
         PayloadTypeRegistry.clientboundPlay().register(ArrayPlaces.TYPE, ArrayPlaces.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(OpenBag.TYPE, OpenBag.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(OpenBag.TYPE, (payload, context) -> Bags.openFirst(context.player()));

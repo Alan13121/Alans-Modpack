@@ -69,7 +69,8 @@ public final class CultivationLookupPlugin implements LookupPlugin {
             views.add(king(grade));
             views.add(chests(grade));
         }
-        for (Plant plant : Plant.values()) views.add(seeds(plant));
+        for (Plant plant : Plant.WILD) views.add(seeds(plant));
+        views.add(crossing());
         for (SpiritStone stone : SpiritStone.values()) if (Feeding.worth(stone) > 0) views.add(food(List.of(new ItemStack(ArrayContent.STONES.get(stone))), Component.translatable("cultivation.lookup.food.stone", Feeding.worth(stone) / 1200)));
         views.add(food(cores(), Component.translatable("cultivation.lookup.food.core")));
         return views;
@@ -213,10 +214,28 @@ public final class CultivationLookupPlugin implements LookupPlugin {
         places.add(new RecipeView.Slot(4 + 20 * places.size(), 10, List.of(stack), List.of(where.copy().withStyle(ChatFormatting.GRAY))));
     }
 
+    /** That two plants can be crossed, and how. What comes of it is for everybody to find out. */
+    private static RecipeView crossing() {
+        var roots = new ArrayList<ItemStack>();
+        for (Plant plant : Plant.WILD) roots.add(new ItemStack(GardenContent.SEEDS.get(plant)));
+        var others = new ArrayList<>(roots);
+        java.util.Collections.rotate(others, -1);
+        return new RecipeView("cultivation:crossing", Component.translatable("cultivation.lookup.crossing"), new ItemStack(GardenContent.PARTS.get(Plant.TEA_TREE).glow()),
+            List.of(new RecipeView.Slot(4, 4, roots), new RecipeView.Slot(38, 4, others)), List.of(), RecipeView.Decoration.NONE, null, (g, font, x, y) -> {
+                g.text(font, "+", x + 27, y + 8, 0xFF606060, false);
+                g.text(font, "→  ?", x + 62, y + 8, 0xFF606060, false);
+                int line = y + 26;
+                for (var part : font.split(Component.translatable("cultivation.lookup.crossing.how", dev.alan.cultivation.garden.Breeding.RANGE, dev.alan.cultivation.garden.Breeding.TIME / 1200), 106)) {
+                    g.text(font, part, x + 4, line, 0xFF404040, false);
+                    line += 10;
+                }
+            });
+    }
+
     /** What makes a plant grow faster. */
     private static RecipeView food(List<ItemStack> stacks, Component worth) {
         var roots = new ArrayList<ItemStack>();
-        for (Plant plant : Plant.values()) roots.add(new ItemStack(GardenContent.SEEDS.get(plant)));
+        for (Plant plant : Plant.WILD) roots.add(new ItemStack(GardenContent.SEEDS.get(plant)));
         return new RecipeView("cultivation:plant_food", Component.translatable("cultivation.lookup.food"), new ItemStack(GardenContent.SEEDS.get(Plant.TEA_TREE)),
             List.of(new RecipeView.Slot(4, 4, stacks), new RecipeView.Slot(38, 4, roots)), List.of(), RecipeView.Decoration.NONE, null, (g, font, x, y) -> {
                 g.text(font, "→", x + 26, y + 8, 0xFF606060, false);

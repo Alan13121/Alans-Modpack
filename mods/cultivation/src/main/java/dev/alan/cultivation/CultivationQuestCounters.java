@@ -1,5 +1,7 @@
 package dev.alan.cultivation;
 
+import dev.alan.cultivation.garden.GardenContent;
+import dev.alan.cultivation.garden.GardenRecord;
 import dev.alan.cultivation.beast.BeastKind;
 import dev.alan.cultivation.body.BodyArts;
 import dev.alan.cultivation.body.Tempering;
@@ -23,6 +25,7 @@ public final class CultivationQuestCounters implements QuestCounterPlugin {
         registry.add("ch7/five_elements", player -> new Count(spells(player), Element.values().length));
         registry.add("ch7/full_tempering", player -> new Count(tempering(player), Tempering.FULL));
         registry.add("ch7/all_combos", player -> new Count(player.getAttachedOrElse(TalismanContent.BOOK, TalismanBook.EMPTY).combos().size(), Combo.values().length));
+        registry.add("ch7/full_almanac", player -> new Count(player.getAttachedOrElse(GardenContent.RECORD, GardenRecord.NONE).entries(), GardenRecord.ENTRIES));
         registry.add("ch7/five_pets", player -> new Count(Pets.kindsTamed(player), BeastKind.values().length));
     }
 

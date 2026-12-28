@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "cultivation:block/fire_gourd_block"
+      },
+      {
+        "model": "cultivation:block/fire_gourd_block",
+        "y": 90
+      },
+      {
+        "model": "cultivation:block/fire_gourd_block",
+        "y": 180
+      },
+      {
+        "model": "cultivation:block/fire_gourd_block",
+        "y": 270
+      }
+    ]
+  }
+}

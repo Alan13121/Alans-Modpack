@@ -53,7 +53,7 @@ public final class SpiritLogBlock extends RotatedPillarBlock {
         if (!grown(state) || !player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
         if (player instanceof ServerPlayer server) {
             var root = Garden.owner(server.level(), pos);
-            if (root != null) root.touch(server);
+            if (root != null) root.touch(server, pos);
         }
         return InteractionResult.SUCCESS;
     }

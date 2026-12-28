@@ -55,7 +55,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** Spirit plants. CULTIVATION_PART=garden runs all of it; garden_look, _bamboo, _lotus, _maple, _ginseng, _grow, _move, _far, _load, _arts, _feed and _tea one group each, so that they can run at the same time. Every group has a world of its own. */
+/** Spirit plants. CULTIVATION_PART=garden runs all of it; garden_look, _bamboo, _lotus, _maple, _ginseng, _grow, _move, _far, _load, _arts, _feed, _tea, _jianmu, _tall, _gourd, _vine, _jianmu_load, _maple_load, _cross, _crowded, _travel, _spray, _catch, _listen, _soul, _quiet and _loud one group each, so that they can run at the same time. Every group has a world of its own. */
 final class GardenTests {
     private final ClientGameTestContext context;
     private final List<String> failures;
@@ -86,7 +86,22 @@ final class GardenTests {
         if (all || part.equals("garden_arts")) world(this::arts);
         if (all || part.equals("garden_feed")) world(this::feed);
         if (all || part.equals("garden_tea")) world(this::tea);
-        if (all || part.equals("garden_load")) world(this::load);
+        if (all || part.equals("garden_jianmu")) world(this::jianmu);
+        if (all || part.equals("garden_tall")) world(this::tall);
+        if (all || part.equals("garden_gourd")) world(this::gourd);
+        if (all || part.equals("garden_vine")) world(this::vine);
+        if (all || part.equals("garden_load")) world(() -> load(Plant.TEA_TREE));
+        if (all || part.equals("garden_maple_load")) world(() -> load(Plant.EMBER_MAPLE));
+        if (all || part.equals("garden_jianmu_load")) world(this::jianmuLoad);
+        if (all || part.equals("garden_cross")) world(this::cross);
+        if (all || part.equals("garden_crowded")) world(this::crowded);
+        if (all || part.equals("garden_travel")) world(this::travel);
+        if (all || part.equals("garden_spray")) world(this::spray);
+        if (all || part.equals("garden_catch")) catching();
+        if (all || part.equals("garden_listen")) world(this::listen);
+        if (all || part.equals("garden_soul")) world(this::soul);
+        if (all || part.equals("garden_quiet")) world(() -> showy(Plant.FALLING_PEAR, Plant.DUSK_OSMANTHUS, Plant.FIREFLY_LOCUST));
+        if (all || part.equals("garden_loud")) world(() -> showy(Plant.JADE_FLUTE_BAMBOO, Plant.FIRECRACKER_BAMBOO, Plant.RAINBOW_BAMBOO));
     }
 
     private void world(Runnable test) {
@@ -264,6 +279,266 @@ final class GardenTests {
             server.runCommand("kill @e[type=item]");
         }
         context.runOnClient(mc -> mc.gui.hud.toggle());
+    }
+
+    // --- the jianmu
+
+    /** The largest of them take longer. */
+    private int settleLong(BlockPos pos, PlantStage stage) {
+        int waited = 0;
+        while (waited < 900 && !server.computeOnServer(s -> root(s, pos) != null && root(s, pos).shown() == stage && root(s, pos).settled())) {
+            context.waitTicks(4);
+            waited += 4;
+        }
+        return waited;
+    }
+
+    private static int tallCount(ServerLevel level, BlockPos root) {
+        int count = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(root.offset(-31, 0, -31), root.offset(31, 86, 31))) if (SpiritLogBlock.grown(level.getBlockState(pos))) count++;
+        return count;
+    }
+
+    private void scenery(int distance) {
+        server.runCommand("gamemode spectator @p");
+        context.runOnClient(mc -> {
+            mc.gui.hud.toggle();
+            mc.options.renderDistance().set(distance);
+        });
+        context.waitTicks(40);
+    }
+
+    private void jianmu() {
+        scenery(16);
+        int[] far = {3, 4, 14, 46, 100};
+        double[] middle = {0.5, 1, 5, 19, 40};
+        for (PlantStage stage : PlantStage.values()) {
+            int i = stage.ordinal();
+            var pos = plant(Plant.JIANMU, 0, 0, stage, 11);
+            stand(far[i] * 0.8, ground + middle[i] * (i < 2 ? 1.6 : 0.8), far[i] * 0.6, 0.5, ground + middle[i], 0.5);
+            int took = settleLong(pos, stage);
+            check(took < 900, "jianmu " + stage + " stands after " + took + " ticks with " + server.computeOnServer(s -> root(s, pos).size()) + " blocks");
+            context.waitTicks(20);
+            picture("jianmu-" + (i + 1));
+            if (i >= 3) {
+                server.runCommand("time set midnight");
+                picture("jianmu-" + (i + 1) + "-night");
+                server.runCommand("time set noon");
+            }
+            if (i == 4) {
+                stand(9, ground, 11, 0.5, ground + 45, 0.5);
+                picture("jianmu-below");
+                stand(16, ground + 5, 14, 0, ground + 5, 0);
+                picture("jianmu-foot");
+                stand(26, ground + 92, 22, 0.5, ground + 70, 0.5);
+                picture("jianmu-above");
+                server.runCommand("gamemode survival @p");
+                int top = ground + 71;
+                for (int turn = 0; turn < 360; turn += 90) {
+                    server.runCommand("tp @p 0.5 " + top + " 0.5 " + (turn + 20) + " 12");
+                    picture("jianmu-top-" + turn);
+                }
+                check(server.computeOnServer(s -> player(s).onGround() && Math.abs(player(s).getY() - top) < 0.1 && s.overworld().canSeeSky(player(s).blockPosition())), "one stands on its top under the open sky");
+                context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+                server.runCommand("tp @p 0.5 " + top + " 0.5 60 20");
+                picture("jianmu-top-behind");
+                context.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+                server.runCommand("gamemode spectator @p");
+            }
+            server.runCommand("setblock 0 " + ground + " 0 air");
+            context.waitTicks(i == 4 ? 140 : 50);
+            check(server.computeOnServer(s -> tallCount(s.overworld(), pos)) == 0, "jianmu " + stage + " leaves nothing behind");
+            server.runCommand("kill @e[type=item]");
+        }
+        // Another one, and all sizes side by side.
+        var other = plant(Plant.JIANMU, 0, 0, PlantStage.ANCIENT, 42);
+        stand(80, ground + 32, 60, 0.5, ground + 40, 0.5);
+        settleLong(other, PlantStage.ANCIENT);
+        picture("jianmu-5-other");
+        int x = -58;
+        for (PlantStage stage : new PlantStage[] {PlantStage.SEED, PlantStage.SEEDLING, PlantStage.SAPLING}) settleLong(plant(Plant.JIANMU, x += 9, 0, stage, 11), stage);
+        settleLong(plant(Plant.JIANMU, 48, 0, PlantStage.GREAT, 11), PlantStage.GREAT);
+        settle(plant(Plant.EMBER_MAPLE, 74, 0, PlantStage.ANCIENT, 11), PlantStage.ANCIENT);
+        stand(4, ground + 26, 74, 4, ground + 30, 0);
+        context.waitTicks(60);
+        picture("jianmu-row");
+        context.runOnClient(mc -> mc.gui.hud.toggle());
+    }
+
+    /** What only something so large runs into: buildings beside its trunk, the top of the world, gaps high up, and moving house. */
+    private void tall() {
+        scenery(8);
+        var pos = new BlockPos(0, ground, 0);
+        stand(20, ground + 20, 20, 0.5, ground + 20, 0.5);
+        plant(Plant.JIANMU, 0, 0, PlantStage.GREAT, 11);
+        settleLong(pos, PlantStage.GREAT);
+        // A stair of planks right around the trunk, where the thicker one will be.
+        int built = server.computeOnServer(s -> {
+            int count = 0;
+            for (BlockPos at : BlockPos.betweenClosed(pos.offset(-4, 14, -4), pos.offset(4, 24, 4))) {
+                if (Math.hypot(at.getX(), at.getZ()) < 2.4 || at.getY() % 2 == 0 || !s.overworld().getBlockState(at).isAir()) continue;
+                s.overworld().setBlockAndUpdate(at, Blocks.OAK_PLANKS.defaultBlockState());
+                count++;
+            }
+            return count;
+        });
+        server.runOnServer(s -> root(s, pos).reach(PlantStage.ANCIENT));
+        check(settleLong(pos, PlantStage.ANCIENT) < 900, "it grows on past what is built around its trunk");
+        check(server.computeOnServer(s -> { int count = 0; for (BlockPos at : BlockPos.betweenClosed(pos.offset(-4, 14, -4), pos.offset(4, 24, 4))) if (s.overworld().getBlockState(at).is(Blocks.OAK_PLANKS)) count++; return count; }) == built, "all of which is still there (" + built + ")");
+        int whole = server.computeOnServer(s -> tallCount(s.overworld(), pos));
+        check(whole == server.computeOnServer(s -> root(s, pos).size()), "the root knows every block of it (" + whole + ")");
+        // High up, and far out.
+        int gaps = server.computeOnServer(s -> {
+            int count = 0;
+            for (BlockPos at : BlockPos.betweenClosed(pos.offset(-30, 60, -30), pos.offset(30, 84, 30))) if (SpiritLogBlock.grown(s.overworld().getBlockState(at)) && at.hashCode() % 7 == 0) {
+                s.overworld().setBlockAndUpdate(at, Blocks.AIR.defaultBlockState());
+                count++;
+            }
+            root(s, pos).mend();
+            return count;
+        });
+        context.waitTicks(25);
+        settleLong(pos, PlantStage.ANCIENT);
+        check(gaps > 100 && server.computeOnServer(s -> tallCount(s.overworld(), pos)) == whole, "gaps in its crown close (" + gaps + ")");
+        // Touching its highest leaves asks the root.
+        server.runOnServer(s -> s.overworld().destroyBlock(pos, true));
+        context.waitTicks(140);
+        check(server.computeOnServer(s -> tallCount(s.overworld(), pos)) == 0, "all of it goes with the root");
+        var stack = server.computeOnServer(s -> s.overworld().getEntitiesOfClass(ItemEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(6), e -> e.getItem().getItem() instanceof PlantItem).getFirst().getItem().copy());
+        check(stack.getItem() == GardenContent.PACKED.get(Plant.JIANMU) && stack.get(GardenContent.TREE).stage() == PlantStage.ANCIENT, "into one item that remembers its size");
+        server.runCommand("kill @e[type=item]");
+
+        // Where the world ends.
+        int high = server.computeOnServer(s -> s.overworld().getMaxY()) - 50;
+        var shelf = new BlockPos(0, high, 0);
+        block(shelf.below(), "minecraft:dirt");
+        stand(12, high + 4, 12, 0.5, high, 0.5);
+        context.waitTicks(10);
+        server.runOnServer(s -> Garden.plant(s.overworld(), shelf, Plant.JIANMU, SpiritTree.of(PlantStage.ANCIENT, 11), player(s).getUUID()));
+        settleLong(shelf, PlantStage.GREAT);
+        context.waitTicks(30);
+        check(server.computeOnServer(s -> root(s, shelf).shown() == PlantStage.GREAT && root(s, shelf).blocked()), "below the top of the world it stops at the size that fits");
+        check(server.computeOnServer(s -> root(s, shelf).status().getContents().toString().contains("garden") && root(s, shelf).status().getSiblings().toString().contains("cultivation.garden.low")), "and says why");
+        System.out.println("[cultivation] status: " + server.computeOnServer(s -> root(s, shelf).status().getString()));
+    }
+
+    private void jianmuLoad() {
+        scenery(12);
+        stand(40, ground + 40, 40, 0.5, ground + 40, 0.5);
+        context.waitTicks(200);
+        System.out.printf("[garden] nothing planted: %.2f ms on average, %.2f at worst, %d fps%n", tick(), worst(), frames());
+        var pos = new BlockPos(0, ground, 0);
+        plant(Plant.JIANMU, 0, 0, PlantStage.ANCIENT, 11);
+        double most = 0, mean = 0;
+        int waited = 0;
+        while (waited < 900 && !server.computeOnServer(s -> root(s, pos).shown() == PlantStage.ANCIENT && root(s, pos).settled())) {
+            context.waitTicks(10);
+            waited += 10;
+            most = Math.max(most, worst());
+            mean = Math.max(mean, tick());
+        }
+        System.out.printf("[garden] one jianmu: %d blocks in %d ticks, at most %.2f ms on average, %.2f at worst%n", server.computeOnServer(s -> root(s, pos).size()), waited, mean, most);
+        context.waitTicks(200);
+        System.out.printf("[garden] one jianmu that stands: %.2f ms on average, %.2f at worst, %d fps%n", tick(), worst(), frames());
+        check(waited < 900 && most < 50, "a jianmu grows without holding up the game (" + most + " ms at worst)");
+    }
+
+    // --- the gourd vine
+
+    /** Four by four posts and a lattice of fences on top. @return how many pieces */
+    private int pergola(int x, int z) {
+        return server.computeOnServer(s -> {
+            int count = 0;
+            for (int a = 0; a <= 9; a++) for (int b = 0; b <= 9; b++) for (int y = 0; y <= 4; y++) {
+                if (y < 4 ? a % 3 != 0 || b % 3 != 0 : a % 3 != 0 && b % 3 != 0) continue;
+                s.overworld().setBlockAndUpdate(new BlockPos(x + a, ground + y, z + b), Blocks.OAK_FENCE.defaultBlockState());
+                count++;
+            }
+            // Fences reach for each other.
+            for (int a = 0; a <= 9; a++) for (int b = 0; b <= 9; b++) for (int y = 0; y <= 4; y++) {
+                var at = new BlockPos(x + a, ground + y, z + b);
+                var state = s.overworld().getBlockState(at);
+                if (state.is(Blocks.OAK_FENCE)) s.overworld().setBlockAndUpdate(at, net.minecraft.world.level.block.Block.updateFromNeighbourShapes(state, s.overworld(), at));
+            }
+            return count;
+        });
+    }
+
+    private int fences() { return server.computeOnServer(s -> { int count = 0; for (BlockPos at : BlockPos.betweenClosed(-20, ground, -20, 20, ground + 10, 20)) if (s.overworld().getBlockState(at).is(Blocks.OAK_FENCE)) count++; return count; }); }
+    private int gourds(BlockPos pos) { return server.computeOnServer(s -> count(s.overworld(), pos, b -> b.getBlock() instanceof dev.alan.cultivation.garden.GourdBlock)); }
+
+    /** What it looks like, on a trellis and without one. */
+    private void gourd() {
+        scenery(12);
+        for (boolean trellis : new boolean[] {true, false}) {
+            String name = trellis ? "gourd-trellis-" : "gourd-alone-";
+            int pieces = trellis ? pergola(1, 0) : 0;
+            for (PlantStage stage : PlantStage.values()) {
+                int i = stage.ordinal();
+                var pos = plant(Plant.GOURD_VINE, 0, 0, stage, 11);
+                double[] far = trellis ? new double[] {4, 4, 11, 11, 11} : new double[] {3, 4, 7, 12, 18}, middle = trellis ? new double[] {0.5, 1, 2.5, 2.5, 2.5} : new double[] {0.5, 1, 2.5, 4, 6};
+                double x = trellis && i > 1 ? 4.5 : 0.5, z = trellis && i > 1 ? 4.5 : 0.5;
+                stand(x - far[i] * 0.75, ground + middle[i] + (trellis && i > 1 ? 4 : middle[i] * 0.4), z - far[i] * 0.75, x, ground + middle[i], z);
+                int took = settle(pos, stage);
+                check(took < 300, name + stage + " stands after " + took + " ticks with " + server.computeOnServer(s -> root(s, pos).size()) + " blocks");
+                server.runOnServer(s -> root(s, pos).ripen(6L * Plant.GOURD_VINE.period));
+                context.waitTicks(i < 2 ? 5 : 170);
+                picture(name + (i + 1));
+                if (i >= 2) check(gourds(pos) == new int[] {1, 3, 6}[i - 2], "gourds hang from it (" + gourds(pos) + ")");
+                if (i == 4) {
+                    if (trellis) stand(3, ground, 2.5, 7.5, ground + 2.8, 7.5); else stand(5, ground, -5, 0.5, ground + 6, 0.5);
+                    picture(name + "under");
+                    server.runCommand("time set midnight");
+                    picture(name + "under-night");
+                    stand(x - far[i] * 0.75, ground + middle[i] + 4, z - far[i] * 0.75, x, ground + middle[i], z);
+                    picture(name + "night");
+                    server.runCommand("time set noon");
+                    var fruit = server.computeOnServer(s -> {
+                        for (BlockPos at : BlockPos.betweenClosed(pos.offset(-12, 0, -12), pos.offset(12, 14, 12))) if (s.overworld().getBlockState(at).getBlock() instanceof dev.alan.cultivation.garden.GourdBlock) return at.immutable();
+                        return pos;
+                    });
+                    stand(fruit.getX() - 1.2, fruit.getY() - 1.6, fruit.getZ() - 1, fruit.getX() + 0.5, fruit.getY() + 0.4, fruit.getZ() + 0.5);
+                    picture(name + "fruit");
+                }
+                server.runCommand("setblock 0 " + ground + " 0 air");
+                context.waitTicks(40);
+                check(server.computeOnServer(s -> count(s.overworld(), pos, SpiritLogBlock::grown)) == 0 && (!trellis || fences() == pieces), "nothing of it is left, and all of the trellis (" + pieces + ")");
+                server.runCommand("kill @e[type=item]");
+            }
+            if (trellis) server.runCommand("fill 0 " + ground + " -1 11 " + (ground + 6) + " 10 air");
+        }
+        context.runOnClient(mc -> mc.gui.hud.toggle());
+    }
+
+    /** A trellis that is put up, enlarged and taken away while the vine is there. */
+    private void vine() {
+        scenery(8);
+        stand(-8, ground + 6, -8, 4, ground + 2, 4);
+        var pos = plant(Plant.GOURD_VINE, 0, 0, PlantStage.ANCIENT, 11);
+        settle(pos, PlantStage.ANCIENT);
+        int alone = server.computeOnServer(s -> root(s, pos).size());
+        server.runOnServer(s -> root(s, pos).ripen(6L * Plant.GOURD_VINE.period));
+        context.waitTicks(150);
+        check(gourds(pos) == 6, "six gourds without a trellis (" + gourds(pos) + ")");
+        // Two posts that carry a chain, away from what it has grown.
+        server.runOnServer(s -> {
+            for (int y = 0; y < 4; y++) for (int x : new int[] {-2, -9}) s.overworld().setBlockAndUpdate(pos.offset(x, y, 0), Blocks.COBBLESTONE_WALL.defaultBlockState());
+            for (int x = -9; x <= -2; x++) s.overworld().setBlockAndUpdate(pos.offset(x, 4, 0), Blocks.IRON_CHAIN.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, Direction.Axis.X));
+        });
+        context.waitTicks(240);
+        settle(pos, PlantStage.ANCIENT);
+        int[] far = server.computeOnServer(s -> new int[] {root(s, pos).size(), (int) BlockPos.betweenClosedStream(pos.offset(-10, 0, -1), pos.offset(-7, 6, 1)).filter(at -> SpiritLogBlock.grown(s.overworld().getBlockState(at))).count(), (int) BlockPos.betweenClosedStream(pos.offset(-9, 0, 0), pos.offset(-2, 4, 0)).filter(at -> s.overworld().getBlockState(at).is(Blocks.IRON_CHAIN) || s.overworld().getBlockState(at).is(Blocks.COBBLESTONE_WALL)).count()});
+        check(far[0] < alone && far[1] > 0, "it finds a trellis that is put up later and climbs to its end (" + alone + " blocks before, " + far[0] + " after, " + far[1] + " at the far post)");
+        check(far[2] == 16, "every piece of which stays where it is (" + far[2] + ")");
+        context.takeScreenshot("garden-gourd-chain");
+        // Only the trellis, not the gourds under it.
+        for (String piece : new String[] {"cobblestone_wall", "iron_chain"}) server.runCommand("fill -9 " + ground + " 0 -2 " + (ground + 4) + " 0 air replace " + piece);
+        context.waitTicks(260);
+        settle(pos, PlantStage.ANCIENT);
+        context.waitTicks(150);
+        System.out.println("[garden] vine: " + server.computeOnServer(s -> root(s, pos).size() + " of " + alone + ", harvest " + root(s, pos).harvest() + ", settled " + root(s, pos).settled()) + ", " + gourds(pos) + " hang");
+        check(server.computeOnServer(s -> root(s, pos).size()) == alone && gourds(pos) == 6, "without it the vine stands on its own again, with all of its gourds (" + gourds(pos) + ")");
+        check(server.computeOnServer(s -> count(s.overworld(), pos, SpiritLogBlock::grown)) == alone + 6, "and nothing floats in the air");
     }
 
     /** The place on wood with the most wood around it, well away from the trunk and with room to stand. */
@@ -631,7 +906,7 @@ final class GardenTests {
 
     private double worst() { return server.computeOnServer(s -> { long most = 0; for (long t : s.getTickTimesNanos()) most = Math.max(most, t); return most; }) / 1_000_000.0; }
 
-    private void load() {
+    private void load(Plant kind) {
         server.runCommand("gamemode spectator @p");
         // All of the land they stand on, however far this computer lets the player see.
         server.runCommand("forceload add -144 -130 130 30");
@@ -641,10 +916,10 @@ final class GardenTests {
         double before = tick();
         System.out.println("[garden] frames per second with nothing in sight: " + frames());
         System.out.printf("[garden] nothing planted: %.2f ms on average, %.2f at worst%n", before, worst());
-        plant(-120, 0, PlantStage.ANCIENT, 1);
+        plant(kind, -120, 0, PlantStage.ANCIENT, 1);
         context.waitTicks(100);
         System.out.printf("[garden] one ancient tree while it is built: %.2f ms on average, %.2f at worst%n", tick(), worst());
-        for (int i = 1; i < 50; i++) plant((i % 10 - 5) * 24, -(i / 10) * 24, PlantStage.ANCIENT, i);
+        for (int i = 1; i < 50; i++) plant(kind, (i % 10 - 5) * 24, -(i / 10) * 24, PlantStage.ANCIENT, i);
         context.waitTicks(3);
         int there = server.computeOnServer(s -> Garden.near(s.overworld(), new Vec3(0, ground, 0), 400).size());
         check(there == 50, "fifty roots are there (" + there + ")");
@@ -658,13 +933,13 @@ final class GardenTests {
         int blocks = server.computeOnServer(s -> Garden.near(s.overworld(), new Vec3(0, ground, 0), 400).stream().mapToInt(SpiritRootBlockEntity::size).sum());
         System.out.printf("[garden] fifty at once: %d blocks in %d ticks, %.2f ms on average, %.2f at worst%n", blocks, waited, tick(), most);
         check(waited < 900 && blocks > 50000, "fifty ancient trees stand after " + waited + " ticks");
-        context.takeScreenshot("garden-fifty");
+        context.takeScreenshot("garden-fifty-" + kind.getSerializedName());
         context.waitTicks(220);
         double after = tick();
         System.out.printf("[garden] fifty that stand: %.2f ms on average, %.2f at worst, %d fps%n", after, worst(), frames());
         // The same shapes made of vanilla blocks, to compare with.
         server.runOnServer(s -> {
-            var parts = GardenContent.PARTS.get(Plant.TEA_TREE);
+            var parts = GardenContent.PARTS.get(kind);
             for (BlockPos pos : BlockPos.betweenClosed(-142, ground, -118, 118, ground + 28, 20)) {
                 var state = s.overworld().getBlockState(pos);
                 if (!SpiritLogBlock.grown(state)) continue;
@@ -674,6 +949,562 @@ final class GardenTests {
         context.waitTicks(200);
         System.out.println("[garden] frames per second with the same trees of oak: " + frames());
         check(after < before + 3, "fifty ancient trees cost next to nothing once they stand");
+    }
+
+    // --- crossing
+
+    /** Lets this much time go by at once. */
+    private void skip(long ticks) {
+        server.runOnServer(s -> ((net.minecraft.world.level.storage.ServerLevelData) s.overworld().getLevelData()).setGameTime(s.overworld().getGameTime() + ticks));
+        context.waitTicks(130);
+    }
+
+    /** Roots of this kind around the middle of the test ground. */
+    private List<BlockPos> found(Plant kind) { return server.computeOnServer(s -> Garden.near(s.overworld(), new Vec3(0, ground, 0), 60).stream().filter(r -> r.plant() == kind).map(r -> r.getBlockPos()).toList()); }
+    private String status(BlockPos pos) { return server.computeOnServer(s -> root(s, pos).status().getString()); }
+    private GardenRecord record() { return server.computeOnServer(s -> player(s).getAttachedOrElse(GardenContent.RECORD, GardenRecord.NONE)); }
+
+    private void cross() {
+        server.runCommand("gamemode survival @p");
+        stand(5.5, ground, -4.5, 5.5, ground + 1, 0.5);
+        var tea = plant(Plant.TEA_TREE, 0, 0, PlantStage.GREAT, 11);
+        var ginseng = plant(Plant.GINSENG_TREE, 11, 0, PlantStage.GREAT, 12);
+        var sapling = plant(Plant.EMBER_MAPLE, 0, 9, PlantStage.SAPLING, 13);
+        var same = plant(Plant.TEA_TREE, -11, 0, PlantStage.GREAT, 14);
+        for (var pos : List.of(tea, ginseng, same)) settle(pos, PlantStage.GREAT);
+        context.waitTicks(25);
+        check(status(tea).contains("5 min") && status(ginseng).contains("5 min"), "both of a pair tell when there will be a seedling (" + status(tea) + ")");
+        check(!status(same).contains("5 min") && !status(sapling).contains("5 min"), "two of a kind are no pair, nor is a young one");
+        skip(5500);
+        check(found(Plant.JIANMU).isEmpty(), "nothing before five minutes are over");
+        skip(500);
+        var child = found(Plant.JIANMU);
+        check(child.size() == 1, "a jianmu comes up between tea and ginseng (" + child + ")");
+        if (!child.isEmpty()) {
+            var pos = child.getFirst();
+            check(Math.abs(pos.getX() - 5) <= 3 && Math.abs(pos.getZ()) <= 3 && server.computeOnServer(s -> root(s, pos).growth().stage() == PlantStage.SEEDLING && player(s).getUUID().equals(root(s, pos).planter())), "a seedling halfway, of whoever planted them");
+            context.waitTicks(30);
+            picture("cross-seedling");
+        }
+        check(record().bred().equals(List.of(Plant.JIANMU)), "which goes into the almanac (" + record() + ")");
+        skip(7000);
+        check(found(Plant.JIANMU).size() == 1, "once is enough");
+
+        // A third one: tea and maple have not had any yet.
+        server.runOnServer(s -> root(s, sapling).reach(PlantStage.GREAT));
+        settle(sapling, PlantStage.GREAT);
+        context.waitTicks(25);
+        check(status(tea).contains("min"), "a plant that has grown up joins in (" + status(tea) + ")");
+        skip(6000);
+        check(found(Plant.DUSK_OSMANTHUS).size() == 1, "tea and maple have a dusk osmanthus");
+        // The almanac forgets it: that pair comes first, though the ginseng is as good.
+        server.runOnServer(s -> player(s).setAttached(GardenContent.RECORD, new GardenRecord(List.of(Plant.TEA_TREE), List.of(), List.of(Plant.JIANMU))));
+        long before = server.computeOnServer(s -> root(s, tea).growth().grown());
+        stand(2.5, ground, -2.5, 0.5, ground, 0.5);
+        use(tea, new ItemStack(ArrayContent.STONES.get(SpiritStone.LOW), 2));
+        check(server.computeOnServer(s -> player(s).getMainHandItem().getCount() == 1 && root(s, tea).growth().grown() >= before + 5 * 1200), "a stone asks for another, and still feeds a great one");
+        skip(6000);
+        check(found(Plant.DUSK_OSMANTHUS).size() == 2 && found(Plant.JIANMU).size() == 1, "what is missing in the almanac comes first");
+        use(tea, new ItemStack(ArrayContent.STONES.get(SpiritStone.IMMORTAL), 1));
+        check(server.computeOnServer(s -> player(s).getMainHandItem().getCount() == 1), "immortal stones are not taken");
+        // Ancient ones take a stone as long as there is somebody to pair with.
+        server.runOnServer(s -> root(s, ginseng).reach(PlantStage.ANCIENT));
+        settle(ginseng, PlantStage.ANCIENT);
+        use(ginseng, new ItemStack(ArrayContent.STONES.get(SpiritStone.LOW), 2));
+        check(server.computeOnServer(s -> player(s).getMainHandItem().getCount() == 1), "an ancient plant takes a stone for another seedling");
+        use(ginseng, new ItemStack(ArrayContent.STONES.get(SpiritStone.LOW), 2));
+        int pairs = server.computeOnServer(s -> player(s).getMainHandItem().getCount());
+        use(ginseng, new ItemStack(ArrayContent.STONES.get(SpiritStone.LOW), 2));
+        use(ginseng, new ItemStack(ArrayContent.STONES.get(SpiritStone.LOW), 2));
+        check(server.computeOnServer(s -> player(s).getMainHandItem().getCount() == 2), "but no more than there are pairs (" + pairs + ")");
+        server.runOnServer(s -> root(s, same).reach(PlantStage.ANCIENT));
+        settle(same, PlantStage.ANCIENT);
+        use(same, new ItemStack(ArrayContent.STONES.get(SpiritStone.LOW), 2));
+        check(server.computeOnServer(s -> player(s).getMainHandItem().getCount() == 2), "an ancient plant without a partner takes none");
+
+        // The almanac.
+        server.runCommand("clear @p");
+        stand(2.2, ground, -1.6, 0.5, ground + 0.4, 0.5);
+        context.waitTicks(10);
+        context.getInput().holdKey(o -> o.keyShift);
+        context.waitTicks(5);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(5);
+        context.getInput().releaseKey(o -> o.keyShift);
+        check(context.computeOnClient(mc -> mc.gui.screen() instanceof dev.alan.cultivation.client.AlmanacScreen), "sneaking with an empty hand opens the almanac");
+        picture("almanac");
+        context.runOnClient(mc -> mc.gui.setScreen(null));
+        server.runOnServer(s -> player(s).setAttached(GardenContent.RECORD, new GardenRecord(Plant.WILD, List.of(), dev.alan.cultivation.garden.Crossing.ALL.stream().map(dev.alan.cultivation.garden.Crossing::result).toList())));
+        context.waitTicks(5);
+        context.setScreen(dev.alan.cultivation.client.AlmanacScreen::new);
+        picture("almanac-full");
+        context.setScreen(() -> null);
+    }
+
+    private void crowded() {
+        server.runCommand("gamemode creative @p");
+        stand(5.5, ground + 3, -8.5, 5.5, ground + 1, 0.5);
+        var lotus = plant(Plant.MOON_LOTUS, 0, 0, PlantStage.GREAT, 11);
+        var ginseng = plant(Plant.GINSENG_TREE, 10, 0, PlantStage.GREAT, 12);
+        // Land all around, but no water for a lotus.
+        settle(lotus, PlantStage.GREAT);
+        settle(ginseng, PlantStage.GREAT);
+        context.waitTicks(25);
+        skip(6000);
+        check(found(Plant.SOUL_LOTUS).isEmpty() && status(lotus).contains("No free water") && status(ginseng).contains("No free water"), "without water between them they say so (" + status(ginseng) + ")");
+        server.runCommand("fill 3 " + (ground - 1) + " -3 7 " + (ground - 1) + " 3 water");
+        context.waitTicks(130);
+        check(found(Plant.SOUL_LOTUS).size() == 1, "and go on as soon as there is");
+        check(!status(lotus).contains("No free"), "without a complaint (" + status(lotus) + ")");
+        remove(lotus);
+        for (var pos : found(Plant.SOUL_LOTUS)) remove(pos);
+        server.runCommand("fill -6 " + (ground - 1) + " -8 14 " + (ground - 1) + " 8 stone");
+        server.runCommand("setblock 10 " + (ground - 1) + " 0 grass_block");
+        var tea = plant(Plant.TEA_TREE, 0, 0, PlantStage.GREAT, 11);
+        settle(tea, PlantStage.GREAT);
+        context.waitTicks(25);
+        skip(6000);
+        check(found(Plant.JIANMU).isEmpty() && status(tea).contains("No free soil"), "nor on stone (" + status(tea) + ")");
+        server.runCommand("setblock 5 " + (ground - 1) + " 1 grass_block");
+        context.waitTicks(130);
+        check(found(Plant.JIANMU).equals(List.of(new BlockPos(5, ground, 1))), "the one free place is found (" + found(Plant.JIANMU) + ")");
+    }
+
+    // --- up and down the jianmu
+
+    private Vec3 at() { return server.computeOnServer(s -> player(s).position()); }
+    private void touch(BlockPos pos) {
+        server.runOnServer(s -> player(s).gameMode.useItemOn(player(s), player(s).level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+        context.waitTicks(10);
+    }
+
+    /** The wood or the leaves under the feet. */
+    private BlockPos below() { return server.computeOnServer(s -> player(s).getOnPos()); }
+
+    private void travel() {
+        server.runCommand("gamemode survival @p");
+        stand(-6.5, ground, 0.5, 0.5, ground, 0.5);
+        var one = plant(Plant.JIANMU, 0, 0, PlantStage.GREAT, 11);
+        settleLong(one, PlantStage.GREAT);
+        context.waitTicks(25);
+        server.runCommand("clear @p");
+        int deck = 34;
+        touch(one);
+        check(Math.abs(at().y - ground - deck) < 3 && server.computeOnServer(s -> player(s).onGround()), "the root carries one to the top (" + at() + ")");
+        picture("jianmu-ride-top");
+        touch(below());
+        check(Math.abs(at().y - ground) < 6 && Math.hypot(at().x, at().z) < 14, "and the top back down (" + at() + ")");
+
+        // Another one, so far away that nobody keeps it loaded.
+        server.runCommand("forceload add 1960 -40 2040 40");
+        context.waitTicks(40);
+        var two = plant(Plant.JIANMU, 2000, 0, PlantStage.GREAT, 12);
+        int took = settleLong(two, PlantStage.GREAT);
+        check(took < 900, "another stands in the distance");
+        context.waitTicks(25);
+        server.runCommand("forceload remove all");
+        for (int i = 0; i < 40 && server.computeOnServer(s -> s.overworld().isLoaded(two)); i++) context.waitTicks(20);
+        check(server.computeOnServer(s -> !s.overworld().isLoaded(two)), "and is not loaded any more");
+        check(server.computeOnServer(s -> dev.alan.cultivation.garden.JianmuTravel.others(player(s), one)).stream().map(p -> p.pos()).toList().equals(List.of(two)), "but not forgotten");
+        touch(one);
+        check(context.computeOnClient(mc -> mc.gui.screen() instanceof dev.alan.cultivation.client.JianmuScreen), "with two of them there is a list");
+        picture("jianmu-list");
+        context.clickScreenButton("cultivation.jianmu.up");
+        context.waitTicks(10);
+        check(Math.abs(at().y - ground - deck) < 3 && Math.abs(at().x) < 10, "its own top is on the list (" + at() + ")");
+        server.runOnServer(s -> dev.alan.cultivation.garden.JianmuTravel.choose(player(s), one, true, two));
+        context.waitTicks(20);
+        check(Math.abs(at().x - 2000) < 10 && Math.abs(at().y - ground - deck) < 3 && server.computeOnServer(s -> player(s).onGround()), "from top to top (" + at() + ")");
+        picture("jianmu-ride-far");
+        server.runOnServer(s -> dev.alan.cultivation.garden.JianmuTravel.choose(player(s), one, true, one));
+        context.waitTicks(5);
+        check(at().x > 1900, "nobody travels from a tree they are not at");
+        server.runOnServer(s -> dev.alan.cultivation.garden.JianmuTravel.choose(player(s), two, true, two));
+        context.waitTicks(10);
+        server.runOnServer(s -> dev.alan.cultivation.garden.JianmuTravel.choose(player(s), two, false, one));
+        context.waitTicks(20);
+        check(Math.abs(at().x) < 14 && Math.abs(at().y - ground) < 6, "from root to root (" + at() + ")");
+
+        // The other one is taken away while nobody looks, then the first.
+        stand(2000.5, ground + 60, 30.5, 2000.5, ground, 0.5);
+        context.waitTicks(40);
+        block(two, "air");
+        context.waitTicks(40);
+        stand(-6.5, ground, 0.5, 0.5, ground, 0.5);
+        context.waitTicks(40);
+        check(server.computeOnServer(s -> dev.alan.cultivation.garden.JianmuTravel.others(player(s), one)).isEmpty(), "one that is gone is off the list");
+
+        // No room at the root: every spot around it is walled up.
+        touch(one);
+        check(at().y > ground + 20, "up once more");
+        server.runCommand("fill -12 " + ground + " -12 12 " + (ground + 6) + " 12 stone replace air");
+        touch(below());
+        check(at().y > ground + 20 || server.computeOnServer(s -> player(s).level().noCollision(player(s))), "nobody ends up in a wall (" + at() + ")");
+
+        // The grotto: one's own island and that of somebody else.
+        server.runCommand("execute as @p run cultivation path cultivation:sword");
+        server.runCommand("execute as @p run cultivation realm 4");
+        server.runCommand("gamemode creative @p");
+        server.runCommand("execute as @p run cultivation grotto");
+        context.waitTicks(60);
+        var home = new BlockPos(9, 97, 9);
+        server.runOnServer(s -> {
+            var level = s.getLevel(Grottos.DIMENSION);
+            level.setBlockAndUpdate(home.below(), Blocks.GRASS_BLOCK.defaultBlockState());
+            Garden.plant(level, home, Plant.JIANMU, SpiritTree.of(PlantStage.GREAT, 9), null);
+        });
+        context.waitTicks(300);
+        check(server.computeOnServer(s -> s.getLevel(Grottos.DIMENSION).getBlockEntity(home) instanceof SpiritRootBlockEntity root && root.shown() == PlantStage.GREAT), "a jianmu grows on an island");
+        var from = new BlockPos(0, 97, 0);
+        check(server.computeOnServer(s -> dev.alan.cultivation.garden.JianmuTravel.others(player(s), from).stream().map(p -> p.pos()).toList().equals(List.of(home))), "its owner can go there");
+        check(server.computeOnServer(s -> dev.alan.cultivation.garden.JianmuTravel.others(net.fabricmc.fabric.api.entity.FakePlayer.get(s.getLevel(Grottos.DIMENSION)), from).isEmpty()), "and nobody else");
+    }
+
+    // --- gourds
+
+    private static ItemStack gourd(dev.alan.cultivation.garden.Gourd gourd) { return new ItemStack(GardenContent.GOURD_ITEMS.get(gourd)); }
+    private int fill() { return server.computeOnServer(s -> dev.alan.cultivation.garden.GourdItem.fill(player(s).getMainHandItem())); }
+    private void hold(ItemStack stack) {
+        server.runOnServer(s -> player(s).setItemInHand(InteractionHand.MAIN_HAND, stack));
+        context.waitTicks(5);
+    }
+
+    private void spray() {
+        server.runCommand("gamemode survival @p");
+        // Picking them.
+        var vine = plant(Plant.GOURD_VINE, 0, 20, PlantStage.ANCIENT, 11);
+        settle(vine, PlantStage.ANCIENT);
+        server.runOnServer(s -> root(s, vine).ripen(6L * Plant.GOURD_VINE.period));
+        context.waitTicks(170);
+        int hang = gourds(vine);
+        for (BlockPos pos : server.computeOnServer(s -> BlockPos.betweenClosedStream(vine.offset(-12, 0, -12), vine.offset(12, 14, 12)).map(BlockPos::immutable).filter(p -> s.overworld().getBlockState(p).getBlock() instanceof dev.alan.cultivation.garden.GourdBlock).toList())) {
+            stand(pos.getX() + 0.5, pos.getY() - 1, pos.getZ() + 2.5, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+            touch(pos);
+        }
+        int[] got = server.computeOnServer(s -> java.util.Arrays.stream(dev.alan.cultivation.garden.Gourd.values()).mapToInt(g -> player(s).getInventory().countItem(GardenContent.GOURD_ITEMS.get(g))).toArray());
+        check(hang == 6 && got[0] == 2 && got[1] == 2 && got[2] == 2, "six gourds are picked, two of each (" + java.util.Arrays.toString(got) + ")");
+        context.waitTicks(150);
+        check(gourds(vine) == 0, "and do not grow back at once (" + gourds(vine) + ")");
+        remove(vine);
+        server.runCommand("clear @p");
+
+        // Fire.
+        String still = ",NoAI:1b,PersistenceRequired:1b";
+        stand(0.5, ground, 0.5, 6.5, ground + 1, 0.5);
+        server.runCommand("fill 7 " + ground + " -3 7 " + (ground + 4) + " 3 oak_planks");
+        server.runCommand("setblock 3 " + ground + " 2 oak_leaves[persistent=true]");
+        server.runCommand("summon husk 5.5 " + ground + " 0.5 {Tags:[husk]" + still + ",attributes:[{id:\"minecraft:max_health\",base:500}],Health:500f}");
+        server.runCommand("summon villager 5.5 " + ground + " 1.7 {Tags:[villager]" + still + "}");
+        server.runCommand("summon cow 5.5 " + ground + " -0.9 {Tags:[cow]" + still + "}");
+        server.runCommand("summon husk 9.5 " + ground + " 0.5 {Tags:[behind]" + still + "}");
+        hold(gourd(dev.alan.cultivation.garden.Gourd.FIRE));
+        float villager = health("villager"), behind = health("behind");
+        context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(12);
+        context.takeScreenshot("garden-gourd-fire");
+        context.waitTicks(28);
+        float first = 500 - health("husk");
+        int left = fill();
+        context.waitTicks(120);
+        check(first > 30 && fill() == 0 && left > 50 && left < 90, "it burns enemies (" + first + ") and runs empty (" + left + ", then " + fill() + ")");
+        float then = health("husk");
+        context.waitTicks(40);
+        float weak = then - health("husk");
+        check(weak > 5 && weak < first * 0.7, "an empty one still burns, but less (" + weak + ")");
+        context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        check(health("villager") == villager && health("behind") == behind, "neither friends nor what is behind a wall");
+        check(server.computeOnServer(s -> BlockPos.betweenClosedStream(-4, ground - 1, -6, 12, ground + 6, 6).noneMatch(p -> s.overworld().getBlockState(p).is(Blocks.FIRE)) && s.overworld().getBlockState(new BlockPos(3, ground, 2)).is(Blocks.OAK_LEAVES)), "and no house is set on fire");
+        context.waitTicks(100);
+        int back = fill();
+        check(back > 15 && back < 40, "it fills up again by itself (" + back + ")");
+
+        // Water.
+        server.runCommand("kill @e[type=!player]");
+        server.runCommand("fill 7 " + ground + " -3 7 " + (ground + 4) + " 3 air");
+        server.runCommand("summon husk 4.5 " + ground + " 0.5 {Tags:[husk],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:500},{id:\"minecraft:movement_speed\",base:0}],Health:500f}");
+        server.runCommand("summon blaze 4.5 " + ground + " 1.7 {Tags:[blaze]" + still + ",attributes:[{id:\"minecraft:max_health\",base:500}],Health:500f}");
+        server.runCommand("setblock 5 " + (ground - 1) + " -1 netherrack");
+        server.runCommand("setblock 5 " + ground + " -1 fire");
+        server.runCommand("setblock 4 " + ground + " -1 torch");
+        server.runOnServer(s -> player(s).igniteForSeconds(8));
+        hold(gourd(dev.alan.cultivation.garden.Gourd.WATER));
+        double from = server.computeOnServer(s -> husk(s).getX());
+        context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(12);
+        context.takeScreenshot("garden-gourd-water");
+        context.waitTicks(28);
+        context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        double to = server.computeOnServer(s -> husk(s).getX());
+        check(to > from + 1, "water pushes enemies away (" + from + " to " + to + ")");
+        check(500 - health("blaze") > 2 * (500 - health("husk")) && health("husk") < 500, "and hurts what burns the most (" + (500 - health("blaze")) + ", " + (500 - health("husk")) + ")");
+        check(server.computeOnServer(s -> !s.overworld().getBlockState(new BlockPos(5, ground, -1)).is(Blocks.FIRE) && s.overworld().getBlockState(new BlockPos(4, ground, -1)).is(Blocks.TORCH) && !player(s).isOnFire()), "it puts out fires and washes nothing away");
+        server.runCommand("kill @e[type=!player]");
+    }
+
+    private static LivingEntity husk(MinecraftServer s) {
+        for (var entity : s.overworld().getAllEntities()) if (entity instanceof net.minecraft.world.entity.monster.zombie.Husk husk && husk.isAlive()) return husk;
+        return null;
+    }
+
+    private boolean catches(String tag) {
+        server.runOnServer(s -> {
+            for (var entity : List.copyOf(com.google.common.collect.Lists.newArrayList(s.overworld().getAllEntities()))) if (entity.entityTags().contains(tag) && entity instanceof LivingEntity living) player(s).getMainHandItem().interactLivingEntity(player(s), living, InteractionHand.MAIN_HAND);
+        });
+        context.waitTicks(2);
+        return server.computeOnServer(s -> player(s).getMainHandItem().has(GardenContent.CAUGHT));
+    }
+
+    private void release(int x, int z) {
+        server.runOnServer(s -> {
+            var stack = player(s).getMainHandItem();
+            player(s).gameMode.useItemOn(player(s), player(s).level(), stack, InteractionHand.MAIN_HAND, new BlockHitResult(new Vec3(x + 0.5, ground, z + 0.5), Direction.UP, new BlockPos(x, ground - 1, z), false));
+        });
+        context.waitTicks(3);
+    }
+
+    private int husks() { return server.computeOnServer(s -> {
+        int count = 0;
+        for (var entity : s.overworld().getAllEntities()) if (entity instanceof net.minecraft.world.entity.monster.zombie.Husk husk && husk.isAlive()) count++;
+        return count;
+    }); }
+
+    private void catching() {
+        TestWorldSave save;
+        var copy = new ItemStack[1];
+        var id = new java.util.UUID[1];
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            server = world.getServer();
+            world.getConnection().waitForChunksRender();
+            prepare();
+            server.runCommand("gamemode survival @p");
+            server.runCommand("difficulty normal");
+            stand(0.5, ground, 0.5, 4.5, ground + 1, 0.5);
+            String still = ",NoAI:1b,PersistenceRequired:1b";
+            server.runCommand("summon husk 3.5 " + ground + " 0.5 {Tags:[husk],CustomName:\"Old Bones\"" + still + ",Health:7f,equipment:{mainhand:{id:\"minecraft:diamond_sword\",count:1}}}");
+            id[0] = server.computeOnServer(s -> husk(s).getUUID());
+            hold(gourd(dev.alan.cultivation.garden.Gourd.CATCHING));
+            check(catches("husk") && husks() == 0, "a husk goes into the gourd");
+            check(server.computeOnServer(s -> player(s).getMainHandItem().getHoverName().getString()).contains("Old Bones"), "whose name says who is inside");
+            copy[0] = server.computeOnServer(s -> player(s).getMainHandItem().copy());
+            release(3, 0);
+            check(server.computeOnServer(s -> {
+                var husk = husk(s);
+                return husk != null && husk.getUUID().equals(id[0]) && husk.getHealth() == 7 && husk.getCustomName().getString().equals("Old Bones") && husk.getMainHandItem().is(net.minecraft.world.item.Items.DIAMOND_SWORD);
+            }), "the very same one comes out: name, health and sword");
+            check(server.computeOnServer(s -> !player(s).getMainHandItem().has(GardenContent.CAUGHT)), "and leaves the gourd empty");
+            hold(copy[0].copy());
+            release(5, 2);
+            check(husks() == 1 && server.computeOnServer(s -> !player(s).getMainHandItem().has(GardenContent.CAUGHT)), "a copy of the gourd holds nothing any more (" + husks() + ")");
+
+            // Who stays outside.
+            server.runCommand("summon wither 0 " + (ground + 10) + " 12 {Tags:[boss]" + still + "}");
+            server.runCommand("summon villager 3 " + ground + " 6 {Tags:[villager]" + still + "}");
+            server.runCommand("summon wolf 3 " + ground + " 8 {Tags:[wolf]" + still + "}");
+            server.runOnServer(s -> { for (var e : s.overworld().getAllEntities()) if (e instanceof net.minecraft.world.entity.animal.wolf.Wolf wolf) wolf.tame(player(s)); });
+            server.runCommand("execute as @p run cultivation beast flame_fox 1");
+            server.runOnServer(s -> { for (var e : s.overworld().getAllEntities()) if (e instanceof dev.alan.cultivation.beast.Beast) e.addTag("beast"); });
+            hold(gourd(dev.alan.cultivation.garden.Gourd.CATCHING));
+            for (String who : new String[] {"boss", "wolf", "beast"}) check(!catches(who), "no " + who + " goes into a gourd");
+            check(server.computeOnServer(s -> dev.alan.cultivation.garden.GourdItem.refuses(player(s))) != null, "nor does a player");
+            check(catches("villager"), "a villager does");
+            // Not in peace, and not into a wall.
+            server.runCommand("kill @e[type=!player,type=!husk]");
+            hold(gourd(dev.alan.cultivation.garden.Gourd.CATCHING));
+            check(catches("husk"), "in again");
+            server.runCommand("fill 2 " + ground + " -2 8 " + (ground + 3) + " 4 stone");
+            release(4, 1);
+            check(husks() == 0 && server.computeOnServer(s -> player(s).getMainHandItem().has(GardenContent.CAUGHT)), "it does not come out into a wall, and is not lost");
+            server.runCommand("fill 2 " + ground + " -2 8 " + (ground + 3) + " 4 air");
+            server.runCommand("difficulty peaceful");
+            release(4, 1);
+            check(husks() == 0 && server.computeOnServer(s -> player(s).getMainHandItem().has(GardenContent.CAUGHT)), "nor in peace");
+            server.runCommand("difficulty normal");
+            copy[0] = server.computeOnServer(s -> player(s).getMainHandItem().copy());
+            save = world.getWorldSave();
+        }
+        try (TestSingleplayerContext world = save.open()) {
+            server = world.getServer();
+            world.getConnection().waitForChunksRender();
+            check(server.computeOnServer(s -> player(s).getMainHandItem().has(GardenContent.CAUGHT)), "it is still inside after opening the world again");
+            // The copy first, then the gourd itself.
+            var own = server.computeOnServer(s -> player(s).getMainHandItem().copy());
+            hold(copy[0].copy());
+            release(4, 1);
+            check(husks() == 1 && server.computeOnServer(s -> husk(s).getUUID().equals(id[0]) && husk(s).getHealth() == 7), "it comes out of whichever is opened first");
+            hold(own);
+            release(6, 3);
+            check(husks() == 1, "and only once (" + husks() + ")");
+        }
+    }
+
+    // --- the bamboo that listens, the lotus that nurses
+
+    private final java.util.concurrent.atomic.AtomicInteger notes = new java.util.concurrent.atomic.AtomicInteger();
+    private void ears(String sound) {
+        notes.set(0);
+        context.runOnClient(mc -> mc.getSoundManager().addListener((instance, events, range) -> { if (instance.getIdentifier().getPath().equals(sound)) notes.incrementAndGet(); }));
+    }
+
+    private int glowing() { return context.computeOnClient(mc -> {
+        int count = 0;
+        for (var entity : mc.level.entitiesForRendering()) if (dev.alan.cultivation.client.BambooHearing.color(entity) != 0) count++;
+        return count;
+    }); }
+
+    private void listen() {
+        server.runCommand("gamemode creative @p");
+        ears("block.note_block.chime");
+        var pos = plant(Plant.LISTENING_BAMBOO, 0, 0, PlantStage.ANCIENT, 11);
+        stand(8.5, ground, 0.5, 26.5, ground + 1, 0.5);
+        settle(pos, PlantStage.ANCIENT);
+        String still = ",NoAI:1b,PersistenceRequired:1b";
+        server.runCommand("summon cow 12 " + ground + " 3 {Tags:[cow]" + still + "}");
+        server.runCommand("summon husk 44 " + ground + " 0 {Tags:[far]" + still + "}");
+        context.waitTicks(60);
+        check(notes.get() == 0 && glowing() == 0, "neither a cow nor somebody far away is announced (" + notes.get() + ")");
+        server.runCommand("summon husk 26 " + ground + " 0 {Tags:[near]" + still + "}");
+        context.waitTicks(60);
+        check(notes.get() == 5 && glowing() == 1, "an enemy sets it chiming and shines (" + notes.get() + " notes, " + glowing() + " outlined)");
+        picture("listening");
+        server.runCommand("summon husk 24 " + ground + " 4 {Tags:[near]" + still + "}");
+        context.waitTicks(60);
+        check(notes.get() == 5 && glowing() == 2, "the next one shines as well, without another peal so soon (" + notes.get() + ")");
+        context.waitTicks(260);
+        check(notes.get() == 5, "nor does it go on about those it knows (" + notes.get() + ")");
+        server.runCommand("summon husk 22 " + ground + " -4 {Tags:[near]" + still + "}");
+        context.waitTicks(60);
+        check(notes.get() == 10, "later somebody new is announced again (" + notes.get() + ")");
+        stand(0.5, ground, 60.5, 0.5, ground, 0.5);
+        context.waitTicks(80);
+        check(glowing() == 0, "from far away nothing is to be seen (" + glowing() + ")");
+        server.runCommand("kill @e[type=!player]");
+    }
+
+    private dev.alan.cultivation.pet.Pet pet() { return server.computeOnServer(s -> PetTests.favourite(s)); }
+    private void order(dev.alan.cultivation.pet.PetOrder order) {
+        server.runOnServer(s -> dev.alan.cultivation.pet.Pets.order(player(s), order, PetTests.favourite(s).id(), ""));
+        context.waitTicks(3);
+    }
+
+    /** Health regained in five seconds of rest. */
+    private float rested() {
+        server.runOnServer(s -> player(s).setAttached(dev.alan.cultivation.pet.PetContent.ROSTER, dev.alan.cultivation.pet.Pets.roster(player(s)).update(PetTests.favourite(s).id(), p -> p.withHealth(20))));
+        context.waitTicks(100);
+        return pet().health() - 20;
+    }
+
+    private void soul() {
+        server.runCommand("gamemode survival @p");
+        server.runCommand("effect give @p resistance infinite 4 true");
+        server.runOnServer(s -> dev.alan.cultivation.pet.Pets.add(player(s), dev.alan.cultivation.beast.BeastKind.MOUNTAIN_BEAR, 45, 10000));
+        stand(60.5, ground, 0.5, 0.5, ground, 0.5);
+        context.waitTicks(5);
+        float plain = rested();
+        var lotus = plant(Plant.SOUL_LOTUS, 0, 0, PlantStage.ANCIENT, 11);
+        stand(8.5, ground, 0.5, 0.5, ground + 4, 0.5);
+        settle(lotus, PlantStage.ANCIENT);
+        check(server.computeOnServer(s -> PlantArts.nursing(player(s))) == 1, "a towering soul lotus nurses fully");
+        float nursed = rested();
+        check(plain > 0 && Math.abs(nursed / plain - 3) < 0.7, "pets that are not out recover three times as fast (" + plain + ", " + nursed + ")");
+        var down = pet().id();
+        order(dev.alan.cultivation.pet.PetOrder.CALL);
+        check(server.computeOnServer(s -> dev.alan.cultivation.pet.Pets.body(player(s)) != null), "it is out");
+        server.runOnServer(s -> dev.alan.cultivation.pet.Pets.body(player(s)).hurtServer(s.overworld(), s.overworld().damageSources().magic(), 100000));
+        context.waitTicks(30);
+        check(!pet().fallen() && server.computeOnServer(s -> dev.alan.cultivation.pet.Pets.body(player(s)) != null && down.equals(dev.alan.cultivation.pet.Pets.out(player(s)))) && pet().health() == pet().maxHealth(), "one that falls is back within a moment (" + pet() + ")");
+        picture("soul-lotus");
+        stand(60.5, ground, 0.5, 0.5, ground, 0.5);
+        context.waitTicks(40);
+        server.runOnServer(s -> dev.alan.cultivation.pet.Pets.body(player(s)).hurtServer(s.overworld(), s.overworld().damageSources().magic(), 100000));
+        context.waitTicks(60);
+        check(pet().fallen(), "far from the lotus it takes as long as ever");
+        stand(8.5, ground, 0.5, 0.5, ground, 0.5);
+        context.waitTicks(30);
+        check(!pet().fallen(), "whoever carries it to the lotus has it on its feet at once");
+    }
+
+    // --- those that are there to be looked at
+
+    private void showy(Plant... kinds) {
+        scenery(12);
+        for (Plant kind : kinds) {
+            String name = kind.getSerializedName();
+            for (int depth = 1; depth <= 3; depth++) server.runCommand("fill -24 " + (ground - depth) + " -24 24 " + (ground - depth) + " 24 grass_block");
+            // Somebody who would notice a rocket that hurts, and a hut that would burn.
+            server.runCommand("summon villager 4 " + ground + " 4 {Tags:[villager],NoAI:1b,PersistenceRequired:1b}");
+            float whole = health("villager");
+            if (kind == Plant.JADE_FLUTE_BAMBOO) ears("block.note_block.flute");
+            stand(26, ground + 9, 20, 0.5, ground + 11, 0.5);
+            var pos = plant(kind, 0, 0, PlantStage.ANCIENT, 11);
+            int took = settle(pos, PlantStage.ANCIENT);
+            check(took < 300, name + " stands after " + took + " ticks with " + server.computeOnServer(s -> root(s, pos).size()) + " blocks");
+            context.waitTicks(60);
+            picture(name + "-day");
+            stand(6, ground, 7, 0.5, ground + 8, 0.5);
+            context.waitTicks(40);
+            picture(name + "-below");
+            if (kind == Plant.RAINBOW_BAMBOO) for (int i = 1; i <= 3; i++) {
+                context.waitTicks(120);
+                picture(name + "-later-" + i);
+            }
+            if (kind == Plant.JADE_FLUTE_BAMBOO) {
+                check(notes.get() == 0, "it plays for nobody in particular (" + notes.get() + ")");
+                server.runCommand("gamemode creative @p");
+                context.waitTicks(140);
+                int tune = notes.get();
+                check(tune == 22, "a guest is greeted with a tune (" + tune + " notes)");
+                context.waitTicks(160);
+                check(notes.get() == tune, "once, however long they stay (" + notes.get() + ")");
+                stand(30, ground, 0.5, 0.5, ground + 4, 0.5);
+                context.waitTicks(40);
+                stand(5, ground, 0.5, 0.5, ground + 4, 0.5);
+                context.waitTicks(140);
+                check(notes.get() == 2 * tune, "and again when they come back (" + notes.get() + ")");
+                server.runCommand("gamemode spectator @p");
+            }
+            stand(26, ground + 9, 20, 0.5, ground + 11, 0.5);
+            server.runCommand("time set 13500");
+            context.waitTicks(kind == Plant.FIRECRACKER_BAMBOO ? 30 : 100);
+            if (kind == Plant.FIRECRACKER_BAMBOO) {
+                stand(34, ground + 10, 28, 0.5, ground + 26, 0.5);
+                int rockets = 0;
+                for (int i = 0; i < 20; i++) {
+                    int now = server.computeOnServer(s -> {
+                        int count = 0;
+                        for (var e : s.overworld().getAllEntities()) if (e instanceof net.minecraft.world.entity.projectile.FireworkRocketEntity) count++;
+                        return count;
+                    });
+                    rockets = Math.max(rockets, now);
+                    if (i == 5 || i == 9 || i == 13) context.takeScreenshot("garden-" + name + "-night-" + i);
+                    context.waitTicks(6);
+                }
+                check(rockets > 0, "rockets go up at nightfall (" + rockets + ")");
+                context.waitTicks(200);
+                check(server.computeOnServer(s -> s.overworld().getEntitiesOfClass(net.minecraft.world.entity.projectile.FireworkRocketEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(100)).isEmpty()), "and there is an end to it");
+                // Right beside somebody.
+                server.runOnServer(s -> {
+                    var villager = s.overworld().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, new net.minecraft.world.phys.AABB(pos).inflate(12)).getFirst();
+                    for (boolean harmless : new boolean[] {true}) {
+                        var stack = new ItemStack(net.minecraft.world.item.Items.FIREWORK_ROCKET);
+                        stack.set(net.minecraft.core.component.DataComponents.FIREWORKS, new net.minecraft.world.item.component.Fireworks(0, List.of(net.minecraft.world.item.component.FireworkExplosion.DEFAULT)));
+                        var rocket = new net.minecraft.world.entity.projectile.FireworkRocketEntity(s.overworld(), villager.getX(), villager.getY() + 0.5, villager.getZ(), stack);
+                        rocket.addTag("cultivation.harmless");
+                        s.overworld().addFreshEntity(rocket);
+                    }
+                });
+                context.waitTicks(60);
+            } else picture(name + "-night");
+            stand(6, ground, 7, 0.5, ground + 8, 0.5);
+            context.waitTicks(40);
+            picture(name + "-below-night");
+            check(health("villager") == whole, name + " hurts nobody");
+            check(server.computeOnServer(s -> BlockPos.betweenClosedStream(-20, ground - 1, -20, 20, ground + 30, 20).noneMatch(p -> s.overworld().getBlockState(p).is(Blocks.FIRE))), "and sets nothing on fire");
+            server.runCommand("time set noon");
+            remove(pos);
+            server.runCommand("kill @e[type=!player]");
+            context.waitTicks(30);
+        }
+        context.runOnClient(mc -> mc.gui.hud.toggle());
     }
 
     // --- what they do

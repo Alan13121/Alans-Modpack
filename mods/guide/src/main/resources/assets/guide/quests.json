@@ -122,7 +122,7 @@
    "id": "garden",
    "icon": "cultivation:tea_tree_seed",
    "group": "cultivation",
-   "stages": 3,
+   "stages": 4,
    "mod": "cultivation"
   },
   {
@@ -2313,6 +2313,69 @@
     {
      "item": "minecraft:diamond",
      "count": 6,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/first_hybrid",
+   "page": "garden",
+   "stage": 3,
+   "row": 0,
+   "side": false,
+   "parent": "ch7/ancient_plant",
+   "frame": "task",
+   "icon": "cultivation:tea_tree_glowing_leaves",
+   "steps": 1,
+   "counted": false,
+   "chapter": 28,
+   "exp": 300,
+   "rewards": [
+    {
+     "item": "minecraft:emerald",
+     "count": 8,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/jianmu",
+   "page": "garden",
+   "stage": 3,
+   "row": 1,
+   "side": false,
+   "parent": "ch7/first_hybrid",
+   "frame": "goal",
+   "icon": "cultivation:jianmu_seed",
+   "steps": 1,
+   "counted": false,
+   "chapter": 28,
+   "exp": 600,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 4,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/full_almanac",
+   "page": "garden",
+   "stage": 3,
+   "row": 2,
+   "side": false,
+   "parent": "ch7/first_hybrid",
+   "frame": "challenge",
+   "icon": "cultivation:gourd_vine_seed",
+   "steps": 1,
+   "counted": true,
+   "chapter": 28,
+   "exp": 1000,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 8,
      "label": ""
     }
    ]

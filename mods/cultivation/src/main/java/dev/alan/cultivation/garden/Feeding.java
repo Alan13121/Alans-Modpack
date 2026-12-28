@@ -36,12 +36,14 @@ public final class Feeding {
 
     static void feed(ServerPlayer player, SpiritRootBlockEntity root, ItemStack stack) {
         var stone = ArrayContent.stone(stack);
-        if (root.growth().stage() == PlantStage.ANCIENT) {
-            player.sendOverlayMessage(Component.translatable("cultivation.garden.fed_enough", root.name()));
-            return;
-        }
         if (stone == SpiritStone.IMMORTAL) {
             player.sendOverlayMessage(Component.translatable("cultivation.garden.too_precious"));
+            return;
+        }
+        // Any stone also asks for another seedling, even from a plant that has no use for it itself.
+        var partner = stone == null ? null : Breeding.again(player, root);
+        if (root.growth().stage() == PlantStage.ANCIENT && partner == null) {
+            player.sendOverlayMessage(Breeding.expecting(root) ? root.status() : Component.translatable("cultivation.garden.fed_enough", root.name()));
             return;
         }
         if (stone != null) root.give(worth(stone));
@@ -55,6 +57,6 @@ public final class Feeding {
         var pos = root.getBlockPos();
         player.level().playSound(null, pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 1, 1.3f);
         player.level().sendParticles(ParticleTypes.ENCHANT, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 30, 0.4, 0.4, 0.4, 0.5);
-        player.sendOverlayMessage(root.status());
+        player.sendOverlayMessage(partner == null ? root.status() : Component.translatable("cultivation.garden.cross.again", root.name(), partner.name(), Breeding.TIME / 1200));
     }
 }

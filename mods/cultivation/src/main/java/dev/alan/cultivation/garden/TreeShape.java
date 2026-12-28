@@ -12,7 +12,7 @@ public final class TreeShape {
         public boolean wood() { return this == LOG_X || this == LOG_Y || this == LOG_Z; }
     }
 
-    /** Nothing reaches further sideways than this, or higher than {@link #TOP}. */
+    /** Nothing reaches further sideways than this, or higher than {@link #TOP}, but for the jianmu; ask {@link Plant#reach()} and {@link Plant#top()}. */
     public static final int REACH = 18, TOP = 27;
 
     public final Int2ObjectOpenHashMap<Part> parts = new Int2ObjectOpenHashMap<>();
@@ -20,6 +20,13 @@ public final class TreeShape {
     public final IntSet trunk = new IntOpenHashSet();
     /** Places right under the leaves where fruit may hang. They are not part of the plant until something grows there. */
     public final IntArrayList fruit = new IntArrayList();
+
+    /** Blocks from the ground to its highest one. */
+    public int height() {
+        int high = 0;
+        for (int place : parts.keySet()) high = Math.max(high, y(place) + 1);
+        return high;
+    }
 
     // --- places packed into a number; sorted, they run from the ground up
 
@@ -46,7 +53,10 @@ public final class TreeShape {
     void put(int x, int y, int z, Part part) { if (y >= 0 && (x != 0 || y != 0 || z != 0)) parts.putIfAbsent(pack(x, y, z), part); }
 
     /** Looks for places under the leaves, the lowest first and never two next to each other. */
-    void hangFruit(int most, Random random) {
+    void hangFruit(int most, Random random) { hangFruit(most, random, place -> false); }
+
+    /** @param taken places that belong to somebody else */
+    void hangFruit(int most, Random random, java.util.function.IntPredicate taken) {
         int[] all = parts.keySet().toIntArray();
         java.util.Arrays.sort(all);
         var order = new java.util.ArrayList<Integer>();
@@ -55,7 +65,7 @@ public final class TreeShape {
         order.sort(java.util.Comparator.comparingInt(TreeShape::y));
         for (int place : order) {
             if (fruit.size() >= most) return;
-            if (parts.containsKey(place) || parts.containsKey(pack(x(place), y(place) - 1, z(place)))) continue;
+            if (taken.test(place) || parts.containsKey(place) || parts.containsKey(pack(x(place), y(place) - 1, z(place)))) continue;
             boolean apart = true;
             for (int other : fruit) if (Math.abs(x(other) - x(place)) + Math.abs(z(other) - z(place)) < 4) apart = false;
             if (apart) fruit.add(place);
@@ -95,6 +105,9 @@ public final class TreeShape {
             }
         }
     }
+
+    /** Lets all of its leaves glow. */
+    void light() { parts.replaceAll((place, part) -> part == Part.LEAVES ? Part.GLOW : part); }
 
     /** Lets some of the outermost leaves glow. */
     void glow(double share, Random random) {

@@ -10,6 +10,7 @@ import dev.alan.cultivation.array.ArrayContent;
 import dev.alan.cultivation.array.ArrayMenu;
 import dev.alan.cultivation.bag.BagContent;
 import dev.alan.cultivation.demon.BloodAltarBlock;
+import dev.alan.cultivation.garden.SpiritRootBlock;
 import dev.alan.cultivation.secret.SecretContent;
 import dev.alan.cultivation.soul.SoulBannerItem;
 import dev.alan.cultivation.soul.SoulContent;
@@ -73,6 +74,10 @@ public final class CultivationClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(CultivationPayloads.ArrayPlaces.TYPE, (payload, context) -> {
             if (context.player().containerMenu instanceof ArrayMenu menu && menu.containerId == payload.menu()) menu.setPlaces(payload.places(), payload.joined());
         });
+        ClientPlayNetworking.registerGlobalReceiver(CultivationPayloads.JianmuPlaces.TYPE, (payload, context) -> context.client().gui.setScreen(new JianmuScreen(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(CultivationPayloads.Heard.TYPE, (payload, context) -> BambooHearing.heard(payload.entities()));
+        SpiritRootBlock.openAlmanac = () -> Minecraft.getInstance().gui.setScreen(new AlmanacScreen());
+        net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(dev.alan.cultivation.garden.GardenContent.PETAL, net.minecraft.client.particle.FallingLeavesParticle.TintedLeavesProvider::new);
         EntityRenderers.register(SoulContent.SOUL, SoulRenderer::new);
         SoulBannerItem.open = () -> Minecraft.getInstance().gui.setScreen(new SoulBannerScreen());
         BloodAltarBlock.open = pos -> Minecraft.getInstance().gui.setScreen(new BloodAltarScreen(pos));

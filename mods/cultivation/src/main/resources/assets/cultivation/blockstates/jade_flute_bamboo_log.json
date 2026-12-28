@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "axis=x,grown=false": {
+      "model": "cultivation:block/jade_flute_bamboo_log",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,grown=true": {
+      "model": "cultivation:block/jade_flute_bamboo_log_grown",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y,grown=false": {
+      "model": "cultivation:block/jade_flute_bamboo_log"
+    },
+    "axis=y,grown=true": {
+      "model": "cultivation:block/jade_flute_bamboo_log_grown"
+    },
+    "axis=z,grown=false": {
+      "model": "cultivation:block/jade_flute_bamboo_log",
+      "x": 90
+    },
+    "axis=z,grown=true": {
+      "model": "cultivation:block/jade_flute_bamboo_log_grown",
+      "x": 90
+    }
+  }
+}

@@ -29,6 +29,8 @@ public final class SpiritRootBlock extends BaseEntityBlock {
     /** How large the plant stands there, which may be less than it has grown. */
     public static final EnumProperty<PlantStage> STAGE = EnumProperty.create("stage", PlantStage.class);
     private static final VoxelShape MOUND = Block.column(10, 0, 5), STEM = Block.column(8, 0, 16);
+    /** Shows the almanac; set by the client. */
+    public static Runnable openAlmanac = () -> {};
     public final Plant plant;
 
     public SpiritRootBlock(Plant plant, BlockBehaviour.Properties properties) {
@@ -57,7 +59,11 @@ public final class SpiritRootBlock extends BaseEntityBlock {
 
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!player.getMainHandItem().isEmpty()) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof SpiritRootBlockEntity root) root.touch(server);
+        if (player.isShiftKeyDown()) {
+            if (level.isClientSide()) openAlmanac.run();
+            return InteractionResult.SUCCESS;
+        }
+        if (player instanceof ServerPlayer server && level.getBlockEntity(pos) instanceof SpiritRootBlockEntity root) root.touch(server, pos);
         return InteractionResult.SUCCESS;
     }
 

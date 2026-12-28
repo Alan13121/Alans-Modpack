@@ -28,12 +28,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 /** Everything the garden puts into the registries. */
 public final class GardenContent {
-    /** What a plant is made of. */
+    /** What a plant is made of. Petals are whatever only some have: those of a lotus, the tendrils of a vine. */
     public record Parts(SpiritLogBlock log, SpiritLeavesBlock leaves, SpiritLeavesBlock glow, @Nullable SpiritLeavesBlock petals) {}
 
     /** What seeds take root in, and what a growing plant may take the place of. */
@@ -43,7 +44,8 @@ public final class GardenContent {
         DataComponentType.<SpiritTree>builder().persistent(SpiritTree.CODEC).networkSynchronized(SpiritTree.STREAM_CODEC).build());
 
     /** What somebody has planted and drunk. Survives death. */
-    public static final AttachmentType<GardenRecord> RECORD = AttachmentRegistry.create(CultivationMod.id("garden"), b -> b.persistent(GardenRecord.CODEC).copyOnDeath());
+    public static final AttachmentType<GardenRecord> RECORD = AttachmentRegistry.create(CultivationMod.id("garden"), b -> b.persistent(GardenRecord.CODEC).copyOnDeath()
+        .syncWith(net.minecraft.network.codec.ByteBufCodecs.fromCodecWithRegistries(GardenRecord.CODEC), net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.targetOnly()));
 
     public static final Map<Plant, SpiritRootBlock> ROOTS = new EnumMap<>(Plant.class);
     public static final Map<Plant, Parts> PARTS = new EnumMap<>(Plant.class);
@@ -56,10 +58,11 @@ public final class GardenContent {
             ROOTS.put(plant, block(name + "_root", p -> new SpiritRootBlock(plant, p), BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.2f, 3600000).sound(SoundType.WOOD)
                 .noOcclusion().forceSolidOn().noLootTable().pushReaction(PushReaction.IMMOVEABLE).isSuffocating((s, l, p) -> false).lightLevel(s -> 6)));
             PARTS.put(plant, new Parts(
-                withItem(name + "_log", block(name + "_log", p -> new SpiritLogBlock(plant == Plant.SWORD_BAMBOO ? 8 : 16, p), wood(plant))),
+                withItem(name + "_log", block(name + "_log", p -> new SpiritLogBlock(plant.family() == Plant.SWORD_BAMBOO ? 8 : plant == Plant.GOURD_VINE ? 12 : 16, p), wood(plant))),
                 withItem(name + "_leaves", block(name + "_leaves", p -> new SpiritLeavesBlock(plant.floats() ? 2 : 16, p), leaves(plant))),
-                withItem(name + "_glowing_leaves", block(name + "_glowing_leaves", SpiritLeavesBlock::new, leaves(plant).lightLevel(s -> plant == Plant.EMBER_MAPLE ? 13 : 9))),
-                plant.floats() ? withItem(name + "_petals", block(name + "_petals", SpiritLeavesBlock::new, leaves(plant).lightLevel(s -> 10))) : null));
+                withItem(name + "_glowing_leaves", block(name + "_glowing_leaves", SpiritLeavesBlock::new, leaves(plant).lightLevel(s -> plant == Plant.EMBER_MAPLE || plant == Plant.DUSK_OSMANTHUS ? 13 : 9))),
+                plant.floats() ? withItem(name + "_petals", block(name + "_petals", SpiritLeavesBlock::new, leaves(plant).lightLevel(s -> 10)))
+                    : plant == Plant.GOURD_VINE ? withItem(name + "_tendrils", block(name + "_tendrils", SpiritLeavesBlock::new, leaves(plant))) : null));
             SEEDS.put(plant, item(name + "_seed", p -> new PlantItem(plant, p.rarity(Rarity.UNCOMMON))));
             PACKED.put(plant, item("packed_" + name, p -> new PlantItem(plant, p.rarity(Rarity.RARE).stacksTo(1).component(TREE, new SpiritTree(0, 0, 0)))));
         }
@@ -67,6 +70,29 @@ public final class GardenContent {
 
     public static final FruitBlock FRUIT_BLOCK = block("ginseng_fruit_block", FruitBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).instabreak().noCollision().noOcclusion()
         .noLootTable().sound(SoundType.CROP).pushReaction(PushReaction.POPPED).lightLevel(s -> 5));
+    /** Gourds on their stems, one block for each kind. */
+    public static final Map<Gourd, GourdBlock> GOURDS = new EnumMap<>(Gourd.class);
+
+    static {
+        for (Gourd gourd : Gourd.values()) GOURDS.put(gourd, block(gourd.key() + "_block", p -> new GourdBlock(gourd, p), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(0.2f).noCollision().noOcclusion()
+            .sound(SoundType.WOOD).pushReaction(PushReaction.POPPED).lightLevel(s -> 7)));
+    }
+
+    /** A petal in the air, in the color of its flower. */
+    public static final net.minecraft.core.particles.ParticleType<net.minecraft.core.particles.ColorParticleOption> PETAL = Registry.register(BuiltInRegistries.PARTICLE_TYPE, CultivationMod.id("petal"),
+        net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.complex(net.minecraft.core.particles.ColorParticleOption::codec, net.minecraft.core.particles.ColorParticleOption::streamCodec));
+
+    /** How much a gourd of fire or water has left; full when it does not say. */
+    public static final DataComponentType<Integer> FILL = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, CultivationMod.id("gourd_fill"),
+        DataComponentType.<Integer>builder().persistent(com.mojang.serialization.Codec.intRange(0, Gourd.FULL)).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
+    public static final DataComponentType<GourdItem.Caught> CAUGHT = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, CultivationMod.id("gourd_caught"),
+        DataComponentType.<GourdItem.Caught>builder().persistent(GourdItem.Caught.CODEC).networkSynchronized(GourdItem.Caught.STREAM_CODEC).build());
+    public static final Map<Gourd, GourdItem> GOURD_ITEMS = new EnumMap<>(Gourd.class);
+
+    static { for (Gourd gourd : Gourd.values()) GOURD_ITEMS.put(gourd, item(gourd.key(), p -> new GourdItem(gourd, p.stacksTo(1).rarity(Rarity.RARE)))); }
+
+    static boolean isFruit(BlockState state) { return state.getBlock() instanceof FruitBlock || state.getBlock() instanceof GourdBlock; }
+
     public static final Item FRUIT = item("ginseng_fruit", p -> new Item(p.rarity(Rarity.RARE).food(new FoodProperties.Builder().nutrition(8).saturationModifier(1.2f).alwaysEdible().build(),
         Consumables.defaultFood().onConsume(new ApplyStatusEffectsConsumeEffect(List.of(new MobEffectInstance(MobEffects.INSTANT_HEALTH, 1, 9), new MobEffectInstance(MobEffects.ABSORPTION, 12000, 4)))).build())));
     public static final Item TEA_LEAF = item("spirit_tea_leaf", Item::new), DEW = item("moon_dew", Item::new);
@@ -84,13 +110,13 @@ public final class GardenContent {
 
     private static BlockBehaviour.Properties wood(Plant plant) {
         // A piston would carry a block away from its root.
-        var wood = BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2).sound(plant == Plant.SWORD_BAMBOO ? SoundType.BAMBOO_WOOD : SoundType.WOOD).pushReaction(PushReaction.IMMOVEABLE);
-        return plant == Plant.SWORD_BAMBOO ? wood.noOcclusion() : wood;
+        var wood = BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2).sound(plant.family() == Plant.SWORD_BAMBOO ? SoundType.BAMBOO_WOOD : SoundType.WOOD).pushReaction(PushReaction.IMMOVEABLE);
+        return plant.family() == Plant.SWORD_BAMBOO || plant == Plant.GOURD_VINE ? wood.noOcclusion() : wood;
     }
 
     private static BlockBehaviour.Properties leaves(Plant plant) {
-        // One walks through blades of bamboo.
-        return (plant == Plant.SWORD_BAMBOO ? some().noCollision() : some());
+        // One walks through blades of bamboo, and through a vine: it must not close the way under somebody's trellis.
+        return (plant.family() == Plant.SWORD_BAMBOO || plant == Plant.GOURD_VINE ? some().noCollision() : some());
     }
 
     private static BlockBehaviour.Properties some() {
@@ -117,6 +143,7 @@ public final class GardenContent {
         Garden.register();
         Teas.register();
         SeedSources.register();
+        PlantEffects.register();
     }
 
     /** What this part of the mod shows in the creative tab, see {@link dev.alan.cultivation.CultivationTab}. */
@@ -133,6 +160,7 @@ public final class GardenContent {
         entries.accept(TEA_LEAF);
         entries.accept(DEW);
         entries.accept(FRUIT);
+        GOURD_ITEMS.values().forEach(entries::accept);
         TEAS.values().forEach(entries::accept);
     }
 }

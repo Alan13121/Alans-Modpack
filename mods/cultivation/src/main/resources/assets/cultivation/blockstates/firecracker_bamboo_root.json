@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "stage=seed": {
+      "model": "cultivation:block/firecracker_bamboo_root_seed"
+    },
+    "stage=seedling": {
+      "model": "cultivation:block/firecracker_bamboo_root_seedling"
+    },
+    "stage=sapling": {
+      "model": "cultivation:block/firecracker_bamboo_root"
+    },
+    "stage=great": {
+      "model": "cultivation:block/firecracker_bamboo_root"
+    },
+    "stage=ancient": {
+      "model": "cultivation:block/firecracker_bamboo_root"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "stage=seed": {
+      "model": "cultivation:block/falling_pear_root_seed"
+    },
+    "stage=seedling": {
+      "model": "cultivation:block/falling_pear_root_seedling"
+    },
+    "stage=sapling": {
+      "model": "cultivation:block/falling_pear_root"
+    },
+    "stage=great": {
+      "model": "cultivation:block/falling_pear_root"
+    },
+    "stage=ancient": {
+      "model": "cultivation:block/falling_pear_root"
+    }
+  }
+}

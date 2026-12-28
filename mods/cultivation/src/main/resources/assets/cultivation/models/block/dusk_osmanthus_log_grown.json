@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "cultivation:block/dusk_osmanthus_log",
+    "side": "cultivation:block/dusk_osmanthus_log"
+  }
+}

@@ -281,7 +281,7 @@ final class CultivationCommand {
             context.getSource().sendFailure(Component.translatable("cultivation.garden.not_in_realm"));
             return 0;
         }
-        var ahead = BlockPos.containing(player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(stage.ordinal() < PlantStage.GREAT.ordinal() ? 3 : 5)));
+        var ahead = BlockPos.containing(context.getSource().getPosition().add(Vec3.directionFromRotation(0, context.getSource().getRotation().y).scale(stage.ordinal() < PlantStage.GREAT.ordinal() ? 3 : kind == Plant.JIANMU ? 10 : 5)));
         for (int down = -3; down <= 5; down++) {
             var pos = ahead.below(down);
             // The puddle that a lotus has left behind.

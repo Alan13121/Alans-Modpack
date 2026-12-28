@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 111 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
+            // 1. Everything the book promises loads: 114 tasks, seven tabs, and every reward table exists. The advancements themselves pay nothing.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -50,8 +50,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         Identifier.fromNamespaceAndPath("guide", "rewards/" + quest.id()))) == LootTable.EMPTY) missingTables++;
                 boolean paysByItself = all.stream().anyMatch(h -> h.value().rewards().experience() != 0 || !h.value().rewards().loot().equals(net.minecraft.core.HolderSet.empty()));
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 117 && dev.alan.guide.quest.QuestBook.get().quests().size() == 111 && roots == 7 && missingTables == 0 && !paysByItself;
-            }), "117 advancements (111 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
+                return all.size() == 120 && dev.alan.guide.quest.QuestBook.get().quests().size() == 114 && roots == 7 && missingTables == 0 && !paysByItself;
+            }), "120 advancements (114 tasks + 6 chapter headers) in 7 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");
@@ -473,7 +473,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             // The spirit garden.
             check(!done(server, "ch7/first_plant"), "nothing has been planted yet");
             var bed = server.computeOnServer(s -> s.getPlayerList().getPlayers().getFirst().blockPosition().offset(6, 30, 0));
-            for (var plant : dev.alan.cultivation.garden.Plant.values()) {
+            for (var plant : dev.alan.cultivation.garden.Plant.WILD) {
                 check(!done(server, "ch7/five_plants"), "not every kind is planted before " + plant);
                 server.runOnServer(s -> {
                     var player = s.getPlayerList().getPlayers().getFirst();
@@ -498,6 +498,14 @@ public final class GuideGameTest implements FabricClientGameTest {
                 server.runOnServer(s -> dev.alan.cultivation.garden.Teas.drink(s.getPlayerList().getPlayers().getFirst(), tea));
             }
             check(done(server, "ch7/five_teas"), "having drunk all five is noticed");
+
+            // What comes up between two plants.
+            for (var crossing : dev.alan.cultivation.garden.Crossing.ALL) {
+                check(!done(server, "ch7/full_almanac"), "the almanac is not full before " + crossing.result());
+                server.runOnServer(s -> dev.alan.cultivation.garden.GardenRecord.bred(s.getPlayerList().getPlayers().getFirst(), crossing.result()));
+                check(done(server, "ch7/first_hybrid") && done(server, "ch7/jianmu"), "a hybrid is noticed, and the jianmu is the first of them");
+            }
+            check(done(server, "ch7/full_almanac"), "a full almanac is noticed");
             server.runOnServer(s -> {
                 var player = s.getPlayerList().getPlayers().getFirst();
                 player.removeAllEffects();
