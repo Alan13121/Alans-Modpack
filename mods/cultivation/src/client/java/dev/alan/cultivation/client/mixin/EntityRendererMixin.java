@@ -1,6 +1,7 @@
 package dev.alan.cultivation.client.mixin;
 
 import dev.alan.cultivation.client.DemonFormLayer;
+import dev.alan.cultivation.client.FlightStance;
 import dev.alan.cultivation.client.GoldenBodyLayer;
 import dev.alan.cultivation.client.BambooHearing;
 import dev.alan.cultivation.client.SoulSight;
@@ -23,6 +24,7 @@ abstract class EntityRendererMixin {
         if (entity instanceof Player player) {
             DemonFormLayer.mark(state, player);
             GoldenBodyLayer.mark(state, player);
+            FlightStance.mark(state, player, partialTicks);
         }
         if (entity instanceof LivingEntity) TalismanPainter.mark(state, entity);
         if (state.outlineColor == 0) state.outlineColor = SoulSight.color(entity);

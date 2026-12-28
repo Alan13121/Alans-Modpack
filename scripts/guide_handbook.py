@@ -946,6 +946,7 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
 - 飛劍打死的敵人會套用飛劍上的搶奪，不看手上拿什麼。
 - 吞劍：在飛劍畫面放進另一把劍，按「吞劍」。沒有的附魔學起來，等級較高的取高的，同級就升一級，最高到原版上限；鋒利、不死剋星、節肢剋星可以同時擁有，詛咒不會學。吞到攻擊力更高的劍，材質和外觀也跟著換。
 - 吞過 3、10、25、50 把時，飛劍的外形會越來越華麗。
+- 第一人稱時，背後的飛劍和靠近自己的光暈不會畫出來，免得擋住視野；按 F5 就看得到。
 - 有本命飛劍時，御劍踩的就是它，手上不用拿劍，還可以一邊飛一邊御物。
 - 有本命飛劍時，萬劍訣和劍域的劍都是它的分身：外形、附魔、內丹和劍意倍率都跟著它，每下是它的一半傷害，手上也不用拿劍。
 # 使用提醒
@@ -1005,6 +1006,7 @@ Each realm's bonus (it replaces the one before) and the cultivation it takes:
 - Looting on the native sword counts for what it kills, whatever you hold.
 - Devouring: put another sword into its screen and press Devour. New enchantments are learned, higher levels taken over, and equal levels go up by one to the usual limit. Sharpness, Smite and Bane of Arthropods can go together; curses are not learned. A stronger sword also passes on its material and look.
 - After 3, 10, 25 and 50 swords it looks finer and finer.
+- In first person the sword at your back and the glow close to you are not drawn, so they cannot block the view; press F5 to see them.
 - With a native sword, sword flight uses it and needs nothing in your hand, and you can steer it while you fly.
 - With a native sword, myriad swords and the domain are images of it: they share its look, enchantments, core and intent, each hit does half of its damage, and your hand can be empty.
 # Good to know
@@ -1058,7 +1060,7 @@ Each realm's bonus (it replaces the one before) and the cultivation it takes:
 # 元嬰出竅
 按 C 讓靈魂離開身體，可以穿牆飛行探路，但不能碰任何東西。再按 C 回到身體。身體留在原地，被打到時會立刻把你叫回來並受傷。登出再進來也會回到身體。御劍時出竅，身體會踩著劍停在半空中，歸位後接著飛。
 # 法天象地
-按 N 變成四倍高的巨人：走得快、跳得高、手更長，法術範圍 2 倍、傷害 1.5 倍。頭上要有足夠的空間，再按一次變回來。巨人不能御劍：按 M 會先變回正常大小再起飛，飛行中按 N 則會結束御劍再變大。
+按 N 變成四倍高的巨人：走路是平常的 3 倍快，3 格高的地方直接走上去，跳得高、手更長，法術範圍 2 倍、傷害 1.5 倍。頭上要有足夠的空間，再按一次變回來。巨人不能御劍：按 M 會先變回正常大小再起飛，飛行中按 N 則會結束御劍再變大。
 # 使用提醒
 - 範圍法術只傷怪物、正在攻擊你的生物，以及準星對準的那一隻；不會波及動物、寵物和城市居民。
 - 直接射出去的金針、寒冰槍和火鳳凰，會打中路上所有的生物。
@@ -1106,7 +1108,7 @@ Absorb the world's spirit energy and cast five-element spells. Press H and pick 
 # Soul walk
 Press C and your soul leaves your body: fly through walls to scout, but you cannot touch anything. Press C again to return. The body stays behind; when it is hurt you are called back at once and take the damage. Logging out returns you to the body too. Leave it in flight and it hangs in the air on its sword; you fly on when you return.
 # Giant form
-Press N to grow four times as tall: faster, higher jumps, longer reach, spells twice as large and 1.5 times as strong. You need room above your head; press again to shrink. Giants cannot ride a sword: M shrinks you before taking off, and N in flight ends the flight.
+Press N to grow four times as tall: three times as fast, walls of 3 blocks are a mere step, higher jumps, longer reach, spells twice as large and 1.5 times as strong. You need room above your head; press again to shrink. Giants cannot ride a sword: M shrinks you before taking off, and N in flight ends the flight.
 # Good to know
 - Area spells only hurt monsters, whatever is attacking you, and the one creature under your crosshair; animals, pets and city residents are safe.
 - Needles, ice lances and the phoenix hit every creature in their way.
@@ -1243,6 +1245,7 @@ Hold Z to pick, press X to use; no cost, no cooldown. Damage (grade 1 to 9) is 4
      """# 煉魂是什麼
 收集靈魂、養出魂幡，讓你打敗過的生物為你而戰。靈魂只會越來越多，不會用掉。
 # 魂幡
+- 要先帶著魂幡，才能選煉魂。
 - 合成（不限擺法）：任何旗幟＋4 根骨頭。
 - 放在背包任何地方都有效。境界提升時，魂幡會自己升級：十魂幡、百魂幡、千魂幡、萬魂幡、尊魂幡。
 - 靈魂跟著你，不在魂幡裡。死亡或弄丟魂幡，再做一面就好。
@@ -1276,6 +1279,7 @@ Hold Z to pick, press X to use; no cost, no cooldown. Damage (grade 1 to 9) is 4
      """# What it is
 Gather souls, raise a banner and let everything you ever beat fight for you. Souls only ever grow in number; nothing uses them up.
 # The soul banner
+- You have to carry one before you can choose the soul path.
 - Craft it (any layout) from any banner and 4 bones.
 - It works anywhere in your inventory. It rises with your realm: Ten-Soul, Hundred-Soul, Thousand-Soul, Myriad-Soul and Exalted Soul Banner.
 - The souls stay with you, not with the item. If you die or lose it, just craft another.

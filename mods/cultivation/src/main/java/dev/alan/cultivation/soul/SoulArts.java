@@ -103,6 +103,8 @@ public final class SoulArts implements Path.Arts {
         return false;
     }
 
+    @Override public @Nullable Component barred(ServerPlayer player) { return hasBanner(player) ? null : Component.translatable("cultivation.message.need_banner"); }
+
     // --- gathering
 
     /** Players keep theirs, and conjured or lifeless things have none. */

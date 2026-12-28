@@ -359,6 +359,7 @@
   "cultivation.gift.sees": "night vision",
   "cultivation.gift.fireproof": "fireproof",
   "cultivation.message.gathered_soul": "Soul gathered: %s, power +%s (%s to refine)",
+  "cultivation.message.need_banner": "The soul path needs a soul banner in your inventory: craft one from any banner + 4 bones.",
   "cultivation.message.no_banner": "You need to carry a soul banner.",
   "cultivation.message.make_banner": "Craft a soul banner to gather souls: any banner + 4 bones.",
   "cultivation.message.no_souls": "The banner holds no souls yet; go and slay something.",

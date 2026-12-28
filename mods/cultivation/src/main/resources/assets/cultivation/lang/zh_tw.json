@@ -359,6 +359,7 @@
   "cultivation.gift.sees": "夜視",
   "cultivation.gift.fireproof": "不怕火",
   "cultivation.message.gathered_soul": "收魂：%s　魂力 +%s（待煉化 %s）",
+  "cultivation.message.need_banner": "煉魂要先做一面魂幡帶在身上：任何旗幟＋4 根骨頭。",
   "cultivation.message.no_banner": "身上要帶著魂幡。",
   "cultivation.message.make_banner": "做一面魂幡帶在身上才能收魂：任何旗幟＋4 根骨頭。",
   "cultivation.message.no_souls": "魂幡裡還沒有靈魂，先去擊殺生物。",

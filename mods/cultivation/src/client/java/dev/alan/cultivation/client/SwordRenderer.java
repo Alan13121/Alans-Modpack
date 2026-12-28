@@ -10,6 +10,7 @@ import dev.alan.cultivation.sword.Growth;
 import dev.alan.cultivation.sword.NativeSwords;
 import dev.alan.cultivation.sword.SwordEntity;
 import dev.alan.cultivation.treasure.Inlay;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -46,6 +47,8 @@ final class SwordRenderer extends EntityRenderer<SwordEntity, SwordRenderer.Stat
         /** Of its core, or white. */
         int color = WHITE;
         double time;
+        /** Seen by its own owner, through their own eyes, and close to them. */
+        boolean own;
     }
 
     private static final int WHITE = 0xFFFFFF;
@@ -85,6 +88,9 @@ final class SwordRenderer extends EntityRenderer<SwordEntity, SwordRenderer.Stat
         state.stage = Growth.stage(NativeSwords.devoured(sword.item()));
         state.size = sword.size(partialTicks);
         state.roll = sword.roll(partialTicks);
+        state.own = !state.striking && state.role != SwordEntity.Role.DOMAIN && ownEyes(sword);
+        // At one's back it is out of sight, but a large one would reach past the head and into the picture.
+        if (state.own && (state.role == SwordEntity.Role.HUNTER || state.role == SwordEntity.Role.NATIVE && !sword.spirit().out())) state.item.clear();
         state.gliding = state.striking && sword.position().distanceToSqr(sword.xo, sword.yo, sword.zo) > 0.04;
         if (state.striking || !(sword.owner() instanceof LivingEntity owner)) return;
         Vec3 at = owner.getPosition(partialTicks);
@@ -114,6 +120,11 @@ final class SwordRenderer extends EntityRenderer<SwordEntity, SwordRenderer.Stat
         state.x = at.x;
         state.y = at.y;
         state.z = at.z;
+    }
+
+    private static boolean ownEyes(SwordEntity sword) {
+        var client = Minecraft.getInstance();
+        return client.options.getCameraType().isFirstPerson() && client.getCameraEntity() != null && sword.owner() == client.getCameraEntity();
     }
 
     private static void dye(ItemStackRenderState item, int color) {
@@ -185,7 +196,8 @@ final class SwordRenderer extends EntityRenderer<SwordEntity, SwordRenderer.Stat
             }
             float size = Math.max(state.size, SIZE[state.stage]) * (state.role == SwordEntity.Role.MOUNT ? 1.7f : waiting ? 0.9f : 1);
             pose.scale(size, size, size);
-            if (state.stage > 0 || state.color != WHITE) splendour(state, pose, collector);
+            // Its light is wider than the way to its owner's eyes.
+            if (!state.own && (state.stage > 0 || state.color != WHITE)) splendour(state, pose, collector);
             // The ridden sword lies flat.
             if (state.role == SwordEntity.Role.MOUNT) pose.rotateDegrees(Axis.ZP, 90);
             pose.rotateDegrees(Axis.YP, -90);
