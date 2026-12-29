@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class CreativeTabGameTest implements FabricClientGameTest {
     /** Items left out of their tab on purpose, by id, with the reason. Everything registered today is listed. */
-    private static final Map<String, String> UNLISTED = Map.of("mechanism:plan_scroll", "an empty one is of no use; they are drawn with the warrant");
+    public static final Map<String, String> UNLISTED = Map.of("mechanism:plan_scroll", "an empty one is of no use; they are drawn with the warrant");
     /** The creative screen's own size; the title starts 8 pixels in. */
     private static final int WIDTH = 195, HEIGHT = 136, TITLE = WIDTH - 2 * 8;
 

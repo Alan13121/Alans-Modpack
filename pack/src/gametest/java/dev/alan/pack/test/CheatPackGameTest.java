@@ -254,6 +254,11 @@ public final class CheatPackGameTest implements FabricClientGameTest {
             run("cultivation", path, realms[i]);
             walks(path, i);
         }
+        for (int i = 0; i < realms.length; i++) {
+            run("cultivation", "sense", realms[i]);
+            walks("spell", i);
+        }
+        run("cultivation", "body", "deity");
         check(is(p -> BodyArts.tempering(p).thunder() == 36 && BodyArts.tempering(p).full(Element.FIRE) && p.getMaxHealth() == 20 + 80 + 36), "a deity's body is fully tempered");
         int[] devoured = {0, 3, 10, 25, 50};
         String[] cores = {"none", "metal", "wood", "water", "fire", "earth"};
@@ -604,6 +609,9 @@ public final class CheatPackGameTest implements FabricClientGameTest {
         }
         context.takeScreenshot("cheat-puppets");
         server.runCommand("execute as @p at @s run mechanism puppet remove");
+        clear();
+        run("mechanism", "scroll");
+        check(is(p -> p.getInventory().hasAnyMatching(stack -> stack.has(dev.alan.mechanism.MechanismsMod.SCROLL) && stack.get(dev.alan.mechanism.MechanismsMod.SCROLL).blocks() > 0)), "a building scroll with a house on it");
         server.runCommand("tp @p 0 200 0 0 0");
         context.waitTicks(10);
     }
