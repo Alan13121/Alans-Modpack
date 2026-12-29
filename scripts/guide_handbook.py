@@ -2427,11 +2427,12 @@ Hold ` to open it: mark this place, change the range, hide the minimap, caves, h
 - 外面的半透明影子是動完的樣子，箭頭是方向。按 Esc 回去調整框，蹲下按左鍵放棄。
 - 蹲下按右鍵點現有的機關：修改、試動或取消。取消後方塊會原樣留下。
 - 拿著機關尺時，附近的機關都會顯示外框、名稱和連線。
-# 六種機關
+# 七種機關
 - 滑門：整塊往一個方向移開。對開門：從中間分成兩半。沉門：沉進地下，或升上去。
 - 雲台：在樓層之間上下的地板或整個車廂。
 - 伸縮橋：先照伸出來的樣子框好，收起時會縮進牆裡。
 - 暗格：敲一下就會移開的小門。
+- 旋轉樓梯：平常是平地，啟動後一階一階降下去或升起來。「距離」是有幾階，「起點」可以換從哪個角開始、往哪邊轉；中間那格是柱子，不會動。框得只有 1～2 格寬就變成直的樓梯。人站在階上會跟著走。
 - 開著「收進牆裡」時，可以直接滑進緊鄰的實心牆或地板，不用預留空間。
 - 速度有慢、中、快，每秒 2、4、8 格。自動關上的時間可以改，也可以不關；門口有人就會等。
 # 雲台與樓層牌
@@ -2453,27 +2454,45 @@ Hold ` to open it: mark this place, change the range, hide the minimap, caves, h
 - 可以重複執行，或一直重複到再按一次。
 - 再按一次開關時，可以重頭開始，或倒著跑回去。
 # 傀儡：會幫忙做事的木人
-傀儡不會死、不會餓、不會壞，怪物也不理它。掉進岩漿或虛空會自己回到等待的地方。數量不限。
+傀儡不會死、不會餓、不會壞，怪物也不理它。掉進岩漿或虛空會自己回到等待的地方。數量不限。只有護院手會引來怪物。
 - 機關台：工作台 1、任何原木 4、銅錠 2、紅石 1。放下來佔兩格。
 - 右鍵點機關台，選骨架、工具手和玉核，按「組裝」。材料直接從背包扣。
 - 零件隨時可以換：右鍵點傀儡按「零件」，換下來的原樣還給你。
 # 三種零件
 - 骨架決定背包：木 9 格（木板 8）、竹 18 格（竹子 16）、青銅 27 格（銅錠 8）。
 - 開山手：銅錠 3、木棍 2。伐木手：銅錠 3、木棍 2。採藥手：銅錠 2、木棍 2、竹子 4。挑夫手：竹子 4、線 2。
+- 營造手：銅錠 2、線 2、墨囊 1。護院手：木板 6、線 3、銅錠 2。
 - 玉核決定工作速度，各 1 個：紅石 1 倍、青金石 1.5 倍、綠寶石 2 倍、鑽石 3 倍、地獄之星 4 倍。走路也會變快，但沒有這麼多。
 - 鑽石以上等於鑽石鎬，挖得動黑曜石；地獄之星還附時運三。其他等於鐵鎬。
 - 下品到仙品靈石也能當玉核，效果和上面五級依序相同。
-# 四種工作
+# 六種工作
 - 開山手：由上往下挖空範圍，或只挖礦石。遇到水和岩漿會用挖到的石頭堵住；緊貼在範圍外面的水也會堵。
 - 伐木手：砍整棵樹、清掉樹葉，再種回樹苗，樹長大了會再來。只砍自然長成的樹，不會拆原木蓋的房子。整棵樹都要在範圍內；框得矮也會往上看 32 格。
 - 採藥手：收成熟的作物並補種，包括小麥類、地獄疙瘩、可可、甜莓、西瓜、南瓜、甘蔗、仙人掌、竹子和三種靈草。甘蔗這類會留下最底下一格。
 - 挑夫手：從取貨箱搬到交貨箱；或跟著你撿 8 格內的東西，你自己丟的不會撿。
+- 營造手：從材料箱拿材料，照營造圖卷蓋房子。
+- 護院手：守在範圍裡，用連弩打 16 格內的怪，靠近的用盾推開。傷害依玉核 4、6、8、12、16，每秒一次。不打玩家、村民、鐵魔像、馴服的動物、靈獸和召喚物，也不會主動惹中立生物；箭不會破壞方塊。它自己不會死，只會被推開。
+- 同一個範圍可以派很多具：會自動分段，不搶同一格；有一具被收走或停工，其他的會接手。
 # 機關令：派工作
 - 合成：紙 1、木棍 1、紅石 1。
 - 右鍵點兩個對角框範圍，每邊最多 64 格；按住右鍵拉框面可以調整。
 - 右鍵點箱子設成交貨箱，蹲下右鍵點箱子設成取貨箱。
 - 對傀儡按右鍵就派給它，可以連續派給好幾具。蹲下按左鍵清除。
 - 沒有交貨箱時，東西會堆在範圍旁邊，不會消失。
+# 營造圖卷：把房子畫下來
+- 拿機關令框住建築（最大 64×64×64），蹲下按右鍵，取個名字就存成圖卷。不用材料，建築也不會變。
+- 只存方塊，不存箱子裡的東西；告示牌的字和旗幟的花紋會留著，生怪磚的設定不會。
+- 拿著圖卷會看到半透明的預覽跟著準星走。按右鍵定位，蹲下按右鍵旋轉，蹲下按左鍵收起預覽。
+- 定位後再按右鍵打開畫面：微調位置、旋轉、改名、複製。紅色的格子是被擋住的地方。
+- 對營造手按右鍵就開工。材料箱用機關令設定：右鍵點箱子，再右鍵點營造手。
+- 只有營造手看得懂圖卷，也可以好幾具一起蓋同一張。
+# 營造手怎麼蓋
+- 由下往上蓋，火把、門這類要靠別的方塊的最後放。
+- 材料照實算：門和床算一個，雙層半磚算兩個，水和岩漿要用桶，空桶會放回箱子。有名字或有內容的物品不會拿去用。
+- 缺材料就先蓋別的，畫面右邊會列出還缺什麼、各缺幾個；補進箱子後會自己接著蓋。
+- 只填空氣、草和雪這類可以直接取代的地方。有別的方塊擋住就留著，並寫出幾格被擋。
+- 基岩、生怪磚這類只有創造模式才拿得到的方塊會列為「做不到」。別人受保護的地方和怪物城市不能蓋。
+- 停工、收起來或關掉遊戲都不會少東西；再放出來會看現場接著蓋。
 # 傀儡的畫面
 - 空手右鍵點傀儡：看它在做什麼、背包有什麼，也可以停工或換工作方式。
 - 上面那排是清單：拿物品點一下就只做這些，空的就全部做。
@@ -2482,7 +2501,7 @@ Hold ` to open it: mark this place, change the range, hide the minimap, caves, h
 - 蹲下按右鍵把傀儡收成物品，零件、背包和工作都會保留；再放出來就接著做。
 - 走不到的地方，3 秒後會直接出現在旁邊。沒有載入的地方會停工，等你回來再做。
 - 箱子等有內容的方塊和所有機關都不會被挖掉。
-- 有管理員權限時，/mechanism puppet dig（或 fell、gather、carry）會放一具正在工作的傀儡給你看。
+- 有管理員權限時，/mechanism puppet dig（或 fell、gather、carry、build、guard）會放一具正在工作的傀儡給你看。
 # 要知道的事
 - 箱子的內容會跟著走，火把、按鈕、地毯也不會掉。移動途中打不開箱子，熔爐和漏斗會暫停。
 - 畫和物品展示框不會跟著走，會掉成物品。
@@ -2503,11 +2522,12 @@ Frame a wall and it becomes a door; frame a floor and it becomes a cloud platfor
 - The translucent shape shows where the blocks will be, the arrow shows the way. Esc goes back to the frame; sneak and left-click to drop it.
 - Sneak and right-click a mechanism to change it, try it or take it apart. The blocks stay as they are.
 - With the ruler in your hand, the mechanisms nearby show their outlines, names and connections.
-# Six kinds
+# Seven kinds
 - Sliding: all of it one way. Double: two halves, each to its side. Sinking: into the ground, or up.
 - Platform: a floor, or a whole cabin, that goes from storey to storey.
 - Bridge: frame it the way it lies when it is out; it draws back into the wall.
 - Secret: a small door that opens when you knock.
+- Stairs: a flat floor whose blocks go down one after the other, or up. Distance is the number of steps, Start chooses the corner and the way round; the block in the middle is a pillar and stays. A frame only 1 or 2 blocks wide becomes straight stairs. Whoever stands on a step goes along.
 - With Into walls on, it goes straight into the solid wall or floor next to it, and no room is needed.
 - Slow, medium and fast are 2, 4 and 8 blocks a second. The time until a door closes can be changed, or it can stay open; it waits while somebody stands in the way.
 # Platforms and storey plaques
@@ -2529,27 +2549,45 @@ Frame a wall and it becomes a door; frame a floor and it becomes a cloud platfor
 - They can be repeated, or go on until the switch is used again.
 - Using the switch again can start anew, or run backwards.
 # Puppets: wooden helpers
-Puppets do not die, eat or wear out, and monsters leave them alone. Out of lava or the void they come back to where they wait. You can have as many as you like.
+Puppets do not die, eat or wear out, and monsters leave them alone. Out of lava or the void they come back to where they wait. You can have as many as you like. Only guards draw monsters.
 - Artisan's bench: 1 crafting table, 4 logs of any kind, 2 copper ingots, 1 redstone. It takes two blocks of room.
 - Right-click the bench, choose a body, tools and a jade, then Assemble. The material comes out of your inventory.
 - Parts can be changed at any time: right-click the puppet, then Parts. You get back exactly what the old ones were made of.
 # Three parts
 - The body is its pack: wood 9 places (8 planks), bamboo 18 (16 bamboo), bronze 27 (8 copper ingots).
 - Digger: 3 copper ingots, 2 sticks. Feller: 3 copper ingots, 2 sticks. Gatherer: 2 copper ingots, 2 sticks, 4 bamboo. Porter: 4 bamboo, 2 string.
+- Builder: 2 copper ingots, 2 string, 1 ink sac. Guard: 6 planks, 3 string, 2 copper ingots.
 - The jade is how fast it works, one of each: redstone x1, lapis x1.5, emerald x2, diamond x3, nether star x4. It walks faster too, but not by as much.
 - From diamond on it digs like a diamond pickaxe, obsidian too; the nether star adds Fortune III. The others dig like iron.
 - Spirit stones from low grade to immortal are jades as well, the same five steps.
-# Four jobs
+# Six jobs
 - Digger: clears an area from the top down, or takes only the ores. It stops water and lava with the stones it has dug, also right outside the area.
 - Feller: cuts whole trees, clears the leaves, plants new ones and comes back when they have grown. Only trees that grew, never a house of logs. The whole tree has to be inside; a low area still reaches 32 blocks up.
 - Gatherer: harvests what is ripe and plants it again: wheat and its like, nether wart, cocoa, sweet berries, melons, pumpkins, sugar cane, cactus, bamboo and the three spirit herbs. Cane and the like keep their lowest block.
 - Porter: carries from one chest to another, or follows you and picks up what lies within 8 blocks, except what you threw away yourself.
+- Builder: takes material from a chest and builds after a building scroll.
+- Guard: stays in its area, shoots monsters within 16 blocks with a crossbow and pushes away those that come close. Each hit does 4, 6, 8, 12 or 16 damage by its jade, once a second. It never harms players, villagers, iron golems, tamed animals, spirit beasts or what was summoned, and does not provoke neutral mobs; its bolts break nothing. It cannot die, only be pushed.
+- Any number can share one area: they divide it and never go for the same block. When one is folded up or rests, the others take over.
 # The warrant: giving orders
 - Craft it from 1 paper, 1 stick and 1 redstone.
 - Right-click two opposite corners for an area of at most 64 blocks to a side. Hold the right button on a side to pull it.
 - Right-click a chest to deliver there; sneak and right-click a chest to take things from it.
 - Right-click a puppet to give it all that, and then the next one. Sneak and left-click to forget it.
 - Without a chest things are piled up beside the area. They do not vanish.
+# Building scrolls: a house on paper
+- Frame a building with the warrant (at most 64x64x64), sneak and right-click, and give it a name. It costs nothing and the building stays as it is.
+- Only blocks are written down, never what is in chests. The words on signs and the patterns of banners stay, the settings of spawners do not.
+- With the scroll in your hand a translucent preview follows the crosshair. Right-click puts it in place, sneak and right-click turns it, sneak and left-click puts it away.
+- Right-click again for its sheet: move it by single blocks, turn, rename or copy it. Red marks what is in the way.
+- Right-click a builder and it begins. Its chest is set with the warrant: right-click the chest, then the builder.
+- Only builders can read scrolls. Several can build after the same one.
+# How a builder works
+- From the bottom up; torches, doors and whatever else needs something to hold on to come last.
+- Material is counted exactly: a door or a bed is one, a double slab is two, water and lava come out of buckets, and the empty buckets go back into the chest. Things with a name or with something in them are not used.
+- What is missing is skipped. The sheet lists on its right what is still needed and how many; the work goes on once it is in the chest.
+- Only air, grass, snow and the like are filled in. Other blocks in the way stay, and the sheet says how many there are.
+- Blocks that only creative mode has, such as bedrock and spawners, are listed as impossible. Nothing is built where the place is protected for others, or in monster cities.
+- Resting, folding it up or leaving the game loses nothing; it looks at what is there and goes on.
 # The sheet of a puppet
 - Right-click a puppet with an empty hand: what it is doing, what it carries, and buttons to rest or work differently.
 - The upper row is a list: click with an item and it only cares for those. Empty means everything.
@@ -2558,7 +2596,7 @@ Puppets do not die, eat or wear out, and monsters leave them alone. Out of lava 
 - Sneak and right-click to fold it into an item. Parts, pack and order stay; put it down and it goes on.
 - Where it cannot walk it appears after 3 seconds. Where nothing is loaded it waits until you come back.
 - Chests and the like, and all mechanisms, are never dug up.
-- With operator rights, /mechanism puppet dig (or fell, gather, carry) shows you one at work.
+- With operator rights, /mechanism puppet dig (or fell, gather, carry, build, guard) shows you one at work.
 # Good to know
 - What is in chests goes along, and torches, buttons and carpets do not fall off. While they move, chests cannot be opened, and furnaces and hoppers pause.
 - Paintings and item frames do not go along; they drop as items.
@@ -2567,7 +2605,7 @@ Puppets do not die, eat or wear out, and monsters leave them alone. Out of lava 
 - What cannot be moved: bedrock, portals, the controllers and cables of Logistics, array cores, secret realm gates and so on. The buildings of monster cities cannot be made into mechanisms.
 - Mechanisms that are too far away to be loaded remember what to do until you come close.
 - To see it all first: with operator rights, /mechanism demo builds a house ahead of you.""",
-     ["ch9/first_door", "ch9/ride_lift", "ch9/secret", "ch9/five_at_once", "ch9/first_puppet", "ch9/puppet_diamond", "ch9/four_jobs"]),
+     ["ch9/first_door", "ch9/ride_lift", "ch9/secret", "ch9/five_at_once", "ch9/first_puppet", "ch9/puppet_diamond", "ch9/four_jobs", "ch9/first_plan", "ch9/ten_at_once"]),
 
     ("minecraft:spyglass", "查詢", "Lookup",
      """# 物品清單
@@ -2659,7 +2697,7 @@ Puppets do not die, eat or wear out, and monsters leave them alone. Out of lava 
 - /mineworld new：建立並進入新的礦世界。enter [編號]：進入最新或指定的世界。leave：離開。
 - /mineworld city、ancient_city、biome <洞穴>：前往怪物城市、古城、指定的洞穴。wanted <c、b、a>：生成通緝犯。
 - /logistics demo：在面前蓋一座小倉庫。
-- /mechanism demo：在面前蓋一間機關示範屋。
+- /mechanism demo：在面前蓋一間機關示範屋。scroll：拿一張小屋的營造圖卷。
 - /atlas reveal：畫出附近 512×512 格的地圖。markers：插上示範標記。clear：清空這個世界的地圖、標記和地點。
 - /atlas places：在四周放上每一種地點的示範圖示（clear 會清掉）。visit <地點>：前往最近的村莊、神殿、要塞等建築。
 - /cheat clear_monsters：清除附近的怪物。
@@ -2720,7 +2758,7 @@ These need operator rights (cheats on in single-player).
 - /mineworld new: make and enter a new mine world. enter [id]: enter the newest or the given one. leave: go back.
 - /mineworld city, ancient_city, biome <cave>: go to the monster city, the ancient city or a cave. wanted <c, b, a>: spawn a wanted mob.
 - /logistics demo: build a small warehouse ahead of you.
-- /mechanism demo: build a house full of mechanisms ahead of you.
+- /mechanism demo: build a house full of mechanisms ahead of you. scroll: get the building scroll of a hut.
 - /atlas reveal: draw the 512x512 blocks around you. markers: place demo markers. clear: clear this world's map, markers and places.
 - /atlas places: put one demo icon of every kind of place around you (clear removes them). visit <place>: go to the nearest village, temple, stronghold and so on.
 - /cheat clear_monsters: remove nearby monsters.

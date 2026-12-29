@@ -260,6 +260,49 @@ def puppet(made_of):
     boxed(px, 20, 14, 6, 7, 4, lambda side, x, y, w, h: (255, 255, 255, 150) if side == "back" and 1 <= y <= 5 and SEAL[y - 1][x] == "#" else (255, 255, 255, 40) if side == "front" and y < 5 and x in (1, 4) else None)
     png("entity/puppet/glow", px)
 
+def gear():
+    """What the builder and the guard hold: a trowel and the box of an ink line, a repeating crossbow and a shield of wood."""
+    px = [[(0, 0, 0, 0)] * 64 for _ in range(32)]
+    boxed(px, 0, 0, 1, 4, 1, wood(WOOD, 71))
+    boxed(px, 8, 0, 3, 5, 1, lambda side, x, y, w, h: None if side in ("front", "back") and y == h - 1 and x != 1 else shade(BRONZE, LIGHT[side] * (1.4 if x == 0 else 1.2)))
+    boxed(px, 16, 0, 3, 3, 4, lambda side, x, y, w, h: shade((46, 38, 40), 1.1) if side == "top" and 0 < x < w - 1 and 0 < y < h - 1 else wood((110, 58, 40), 72)(side, x, y, w, h))
+    boxed(px, 32, 0, 1, 2, 2, lambda side, x, y, w, h: shade(BRONZE, LIGHT[side] * 1.2))
+    def shield(side, x, y, w, h):
+        if side not in ("top", "bottom"): return shade(BRONZE, LIGHT[side])
+        if x in (0, w - 1) or y in (0, h - 1): return shade(BRONZE, 0.95 + 0.2 * noise(x, y, 73))
+        # A ring of cinnabar on boards.
+        if round(math.hypot(x - 3.5, y - 4)) == 3: return shade(CINNABAR, 1.0)
+        return shade(WOOD, (1.15 if x % 2 else 1.0) * (0.95 + 0.15 * noise(x, y, 74)))
+    boxed(px, 0, 8, 8, 1, 9, shield)
+    boxed(px, 36, 8, 2, 1, 2, lambda side, x, y, w, h: shade(JADE, LIGHT[side] * 1.1))
+    boxed(px, 0, 20, 1, 10, 1, wood(WOOD, 75))
+    boxed(px, 8, 20, 2, 4, 3, wood((110, 58, 40), 76))
+    boxed(px, 20, 20, 9, 1, 1, lambda side, x, y, w, h: shade((176, 176, 92), LIGHT[side] * (0.8 if x % 3 == 1 else 1.05)))
+    boxed(px, 20, 24, 1, 1, 1, lambda side, x, y, w, h: shade(BRONZE, 1.2))
+    png("entity/puppet/gear", px)
+    px = [[(0, 0, 0, 0)] * 32 for _ in range(32)]
+    for x in range(16):
+        for y in (1, 2): px[y][x] = (*shade((176, 176, 92), 1.05 if y == 1 else 0.85), 255)
+        if x < 5:
+            for y in (0, 3): px[y][x] = (*shade(JADE, 1.1 if y == 0 else 0.85), 255)
+        if x > 12: px[1][x] = px[2][x] = (*shade(BRONZE, 1.4), 255)
+    px[0][13] = px[3][13] = (*shade(BRONZE, 1.1), 255)
+    for i in range(5):
+        for u in (0, 5): px[5 + i][u + i] = px[9 - i][u + i] = (*shade(JADE, 1.0), 255)
+    png("entity/puppet/bolt", px)
+
+def scroll():
+    """A drawing of a house, half rolled up between two rods."""
+    px = [[(0, 0, 0, 0)] * 16 for _ in range(16)]
+    for y in range(3, 13):
+        for x in range(3, 13): px[y][x] = (*shade((230, 214, 172), 0.95 + 0.07 * noise(x, y, 81)), 255)
+    for y, row in enumerate(["....#.....", "...###....", "..#####...", ".#######..", "..#...#...", "..#.#.#...", "..#.#.#...", ".#######.."]):
+        for x, dot in enumerate(row):
+            if dot == "#": px[4 + y][3 + x] = (*(shade(CINNABAR, 1.0) if y < 4 else shade((44, 74, 112), 1.0)), 255)
+    for x in (1, 2, 13, 14):
+        for y in range(1, 15): px[y][x] = (*(shade(JADE, 1.0) if y in (1, 14) else shade(WOOD, 1.2 if x in (1, 13) else 0.85)), 255)
+    png("item/plan_scroll", px)
+
 def puppet_items():
     """A puppet folded up, with the tool it holds, and the warrant: a wooden tag on a cord."""
     face = ["................", "....hhhhh.......", "...hhhhhhh......", "...hwwpwwh......", "...wewpwew......", "...wwwwwww......", "....wwmww.......", "...cchhhcc......", "..cccjJjccc.....", "..cwcjJjcwc.....", "..cwccccccw.....", "..wcsssssw......", "....ccccc.......", "....ww.ww.......", "....bb.bb.......", "................"]
@@ -269,7 +312,9 @@ def puppet_items():
         "fell": {(12, 3): 1, (13, 3): 1, (14, 4): 1, (13, 4): 1, (14, 5): 1, (13, 5): 1, (12, 4): 0, (12, 5): 0, (12, 6): 0, (11, 7): 0, (11, 8): 0, (11, 9): 0},
         "gather": {(12, 3): 1, (13, 3): 1, (14, 4): 1, (14, 5): 1, (14, 6): 1, (13, 7): 1, (11, 4): 1, (11, 7): 0, (12, 7): 0, (11, 8): 0, (11, 9): 0},
         "carry": {**{(x, 7): 2 for x in range(0, 16) if x < 3 or x > 9}, **{(x, y): 3 for x in (13, 14, 15) for y in (10, 11, 12)}, (14, 8): 4, (14, 9): 4, (0, 8): 4, (0, 9): 4, (0, 10): 3, (1, 10): 3, (0, 11): 3, (1, 11): 3, (0, 12): 3, (1, 12): 3}}
-    shades = [WOOD, BRONZE, (176, 176, 92), (198, 164, 92), (222, 208, 170)]
+    tools["build"] = {(12, 3): 1, (11, 4): 1, (12, 4): 1, (13, 4): 1, (11, 5): 1, (12, 5): 1, (13, 5): 1, (12, 6): 0, (12, 7): 0, (11, 8): 0, (2, 8): 5, (3, 8): 5, (2, 9): 5, (3, 9): 6, (1, 9): 1, (4, 8): 4, (5, 7): 4}
+    tools["guard"] = {**{(x, y): 0 for x in range(0, 5) for y in range(8, 14)}, **{(x, y): 1 for x in range(0, 5) for y in (7, 13)}, (2, 10): 7, (2, 9): 7, (1, 10): 7, (3, 10): 7, (2, 11): 7, (11, 9): 0, (12, 8): 0, (13, 7): 0, (14, 6): 0, (11, 5): 2, (12, 5): 2, (13, 5): 2, (15, 7): 2, (15, 8): 2, (15, 9): 2, (12, 7): 5, (13, 6): 5}
+    shades = [WOOD, BRONZE, (176, 176, 92), (198, 164, 92), (222, 208, 170), (110, 58, 40), (46, 38, 40), CINNABAR]
     for name, tool in tools.items():
         px = [[(0, 0, 0, 0)] * 16 for _ in range(16)]
         for y in range(16):
@@ -322,5 +367,7 @@ switches()
 floor_sign()
 ruler()
 for made_of in BODIES: puppet(made_of)
+gear()
+scroll()
 puppet_items()
 bench()

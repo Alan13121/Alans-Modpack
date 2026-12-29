@@ -12,6 +12,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 /** A carved figure in a cloth coat, one and a half blocks high, with pegs in its joints. It moves as if it hung on strings: quickly into a pose, then a moment of rest. */
 final class PuppetModel extends EntityModel<PuppetModel.State> {
@@ -30,6 +31,8 @@ final class PuppetModel extends EntityModel<PuppetModel.State> {
 
     private static final float PI = (float) Math.PI;
 
+    /** Only there when the model was made with what {@link #createGear} has. */
+    private final @Nullable ModelPart trowel, line, shield, crossbow;
     private final ModelPart body, head, talisman, rightArm, leftArm, rightForearm, leftForearm, pick, axe, sickle, basket, pole, rightLoad, leftLoad, sign, rightLeg, leftLeg, rightShin, leftShin, front, back, rightSide, leftSide;
 
     PuppetModel(ModelPart root) {
@@ -57,11 +60,31 @@ final class PuppetModel extends EntityModel<PuppetModel.State> {
         back = body.getChild("back");
         rightSide = body.getChild("right_side");
         leftSide = body.getChild("left_side");
+        boolean gear = rightForearm.hasChild("trowel");
+        trowel = gear ? rightForearm.getChild("trowel") : null;
+        crossbow = gear ? rightForearm.getChild("crossbow") : null;
+        line = gear ? leftForearm.getChild("line") : null;
+        shield = gear ? leftForearm.getChild("shield") : null;
     }
 
     private static CubeListBuilder box(int u, int v, float x, float y, float z, int w, int h, int d, float more) { return CubeListBuilder.create().texOffs(u, v).addBox(x, y, z, w, h, d, new CubeDeformation(more)); }
 
-    static LayerDefinition create() {
+    static LayerDefinition create() { return LayerDefinition.create(mesh(), 64, 64); }
+
+    /** The same joints without a body, and in its hands what has a picture of its own: trowel and ink line, crossbow and shield. */
+    static LayerDefinition createGear() {
+        var mesh = mesh();
+        mesh.getRoot().clearRecursively();
+        PartDefinition body = mesh.getRoot().getChild("body"), right = body.getChild("right_arm").getChild("forearm"), left = body.getChild("left_arm").getChild("forearm");
+        right.addOrReplaceChild("trowel", box(0, 0, -0.5f, -1, -0.5f, 1, 4, 1, 0).texOffs(8, 0).addBox(-1.5f, 3, -0.5f, 3, 5, 1, new CubeDeformation(0, 0, -0.25f)), PartPose.offset(0, 4.4f, 0));
+        right.addOrReplaceChild("crossbow", box(0, 20, -0.5f, -3, -0.5f, 1, 10, 1, 0.1f).texOffs(8, 20).addBox(-1, -1, -3.4f, 2, 4, 3).texOffs(20, 20).addBox(-4.5f, 5, -0.9f, 9, 1, 1)
+            .texOffs(20, 24).addBox(-5.3f, 4.2f, -0.9f, 1, 1, 1).texOffs(20, 24).addBox(4.3f, 4.2f, -0.9f, 1, 1, 1), PartPose.offset(0, 4.4f, 0));
+        left.addOrReplaceChild("line", box(16, 0, -1.5f, 0, -2.5f, 3, 3, 4, 0).texOffs(32, 0).addBox(-0.5f, 0.5f, -4, 1, 2, 2), PartPose.offset(0, 4.6f, 0));
+        left.addOrReplaceChild("shield", box(0, 8, -4, 0, -5, 8, 1, 9, 0).texOffs(36, 8).addBox(-1, 0.6f, -1.5f, 2, 1, 2), PartPose.offset(-0.6f, 4.9f, 0));
+        return LayerDefinition.create(mesh, 64, 32);
+    }
+
+    private static MeshDefinition mesh() {
         var mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         PartDefinition body = root.addOrReplaceChild("body", box(0, 14, -3, -7, -2, 6, 7, 4, 0)
@@ -97,7 +120,7 @@ final class PuppetModel extends EntityModel<PuppetModel.State> {
         root.addOrReplaceChild("sign", box(48, 0, -2.5f, -7, 0, 5, 7, 0, 0), PartPose.offset(0, -3, 0));
         body.addOrReplaceChild("front", box(20, 25, -3, 0, 0, 6, 4, 0, 0), PartPose.offset(0, 0, -2.4f));
         body.addOrReplaceChild("back", box(32, 25, -3, 0, 0, 6, 5, 0, 0), PartPose.offset(0, 0, 2.4f));
-        return LayerDefinition.create(mesh, 64, 64);
+        return mesh;
     }
 
     /** Goes through the same numbers in little jerks. @param rests how many in one unit */
@@ -158,13 +181,45 @@ final class PuppetModel extends EntityModel<PuppetModel.State> {
             rightLoad.zRot = leftLoad.zRot = -body.zRot + breath * 0.03f;
         }
 
+        if (trowel != null) {
+            trowel.visible = line.visible = state.craft == Craft.BUILD;
+            shield.visible = crossbow.visible = state.craft == Craft.GUARD;
+        }
+        if (state.craft == Craft.BUILD) {
+            rightArm.xRot = 0.1f - cos * 0.4f * going;
+            rightForearm.xRot = -1.1f;
+            leftForearm.xRot = -1.0f;
+            leftArm.zRot = 0.05f;
+        }
+        if (state.craft == Craft.GUARD) {
+            // The shield in front of it, and the crossbow ready.
+            rightArm.xRot = -0.1f - cos * 0.15f * going;
+            rightForearm.xRot = -0.85f + breath * 0.02f;
+            leftArm.xRot = -0.35f + cos * 0.12f * going;
+            leftArm.zRot = 0.25f;
+            leftForearm.xRot = -1.05f;
+            shoot(state);
+        }
+
         float legs = Math.max(Math.abs(rightLeg.xRot), Math.abs(leftLeg.xRot));
         front.xRot = -0.06f - legs * 0.75f;
         back.xRot = 0.06f + legs * 0.7f;
         rightSide.zRot = 0.1f + 0.06f * going;
         leftSide.zRot = -rightSide.zRot;
 
-        swing(state);
+        if (state.craft != Craft.GUARD) swing(state);
+    }
+
+    /** It aims, the bolt kicks, and it stays ready for a while. */
+    private void shoot(State state) {
+        float time = state.swing, there = 1 - ease((time - 24) / 8);
+        if (time < 0 || there <= 0) return;
+        float kick = Math.max(0, 1 - time / 5), aim = state.xRot * PI / 180;
+        rightArm.xRot = Mth.lerp(there, rightArm.xRot, -PI / 2 + aim - 0.25f * kick);
+        rightArm.zRot = Mth.lerp(there, rightArm.zRot, 0);
+        rightArm.yRot = -0.1f * there;
+        rightForearm.xRot = Mth.lerp(there, rightForearm.xRot, -0.06f);
+        body.xRot = -0.06f * kick;
     }
 
     private static float ease(float x) {

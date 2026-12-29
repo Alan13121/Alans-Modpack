@@ -26,15 +26,14 @@ import net.minecraft.world.phys.Vec3;
 
 /** The blocks as they are, with runes along their edges and, going up or down, an array turning beneath them. */
 final class MovingBlocksRenderer extends EntityRenderer<MovingBlocks, MovingBlocksRenderer.State> {
-    record Inside(BlockPos pos, BlockEntityRenderState state) {}
+    record Inside(Vec3 at, BlockEntityRenderState state) {}
 
     static final class State extends EntityRenderState {
         List<Look.Piece> pieces = List.of();
         List<Look.Rune> runes = List.of();
         final List<Inside> inside = new ArrayList<>();
-        /** How far they have come, and how brightly the runes shine. */
-        Vec3 by = Vec3.ZERO;
-        Vec3i shift = Vec3i.ZERO;
+        /** Which way they go, and how brightly the runes shine. */
+        Vec3 way = Vec3.ZERO;
         float glow, age;
         boolean vertical;
         AABB bounds;
@@ -69,9 +68,8 @@ final class MovingBlocksRenderer extends EntityRenderer<MovingBlocks, MovingBloc
         int whole = (int) Math.round(offset);
         var way = blocks.direction();
         var look = Look.of(blocks, level);
-        state.shift = way.getUnitVec3i().multiply(whole);
-        state.by = way.getUnitVec3().scale(offset);
-        state.pieces = look.pieces(state.shift, level);
+        state.way = way.getUnitVec3();
+        state.pieces = look.pieces(way, whole, level);
         state.runes = look.runes;
         state.glow = glow(blocks, partialTicks);
         state.age = blocks.tickCount + partialTicks;
@@ -85,7 +83,7 @@ final class MovingBlocksRenderer extends EntityRenderer<MovingBlocks, MovingBloc
             var renderer = dispatcher.getRenderer(entity);
             if (renderer == null) continue;
             BlockEntityRenderState inside = dispatcher.tryExtractRenderState(entity, partialTicks, null, renderer.shouldRenderOffScreen());
-            if (inside != null) state.inside.add(new Inside(entity.getBlockPos(), inside));
+            if (inside != null) state.inside.add(new Inside(Vec3.atLowerCornerOf(entity.getBlockPos()).add(state.way.scale(each.cell().reach(offset))), inside));
         }
     }
 
@@ -93,12 +91,13 @@ final class MovingBlocksRenderer extends EntityRenderer<MovingBlocks, MovingBloc
         if (state.pieces.isEmpty()) return;
         // From here on positions are those the blocks were taken from.
         pose.pushPose();
-        pose.translate(state.by.x - state.x, state.by.y - state.y, state.by.z - state.z);
+        pose.translate(-state.x, -state.y, -state.z);
         for (Look.Piece piece : state.pieces) {
             if (piece.cell.hidden(state.offset)) continue;
             BlockPos pos = piece.blockPos;
             pose.pushPose();
-            pose.translate((double) pos.getX() - state.shift.getX(), (double) pos.getY() - state.shift.getY(), (double) pos.getZ() - state.shift.getZ());
+            Vec3 by = state.way.scale(piece.cell.reach(state.offset));
+            pose.translate(pos.getX() - piece.shift.getX() + by.x, pos.getY() - piece.shift.getY() + by.y, pos.getZ() - piece.shift.getZ() + by.z);
             // A little smaller, so that sides which slide along a wall do not flicker.
             pose.translate(SMALLER / 2, SMALLER / 2, SMALLER / 2);
             pose.scale(1 - SMALLER, 1 - SMALLER, 1 - SMALLER);
@@ -107,7 +106,7 @@ final class MovingBlocksRenderer extends EntityRenderer<MovingBlocks, MovingBloc
         }
         for (Inside inside : state.inside) {
             pose.pushPose();
-            pose.translate((double) inside.pos.getX(), (double) inside.pos.getY(), (double) inside.pos.getZ());
+            pose.translate(inside.at.x, inside.at.y, inside.at.z);
             Minecraft.getInstance().getBlockEntityRenderDispatcher().submit(inside.state, pose, collector, camera);
             pose.popPose();
         }
@@ -116,6 +115,8 @@ final class MovingBlocksRenderer extends EntityRenderer<MovingBlocks, MovingBloc
             Vec3 middle = state.bounds.getBottomCenter();
             pose.translate(middle.x, middle.y, middle.z);
             collector.submitCustomGeometry(pose, RUNES, (last, buffer) -> { for (Look.Rune rune : state.runes) if (!rune.cell().hidden(state.offset)) rune(last, buffer, rune, middle, state); });
+            Vec3 by = state.way.scale(state.offset);
+            pose.translate(by.x, by.y, by.z);
             if (state.vertical) collector.submitCustomGeometry(pose, ARRAY, (last, buffer) -> array(last, buffer, state));
         }
         pose.popPose();
@@ -125,7 +126,7 @@ final class MovingBlocksRenderer extends EntityRenderer<MovingBlocks, MovingBloc
         Direction side = rune.side(), edge = rune.edge();
         // Along the edge, in the direction that makes the strip face outwards; the back is not drawn.
         var along = edge.getUnitVec3().cross(side.getUnitVec3());
-        Vec3 corner = Vec3.atCenterOf(rune.cell().pos()).subtract(middle).add(side.getUnitVec3().scale(0.5 + OUT)).add(edge.getUnitVec3().scale(0.5));
+        Vec3 corner = Vec3.atCenterOf(rune.cell().pos()).add(state.way.scale(rune.cell().reach(state.offset))).subtract(middle).add(side.getUnitVec3().scale(0.5 + OUT)).add(edge.getUnitVec3().scale(0.5));
         int hash = Mth.murmurHash3Mixer(rune.cell().pos().hashCode() * 31 + side.ordinal() * 7 + edge.ordinal());
         float top = (float) Math.floorMod(hash, ROWS) / ROWS, bottom = top + 1f / ROWS;
         double place = rune.cell().pos().getX() + rune.cell().pos().getY() + rune.cell().pos().getZ();

@@ -32,6 +32,17 @@ final class Swap {
         return there.isAir() || there.canBeReplaced() && !there.hasBlockEntity();
     }
 
+    /** Whether something would fall off if this block were gone. */
+    static boolean holds(ServerLevel level, BlockPos pos, BlockPos next) {
+        BlockState there = level.getBlockState(next), state = level.getBlockState(pos);
+        if (there.isCollisionShapeFullBlock(level, next) || state.hasBlockEntity() || !there.canSurvive(level, next)) return false;
+        int unseen = QUIET & ~Block.UPDATE_CLIENTS;
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), unseen);
+        boolean stays = there.canSurvive(level, next);
+        level.setBlock(pos, state, unseen);
+        return !stays;
+    }
+
     static void place(ServerLevel level, Cells.Cell cell, BlockPos pos) {
         // Somebody built here in the meantime: they get it back.
         if (!free(level, pos)) level.destroyBlock(pos, true);
@@ -42,12 +53,12 @@ final class Swap {
     }
 
     /** Now those around may look, and those at the rim as well. */
-    static void neighbours(ServerLevel level, Cells cells, BlockPos shift) {
-        for (Cells.Cell cell : cells.all) {
-            BlockPos pos = cell.pos().offset(shift);
+    static void neighbours(ServerLevel level, Group group, int offset) {
+        for (Cells.Cell cell : group.cells().all) {
+            BlockPos pos = cell.at(group.way(), offset);
             boolean rim = false;
             for (Direction side : Direction.values()) {
-                if (cells.has(cell.pos().relative(side))) continue;
+                if (group.cells().has(cell, side)) continue;
                 rim = true;
                 BlockPos next = pos.relative(side);
                 BlockState now = level.getBlockState(pos);

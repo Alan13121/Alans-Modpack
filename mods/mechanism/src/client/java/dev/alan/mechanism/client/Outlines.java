@@ -117,9 +117,10 @@ final class Outlines {
         var frame = draft.frame();
         var ghosts = new ArrayList<BlockPos>();
         for (BlockPos pos : BlockPos.betweenClosed(frame.min(), frame.max())) {
-            if (!frame.has(pos) || mc.level.getBlockState(pos).getRenderShape() != RenderShape.MODEL) continue;
+            if (!frame.has(pos) || draft.stays(pos) || mc.level.getBlockState(pos).getRenderShape() != RenderShape.MODEL) continue;
             boolean seen = false;
-            for (Direction side : Direction.values()) seen |= !frame.has(pos.relative(side)) || !mc.level.getBlockState(pos.relative(side)).isSolidRender();
+            // Steps come apart, so all of their sides can be seen.
+            for (Direction side : Direction.values()) seen |= draft.stairs() || !frame.has(pos.relative(side)) || !mc.level.getBlockState(pos.relative(side)).isSolidRender();
             if (seen) ghosts.add(pos.immutable());
             if (ghosts.size() > MOST_GHOSTS) return;
         }
@@ -138,7 +139,7 @@ final class Outlines {
             var each = new PoseStack();
             for (BlockPos home : ghosts) {
                 BlockState state = level.getBlockState(home);
-                BlockPos there = home.relative(draft.way(home), distance);
+                BlockPos there = home.relative(draft.way(home), draft.reach(home, distance));
                 if (level.getBlockState(there).isSolidRender()) continue;
                 each.setIdentity();
                 each.mulPose(last.pose());

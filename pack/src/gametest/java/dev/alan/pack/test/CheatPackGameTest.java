@@ -590,10 +590,10 @@ public final class CheatPackGameTest implements FabricClientGameTest {
         run("mechanism", "demo");
         context.waitTicks(20);
         context.takeScreenshot("cheat-mechanism");
-        check(server.computeOnServer(s -> dev.alan.mechanism.MechanismStore.get(s).all().size()) == 5, "a house with five mechanisms");
+        check(server.computeOnServer(s -> dev.alan.mechanism.MechanismStore.get(s).all().size()) == 6, "a house with six mechanisms");
         // On the other side, for each job a place of its own to work.
-        String[] jobs = {"dig", "fell", "gather", "carry"};
-        server.runCommand("fill -10 199 -110 90 199 -70 minecraft:grass_block");
+        String[] jobs = {"dig", "fell", "gather", "carry", "build", "guard"};
+        server.runCommand("fill -10 199 -110 134 199 -70 minecraft:grass_block");
         for (int i = 0; i < jobs.length; i++) {
             server.runCommand("tp @p " + i * 22 + " 200 -76 180 0");
             context.waitTicks(10);

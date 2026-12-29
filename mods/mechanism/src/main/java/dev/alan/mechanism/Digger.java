@@ -1,6 +1,7 @@
 package dev.alan.mechanism;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -35,7 +36,7 @@ final class Digger extends Work {
     /** Blocks that are thought about in one tick, layers that are passed when there is nothing in them, and how many stones it keeps where there is water. */
     private static final int TRIES = 16, LAYERS = 8, STONES = 32;
     /** How often it plugs the same place before it gives up on it. */
-    private static final int MOST_PLUGS = 3, PLUG = 5;
+    private static final int MOST_PLUGS = 3, PLUG = 5, PAUSE = 10;
     /** How far the hand reaches, from the eyes to the middle of a block. */
     private static final double REACH = 4.3, EYES = 1.2;
 
@@ -55,6 +56,11 @@ final class Digger extends Work {
     private boolean dug, wet, dry;
     /** Whether only the last things have to be put down. */
     private boolean finishing;
+    /** Whether something is left only because others are at it, and how long it waits for them. */
+    private boolean others;
+    private int pause;
+    private Shares shares;
+    private int sorted = -1;
 
     private @Nullable BlockPos target, spot;
 
@@ -63,6 +69,16 @@ final class Digger extends Work {
         area = order.area().orElseThrow();
         sweep = new Sweep(area);
         layer = area.max().getY();
+        shares = new Shares(area, 1);
+    }
+
+    /** When it is the turn of a block; smaller is sooner. Its own share comes first. */
+    private long turn(BlockPos pos) { return sweep.key(pos) | (shares.count() < 2 || shares.of(pos) == crew().seat(puppet) ? 0 : 1L << 60); }
+
+    private void sort() {
+        sorted = crew().changes();
+        shares = new Shares(area, crew().size());
+        found.sort(Comparator.comparingLong(this::turn));
     }
 
     private boolean ores() { return order.ores(); }
@@ -72,7 +88,8 @@ final class Digger extends Work {
     @Override void load(ValueInput in) { if (in.getBooleanOr("done", false)) doing = Doing.DONE; }
     @Override int keep(ItemStack stack) { return wet && !finishing && stack.is(PLUGS) ? STONES : 0; }
 
-    @Override void stop(ServerLevel level) { leaveOff(level, target); }
+    @Override void drop(ServerLevel level) { leaveOff(level, target); }
+    @Override Object about() { return area; }
 
     @Override Component doing() {
         return Component.translatable(switch (doing) {
@@ -88,7 +105,7 @@ final class Digger extends Work {
             case LOOK -> look(level);
             case CHOOSE -> choose(level);
             case GO -> {
-                if (!workable(level, target) || !Footing.stands(level, spot)) again();
+                if (!workable(level, target) || !Footing.stands(level, spot)) again(level);
                 else if (puppet.reach(level, spot)) {
                     begin();
                     doing = Doing.DIG;
@@ -96,9 +113,10 @@ final class Digger extends Work {
             }
             case DIG -> dig(level);
             case CARRY -> {
+                claim(level, List.of());
                 if (!deliver(level)) return;
                 if (finishing) doing = Doing.HOME;
-                else again();
+                else again(level);
             }
             case HOME -> { if (puppet.reach(level, puppet.home())) doing = Doing.DONE; }
             case DONE -> {}
@@ -188,25 +206,38 @@ final class Digger extends Work {
                 layer--;
                 continue;
             }
-            found.sort(sweep);
-            again();
+            sort();
+            again(level);
             return;
         }
     }
 
-    private void again() {
+    private void again(ServerLevel level) {
         tried = 0;
+        others = false;
         target = null;
+        claim(level, List.of());
         doing = Doing.CHOOSE;
     }
 
     private void choose(ServerLevel level) {
+        if (pause > 0 && --pause > 0) return;
+        if (sorted != crew().changes()) {
+            sort();
+            tried = 0;
+            others = false;
+        }
         for (int i = 0; i < TRIES && tried < found.size(); i++) {
             BlockPos pos = found.get(tried);
             if (!workable(level, pos)) {
                 found.remove(tried);
                 BlockState state = level.isLoaded(pos) ? level.getBlockState(pos) : Blocks.AIR.defaultBlockState();
                 if (!state.isAir() && state.getFluidState().isEmpty() && !Keep.kept(level, pos, state)) hard.add(pos);
+                continue;
+            }
+            if (taken(level, pos) || taken(level, new Crews.Ground(pos))) {
+                others = true;
+                tried++;
                 continue;
             }
             if (!free(level, pos) || !equipped(level, pos)) {
@@ -218,12 +249,20 @@ final class Digger extends Work {
             if (place != null) {
                 target = pos;
                 spot = place;
+                claim(level, List.of(pos, new Crews.Ground(place.below())));
                 doing = Doing.GO;
                 return;
             }
             tried++;
         }
         if (tried < found.size()) return;
+        if (others) {
+            // It is not over as long as somebody is still at it.
+            tried = 0;
+            others = false;
+            pause = PAUSE;
+            return;
+        }
         if (!found.isEmpty() && open(level)) return;
         // Nothing more to be done in the upper layer; the lower one becomes the upper.
         for (BlockPos pos : found) if (ores() || pos.getY() == layer || layer == area.min().getY()) left.add(pos);
@@ -260,14 +299,15 @@ final class Digger extends Work {
     /** Where to stand for this one: near it, near where the puppet is, and on something that will still be there. */
     private @Nullable BlockPos place(ServerLevel level, BlockPos pos) {
         Vec3 middle = Vec3.atCenterOf(pos), now = puppet.position();
-        long turn = sweep.key(pos);
+        long turn = turn(pos);
         return Footing.best(level, pos.offset(-4, -3, -4), pos.offset(4, 1, 4), feet -> {
             Vec3 eyes = new Vec3(feet.getX() + 0.5, feet.getY() + EYES, feet.getZ() + 0.5);
             double far = eyes.distanceTo(middle), price = Math.sqrt(now.distanceToSqr(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5)) + Math.max(0, far - 2.4) * 3;
             if (far > REACH) return Double.POSITIVE_INFINITY;
             BlockPos ground = feet.below();
             if (ground.equals(pos)) return Footing.firm(level, pos.below()) ? price + 8 : Double.POSITIVE_INFINITY;
-            return area.has(ground) && sweep.key(ground) < turn && workable(level, ground) ? Double.POSITIVE_INFINITY : price;
+            if (taken(level, ground) || area.has(ground) && turn(ground) < turn && workable(level, ground)) return Double.POSITIVE_INFINITY;
+            return taken(level, new Crews.Ground(ground)) ? price + 6 : price;
         });
     }
 
@@ -343,7 +383,7 @@ final class Digger extends Work {
     private void dig(ServerLevel level) {
         if (!workable(level, target) || !puppet.at(spot)) {
             leaveOff(level, target);
-            again();
+            again(level);
             return;
         }
         BlockState state = level.getBlockState(target);
@@ -351,15 +391,15 @@ final class Digger extends Work {
         var leaks = soft(state) ? List.of(target) : leaks(level, target);
         if (leaks != null && !leaks.isEmpty()) {
             BlockPos stop = leaks.getFirst();
-            if (!stones()) again();
+            if (!stones()) again(level);
             else if (hit(level, target, PLUG)) {
                 plug(level, stop);
                 begin();
-                if (stop.equals(target)) again();
+                if (stop.equals(target)) again(level);
             }
             return;
         }
         // As fast as with a pickaxe of iron: five ticks for every point of hardness.
-        if (hit(level, target, state.getDestroySpeed(level, target) * 5) && remove(level, target)) again();
+        if (hit(level, target, state.getDestroySpeed(level, target) * 5) && remove(level, target)) again(level);
     }
 }

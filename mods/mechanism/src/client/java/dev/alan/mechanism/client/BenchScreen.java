@@ -77,14 +77,14 @@ public final class BenchScreen extends ScrollScreen {
 
     @Override protected void init() {
         boolean stones = Jade.LOW.known();
-        sheet((width - WIDE) / 2, WIDE, stones ? 9 : 8);
+        sheet((width - WIDE) / 2, WIDE, stones ? 10 : 9);
         for (Body body : Body.values()) button(column(body.ordinal(), 3), 0, width(3), Puppets.name(body), () -> choose(look.with(body))).chosen(look.body() == body).setTooltip(Tooltip.create(Component.translatable("mechanism.body.hint", body.pack)));
-        for (Craft craft : Craft.values()) button(column(craft.ordinal(), 4), 1, width(4), Puppets.name(craft), () -> choose(look.with(craft))).chosen(look.craft() == craft).setTooltip(Tooltip.create(Component.translatable("mechanism.craft." + craft.id() + ".hint")));
+        for (Craft craft : Craft.values()) button(column(craft.ordinal() % 3, 3), 1 + craft.ordinal() / 3, width(3), Puppets.name(craft), () -> choose(look.with(craft))).chosen(look.craft() == craft).setTooltip(Tooltip.create(Component.translatable("mechanism.craft." + craft.id() + ".hint")));
         for (Jade jade : Jade.all()) {
-            var button = button(column(jade.grade, 5), 2 + jade.ordinal() / 5, width(5), Component.empty(), () -> choose(look.with(jade))).chosen(look.jade() == jade);
+            var button = button(column(jade.grade, 5), 3 + jade.ordinal() / 5, width(5), Component.empty(), () -> choose(look.with(jade))).chosen(look.jade() == jade);
             button.setTooltip(Tooltip.create(hint(jade)));
         }
-        int bottom = stones ? 8 : 7;
+        int bottom = stones ? 9 : 8;
         button(0, bottom, inner() / 2 - 1, Component.translatable(puppet == null ? "mechanism.bench.make" : "mechanism.bench.change"), this::make).active = enough() && (puppet == null || !look.equals(puppet.look()));
         button(inner() / 2 + 1, bottom, inner() / 2 - 1, Component.translatable("gui.cancel"), this::onClose);
     }
@@ -97,16 +97,16 @@ public final class BenchScreen extends ScrollScreen {
 
     @Override public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
         super.extractRenderState(g, mouseX, mouseY, a);
-        for (Jade jade : Jade.all()) g.item(new ItemStack(jade.item()), left + EDGE + column(jade.grade, 5) + (width(5) - 16) / 2, row(2 + jade.ordinal() / 5) + 1);
+        for (Jade jade : Jade.all()) g.item(new ItemStack(jade.item()), left + EDGE + column(jade.grade, 5) + (width(5) - 16) / 2, row(3 + jade.ordinal() / 5) + 1);
         if (picture == null) picture = MechanismsMod.PUPPET.create(minecraft.level, EntitySpawnReason.LOAD);
         if (picture != null) {
             // Never in the world, but drawing asks for a number.
             picture.setId(-1);
             picture.look(look);
             picture.tickCount = minecraft.player.tickCount;
-            InventoryScreen.extractEntityInInventoryFollowsMouse(g, left + EDGE, row(0), left + EDGE + PICTURE, row(4), 38, 0.1f, mouseX, mouseY, picture);
+            InventoryScreen.extractEntityInInventoryFollowsMouse(g, left + EDGE, row(0), left + EDGE + PICTURE, row(5), 42, 0.1f, mouseX, mouseY, picture);
         }
-        int row = Jade.LOW.known() ? 4 : 3, x = left + EDGE + PICTURE + 4;
+        int row = Jade.LOW.known() ? 5 : 4, x = left + EDGE + PICTURE + 4;
         g.text(font, Component.translatable("mechanism.bench.sum", look.body().pack, Float.toString(look.jade().speed()).replace(".0", "")), x, row(row) + 5, INK, false);
         var needs = needs();
         if (needs.isEmpty()) g.text(font, Component.translatable("mechanism.bench.same"), x, row(row + 1) + 5, FAINT, false);

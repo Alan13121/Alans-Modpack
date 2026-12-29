@@ -50,6 +50,9 @@ public final class Warrant {
     public static @Nullable BlockPos depot() { return depot; }
     public static @Nullable BlockPos from() { return from; }
 
+    /** For tests, which do not click on both corners. */
+    public static void frame(Frame what) { area = what; }
+
     static void forget() {
         first = depot = from = null;
         area = null;
@@ -110,6 +113,10 @@ public final class Warrant {
                 if (at.equals(from)) from = null;
                 Ruler.say(depot == null ? "mechanism.warrant.chest_off" : "mechanism.warrant.depot");
             }
+            return;
+        }
+        if (area != null && player.isSecondaryUseActive()) {
+            Minecraft.getInstance().gui.setScreen(new DrawScreen(area));
             return;
         }
         if (area != null) {

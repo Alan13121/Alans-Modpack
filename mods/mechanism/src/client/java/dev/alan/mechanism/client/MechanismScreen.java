@@ -4,6 +4,7 @@ import dev.alan.mechanism.Kind;
 import dev.alan.mechanism.Mechanism;
 import dev.alan.mechanism.Payloads;
 import dev.alan.mechanism.Speed;
+import dev.alan.mechanism.Steps;
 import dev.alan.mechanism.Triggers;
 import java.util.ArrayList;
 import java.util.List;
@@ -81,9 +82,11 @@ public final class MechanismScreen extends ScrollScreen {
         name.setHint(Component.translatable("mechanism.screen.name"));
         name.setValue(plan.name());
         name.setResponder(text -> { if (Ruler.draft() != null) Ruler.draft(Ruler.with(Ruler.draft().plan().withName(text))); });
-        int third = inner() / 3;
+        int third = inner() / 3, quarter = inner() / 4;
         for (Kind kind : Kind.values()) {
-            var button = button(kind.ordinal() % 3 * third, 2 + kind.ordinal() / 3, third - 1, Component.translatable(kind.key() + ".short"), kind.key() + ".hint", () -> change(() -> {
+            // Three above and four below.
+            boolean above = kind.ordinal() < 3;
+            var button = button(above ? kind.ordinal() * third : (kind.ordinal() - 3) * quarter, above ? 2 : 3, (above ? third : quarter) - 1, Component.translatable(kind.key() + ".short"), kind.key() + ".hint", () -> change(() -> {
                 var now = Ruler.draft();
                 Ruler.draft(Ruler.with(Mechanism.Plan.usual(now.plan().name(), kind, now.frame())));
                 // What somebody chose stays, but a secret door that nobody can knock on would be of no use.
@@ -92,7 +95,12 @@ public final class MechanismScreen extends ScrollScreen {
             }));
             button.chosen(plan.kind() == kind);
         }
-        button(0, 4, inner(), option("mechanism.screen.speed", Component.translatable(plan.speed().key())), () -> plan(Ruler.draft().plan().withSpeed(Speed.values()[(plan.speed().ordinal() + 1) % Speed.values().length])));
+        button(0, 4, draft.stairs() ? half - 1 : inner(), option("mechanism.screen.speed", Component.translatable(plan.speed().key())), () -> plan(Ruler.draft().plan().withSpeed(Speed.values()[(plan.speed().ordinal() + 1) % Speed.values().length])));
+        if (draft.stairs()) {
+            // Straight ones begin at one end or the other.
+            int turns = Steps.straight(draft.frame()) ? 2 : Steps.TURNS, turn = plan.turn() % turns;
+            button(half + 1, 4, half - 1, Component.translatable("mechanism.screen.turn", turn + 1, turns), "mechanism.screen.turn.hint", () -> plan(Ruler.draft().plan().withTurn((turn + 1) % turns)));
+        }
         if (draft.lift()) {
             button(0, 5, inner(), option("mechanism.screen.steer", CommonComponents.optionStatus(plan.steer())), "mechanism.screen.steer.hint", () -> plan(Ruler.draft().plan().withSteer(!plan.steer())));
             return;

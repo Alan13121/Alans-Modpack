@@ -194,7 +194,7 @@ public final class SafeGameTest extends MechanismTest {
 
     // --- crashes
 
-    private static Path snapshot(TestServerContext server, TestWorldSave save, String name) {
+    static Path snapshot(TestServerContext server, TestWorldSave save, String name) {
         Path from = save.getSaveDirectory(), to = from.resolveSibling(from.getFileName() + "-snapshots").resolve(name);
         server.runOnServer(s -> {
             s.saveEverything(true, true, true);
@@ -203,7 +203,7 @@ public final class SafeGameTest extends MechanismTest {
         return to;
     }
 
-    private static void copy(Path from, Path to) {
+    static void copy(Path from, Path to) {
         if (!Files.exists(from)) throw new AssertionError(from + " is not there");
         try (var files = Files.walk(from)) {
             for (Path file : (Iterable<Path>) files::iterator) {
@@ -218,7 +218,7 @@ public final class SafeGameTest extends MechanismTest {
     }
 
     /** The save is the test's own; everything in it is replaced. */
-    private static void replace(Path from, Path to) {
+    static void replace(Path from, Path to) {
         for (String folder : new String[] {"dimensions", "region", "entities", "poi", "data", "players", "playerdata", "mechanism"}) {
             Path old = to.resolve(folder);
             if (!Files.exists(old)) continue;

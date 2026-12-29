@@ -54,6 +54,9 @@ public final class MechanismsMod implements ModInitializer {
     private static final ResourceKey<EntityType<?>> PUPPET_KEY = ResourceKey.create(Registries.ENTITY_TYPE, id("puppet"));
     public static final EntityType<Puppet> PUPPET = Registry.register(BuiltInRegistries.ENTITY_TYPE, PUPPET_KEY, EntityType.Builder.<Puppet>of(Puppet::new, MobCategory.MISC)
         .sized(0.5f, 1.5f).eyeHeight(1.2f).clientTrackingRange(8).noLootTable().fireImmune().build(PUPPET_KEY));
+    private static final ResourceKey<EntityType<?>> BOLT_KEY = ResourceKey.create(Registries.ENTITY_TYPE, id("bolt"));
+    public static final EntityType<Bolt> BOLT = Registry.register(BuiltInRegistries.ENTITY_TYPE, BOLT_KEY, EntityType.Builder.<Bolt>of(Bolt::new, MobCategory.MISC)
+        .sized(0.3f, 0.3f).eyeHeight(0.13f).clientTrackingRange(4).updateInterval(20).noSave().noSummon().noLootTable().build(BOLT_KEY));
     /** Buildings that belong to somebody else, such as the monster city. */
     public static final TagKey<Structure> NOT_HERE = TagKey.create(Registries.STRUCTURE, id("not_here"));
 
@@ -82,6 +85,9 @@ public final class MechanismsMod implements ModInitializer {
     public static final PuppetItem PUPPET_ITEM = item("puppet", PuppetItem::new, new Item.Properties().stacksTo(1).fireResistant().component(PACKED, Packed.PLAIN));
     /** All it does is done on the client, see Warrant there. */
     public static final Item WARRANT = item("warrant", Item::new, new Item.Properties().stacksTo(1));
+    public static final DataComponentType<Scroll> SCROLL = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("scroll"), DataComponentType.<Scroll>builder().persistent(Scroll.CODEC).networkSynchronized(Scroll.STREAM_CODEC).build());
+    /** A drawing of a house, see Drawing on the client. */
+    public static final ScrollItem SCROLL_ITEM = item("plan_scroll", ScrollItem::new, new Item.Properties().stacksTo(1));
     public static final MenuType<PuppetMenu> PUPPET_MENU = Registry.register(BuiltInRegistries.MENU, id("puppet"), new ExtendedMenuType<>(PuppetMenu::new, PuppetMenu.Opening.CODEC));
 
     private static final ResourceKey<Item> RULER_KEY = ResourceKey.create(Registries.ITEM, id("ruler"));
@@ -112,6 +118,7 @@ public final class MechanismsMod implements ModInitializer {
         Switches.tick(level);
         Lifts.tick(level);
         Mechanisms.tick(level);
+        Crews.tick(level);
         Requests.tick(level);
     }
 
@@ -125,7 +132,11 @@ public final class MechanismsMod implements ModInitializer {
             Moves.started(server);
             for (ServerLevel level : server.getAllLevels()) Signals.refresh(level);
         });
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> Moves.stopping());
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            Moves.stopping();
+            Blueprints.finish();
+        });
+        ServerTickEvents.END_SERVER_TICK.register(Blueprints::tick);
         ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> Moves.saved(flush));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             Moves.stopped();
@@ -135,12 +146,17 @@ public final class MechanismsMod implements ModInitializer {
             Requests.clear();
             Keep.clear();
             Scans.clear();
+            Crews.clear();
+            Buildings.clear();
+            Blueprints.clear();
+            Materials.clear();
         });
         ServerTickEvents.END_LEVEL_TICK.register(MechanismsMod::tick);
         ServerPlayerEvents.JOIN.register(Moves::join);
         ServerPlayerEvents.LEAVE.register(player -> {
             Moves.leave(player);
             Requests.left(player);
+            Blueprints.left(player);
         });
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> Demo.register(dispatcher));
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> player instanceof ServerPlayer server ? Lifts.use(server, hand, hit) : InteractionResult.PASS);

@@ -48,7 +48,21 @@ final class Feller extends Work {
         this.area = Frame.of(area.min(), area.max().atY(Math.max(area.max().getY(), area.min().getY() + HIGH - 1)));
     }
 
-    @Override void stop(ServerLevel level) { leaveOff(level, foot); }
+    @Override void drop(ServerLevel level) { leaveOff(level, foot); }
+    @Override Object about() { return area; }
+
+    @Override void handOver(ServerLevel level) {
+        super.handOver(level);
+        halve();
+    }
+
+    /** What is left of its tree is there for the others. */
+    private void halve() {
+        if (wood == null || logs.isEmpty() && leaves.isEmpty()) return;
+        crew().halves.add(new Crews.Half(wood, List.copyOf(logs), List.copyOf(leaves)));
+        logs.clear();
+        leaves.clear();
+    }
 
     @Override Component doing() {
         return Component.translatable(switch (doing) {
@@ -65,6 +79,7 @@ final class Feller extends Work {
             case LOOK -> {
                 // Half a tree from before it was packed up or the world was left.
                 if (!logs.isEmpty()) {
+                    claim(level, logs);
                     foot = logs.getLast();
                     doing = Doing.GO;
                     return;
@@ -77,7 +92,10 @@ final class Feller extends Work {
                 seen.clear();
                 found.clear();
                 found.addAll(scan.found());
-                found.sort(Comparator.<BlockPos>comparingDouble(pos -> pos.distToCenterSqr(puppet.position())).reversed());
+                // The nearest one is the last, and those in the shares of others come before all of its own.
+                var shares = new Shares(area, crew().size());
+                int seat = crew().seat(puppet);
+                found.sort(Comparator.<BlockPos>comparingDouble(pos -> pos.distToCenterSqr(puppet.position()) + (shares.of(pos) == seat ? 0 : 1 << 20)).reversed());
                 doing = Doing.CHOOSE;
             }
             case CHOOSE -> choose(level);
@@ -85,7 +103,14 @@ final class Feller extends Work {
             case CUT -> cut(level);
             case SHED -> shed(level);
             case PLANT -> plant(level);
-            case CARRY -> { if (deliver(level)) doing = logs.isEmpty() ? leaves.isEmpty() ? Doing.CHOOSE : Doing.SHED : Doing.GO; }
+            case CARRY -> {
+                if (deliver(level)) doing = logs.isEmpty() ? leaves.isEmpty() ? Doing.CHOOSE : Doing.SHED : Doing.GO;
+                else if ((trouble() == Trouble.FULL || trouble() == Trouble.NO_DEPOT) && crew().other(puppet) != null) {
+                    // It cannot get rid of what it has, so somebody else has to finish this one.
+                    halve();
+                    claim(level, List.of());
+                }
+            }
             case PAUSE -> {
                 if (--pause > 0) return;
                 since = level.getGameTime();
@@ -104,9 +129,20 @@ final class Feller extends Work {
                 return;
             }
         }
+        if (!crew().halves.isEmpty()) {
+            var half = crew().halves.removeLast();
+            wood = half.wood();
+            logs.addAll(half.logs());
+            leaves.addAll(half.leaves());
+            claim(level, logs);
+            foot = logs.isEmpty() ? null : logs.getLast();
+            spot = null;
+            doing = logs.isEmpty() ? Doing.SHED : Doing.GO;
+            return;
+        }
         for (int looks = 0; looks < 256 && !found.isEmpty(); looks++) {
             BlockPos pos = found.removeLast();
-            if (seen.contains(pos) || !level.isLoaded(pos)) continue;
+            if (seen.contains(pos) || !level.isLoaded(pos) || taken(level, pos)) continue;
             BlockState state = level.getBlockState(pos);
             if (!state.is(BlockTags.LOGS)) continue;
             Tree tree = Tree.of(level, pos, seen, area::has);
@@ -118,6 +154,7 @@ final class Feller extends Work {
             if (!wanted(state, tree)) return;
             logs.addAll(tree.logs());
             leaves.addAll(tree.leaves());
+            claim(level, logs);
             wood = state.getBlock();
             for (Planting planting : tree.plantings()) puppet.plant(planting);
             foot = logs.getLast();

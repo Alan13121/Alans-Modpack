@@ -1,5 +1,6 @@
 package dev.alan.mechanism;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -42,6 +43,8 @@ abstract class Work {
     private int retry;
     /** How far it is with what it is hitting, in ticks of a pickaxe of iron. */
     private float worked;
+    /** Those that do the same in the same place, itself among them. */
+    private Crews.@Nullable Crew crew;
 
     Work(Puppet puppet) {
         this.puppet = puppet;
@@ -54,17 +57,43 @@ abstract class Work {
             case FELL -> new Feller(puppet);
             case GATHER -> new Gatherer(puppet);
             case CARRY -> new Porter(puppet);
+            case BUILD -> new Builder(puppet);
+            case GUARD -> new Guard(puppet);
         };
     }
 
+    /** One tick of it, together with whoever does the same. */
+    final void run(ServerLevel level) {
+        if (done()) Crews.leave(level, puppet);
+        else crew = Crews.join(level, List.of(puppet.look().craft(), about()), puppet);
+        tick(level);
+    }
+
     abstract void tick(ServerLevel level);
+    /** What those have in common who share this work. */
+    abstract Object about();
     abstract Component doing();
     /** Whether there is nothing more to do, ever. */
     boolean done() { return false; }
     /** Goes on with what another one had begun, after its order has changed. */
     void inherit(Work old) {}
-    /** It will not go on. */
-    void stop(ServerLevel level) {}
+    /** It will not go on, or not for now. */
+    final void stop(ServerLevel level) {
+        drop(level);
+        if (crew != null && crew.other(puppet) != null) handOver(level);
+        Crews.leave(level, puppet);
+        crew = null;
+    }
+    /** Lets go of what it is hitting. */
+    void drop(ServerLevel level) {}
+    /** Leaves to the others what only it knows about. */
+    void handOver(ServerLevel level) {
+        var others = crew().members().stream().filter(member -> member != puppet).toList();
+        if (others.isEmpty()) return;
+        int turn = 0;
+        for (Planting planting : puppet.plants()) others.get(turn++ % others.size()).plant(planting);
+        puppet.plants().clear();
+    }
     void save(ValueOutput out) {}
     void load(ValueInput in) {}
     /** How many of these it keeps when it brings away the rest. */
@@ -77,6 +106,12 @@ abstract class Work {
         this.count = count;
     }
     void trouble(Trouble trouble) { trouble(trouble, 0); }
+
+    // --- with others
+
+    Crews.Crew crew() { return crew; }
+    void claim(ServerLevel level, Collection<?> things) { Crews.claim(level, puppet, things); }
+    boolean taken(ServerLevel level, Object thing) { return Crews.taken(level, puppet, thing); }
 
     // --- the tool
 
@@ -214,7 +249,7 @@ abstract class Work {
     }
 
     /** @param to puts a stack somewhere and returns what had no room @return whether everything went */
-    private boolean unload(UnaryOperator<ItemStack> to) {
+    boolean unload(UnaryOperator<ItemStack> to) {
         var kept = new HashMap<Item, Integer>();
         var pack = puppet.pack();
         boolean all = true, any = false;

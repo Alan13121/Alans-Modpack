@@ -125,7 +125,7 @@ final class Journal {
 
     private static Set<ChunkPos> chunks(List<Group> groups, int offset) {
         var chunks = new LinkedHashSet<ChunkPos>();
-        for (Group group : groups) for (Cells.Cell cell : group.cells().all) if (!cell.hidden(offset)) chunks.add(ChunkPos.containing(cell.pos().relative(group.way(), offset)));
+        for (Group group : groups) for (Cells.Cell cell : group.cells().all) if (!cell.hidden(offset)) chunks.add(ChunkPos.containing(cell.at(group.way(), offset)));
         return chunks;
     }
 
@@ -196,7 +196,7 @@ final class Journal {
         var take = new ArrayList<BlockPos>();
         var place = new LinkedHashMap<BlockPos, Cells.Cell>();
         for (Group group : groups) for (Cells.Cell cell : group.cells().all) {
-            BlockPos start = cell.pos().relative(group.way(), from), end = cell.pos().relative(group.way(), to);
+            BlockPos start = cell.at(group.way(), from), end = cell.at(group.way(), to);
             if (!cell.hidden(from) && mark(level.getChunkAt(start), id) == null) take.add(start);
             if (cell.hidden(to)) continue;
             Mark there = mark(level.getChunkAt(end), id);
@@ -216,7 +216,6 @@ final class Journal {
     void join(ServerPlayer player) {
         for (Finished move : finished) for (Group group : move.groups) {
             if (move.level != player.level() || group.way().getAxis() != Direction.Axis.Y || move.from == move.to) continue;
-            int start = move.from * group.way().getStepY(), end = move.to * group.way().getStepY();
             double floor = Double.NaN;
             for (Cells.Cell cell : group.cells().all) {
                 if (cell.hidden(move.to)) continue;
@@ -225,11 +224,12 @@ final class Journal {
                 if (pos.getX() >= box.maxX || pos.getX() + 1 <= box.minX || pos.getZ() >= box.maxZ || pos.getZ() + 1 <= box.minZ) continue;
                 var shape = cell.state().getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
                 if (shape.isEmpty()) continue;
+                int start = cell.at(group.way(), move.from).getY() - pos.getY(), end = cell.at(group.way(), move.to).getY() - pos.getY();
                 double top = pos.getY() + shape.max(Direction.Axis.Y), above = player.getY() - top;
-                if (above >= Math.min(start, end) - 1 && above <= Math.max(start, end) + 1 && !(top <= floor)) floor = top;
+                if (above >= Math.min(start, end) - 1 && above <= Math.max(start, end) + 1 && !(top + end <= floor)) floor = top + end;
             }
             if (Double.isNaN(floor)) continue;
-            player.teleportTo(player.getX(), floor + end, player.getZ());
+            player.teleportTo(player.getX(), floor, player.getZ());
             player.resetFallDistance();
             return;
         }

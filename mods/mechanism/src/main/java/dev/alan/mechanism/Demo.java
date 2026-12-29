@@ -44,7 +44,7 @@ public final class Demo {
     }
 
     static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal(MechanismsMod.MOD_ID).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.literal("demo").executes(Demo::run)).then(PuppetCommand.build()));
+        dispatcher.register(Commands.literal(MechanismsMod.MOD_ID).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.literal("demo").executes(Demo::run)).then(PuppetCommand.build()).then(PuppetCommand.scroll()));
     }
 
     private static int run(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
@@ -90,7 +90,8 @@ public final class Demo {
         int secret = make(Frame.of(at(-6, 1, 11), at(-5, 2, 11)), Kind.SECRET, right, 2, Triggers.PLAIN.withKnock(1));
         int sink = make(Frame.of(at(-SIDE, 1, 4), at(-SIDE, 3, 6)), Kind.SINK, Direction.DOWN, 3, Triggers.PLAIN);
         int bridge = make(Frame.of(at(-2, UPPER, 5), at(1, UPPER, 7)), Kind.BRIDGE, right.getOpposite(), 4, Triggers.PLAIN);
-        switches(front, secret, sink, bridge);
+        int stairs = make(Frame.of(at(-6, UPPER, 7), at(-4, UPPER, 9)), Kind.STAIRS, Direction.DOWN, UPPER - 1, Triggers.PLAIN);
+        switches(front, secret, sink, bridge, stairs);
         sign(1, "mechanism.demo.lower", List.of());
         sign(UPPER + 1, "mechanism.demo.upper", List.of());
         Signals.refresh(level);
@@ -118,7 +119,7 @@ public final class Demo {
             for (int side : new int[] {-1, 1}) fill(side * 6 - 1, floor + 2, 0, side * 6, floor + 3, 0, Blocks.GLASS);
             fill(SIDE, floor + 2, 3, SIDE, floor + 3, 6, Blocks.GLASS);
         }
-        for (int[] spot : new int[][] {{4, 3}, {-4, 3}, {4, 8}, {-4, 8}, {2, 14}, {-5, 13}, {-1, 11}}) for (int ceiling : new int[] {UPPER, ROOF}) if (ceiling == ROOF || spot[0] > 1 || spot[0] < -2) put(spot[0], ceiling - 1, spot[1], Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
+        for (int[] spot : new int[][] {{4, 3}, {-4, 3}, {4, 8}, {-4, 8}, {2, 14}, {-5, 13}, {-1, 11}}) for (int ceiling : new int[] {UPPER, ROOF}) if (ceiling == ROOF || (spot[0] > 1 || spot[0] < -2) && !(spot[0] == -4 && spot[1] == 8)) put(spot[0], ceiling - 1, spot[1], Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
 
         // The door in two halves.
         fill(-2, 1, 0, 1, 3, 0, Blocks.DARK_OAK_PLANKS);
@@ -129,6 +130,9 @@ public final class Demo {
         fill(4, UPPER, 10, 6, UPPER, 12, Blocks.AIR);
         fill(4, 0, 10, 6, 0, 12, Blocks.DARK_OAK_PLANKS);
         put(5, 0, 11, Blocks.EMERALD_BLOCK);
+        // The floor that becomes stairs.
+        fill(-6, UPPER, 7, -4, UPPER, 9, Blocks.DARK_OAK_PLANKS);
+        put(-5, UPPER, 8, Blocks.STRIPPED_DARK_OAK_WOOD);
         // The little room behind the shelves.
         fill(-SIDE + 1, 1, 11, -3, UPPER - 1, 11, Blocks.SPRUCE_PLANKS);
         fill(-3, 1, 11, -3, UPPER - 1, DEEP - 1, Blocks.SPRUCE_PLANKS);
@@ -151,14 +155,16 @@ public final class Demo {
 
     private static Component title() { return Component.translatable("mechanism.demo.chest_name"); }
 
-    private void switches(int front, int secret, int sink, int bridge) {
+    private void switches(int front, int secret, int sink, int bridge, int stairs) {
         // Dark wood in a pale wall, so that one finds them.
         hidden(-SIDE, 2, 7, MechanismsMod.BUTTON, Blocks.STRIPPED_DARK_OAK_WOOD, Sequence.NONE, sink);
         hidden(SIDE, UPPER + 2, 8, MechanismsMod.LEVER, Blocks.STRIPPED_DARK_OAK_WOOD, Sequence.NONE, bridge);
+        hidden(-SIDE, UPPER + 2, 8, MechanismsMod.BUTTON, Blocks.STRIPPED_DARK_OAK_WOOD, Sequence.NONE, stairs);
+        hidden(-SIDE, 2, 9, MechanismsMod.BUTTON, Blocks.STRIPPED_DARK_OAK_WOOD, Sequence.NONE, stairs);
         hidden(0, 0, 8, MechanismsMod.PLATE, Blocks.BAMBOO_MOSAIC, Sequence.NONE, sink);
         BlockPos middle = at(0, 1, 8);
         var steps = List.of(new Step(Step.Act.SOUND, 0, 1, middle), new Step(Step.Act.OPEN, front, 0, BlockPos.ZERO), new Step(Step.Act.WAIT, 0, 20, BlockPos.ZERO), new Step(Step.Act.OPEN, sink, 0, BlockPos.ZERO),
-            new Step(Step.Act.WAIT, 0, 20, BlockPos.ZERO), new Step(Step.Act.OPEN, secret, 0, BlockPos.ZERO), new Step(Step.Act.WAIT, 0, 20, BlockPos.ZERO), new Step(Step.Act.CLOSE, bridge, 0, BlockPos.ZERO), new Step(Step.Act.SOUND, 0, 2, middle));
+            new Step(Step.Act.WAIT, 0, 20, BlockPos.ZERO), new Step(Step.Act.OPEN, secret, 0, BlockPos.ZERO), new Step(Step.Act.WAIT, 0, 20, BlockPos.ZERO), new Step(Step.Act.OPEN, stairs, 0, BlockPos.ZERO), new Step(Step.Act.WAIT, 0, 20, BlockPos.ZERO), new Step(Step.Act.CLOSE, bridge, 0, BlockPos.ZERO), new Step(Step.Act.SOUND, 0, 2, middle));
         hidden(2, 2, DEEP, MechanismsMod.BUTTON, Blocks.EMERALD_BLOCK, new Sequence(steps, 1, true));
     }
 

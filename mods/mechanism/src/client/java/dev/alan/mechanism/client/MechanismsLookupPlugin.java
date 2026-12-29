@@ -17,11 +17,21 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** How to disguise a switch and what puppets are made of, which are no recipes. */
+/** How to disguise a switch, what puppets are made of and where building scrolls come from, which are no recipes. */
 public final class MechanismsLookupPlugin implements LookupPlugin {
     @Override public void register(LookupRegistry registry) {
         registry.views(MechanismsLookupPlugin::disguises);
         registry.views(MechanismsLookupPlugin::parts);
+        registry.views(MechanismsLookupPlugin::scrolls);
+    }
+
+    /** A building scroll is drawn, and a builder reads it. */
+    private static List<RecipeView> scrolls() {
+        var scroll = List.of(new ItemStack(MechanismsMod.SCROLL_ITEM));
+        Component name = Component.translatable("mechanism.lookup.scroll");
+        return List.of(
+            new RecipeView("mechanism:scroll", name, new ItemStack(MechanismsMod.WARRANT), List.of(new RecipeView.Slot(0, 18, List.of(new ItemStack(MechanismsMod.WARRANT)))), List.of(new RecipeView.Slot(94, 18, scroll)), RecipeView.Decoration.ARROW, Component.translatable("mechanism.lookup.scroll_note")),
+            new RecipeView("mechanism:scroll", name, new ItemStack(MechanismsMod.WARRANT), List.of(new RecipeView.Slot(0, 18, scroll)), List.of(new RecipeView.Slot(94, 18, List.of(Puppets.item(Packed.fresh(Look.PLAIN.with(Craft.BUILD)))))), RecipeView.Decoration.ARROW, Component.translatable("mechanism.lookup.scroll_use")));
     }
 
     /** What each part of a puppet is made of. */

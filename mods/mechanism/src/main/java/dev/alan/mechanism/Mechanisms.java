@@ -55,8 +55,9 @@ public final class Mechanisms {
     }
 
     /** Whether one of its blocks is there now. */
-    static boolean covers(Mechanism mechanism, BlockPos pos) {
+    public static boolean covers(Mechanism mechanism, BlockPos pos) {
         int at = mechanism.state().at();
+        if (mechanism.stairs() && at != 0) return mechanism.frame().has(pos.relative(mechanism.plan().way(), -mechanism.reach(pos, at)));
         if (!mechanism.shifted(at).inside(pos)) return false;
         if (mechanism.plan().kind() != Kind.SPLIT || at == 0) return mechanism.shifted(at).has(pos);
         for (var side : Direction.AxisDirection.values()) {
@@ -332,11 +333,12 @@ public final class Mechanisms {
         }
         if (++live.idle < mechanism.plan().close() * 20) return;
         // Whoever stands in the door is waited for.
-        if (level.getEntitiesOfClass(LivingEntity.class, box(mechanism).inflate(0.4, 0, 0.4), entity -> !entity.isSpectator()).isEmpty()) go(level, mechanism, mechanism.place(false), null, true);
+        if (level.getEntitiesOfClass(LivingEntity.class, (mechanism.stairs() ? box(mechanism.now()) : box(mechanism)).inflate(0.4, 0, 0.4), entity -> !entity.isSpectator()).isEmpty()) go(level, mechanism, mechanism.place(false), null, true);
         else live.idle -= 10;
     }
 
-    private static AABB box(Mechanism mechanism) { return AABB.encapsulatingFullBlocks(mechanism.frame().min(), mechanism.frame().max()); }
+    private static AABB box(Mechanism mechanism) { return box(mechanism.frame()); }
+    private static AABB box(Frame frame) { return AABB.encapsulatingFullBlocks(frame.min(), frame.max()); }
 
     private static boolean somebodyNear(ServerLevel level, Mechanism mechanism) {
         int far = mechanism.triggers().near();

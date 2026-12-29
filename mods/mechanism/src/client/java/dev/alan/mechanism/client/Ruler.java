@@ -187,7 +187,7 @@ public final class Ruler {
 
     /** The mechanism that a block belongs to, as far as the client knows; one that is open is found where it is now. */
     static @Nullable Mechanism at(BlockPos pos) {
-        for (Mechanism mechanism : near) if (mechanism.now().has(pos)) return mechanism;
+        for (Mechanism mechanism : near) if (dev.alan.mechanism.Mechanisms.covers(mechanism, pos)) return mechanism;
         // The blocks of an open one may be inside a wall, so its frame has to do.
         for (Mechanism mechanism : near) if (mechanism.frame().inside(pos)) return mechanism;
         return null;

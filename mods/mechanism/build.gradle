@@ -12,7 +12,7 @@ fabricApi {
 	}
 }
 
-// MECHANISM_PART=slow、medium、fast、moves、look、safe、walls、doors、triggers、switches、storeys、ruler、demo、tabs、puppet_dig、puppet_rock、puppet_ledge、puppet_rescue、puppet_reload、puppet_look、puppet_fell、puppet_gather、puppet_carry、puppet_full、puppet_wet、puppet_safe、puppet_half、puppet_command、puppet_parts、puppet_fold、puppet_orders、puppet_kinds、puppet_mods（要加 MECHANISM_WITH_MODS=1）、puppet_bench、bench 只跑一組；各用自己的執行目錄，才能同時跑。
+// MECHANISM_PART=slow、medium、fast、moves、look、safe、walls、doors、triggers、switches、storeys、ruler、demo、tabs、puppet_dig、puppet_rock、puppet_ledge、puppet_rescue、puppet_reload、puppet_look、puppet_fell、puppet_gather、puppet_carry、puppet_full、puppet_wet、puppet_safe、puppet_half、puppet_command、puppet_parts、puppet_fold、puppet_orders、puppet_kinds、puppet_mods（要加 MECHANISM_WITH_MODS=1）、puppet_bench、crew_dig、crew_pace、crew_mods（同樣要加 WITH_MODS）、crew_fell、crew_gather、crew_carry、crew_build、build_turn、build_lack、build_safe、build_reload、build_look、build_scroll、build_bench、guard_friends、guard_fight、guard_mods（同樣要加）、stairs、stairs_ride、stairs_reload、bench 只跑一組；各用自己的執行目錄，才能同時跑。
 def testPart = System.getenv('MECHANISM_PART')
 if (testPart) loom { runs.named('clientGameTest') { runDir = "build/run/clientGameTest-$testPart" } }
 

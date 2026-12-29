@@ -28,7 +28,7 @@ final class Look {
     /** One block as the game draws it, among the others. */
     static final class Piece extends MovingBlockRenderState {
         private final Cells cells;
-        private final Vec3i shift;
+        final Vec3i shift;
         final Cells.Cell cell;
 
         Piece(Cells cells, Cells.Cell cell, Vec3i shift, ClientLevel level) {
@@ -43,7 +43,7 @@ final class Look {
             lightEngine = level.getLightEngine();
         }
 
-        @Override public BlockState getBlockState(BlockPos pos) { return cells.state(pos.subtract(shift)); }
+        @Override public BlockState getBlockState(BlockPos pos) { return cells.with(cell, pos.subtract(shift)); }
     }
 
     /** Forgotten together with the entity. */
@@ -55,7 +55,7 @@ final class Look {
     /** Those that can be seen at all. */
     private final List<Cells.Cell> outer = new ArrayList<>();
     private List<Piece> pieces = List.of();
-    private Vec3i shift;
+    private int far = Integer.MIN_VALUE;
 
     /** Only once it has its blocks. */
     static Look of(MovingBlocks blocks, ClientLevel level) { return KNOWN.computeIfAbsent(blocks, key -> new Look(key.cells(), level)); }
@@ -66,7 +66,7 @@ final class Look {
         for (Cells.Cell cell : cells.all) {
             if (cell.state().getRenderShape() == RenderShape.MODEL)
                 for (Direction side : Direction.values())
-                    if (!cells.covered(cell.pos(), side)) {
+                    if (!cells.covered(cell, side)) {
                         outer.add(cell);
                         break;
                     }
@@ -80,9 +80,9 @@ final class Look {
             }
             if (!whole(cell.state())) continue;
             for (Direction side : Direction.values()) {
-                if (whole(cells.state(cell.pos().relative(side)))) continue;
+                if (whole(cells.beside(cell, side))) continue;
                 for (Direction edge : Direction.values())
-                    if (edge.getAxis() != side.getAxis() && !whole(cells.state(cell.pos().relative(edge)))) runes.add(new Rune(cell, side, edge));
+                    if (edge.getAxis() != side.getAxis() && !whole(cells.beside(cell, edge))) runes.add(new Rune(cell, side, edge));
             }
         }
     }
@@ -95,12 +95,12 @@ final class Look {
 
     private static boolean whole(BlockState state) { return !state.isAir() && state.isCollisionShapeFullBlock(EmptyBlockGetter.INSTANCE, BlockPos.ZERO); }
 
-    /** @param shift where they are now, in whole blocks; the light there falls on them */
-    List<Piece> pieces(Vec3i shift, ClientLevel level) {
-        if (!shift.equals(this.shift)) {
-            this.shift = shift;
+    /** @param far where they are now, in whole blocks; the light there falls on them */
+    List<Piece> pieces(Direction way, int far, ClientLevel level) {
+        if (far != this.far) {
+            this.far = far;
             var pieces = new ArrayList<Piece>(outer.size());
-            for (Cells.Cell cell : outer) pieces.add(new Piece(cells, cell, shift, level));
+            for (Cells.Cell cell : outer) pieces.add(new Piece(cells, cell, way.getUnitVec3i().multiply((int) cell.reach(far)), level));
             this.pieces = pieces;
         }
         return pieces;
