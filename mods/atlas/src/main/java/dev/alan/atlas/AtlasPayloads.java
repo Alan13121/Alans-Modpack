@@ -14,6 +14,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
 /** What client and server say to each other. The map itself needs none of it: on a server without this mod it works all the same. */
@@ -67,6 +68,45 @@ public final class AtlasPayloads {
     public record Company(ResourceKey<Level> dimension, List<Companion> all) implements CustomPacketPayload {
         public static final Type<Company> TYPE = new Type<>(AtlasMod.id("company"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Company> CODEC = StreamCodec.composite(DIMENSION, Company::dimension, Companion.CODEC.apply(ByteBufCodecs.list()), Company::all, Company::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Client → server: the chunk in the middle of what the large map looks at from afar, once a second; none when it has stopped. */
+    public record Look(ResourceKey<Level> dimension, Optional<ChunkPos> chunk) implements CustomPacketPayload {
+        public static final Type<Look> TYPE = new Type<>(AtlasMod.id("look"));
+        public static final StreamCodec<ByteBuf, Look> CODEC = StreamCodec.composite(DIMENSION, Look::dimension, ByteBufCodecs.optional(ChunkPos.STREAM_CODEC), Look::chunk, Look::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server → client: there is nothing to look at from afar (any more). */
+    public record LookOver() implements CustomPacketPayload {
+        public static final Type<LookOver> TYPE = new Type<>(AtlasMod.id("look_over"));
+        public static final StreamCodec<ByteBuf, LookOver> CODEC = StreamCodec.unit(new LookOver());
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server → client: everybody around the chunk one looks at from afar, once a second. */
+    public record Seen(ChunkPos middle, List<Companion> all) implements CustomPacketPayload {
+        public static final Type<Seen> TYPE = new Type<>(AtlasMod.id("seen"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Seen> CODEC = StreamCodec.composite(ChunkPos.STREAM_CODEC, Seen::middle, Companion.CODEC.apply(ByteBufCodecs.list()), Seen::all, Seen::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server → client: all cave floors of a chunk, see {@link dev.alan.atlas.map.Caves}. */
+    public record Floors(ResourceKey<Level> dimension, int x, int z, int[] floors) implements CustomPacketPayload {
+        public static final Type<Floors> TYPE = new Type<>(AtlasMod.id("floors"));
+        public static final StreamCodec<FriendlyByteBuf, Floors> CODEC = StreamCodec.of((out, value) -> {
+            DIMENSION.encode(out, value.dimension);
+            out.writeInt(value.x).writeInt(value.z).writeInt(value.floors.length);
+            for (int floor : value.floors) out.writeInt(floor);
+        }, in -> {
+            var dimension = DIMENSION.decode(in);
+            int x = in.readInt(), z = in.readInt();
+            // No chunk has more floors than blocks, and none that is honest claims to.
+            var floors = new int[Math.min(in.readInt(), in.readableBytes() / 4)];
+            for (int i = 0; i < floors.length; i++) floors[i] = in.readInt();
+            return new Floors(dimension, x, z, floors);
+        });
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 

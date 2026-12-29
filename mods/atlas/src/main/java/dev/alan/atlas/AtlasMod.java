@@ -32,6 +32,11 @@ public final class AtlasMod implements ModInitializer {
     @Override public void onInitialize() {
         PayloadTypeRegistry.serverboundPlay().register(AtlasPayloads.Done.TYPE, AtlasPayloads.Done.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(AtlasPayloads.Travel.TYPE, AtlasPayloads.Travel.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(AtlasPayloads.Look.TYPE, AtlasPayloads.Look.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(AtlasPayloads.LookOver.TYPE, AtlasPayloads.LookOver.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(AtlasPayloads.Seen.TYPE, AtlasPayloads.Seen.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(AtlasPayloads.Floors.TYPE, AtlasPayloads.Floors.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(AtlasPayloads.Look.TYPE, (payload, context) -> FarSight.look(context.player(), payload));
         PayloadTypeRegistry.clientboundPlay().register(AtlasPayloads.Order.TYPE, AtlasPayloads.Order.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(AtlasPayloads.Reveal.TYPE, AtlasPayloads.Reveal.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(AtlasPayloads.Found.TYPE, AtlasPayloads.Found.CODEC);
@@ -45,17 +50,20 @@ public final class AtlasMod implements ModInitializer {
             Reveals.tick(server);
             Explorer.tick(server);
             Company.tick(server);
+            FarSight.tick(server);
         });
         ServerPlayerEvents.JOIN.register(Explorer::joined);
         ServerPlayerEvents.LEAVE.register(player -> {
             Explorer.leaves(player);
             Company.leaves(player);
+            FarSight.leaves(player);
         });
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> Explorer.reloaded());
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             Reveals.clear();
             Explorer.clear();
             Company.clear();
+            FarSight.clear();
         });
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(Commands.literal(MOD_ID)
             .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))

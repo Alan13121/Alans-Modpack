@@ -355,6 +355,10 @@ TASKS = [
      "符道大成", "八種符籙組合都發動過一次。", "Master of Talismans", "Set off each of the eight combinations once."),
     ("ch7/immortal_talisman", "ch7/first_talisman", "challenge", "cultivation:blades_talisman", impossible(), 800, [(mc("diamond"), 6)], False,
      "一筆不差", "畫出一張仙品的符。", "Not a Hair Off", "Draw a talisman of immortal grade."),
+    ("ch7/spirit_sense", "ch7/first_path", "task", mc("ender_eye"), impossible(), 100, [(mc("golden_carrot"), 8)], False,
+     "神識初開", "點一下左 Alt，用神識看看四周。走任何一條修仙路線都可以。", "The Inner Eye Opens", "Tap Left Alt and look around with your spirit sense. Any path will do."),
+    ("ch7/ten_enemies", "ch7/spirit_sense", "task", mc("spyglass"), impossible(), 200, [(mc("emerald"), 4)], False,
+     "十面埋伏", "用神識一次掃到十個敵人。", "Surrounded", "Find ten enemies with a single wave of the spirit sense."),
     ("ch7/foundation", "ch7/first_path", "task", mc("lightning_rod"), impossible(), 150, [(mc("golden_apple"), 1)], False,
      "渡劫築基", "撐過三道天雷，突破到築基。", "Foundation", "Survive three lightning strikes and reach Foundation."),
     ("ch7/golden_core", "ch7/foundation", "task", mc("gold_block"), impossible(), 300, [(mc("golden_carrot"), 16)], False,
@@ -373,6 +377,8 @@ TASKS = [
      "行萬里路", "讓地圖記下五種不同的地點：走近村莊、神殿、秘境石門之類的地方就會記下。", "Well Travelled", "Have the map note five kinds of places: just come close to a village, a temple, a gate and so on."),
     ("ch8/monster_city", "ch8/five_places", "goal", mc("lantern"), impossible(), 200, [(mc("diamond"), 2)], False,
      "別有洞天", "在礦世界發現一座怪物城市。", "A City Down There", "Find a monster city in a mine world."),
+    ("ch8/far_sight", "ch8/open_map", "challenge", mc("ender_pearl"), impossible(), 500, [(mc("diamond"), 4)], False,
+     "神遊千里", "修到化神，在大地圖去過的地方點右鍵選「神識探查」。", "A Thousand Miles Away", "Reach Deity, right-click a place you know on the large map and choose Look with the spirit sense."),
 ]
 
 # A tab only shows once its root is done (or an ancestor within two steps is), and the real first task of

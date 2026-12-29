@@ -164,6 +164,7 @@ public final class CultivationMod implements ModInitializer {
                 if (path != null) path.arts().tick(player);
             }
             SpellArts.tickWorld();
+            dev.alan.cultivation.sense.SpiritSenses.tick(server);
             DemonArts.tickWorld(server);
             Tribulations.tick(server);
             Grottos.tick(server);
@@ -213,6 +214,7 @@ public final class CultivationMod implements ModInitializer {
             SpellArts.clear();
             CauldronSkills.clear();
             SoulArts.clear();
+            dev.alan.cultivation.sense.SpiritSenses.clear();
             DemonArts.clear();
             BodyArts.clear();
             Arrays.clear();

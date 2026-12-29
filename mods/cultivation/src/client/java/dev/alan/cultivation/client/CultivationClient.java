@@ -29,6 +29,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -59,6 +60,9 @@ public final class CultivationClient implements ClientModInitializer {
     /** Calls the chosen spirit pet, or opens the list of them when held. Vanilla has its quick actions there, which need a server that offers some. */
     public static final KeyMapping PET = key("pet", InputConstants.KEY_G);
 
+    /** The spirit sense. The window has no menu that this key would open, and letting go of it after switching windows is not a press. */
+    public static final KeyMapping SENSE = key("sense", InputConstants.KEY_LALT);
+
     private static KeyMapping key(String name, int code) {
         return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.cultivation." + name, InputConstants.Type.KEYBOARD, code, CATEGORY));
     }
@@ -79,6 +83,10 @@ public final class CultivationClient implements ClientModInitializer {
         });
         ClientPlayNetworking.registerGlobalReceiver(CultivationPayloads.JianmuPlaces.TYPE, (payload, context) -> context.client().gui.setScreen(new JianmuScreen(payload)));
         ClientPlayNetworking.registerGlobalReceiver(CultivationPayloads.Heard.TYPE, (payload, context) -> BambooHearing.heard(payload.entities()));
+        ClientPlayNetworking.registerGlobalReceiver(CultivationPayloads.Sensed.TYPE, (payload, context) -> SpiritSense.begin(context.client(), payload));
+        ClientPlayNetworking.registerGlobalReceiver(CultivationPayloads.Foes.TYPE, (payload, context) -> SpiritSense.foes(payload.all()));
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> SpiritSense.forget());
+        LevelRenderEvents.COLLECT_SUBMITS.register(SenseWave::submit);
         SpiritRootBlock.openAlmanac = () -> Minecraft.getInstance().gui.setScreen(new AlmanacScreen());
         net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry.getInstance().register(dev.alan.cultivation.garden.GardenContent.PETAL, net.minecraft.client.particle.FallingLeavesParticle.TintedLeavesProvider::new);
         EntityRenderers.register(SoulContent.SOUL, SoulRenderer::new);
@@ -109,7 +117,7 @@ public final class CultivationClient implements ClientModInitializer {
         EntityRenderers.register(TreasureContent.RING_ENTITY, context -> new ModelRenderer<>(context, "cosmos_ring_thrown", ring -> 1f, RingEntity::core));
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, CultivationMod.id("realm"), CultivationHud::extract);
         HudElementRegistry.addLast(CultivationMod.id("soul"), CultivationHud::soul);
-        HeldKey menu = new HeldKey(MENU), tribulation = new HeldKey(TRIBULATION), meditate = new HeldKey(MEDITATE), swap = new HeldKey(SWAP), bag = new HeldKey(BAG), grotto = new HeldKey(GROTTO);
+        HeldKey menu = new HeldKey(MENU), tribulation = new HeldKey(TRIBULATION), meditate = new HeldKey(MEDITATE), swap = new HeldKey(SWAP), bag = new HeldKey(BAG), grotto = new HeldKey(GROTTO), sense = new HeldKey(SENSE);
         HeldKey[] arts = Arrays.stream(ARTS).map(HeldKey::new).toArray(HeldKey[]::new);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Every key does its work once per press, however long it is held.
@@ -119,6 +127,8 @@ public final class CultivationClient implements ClientModInitializer {
             if (swap.pressed(client)) ClientPlayNetworking.send(new CultivationPayloads.SwapBody());
             if (bag.pressed(client)) ClientPlayNetworking.send(new CultivationPayloads.OpenBag());
             if (grotto.pressed(client)) ClientPlayNetworking.send(new CultivationPayloads.ToggleGrotto());
+            if (sense.pressed(client)) ClientPlayNetworking.send(new CultivationPayloads.Sense(SenseConfig.wanted()));
+            SpiritSense.tick(client);
             PetKey.tick(client);
             LightStep.tick(client);
             TeaSenses.tick(client);

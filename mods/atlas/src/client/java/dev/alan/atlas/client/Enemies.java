@@ -92,7 +92,10 @@ public final class Enemies {
 
     /** What this is on the map if it can be seen, or null. */
     private static @Nullable Look look(Mob mob) {
-        if (mob.isDeadOrDying() || mob.isInvisible()) return null;
+        return mob.isDeadOrDying() || mob.isInvisible() ? null : kind(mob);
+    }
+
+    public static @Nullable Look kind(Mob mob) {
         var look = ClientPlugins.get().judge(mob);
         if (look != null) return look == Look.HARMLESS ? null : look;
         if (BOSSES.contains(mob.getType())) return BOSS;
@@ -103,7 +106,7 @@ public final class Enemies {
 
     static void collect(Consumer<MapIcon> out) {
         for (Seen seen : SEEN.values())
-            out.accept(MapIcon.at(seen.x, seen.z, seen.look.sign(), seen.look.color(), seen.mob.getDisplayName()).from(seen.oldX, seen.oldZ).alpha(Fade.alpha(now - seen.at)));
+            out.accept(MapIcon.at(seen.x, seen.z, seen.look.sign(), seen.look.color(), seen.mob.getDisplayName()).from(seen.oldX, seen.oldZ).alpha(Fade.alpha(now - seen.at)).who(seen.mob.getId()));
     }
 
     /** For the game tests: how strongly somebody is drawn, 0 for not at all. */

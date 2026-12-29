@@ -22,6 +22,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.ChunkPos;
 import org.jspecify.annotations.Nullable;
 
 /** The whole map on a scroll of silk, with mist where nobody has been. Drag to move it, turn the wheel to come closer. */
@@ -48,6 +49,9 @@ public final class BigMapScreen extends Screen {
     private int askedView;
     private MapStore.@Nullable Spot spot;
     private boolean asking;
+    /** Where one has to choose what to do, in units of the screen, and what is below it. */
+    private @Nullable Choice choice;
+    private record Choice(double x, double y, Marker marker, Component look) {}
 
     BigMapScreen() {
         super(Component.translatable("atlas.map.title"));
@@ -99,6 +103,7 @@ public final class BigMapScreen extends Screen {
         addRenderableWidget(new Plaque(x, y, small, BAR, "atlas.map.legend", () -> minecraft.gui.setScreen(new LegendScreen(this))));
         addRenderableWidget(new Plaque(x + small + 4, y, small, BAR, "atlas.map.settings", () -> minecraft.gui.setScreen(new SettingsScreen(this))));
         if (caves) addRenderableWidget(new Heights());
+        if (choice != null) choices(choice);
         if (!choosing) return;
         int rows = rows();
         firstWorld = Math.clamp(firstWorld, 0, Math.max(0, worlds.size() - rows));
@@ -108,10 +113,42 @@ public final class BigMapScreen extends Screen {
         }
     }
 
+    /** Next to the mouse: a marker as always, or a look at the place as it is now. */
+    private void choices(Choice at) {
+        var mark = Component.translatable("atlas.map.mark");
+        int wide = Math.max(font.width(mark), font.width(at.look)) + 16, x = Math.clamp((int) at.x, ROLLER + 2, width - ROLLER - 2 - wide), y = Math.clamp((int) at.y, BAR + 10, height - 18 - 2 * ROW);
+        addRenderableWidget(new Plaque(x, y, wide, ROW, () -> mark, () -> {
+            choice = null;
+            edit(at.marker, true);
+        }));
+        addRenderableWidget(new Plaque(x, y + ROW, wide, ROW, () -> at.look, () -> {
+            choice = null;
+            FarView.begin(world.dimension, new ChunkPos(at.marker.x() >> 4, at.marker.z() >> 4));
+            rebuildWidgets();
+        }));
+    }
+
+    private void rightClick(double x, double y, Marker draft) {
+        var look = world == worlds.getFirst() ? ClientPlugins.get().offer(minecraft) : null;
+        if (look == null) {
+            edit(draft, true);
+            return;
+        }
+        MapSession.ask(world, store -> store.known(draft.x() >> 4, draft.z() >> 4)).whenComplete((known, failed) -> minecraft.execute(() -> {
+            if (minecraft.gui.screen() != this) return;
+            if (known == null || !known) edit(draft, true);
+            else {
+                choice = new Choice(x, y, draft, look);
+                rebuildWidgets();
+            }
+        }));
+    }
+
     private int rows() { return Math.max(1, (height - BAR - 40) / ROW); }
 
     private void go(MapWorld next) {
         choosing = false;
+        if (next != worlds.getFirst()) FarView.end();
         if (next == worlds.getFirst()) home();
         else {
             world = next;
@@ -239,15 +276,27 @@ public final class BigMapScreen extends Screen {
     }
 
     private void live(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        var icons = LiveIcons.all();
+        if (FarView.open()) {
+            int[] at = FarView.frame();
+            int x0 = Math.round(screenX(at[0])), y0 = Math.round(screenY(at[1])), x1 = Math.round(screenX(at[2])), y1 = Math.round(screenY(at[3]));
+            g.outline(x0 - 1, y0 - 1, x1 - x0 + 2, y1 - y0 + 2, 0xFF1E5A54);
+            g.outline(x0, y0, x1 - x0, y1 - y0, 0xFF8FF2E4);
+        }
+        var icons = FarView.with(minecraft.level, LiveIcons.all());
         float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Icons.live(g, icons, partial, Icons.CROWD_LARGE * gui() / scale(), 1, (x, z, far) -> {
             float sx = screenX(x), sy = screenY(z);
             return sx < -20 || sy < -20 || sx > width + 20 || sy > height + 20 ? null : new float[] {sx, sy};
         });
         g.nextStratum();
+        int notes = 0;
         for (var icon : icons) {
             float x = screenX(icon.x(partial)), y = screenY(icon.z(partial));
+            // Several of them close together are listed below each other.
+            if (icon.note() != null && !icon.far() && Math.abs(x - mouseX) <= 5 && Math.abs(y - mouseY) <= 5) {
+                if (notes++ < 6) label(g, icon.note(), mouseX, mouseY + 1 + 10 * notes);
+                continue;
+            }
             if (icon.sign() != Sign.DOT && (icon.far() && zoom >= 0 || Math.abs(x - mouseX) <= Icons.SIZE / 2.0 && Math.abs(y - mouseY) <= Icons.SIZE / 2.0))
                 label(g, icon.name(), Math.round(x), Math.round(y) + 9);
         }
@@ -306,8 +355,9 @@ public final class BigMapScreen extends Screen {
         if (super.mouseClicked(event, doubleClick)) return true;
         if (widgetAt(event.x(), event.y())) return false;
         setFocused(null);
-        if (choosing) {
+        if (choosing || choice != null) {
             choosing = false;
+            choice = null;
             rebuildWidgets();
             return true;
         }
@@ -316,7 +366,7 @@ public final class BigMapScreen extends Screen {
             if (marker != null) edit(marker, false);
             else {
                 int x = blockX(event.x()), z = blockZ(event.y());
-                edit(MapActions.draft(world, x, floor(x, z).orElse(minecraft.player.getBlockY() - 1) + 1, z), true);
+                rightClick(event.x(), event.y(), MapActions.draft(world, x, floor(x, z).orElse(minecraft.player.getBlockY() - 1) + 1, z));
             }
             return true;
         }
@@ -361,6 +411,10 @@ public final class BigMapScreen extends Screen {
         }
         int next = Math.clamp(zoom + (int) Math.signum(scrollY), FARTHEST, CLOSEST);
         if (next == zoom) return true;
+        if (choice != null) {
+            choice = null;
+            rebuildWidgets();
+        }
         // The place below the mouse stays there.
         double px = x * gui() - width * gui() / 2.0, py = y * gui() - height * gui() / 2.0;
         centerX += px / scale() - px / Math.scalb(1.0, next);
@@ -377,7 +431,11 @@ public final class BigMapScreen extends Screen {
         return true;
     }
 
-    @Override public void removed() { pages.close(); }
+    @Override public void removed() {
+        pages.close();
+        choice = null;
+        FarView.end();
+    }
     @Override public boolean isPauseScreen() { return false; }
 
     /** Which height of the caves is shown: the top of the slider is the top of the world. */

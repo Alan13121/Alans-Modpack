@@ -19,6 +19,7 @@
   "atlas.map.height": "高度",
   "atlas.map.spot": "%s, %s, %s",
   "atlas.map.spot_biome": "%s　%s",
+  "atlas.map.mark": "插標記",
   "atlas.map.hint": "拖曳移動・滾輪縮放・右鍵標記",
   "atlas.map.hint_travel": "左鍵傳送・右鍵標記・滾輪縮放",
   "atlas.quick.title": "山河圖",

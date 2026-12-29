@@ -129,6 +129,18 @@
         {"id": "heavenly_demon", "name": "cultivation.realm.heavenly_demon", "values": {"realm": "4"}, "commands": ["?cultivation avatar"]}
       ]
     },
+    {
+      "id": "sense",
+      "icon": "minecraft:ender_eye",
+      "commands": ["cultivation path cultivation:spell", "cultivation realm ${realm}", "cultivation progress 1000000000"],
+      "choices": [
+        {"id": "qi_condensation", "name": "cultivation.realm.qi_condensation", "values": {"realm": "0"}},
+        {"id": "foundation", "name": "cultivation.realm.foundation", "values": {"realm": "1"}},
+        {"id": "golden_core", "name": "cultivation.realm.golden_core", "values": {"realm": "2"}},
+        {"id": "nascent_soul", "name": "cultivation.realm.nascent_soul", "values": {"realm": "3"}},
+        {"id": "deity", "name": "cultivation.realm.deity", "values": {"realm": "4"}}
+      ]
+    },
     {"id": "tribulation", "icon": "minecraft:lightning_rod", "commands": ["cultivation tribulation"]},
     {"id": "grotto", "icon": "minecraft:cherry_sapling", "commands": ["cultivation grotto"]},
     {

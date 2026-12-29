@@ -6,6 +6,7 @@ import dev.alan.atlas.map.PlaceKind;
 import dev.alan.atlas.map.Sign;
 import dev.alan.cultivation.array.ArrayContent;
 import dev.alan.cultivation.array.ArrayType;
+import dev.alan.cultivation.beast.Beast;
 import dev.alan.cultivation.demon.DemonContent;
 import dev.alan.cultivation.garden.GardenContent;
 import dev.alan.cultivation.garden.Plant;
@@ -13,17 +14,22 @@ import dev.alan.cultivation.garden.SpiritRootBlockEntity;
 import dev.alan.cultivation.grotto.Grottos;
 import dev.alan.cultivation.pet.Pets;
 import dev.alan.cultivation.secret.SecretContent;
+import dev.alan.cultivation.sense.SenseKind;
+import dev.alan.cultivation.sense.Sensing;
+import dev.alan.cultivation.sense.SpiritSenses;
 import dev.alan.cultivation.spell.SoulWalk;
 import java.util.function.Consumer;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
 
 /** What cultivators have on the map: gates, teleport arrays, jianmus, their own plants, their pet and the body they are not in. */
 public final class CultivationAtlasPlugin implements AtlasPlugin {
-    private static final int BODY = 0x8A1C2E;
+    private static final int BODY = 0x8A1C2E, RED = 0xE0241C;
 
     @Override public void register(Registry registry) {
         registry.place(SecretContent.CORE_ENTITY, (player, gate) -> PlaceKind.GATE);
@@ -35,6 +41,19 @@ public final class CultivationAtlasPlugin implements AtlasPlugin {
             var anchor = SoulWalk.away(player) ? player.getAttached(CultivationMod.SOUL_ANCHOR) : null;
             return anchor == null || anchor.dimension() != player.level().dimension() ? at : anchor.position();
         });
+        registry.farsight(new Farsight() {
+            @Override public boolean may(ServerPlayer player, ChunkPos chunk) { return SpiritSenses.far(player, chunk); }
+            @Override public @Nullable Companion seen(ServerPlayer player, Entity entity) { return CultivationAtlasPlugin.seen(entity); }
+            @Override public void began(ServerPlayer player) { Guide.grant(player, "ch8/far_sight"); }
+        });
+    }
+
+    private static @Nullable Companion seen(Entity entity) {
+        var kind = Sensing.of(entity);
+        if (kind == null) return null;
+        var beast = kind == SenseKind.ENEMY && entity instanceof Beast one ? one : null;
+        return new Companion(entity.getUUID(), Sensing.name(entity), entity.position(), beast == null ? Sign.DOT : beast.isKing() ? Sign.CROWN : Sign.BEAST,
+            beast != null ? beast.kind().element.color : kind == SenseKind.ENEMY ? RED : kind.color & 0xFFFFFF);
     }
 
     /** What stands on somebody else's island is their business. */

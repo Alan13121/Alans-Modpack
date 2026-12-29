@@ -75,4 +75,9 @@ final class MapActions {
         var session = MapSession.current();
         if (session != null && session.world.kind != WorldKind.CAVES && session.world.dimension.equals(reveal.dimension())) session.take(reveal.chunk());
     }
+
+    static void floors(AtlasPayloads.Floors floors) {
+        var session = MapSession.current();
+        if (session != null && session.world.dimension.equals(floors.dimension())) session.take(floors);
+    }
 }
