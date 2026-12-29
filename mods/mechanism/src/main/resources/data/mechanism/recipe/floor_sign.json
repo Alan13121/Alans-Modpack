@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "#minecraft:planks",
+    "minecraft:stick",
+    "minecraft:copper_ingot"
+  ],
+  "result": {
+    "id": "mechanism:floor_sign",
+    "count": 2
+  }
+}

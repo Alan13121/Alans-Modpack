@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "mechanism:block/hidden_button"
+    },
+    "powered=true": {
+      "model": "mechanism:block/hidden_button_on"
+    }
+  }
+}

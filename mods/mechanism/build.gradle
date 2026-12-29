@@ -1,0 +1,17 @@
+// 共用設定在根目錄 build.gradle；這裡只放本模組額外的設定。
+
+// 自動化遊戲內測試：./gradlew :mods:mechanism:runClientGameTest
+// 截圖存到 build/run/clientGameTest/screenshots。
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'mechanism-test'
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+// MECHANISM_PART=slow、medium、fast、moves、look、safe、walls、doors、triggers、switches、storeys、ruler、demo、tabs、bench 只跑一組；各用自己的執行目錄，才能同時跑。
+def testPart = System.getenv('MECHANISM_PART')
+if (testPart) loom { runs.named('clientGameTest') { runDir = "build/run/clientGameTest-$testPart" } }

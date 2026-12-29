@@ -1,0 +1,6 @@
+{
+  "order": 52,
+  "icon": "mechanism:ruler",
+  "requires": "mechanism",
+  "rows": [{"id": "demo", "icon": "mechanism:hidden_button", "commands": ["mechanism demo"]}]
+}

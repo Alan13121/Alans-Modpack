@@ -82,6 +82,7 @@ public final class CheatPackGameTest implements FabricClientGameTest {
             general();
             shapeshift();
             logistics();
+            mechanism();
             atlas();
             combat();
             mineWorld();
@@ -102,7 +103,7 @@ public final class CheatPackGameTest implements FabricClientGameTest {
         context.getInput().pressKey(InputConstants.KEY_F8);
         context.waitFor(mc -> mc.gui.screen() instanceof CheatScreen);
         int tabs = server.computeOnServer(s -> Cheats.tabs().size());
-        check(tabs == 7, "seven tabs (" + tabs + ")");
+        check(tabs == 8, "eight tabs (" + tabs + ")");
         for (int i = 0; i < tabs; i++) {
             int tab = i;
             context.runOnClient(mc -> ((CheatScreen) mc.gui.screen()).select(tab));
@@ -579,6 +580,19 @@ public final class CheatPackGameTest implements FabricClientGameTest {
         check(state.startsWith("true 256 ") && !state.endsWith(" 0"), "the warehouse works, holds the goods and crafts torches (" + state + ")");
         // There is no room for a second one in the same place.
         check(!attempt("logistics", "demo", Cheats.RUN).isEmpty(), "a blocked warehouse says so");
+    }
+
+    private void mechanism() {
+        // Beside the warehouse, which holds goods and so is not built over.
+        server.runCommand("tp @p 30 200 -30 180 0");
+        server.runCommand("fill 10 199 -64 40 199 -30 minecraft:grass_block");
+        context.waitTicks(10);
+        run("mechanism", "demo");
+        context.waitTicks(20);
+        context.takeScreenshot("cheat-mechanism");
+        check(server.computeOnServer(s -> dev.alan.mechanism.MechanismStore.get(s).all().size()) == 5, "a house with five mechanisms");
+        server.runCommand("tp @p 0 200 0 0 0");
+        context.waitTicks(10);
     }
 
     private void atlas() {

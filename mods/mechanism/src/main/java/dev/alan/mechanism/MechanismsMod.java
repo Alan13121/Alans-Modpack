@@ -1,0 +1,122 @@
+package dev.alan.mechanism;
+
+import java.util.Set;
+import java.util.function.Function;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
+import net.minecraft.core.Registry;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.material.MapColor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public final class MechanismsMod implements ModInitializer {
+    public static final String MOD_ID = "mechanism";
+    public static final Logger LOG = LoggerFactory.getLogger(MOD_ID);
+    public static Identifier id(String name) { return Identifier.fromNamespaceAndPath(MOD_ID, name); }
+
+    /** Blocks that stay where they are. */
+    public static final TagKey<Block> FIXED = TagKey.create(Registries.BLOCK, id("fixed"));
+    private static final ResourceKey<EntityType<?>> MOVING_KEY = ResourceKey.create(Registries.ENTITY_TYPE, id("moving_blocks"));
+    public static final EntityType<MovingBlocks> MOVING_BLOCKS = Registry.register(BuiltInRegistries.ENTITY_TYPE, MOVING_KEY, EntityType.Builder.<MovingBlocks>of(MovingBlocks::new, MobCategory.MISC)
+        .sized(1, 1).clientTrackingRange(16).updateInterval(20).noSave().noSummon().noLootTable().fireImmune().build(MOVING_KEY));
+    /** Buildings that belong to somebody else, such as the monster city. */
+    public static final TagKey<Structure> NOT_HERE = TagKey.create(Registries.STRUCTURE, id("not_here"));
+
+    /** A point of light that rises from the runes. */
+    public static final SimpleParticleType MOTE = Registry.register(BuiltInRegistries.PARTICLE_TYPE, id("mote"), FabricParticleTypes.simple());
+
+    private static <B extends Block> B block(String name, Function<BlockBehaviour.Properties, B> factory, BlockBehaviour.Properties properties) {
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, id(name));
+        B block = Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.setId(key)));
+        ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id(name));
+        Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));
+        return block;
+    }
+
+    private static SwitchBlock hidden(SwitchBlock.Type type) {
+        return block(type.id(), p -> new SwitchBlock(type, p), BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f, 6).sound(SoundType.BAMBOO_WOOD));
+    }
+
+    private static final ResourceKey<Item> RULER_KEY = ResourceKey.create(Registries.ITEM, id("ruler"));
+    /** All it does is done on the client, see Ruler there. */
+    public static final Item RULER = Registry.register(BuiltInRegistries.ITEM, RULER_KEY, new Item(new Item.Properties().setId(RULER_KEY).stacksTo(1)));
+    public static final SwitchBlock BUTTON = hidden(SwitchBlock.Type.BUTTON), PLATE = hidden(SwitchBlock.Type.PLATE), LEVER = hidden(SwitchBlock.Type.LEVER);
+    public static final FloorSignBlock FLOOR_SIGN = block("floor_sign", FloorSignBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1).sound(SoundType.BAMBOO_WOOD).noOcclusion().noCollision()
+        .lightLevel(state -> state.getValue(FloorSignBlock.LIT) ? 9 : 0));
+    public static final BlockEntityType<SwitchBlockEntity> SWITCH_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("switch"), new BlockEntityType<>(SwitchBlockEntity::new, Set.of(BUTTON, PLATE, LEVER)));
+    public static final BlockEntityType<FloorSignBlockEntity> SIGN_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("floor_sign"), new BlockEntityType<>(FloorSignBlockEntity::new, Set.of(FLOOR_SIGN)));
+    public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("main"), FabricCreativeModeTab.builder().title(Component.translatable("itemGroup.mechanism"))
+        .icon(() -> new ItemStack(RULER)).displayItems((parameters, entries) -> {
+            entries.accept(RULER);
+            entries.accept(BUTTON);
+            entries.accept(PLATE);
+            entries.accept(LEVER);
+            entries.accept(FLOOR_SIGN);
+        }).build());
+
+    /** After all entities had their turn, so that whoever is taken along has not moved yet when the next tick begins. */
+    private static void tick(ServerLevel level) {
+        Moves.tick(level);
+        Signals.tick(level);
+        Switches.tick(level);
+        Lifts.tick(level);
+        Mechanisms.tick(level);
+        Requests.tick(level);
+    }
+
+    @Override public void onInitialize() {
+        Journal.register();
+        Payloads.register();
+        Requests.register();
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            Moves.started(server);
+            for (ServerLevel level : server.getAllLevels()) Signals.refresh(level);
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> Moves.stopping());
+        ServerLifecycleEvents.AFTER_SAVE.register((server, flush, force) -> Moves.saved(flush));
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            Moves.stopped();
+            Mechanisms.clear();
+            Lifts.clear();
+            Signals.clear();
+            Requests.clear();
+        });
+        ServerTickEvents.END_LEVEL_TICK.register(MechanismsMod::tick);
+        ServerPlayerEvents.JOIN.register(Moves::join);
+        ServerPlayerEvents.LEAVE.register(player -> {
+            Moves.leave(player);
+            Requests.left(player);
+        });
+        CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> Demo.register(dispatcher));
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> player instanceof ServerPlayer server ? Lifts.use(server, hand, hit) : InteractionResult.PASS);
+        AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> Mechanisms.knock(player, level, pos));
+    }
+}

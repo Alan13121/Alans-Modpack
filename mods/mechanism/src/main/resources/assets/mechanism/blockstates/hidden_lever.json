@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "mechanism:block/hidden_lever"
+    },
+    "powered=true": {
+      "model": "mechanism:block/hidden_lever_on"
+    }
+  }
+}

@@ -53,7 +53,7 @@ BOOK = [
 - F8：作弊者模式選單，直接進入想玩的玩法（有權限才能用，見「指令與問答」）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 132 個任務。
+- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 136 個任務。
 - 總覽：每個模組一列，寫著目前在哪一階段和下一步，點一下就跳到那一頁。修仙只列出已經開始的路線。
 - 左邊選模組（點「修仙」展開各條路線），右邊是任務節點，由左到右是一個個階段。拖曳或滾輪可以移動。
 - 節點：灰色是還沒輪到，藍框是現在可以做，金框閃爍加「!」是可以領獎，綠色打勾是領過了。標「支線」的任務不影響階段。
@@ -88,7 +88,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - F8: cheat menu that puts you straight into any gameplay (if allowed, see Commands & FAQ).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 132 quests.
+- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 136 quests.
 - Overview: one row per module with the stage you are in and what to do next; click a row to go to its page. Of Cultivation only the paths you have started are listed.
 - Pick a module on the left (click Cultivation to unfold its paths). On the right are its quests as nodes, stage by stage from left to right. Drag or use the wheel to move around.
 - Nodes: grey is not your turn yet, a blue border is ready to do, a flashing gold border with "!" has a reward waiting, green with a tick is claimed. Side quests do not hold a stage back.
@@ -2414,6 +2414,99 @@ Hold ` to open it: mark this place, change the range, hide the minimap, caves, h
 - Your grotto-heaven keeps its map. A secret realm is different every time, so its map lasts for one visit only.""",
      ["ch8/open_map", "ch8/first_marker", "ch8/death_point", "ch8/five_places", "ch8/monster_city", "ch8/far_sight"]),
 
+    ("mechanism:ruler", "機關術", "Mechanisms",
+     """# 機關術是什麼
+框起來的牆會變成門，地板會變成雲台（電梯）。不用拉紅石線，也沒有燃料、耐久或冷卻。
+# 三步做一扇門
+- 合成機關尺：木棍 1、紅石 1、銅錠 2。
+- 右鍵點牆的兩個對角，框住要動的部分，再輕點框面打開畫面。
+- 選「滑門」和方向，按「完成」。走近就會打開，3 秒後自己關上。
+# 機關尺
+- 最大 32×32×32，最多 4096 格。
+- 按住右鍵拉框的一面可以調整大小；左鍵點掉不要的方塊，再點一次加回來。
+- 外面的半透明影子是動完的樣子，箭頭是方向。按 Esc 回去調整框，蹲下按左鍵放棄。
+- 蹲下按右鍵點現有的機關：修改、試動或取消。取消後方塊會原樣留下。
+- 拿著機關尺時，附近的機關都會顯示外框、名稱和連線。
+# 六種機關
+- 滑門：整塊往一個方向移開。對開門：從中間分成兩半。沉門：沉進地下，或升上去。
+- 雲台：在樓層之間上下的地板或整個車廂。
+- 伸縮橋：先照伸出來的樣子框好，收起時會縮進牆裡。
+- 暗格：敲一下就會移開的小門。
+- 開著「收進牆裡」時，可以直接滑進緊鄰的實心牆或地板，不用預留空間。
+- 速度有慢、中、快，每秒 2、4、8 格。自動關上的時間可以改，也可以不關；門口有人就會等。
+# 雲台與樓層牌
+- 樓層牌：木板 1、木棍 1、銅錠 1，合成 2 塊。掛在每一層通道旁 5 格內，雲台會停在牌子下方的地板。
+- 拿機關尺蹲下按右鍵點牌子，可以取名和調整地板高度。雲台到了，牌子會發光。
+- 右鍵點牌子叫雲台過來。空手右鍵點雲台會列出樓層，點了就走。
+- 站在上面跳躍上一層、蹲下下一層；可以在雲台的設定裡關掉。
+- 拿機關尺先點牌子再點那一層的門，雲台到了門才開，離開就關。
+# 怎麼讓它動
+- 機關按鈕、踏板、拉桿：原版的按鈕、木壓力板、拉桿，各加銅錠 1、紅石 1。放好後拿方塊對它按右鍵，它就變成那個方塊的樣子，方塊不會消耗。
+- 有人靠近：1～8 格（新的門預設 3 格），可以選所有玩家、只有主人，或包含生物。
+- 敲方塊：左鍵敲一下或三下，可以指定敲哪一格。要挖掉機關的方塊時，蹲下再挖。
+- 紅石：旁邊有訊號就打開。雲台收到訊號會到上一層，到頂後回到最底層。
+- 時間：白天開，或晚上開。
+- 無線連接：拿機關尺右鍵點開關，再點機關。同一個世界內不限距離和數量；再連一次就取消。
+- 機關也能送出紅石：在「觸發」頁指定方塊，動作時或開啟中送出訊號。
+# 順序表
+- 拿機關尺蹲下按右鍵點開關，就能排順序，最多 32 步：開、關、切換、等待、送紅石、音效。
+- 可以重複執行，或一直重複到再按一次。
+- 再按一次開關時，可以重頭開始，或倒著跑回去。
+# 要知道的事
+- 箱子的內容會跟著走，火把、按鈕、地毯也不會掉。移動途中打不開箱子，熔爐和漏斗會暫停。
+- 畫和物品展示框不會跟著走，會掉成物品。
+- 夾到人不會受傷；推不開就退回去。被擋住時會寫出哪裡擋住。
+- 移動途中關掉遊戲也不會遺失東西，重開後會直接在目的地。
+- 不能移動的方塊：基岩、傳送門、物流的控制器與電纜、陣眼、秘境石門等。怪物城市的建築不能做成機關。
+- 離得太遠、還沒載入的機關會記住要做的事，等你走近再動。
+- 想先看看：有管理員權限時輸入 /mechanism demo，會在面前蓋一間示範屋。""",
+     """# What mechanisms are
+Frame a wall and it becomes a door; frame a floor and it becomes a cloud platform, which is a lift. No redstone lines, no fuel, no wear, no waiting.
+# A door in three steps
+- Craft an artisan's ruler: 1 stick, 1 redstone, 2 copper ingots.
+- Right-click two opposite corners of the part of the wall that should move, then click the frame to open its sheet.
+- Choose Sliding and a way, then Done. It opens when you come near and closes by itself after 3 seconds.
+# The ruler
+- A frame is at most 32x32x32, with at most 4096 blocks.
+- Hold the right button on a side and pull to change its size. Left-click a block to leave it out, and again to take it back in.
+- The translucent shape shows where the blocks will be, the arrow shows the way. Esc goes back to the frame; sneak and left-click to drop it.
+- Sneak and right-click a mechanism to change it, try it or take it apart. The blocks stay as they are.
+- With the ruler in your hand, the mechanisms nearby show their outlines, names and connections.
+# Six kinds
+- Sliding: all of it one way. Double: two halves, each to its side. Sinking: into the ground, or up.
+- Platform: a floor, or a whole cabin, that goes from storey to storey.
+- Bridge: frame it the way it lies when it is out; it draws back into the wall.
+- Secret: a small door that opens when you knock.
+- With Into walls on, it goes straight into the solid wall or floor next to it, and no room is needed.
+- Slow, medium and fast are 2, 4 and 8 blocks a second. The time until a door closes can be changed, or it can stay open; it waits while somebody stands in the way.
+# Platforms and storey plaques
+- Storey plaques: 1 plank, 1 stick and 1 copper ingot make 2. Hang one on every storey, at most 5 blocks from the shaft; the platform stops at the floor beneath it.
+- With the ruler, sneak and right-click a plaque to name it and to set the height of the floor. It glows when the platform is there.
+- Right-click a plaque to call the platform. Right-click the platform with an empty hand for the list of storeys.
+- Standing on it, jump to go up and sneak to go down one storey. That can be switched off in its sheet.
+- With the ruler, click a plaque and then the door of that storey: it opens only while the platform is there.
+# What sets them going
+- Hidden buttons, plates and levers: the vanilla button, wooden pressure plate or lever with 1 copper ingot and 1 redstone. Right-click one with any block and it looks like that block, which is not used up.
+- Coming near: 1 to 8 blocks (3 for a new door); all players, only the owner, or mobs as well.
+- Knocking: left-click once or three times, on any block of it or on one you choose. Sneak to break its blocks.
+- Redstone: a signal next to it opens it. A platform goes up one storey, and from the top back to the lowest.
+- Time: open by day, or by night.
+- Without wires: with the ruler, right-click a switch and then a mechanism. In the same world there is no limit to distance or number; doing it again disconnects them.
+- Mechanisms send redstone too: under Triggers, choose the blocks that give a signal while it moves or while it is open.
+# Sequences
+- With the ruler, sneak and right-click a switch to write down up to 32 steps: open, close, toggle, wait, redstone, sound.
+- They can be repeated, or go on until the switch is used again.
+- Using the switch again can start anew, or run backwards.
+# Good to know
+- What is in chests goes along, and torches, buttons and carpets do not fall off. While they move, chests cannot be opened, and furnaces and hoppers pause.
+- Paintings and item frames do not go along; they drop as items.
+- Nobody is hurt. Whoever cannot be pushed aside makes it go back, and if something is in the way it says where.
+- Nothing is lost when you leave the game on the way: it will be where it was going.
+- What cannot be moved: bedrock, portals, the controllers and cables of Logistics, array cores, secret realm gates and so on. The buildings of monster cities cannot be made into mechanisms.
+- Mechanisms that are too far away to be loaded remember what to do until you come close.
+- To see it all first: with operator rights, /mechanism demo builds a house ahead of you.""",
+     ["ch9/first_door", "ch9/ride_lift", "ch9/secret", "ch9/five_at_once"]),
+
     ("minecraft:spyglass", "查詢", "Lookup",
      """# 物品清單
 - 打開背包、箱子或任何容器畫面時，右側會出現物品清單，列出遊戲裡所有物品。
@@ -2504,6 +2597,7 @@ Hold ` to open it: mark this place, change the range, hide the minimap, caves, h
 - /mineworld new：建立並進入新的礦世界。enter [編號]：進入最新或指定的世界。leave：離開。
 - /mineworld city、ancient_city、biome <洞穴>：前往怪物城市、古城、指定的洞穴。wanted <c、b、a>：生成通緝犯。
 - /logistics demo：在面前蓋一座小倉庫。
+- /mechanism demo：在面前蓋一間機關示範屋。
 - /atlas reveal：畫出附近 512×512 格的地圖。markers：插上示範標記。clear：清空這個世界的地圖、標記和地點。
 - /atlas places：在四周放上每一種地點的示範圖示（clear 會清掉）。visit <地點>：前往最近的村莊、神殿、要塞等建築。
 - /cheat clear_monsters：清除附近的怪物。
@@ -2564,6 +2658,7 @@ These need operator rights (cheats on in single-player).
 - /mineworld new: make and enter a new mine world. enter [id]: enter the newest or the given one. leave: go back.
 - /mineworld city, ancient_city, biome <cave>: go to the monster city, the ancient city or a cave. wanted <c, b, a>: spawn a wanted mob.
 - /logistics demo: build a small warehouse ahead of you.
+- /mechanism demo: build a house full of mechanisms ahead of you.
 - /atlas reveal: draw the 512x512 blocks around you. markers: place demo markers. clear: clear this world's map, markers and places.
 - /atlas places: put one demo icon of every kind of place around you (clear removes them). visit <place>: go to the nearest village, temple, stronghold and so on.
 - /cheat clear_monsters: remove nearby monsters.

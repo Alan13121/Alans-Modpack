@@ -78,10 +78,10 @@ def killed(*types, any_of=False):
 
 # --- the task list. (id, parent, frame, icon, trigger, exp, rewards, announce, zh title, zh desc, en title, en desc)
 # rewards: list of (item, count) or (item, count, enchantments dict)
-BACKGROUND = {"ch1": "stone", "ch2": "husbandry", "ch3": "adventure", "ch4": "nether", "ch5": "husbandry", "ch6": "end", "ch7": "adventure", "ch8": "stone"}
+BACKGROUND = {"ch1": "stone", "ch2": "husbandry", "ch3": "adventure", "ch4": "nether", "ch5": "husbandry", "ch6": "end", "ch7": "adventure", "ch8": "stone", "ch9": "adventure"}
 # The mod each chapter is about. Without it the whole chapter stays out of the game and out of the quest book: its advancements
 # name items only that mod has, and a single unknown item keeps every world from loading.
-CHAPTER_MODS = {"ch2": "alchemy_backpack", "ch3": "mineworld", "ch4": "logistics", "ch5": "shapeshift", "ch6": "combat", "ch7": "cultivation", "ch8": "atlas"}
+CHAPTER_MODS = {"ch2": "alchemy_backpack", "ch3": "mineworld", "ch4": "logistics", "ch5": "shapeshift", "ch6": "combat", "ch7": "cultivation", "ch8": "atlas", "ch9": "mechanism"}
 EIGHT_ORES = [mc("coal"), [mc("copper_ingot"), mc("raw_copper")], [mc("iron_ingot"), mc("raw_iron")], [mc("gold_ingot"), mc("raw_gold")],
               mc("redstone"), mc("lapis_lazuli"), mc("diamond"), mc("emerald")]
 TREASURES = ["cultivation:" + t for t in ("soul_bell", "heaven_seal", "flying_boat", "jade_vase", "plantain_fan", "treasure_basin", "wind_fire_wheels",
@@ -379,10 +379,19 @@ TASKS = [
      "別有洞天", "在礦世界發現一座怪物城市。", "A City Down There", "Find a monster city in a mine world."),
     ("ch8/far_sight", "ch8/open_map", "challenge", mc("ender_pearl"), impossible(), 500, [(mc("diamond"), 4)], False,
      "神遊千里", "修到化神，在大地圖去過的地方點右鍵選「神識探查」。", "A Thousand Miles Away", "Reach Deity, right-click a place you know on the large map and choose Look with the spirit sense."),
+    # Chapter 9: mechanisms
+    ("ch9/first_door", None, "task", "mechanism:ruler", impossible(), 80, [(mc("redstone"), 16)], False,
+     "第一扇機關門", "用機關尺框住一面牆，把它做成會動的門。", "The First Door", "Frame part of a wall with the artisan's ruler and make it a door."),
+    ("ch9/ride_lift", "ch9/first_door", "task", mc("bamboo_mosaic"), impossible(), 120, [(mc("golden_carrot"), 16)], False,
+     "搭上雲台", "站在雲台上到另一層：框一塊地板，在每一層掛樓層牌，再跳一下。", "Going Up", "Ride a cloud platform to another storey: frame a floor, hang a storey plaque on every storey and jump."),
+    ("ch9/secret", "ch9/first_door", "task", mc("bookshelf"), impossible(), 120, [(mc("emerald"), 4)], False,
+     "書中自有暗室", "把書櫃做成暗格，敲一下打開它。", "Behind the Books", "Make a secret door of a bookshelf and knock to open it."),
+    ("ch9/five_at_once", "ch9/first_door", "challenge", "mechanism:hidden_button", impossible(), 300, [(mc("diamond"), 4)], False,
+     "牽一髮而動全身", "用一個開關啟動五個機關。", "All at Once", "Set five mechanisms going with a single switch."),
 ]
 
 # A tab only shows once its root is done (or an ancestor within two steps is), and the real first task of
-# chapters 2-8 needs the player to actually do something. So each of those chapters gets a header that
+# chapters 2-9 needs the player to actually do something. So each of those chapters gets a header that
 # completes on the first tick, silently, and the old first task hangs under it.
 HEADERS = {
     "ch2": ("alchemy_backpack:backpack", "第二章：煉金", "煉金背包與物品兌換。", "Chapter 2: Alchemy", "The alchemy backpack and item redemption."),
@@ -392,6 +401,7 @@ HEADERS = {
     "ch6": ("combat:feather_charm", "第六章：終局", "飾品、鐵砧強化與 Boss。", "Chapter 6: Endgame", "Trinkets, anvil upgrades and bosses."),
     "ch7": (mc("iron_sword"), "第七章：修仙", "修煉、渡劫、劍意、法術、煉丹、煉魂、煉體與入魔。", "Chapter 7: Cultivation", "Training, tribulations, sword intent, spells, alchemy, souls, bare fists and the demonic path."),
     "ch8": (mc("filled_map"), "第八章：山河圖", "地圖、標記、地點與回家的路。", "Chapter 8: Atlas", "Maps, markers, places and the way home."),
+    "ch9": ("mechanism:ruler", "第九章：機關術", "會動的牆、雲台與暗格。", "Chapter 9: Mechanisms", "Walls that move, cloud platforms and secret doors."),
 }
 HEADER_IDS = {c + "/intro" for c in HEADERS}
 TASKS = [t for c, h in sorted(HEADERS.items()) for t in [(c + "/intro", None, "goal", h[0], tick(), 0, [], False, h[1], h[2], h[3], h[4])]] + [
