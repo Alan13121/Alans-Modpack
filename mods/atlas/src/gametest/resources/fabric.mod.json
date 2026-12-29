@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "atlas-test",
+  "version": "1.0.0",
+  "name": "Atlas client game tests",
+  "environment": "*",
+  "entrypoints": {"fabric-client-gametest": ["dev.alan.atlas.test.AtlasClientGameTest", "dev.alan.atlas.test.AtlasPlayGameTest", "dev.alan.atlas.test.AtlasWithModsGameTest"]},
+  "depends": {"atlas": "*"}
+}

@@ -1,0 +1,40 @@
+// 共用設定在根目錄 build.gradle；這裡只放本模組額外的設定。
+
+// 自動化遊戲內測試：./gradlew :mods:atlas:runClientGameTest
+// 截圖存到 build/run/clientGameTest/screenshots。
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = 'atlas-test'
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+// ATLAS_PART=map、play、server、caves、widest（單獨載入）、overlays、worlds、bench（要加 ATLAS_WITH_MODS=1）只跑一組；各用自己的執行目錄，才能同時跑。
+def testPart = System.getenv('ATLAS_PART')
+if (testPart) loom { runs.named('clientGameTest') { runDir = "build/run/clientGameTest-$testPart" } }
+
+// ATLAS_WITH_MODS=1：連同其他模組一起載入，用來量真正的御劍、檢查介面重疊。平常單獨載入，順便確認沒有它們也能用。
+if (System.getenv('ATLAS_WITH_MODS')) {
+	def others = rootProject.subprojects.findAll { it.path.startsWith(':mods:') && it != project }
+	others.each { evaluationDependsOn(it.path) }
+	loom {
+		mods {
+			others.each { p ->
+				register(p.mod_id) {
+					sourceSet p.sourceSets.main
+					sourceSet p.sourceSets.client
+				}
+			}
+		}
+		if (!testPart) runs.named('clientGameTest') { runDir = 'build/run/clientGameTest-mods' }
+	}
+	dependencies {
+		others.each { p ->
+			runtimeOnly p.sourceSets.main.output
+			runtimeOnly p.sourceSets.client.output
+		}
+	}
+}

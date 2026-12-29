@@ -49,6 +49,13 @@
    "mod": "combat"
   },
   {
+   "id": "atlas",
+   "icon": "minecraft:filled_map",
+   "group": "",
+   "stages": 2,
+   "mod": "atlas"
+  },
+  {
    "id": "realm",
    "icon": "minecraft:diamond_sword",
    "group": "cultivation",
@@ -957,6 +964,69 @@
    "chapter": 14,
    "exp": 500,
    "rewards": []
+  },
+  {
+   "id": "ch8/open_map",
+   "page": "atlas",
+   "stage": 0,
+   "row": 0,
+   "side": false,
+   "parent": "",
+   "frame": "task",
+   "icon": "minecraft:filled_map",
+   "steps": 1,
+   "counted": false,
+   "chapter": 30,
+   "exp": 50,
+   "rewards": [
+    {
+     "item": "minecraft:bread",
+     "count": 8,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch8/first_marker",
+   "page": "atlas",
+   "stage": 1,
+   "row": 0,
+   "side": false,
+   "parent": "ch8/open_map",
+   "frame": "task",
+   "icon": "minecraft:red_banner",
+   "steps": 1,
+   "counted": false,
+   "chapter": 30,
+   "exp": 80,
+   "rewards": [
+    {
+     "item": "minecraft:torch",
+     "count": 16,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch8/death_point",
+   "page": "atlas",
+   "stage": 1,
+   "row": 1,
+   "side": true,
+   "parent": "ch8/first_marker",
+   "frame": "task",
+   "icon": "minecraft:skeleton_skull",
+   "steps": 1,
+   "counted": false,
+   "chapter": 30,
+   "exp": 100,
+   "rewards": [
+    {
+     "item": "minecraft:cooked_beef",
+     "count": 16,
+     "label": ""
+    }
+   ]
   },
   {
    "id": "ch7/first_path",

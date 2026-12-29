@@ -82,6 +82,7 @@ public final class CheatPackGameTest implements FabricClientGameTest {
             general();
             shapeshift();
             logistics();
+            atlas();
             combat();
             mineWorld();
             // Last, because it goes on for a while.
@@ -101,7 +102,7 @@ public final class CheatPackGameTest implements FabricClientGameTest {
         context.getInput().pressKey(InputConstants.KEY_F8);
         context.waitFor(mc -> mc.gui.screen() instanceof CheatScreen);
         int tabs = server.computeOnServer(s -> Cheats.tabs().size());
-        check(tabs == 6, "six tabs (" + tabs + ")");
+        check(tabs == 7, "seven tabs (" + tabs + ")");
         for (int i = 0; i < tabs; i++) {
             int tab = i;
             context.runOnClient(mc -> ((CheatScreen) mc.gui.screen()).select(tab));
@@ -578,6 +579,23 @@ public final class CheatPackGameTest implements FabricClientGameTest {
         check(state.startsWith("true 256 ") && !state.endsWith(" 0"), "the warehouse works, holds the goods and crafts torches (" + state + ")");
         // There is no room for a second one in the same place.
         check(!attempt("logistics", "demo", Cheats.RUN).isEmpty(), "a blocked warehouse says so");
+    }
+
+    private void atlas() {
+        run("atlas", "markers");
+        context.waitTicks(5);
+        check(context.computeOnClient(mc -> dev.alan.atlas.client.MapSession.current().world.markers().all().size()) >= 8, "demo markers");
+        run("atlas", "clear");
+        context.waitTicks(5);
+        check(context.computeOnClient(mc -> dev.alan.atlas.client.MapSession.current().world.markers().all().isEmpty()), "the markers are cleared");
+        run("atlas", "reveal");
+        int x = server.computeOnServer(s -> player(s).getBlockX()), z = server.computeOnServer(s -> player(s).getBlockZ());
+        for (int i = 0; i < 120 && !mapped(x + 250, z + 250); i++) context.waitTicks(10);
+        check(mapped(x + 250, z + 250) && mapped(x - 250, z - 250), "the land around is on the map");
+    }
+
+    private boolean mapped(int x, int z) {
+        return context.computeOnClient(mc -> dev.alan.atlas.client.MapSession.known(dev.alan.atlas.client.MapSession.current().look(x, z).orTimeout(10, java.util.concurrent.TimeUnit.SECONDS).join()));
     }
 
     private void mineWorld() {

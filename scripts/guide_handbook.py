@@ -47,12 +47,13 @@ BOOK = [
 - 背包左上角的「任務書」按鈕：任務書。L：原版進度畫面，也看得到同樣的任務。
 - V：變身選單。R（在世界裡）：使用形態技能。
 - K：飾品欄。
+- `（Tab 上面）：大地圖；按住：地圖的快速選單。
 - H：修仙介面。J：開始渡劫。Z／X／C／N／M：修仙招式，依路線不同。劍修是御劍、萬劍訣、劍域、御物（按住）；法修是法術輪盤（按住）、施法、元嬰出竅、法天象地、御劍；丹修是爐技輪盤（按住）、施放爐技、淬丹、丹霧、本命丹爐；煉魂是查看魂幡、揮幡、附魂、戰魂、百鬼夜行；體修是鐵山靠、金身、撼地、破空拳、收力；魔修是魔功輪盤（按住）、施展魔功、血遁、奪元魔手、天魔降世。B：打坐（法修、煉魂、魔修）或扎馬步（體修）。Y：切換本體和分身（魔修）。I：打開儲物袋。U：進出洞天（築基以後）。
 - R／U（在背包、箱子等畫面裡指著物品）：看合成配方／用途。A：加入書籤。F9：作弊模式（有權限才能用）。
 - F8：作弊者模式選單，直接進入想玩的玩法（有權限才能用，見「指令與問答」）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 124 個任務。
+- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 127 個任務。
 - 總覽：每個模組一列，寫著目前在哪一階段和下一步，點一下就跳到那一頁。修仙只列出已經開始的路線。
 - 左邊選模組（點「修仙」展開各條路線），右邊是任務節點，由左到右是一個個階段。拖曳或滾輪可以移動。
 - 節點：灰色是還沒輪到，藍框是現在可以做，金框閃爍加「!」是可以領獎，綠色打勾是領過了。標「支線」的任務不影響階段。
@@ -81,12 +82,13 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - The Quests button in the top-left corner of your inventory: the quest book. L: the vanilla advancements screen, which lists the same quests.
 - V: shapeshift menu. R (in the world): use your form's skill.
 - K: trinket slots.
+- ` (above Tab): the large map; hold it for the map's quick menu.
 - H: cultivation screen. J: start a tribulation. Z / X / C / N / M: cultivation arts, depending on the path. Sword: sword flight, myriad swords, sword domain, steer the native sword (hold). Spell: spell wheel (hold), cast, soul walk, giant form, sword flight. Alchemy: cauldron wheel (hold), cauldron skill, fuse pills, pill mist, bound cauldron. Soul: banner, wave, possession, war soul, night parade. Body: iron mountain charge, golden body, earthshaker, void-breaking fist, hold back. Demonic: demon wheel (hold), borrowed move, blood escape, demon hand, demon descent. B: meditate (Spell, Soul, Demonic) or horse stance (Body). Y: swap between demon and avatar. I: open your storage bag. U: enter and leave your grotto-heaven (from foundation).
 - R / U (in an inventory or chest screen, pointing at an item): recipes / uses. A: bookmark. F9: cheat mode (if allowed).
 - F8: cheat menu that puts you straight into any gameplay (if allowed, see Commands & FAQ).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 124 quests.
+- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 127 quests.
 - Overview: one row per module with the stage you are in and what to do next; click a row to go to its page. Of Cultivation only the paths you have started are listed.
 - Pick a module on the left (click Cultivation to unfold its paths). On the right are its quests as nodes, stage by stage from left to right. Drag or use the wheel to move around.
 - Nodes: grey is not your turn yet, a blue border is ready to do, a flashing gold border with "!" has a reward waiting, green with a tick is claimed. Side quests do not hold a stage back.
@@ -2299,6 +2301,65 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - There is no locator bar in the grotto.""",
      ["ch7/grotto"]),
 
+    ("minecraft:filled_map", "山河圖", "Atlas",
+     """# 山河圖是什麼
+走過的地方會自動畫成地圖。不用合成、不用材料，也沒有任何限制。
+# 小地圖
+- 預設在左上角，北方朝上，紅箭頭是你。下面三行是座標、生態域和世界名稱。
+- 按 F1 或 F3 時會隱藏。
+- 位置（四個角落）、大小（64～160）、範圍（64、128、256 格）、方形或圓形、北方朝上或跟著視角轉，都能在設定裡改。
+# 大地圖
+- 按 `（Tab 上面那個鍵）打開，再按一次或按 Esc 關閉。
+- 拖曳移動，滾輪縮放。沒去過的地方是雲霧。
+- 左上角的名稱可以換成別的世界看；「回到我這裡」回到自己的位置。
+- 滑鼠指到的地方，底下會寫出座標、高度和生態域。
+- 有管理員權限時（單人世界要開啟作弊），在地圖上點左鍵就會傳送過去。
+# 洞穴
+- 走進洞穴一下子，地圖就會自動換成洞穴，只畫和你站的地方相通的部分，最遠 48 格。出來後換回地表。
+- 只畫和你差不多高的地面：越暗表示離你的高度越遠。
+- 地獄和礦世界永遠是洞穴地圖，每個礦世界各有一張。
+- 在大地圖切到「看：洞穴」，拉右邊的滑桿看別的高度，紅線是你的高度。
+- 不想自動切換時，在快速選單把「洞穴」改成一直顯示或不顯示。
+# 標記
+- 在大地圖點右鍵插標記，可以取名、選八種顏色和八種圖示；點標記可以修改、隱藏或刪除。
+- 遊戲裡會有一道光柱，朝它看會寫出名字和距離。
+- 在小地圖範圍外的標記會貼在邊緣，指出方向。
+- 死掉的地方會自動插上骷髏標記，記得最近五次，走到 5 格內就消掉。
+# 快速選單
+按住 ` 打開：標記這裡、改變範圍、隱藏小地圖、洞穴、隱藏所有標記、更多設定。
+# 要知道的事
+- 地圖跟著存檔走，每個存檔、伺服器和世界都分開。
+- 洞天會記住你的島。秘境每次都不同，只在這一趟有地圖，出來就清掉。""",
+     """# What the atlas is
+The places you walk through are drawn on a map by themselves. Nothing to craft, nothing to spend, no limits.
+# The minimap
+- It starts out in the top left corner with north at the top; the red arrow is you. Below it are your position, the biome and the world.
+- F1 and F3 hide it.
+- Its corner, size (64 to 160), range (64, 128 or 256 blocks), shape (square or round) and whether north or your view is up can be changed in the settings.
+# The large map
+- Press ` (the key above Tab) to open it. Press it again, or Esc, to close it.
+- Drag to move, turn the wheel to zoom. Places you have not been to lie in the mist.
+- The name in the top left corner lets you look at another world; To me brings you back to where you are.
+- The line at the bottom tells the position, height and biome below the mouse.
+- With operator rights (cheats on in single-player), a left click takes you there.
+# Caves
+- A moment after you walk into a cave the map changes to caves, and shows only what is connected with where you stand, up to 48 blocks away. Outside it changes back.
+- It shows the floors near your own height; the darker, the further above or below.
+- The Nether and mine worlds always have a cave map, and every mine world has its own.
+- On the large map, switch to Caves and pull the slider on the right to look at other heights. The red line is yours.
+- If it should not change by itself, set Caves in the quick menu to always or never.
+# Markers
+- Right-click on the large map to place a marker with a name, one of eight colours and one of eight signs. Click a marker to change, hide or delete it.
+- A beam of light stands there in the world, and looking at it shows its name and distance.
+- Markers outside the minimap stick to its edge and show the direction.
+- Where you die, a skull marker appears by itself. The last five are kept, and one disappears when you come within 5 blocks.
+# The quick menu
+Hold ` to open it: mark this place, change the range, hide the minimap, caves, hide all markers, more settings.
+# Good to know
+- The map belongs to the save. Every save, server and world has its own.
+- Your grotto-heaven keeps its map. A secret realm is different every time, so its map lasts for one visit only.""",
+     ["ch8/open_map", "ch8/first_marker", "ch8/death_point"]),
+
     ("minecraft:spyglass", "查詢", "Lookup",
      """# 物品清單
 - 打開背包、箱子或任何容器畫面時，右側會出現物品清單，列出遊戲裡所有物品。
@@ -2360,6 +2421,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - 礦世界：建立新世界，前往怪物城市、古城或指定的洞穴，在身邊生成通緝犯。
 - 變身：解鎖全部形態。戰鬥：召喚形態之王、全套飾品、滿級強化裝備。
 - 物流：在面前 7×2 格的空地蓋好一座能用的小倉庫。
+- 山河圖：畫出附近 512×512 格的地圖（只有地表）、插上示範標記、清空這個世界的地圖和標記。
 - 通用：遊戲模式、無敵、補滿生命和飢餓、時間、天氣、清除附近的怪物。
 - 會直接改掉你的進度，不能還原；從魔修換到別條路線還會清空全部修為。建議在測試用的世界使用。
 # 管理員指令
@@ -2388,12 +2450,14 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - /mineworld new：建立並進入新的礦世界。enter [編號]：進入最新或指定的世界。leave：離開。
 - /mineworld city、ancient_city、biome <洞穴>：前往怪物城市、古城、指定的洞穴。wanted <c、b、a>：生成通緝犯。
 - /logistics demo：在面前蓋一座小倉庫。
+- /atlas reveal：畫出附近 512×512 格的地圖。markers：插上示範標記。clear：清空這個世界的地圖和標記。
 - /cheat clear_monsters：清除附近的怪物。
 # 設定檔
 放在遊戲資料夾的 config/ 裡，改完要重新啟動遊戲。
 - alchemy-backpack-energy.json：每種物品的能量值（default 是沒列出物品的預設值，0 代表不能轉化）。
 - shapeshift.json：換形態冷卻、苦力怕爆炸冷卻、爆炸是否破壞方塊、怪物是否忽略怪物形態、鐵魔像是否追打怪物形態、不能變身的生物清單。
 - lookup.json：作弊模式開關。
+- atlas.json：小地圖的設定，在遊戲裡改就好。
 # 常見問題
 - 創造模式裡找不到模組的物品？每個模組有自己的頁簽，按物品欄右上角的箭頭翻到第二頁；用搜尋頁也找得到。
 - 終端機打不開或顯示錯誤？檢查網路上是不是有兩個控制器、兩個頻道方塊或兩個區塊載入器，電纜是不是有接到控制器。
@@ -2416,6 +2480,7 @@ In creative, as the owner of a single-player world or as an operator, press F8. 
 - Mine World: make a new world, go to the monster city, the ancient city or a cave of your choice, spawn a wanted mob beside you.
 - Shapeshift: unlock every form. Combat: summon the Form King, every trinket, fully upgraded gear.
 - Logistics: a small working warehouse on the free 7x2 blocks ahead of you.
+- Atlas: draw the 512x512 blocks around you (the surface only), place demo markers, clear this world's map and markers.
 - General: game mode, invulnerability, health and hunger, time, weather, removing nearby monsters.
 - It changes your progress for good, and going from the demonic path to another wipes all cultivation. Best used in a world made for testing.
 # Operator commands
@@ -2444,12 +2509,14 @@ These need operator rights (cheats on in single-player).
 - /mineworld new: make and enter a new mine world. enter [id]: enter the newest or the given one. leave: go back.
 - /mineworld city, ancient_city, biome <cave>: go to the monster city, the ancient city or a cave. wanted <c, b, a>: spawn a wanted mob.
 - /logistics demo: build a small warehouse ahead of you.
+- /atlas reveal: draw the 512x512 blocks around you. markers: place demo markers. clear: clear this world's map and markers.
 - /cheat clear_monsters: remove nearby monsters.
 # Config files
 In the game folder's config/ directory; restart the game after editing.
 - alchemy-backpack-energy.json: every item's energy value ("default" covers unlisted items; 0 means it cannot be converted).
 - shapeshift.json: form change cooldown, creeper blast cooldown, whether blasts break blocks, whether monsters ignore monster forms, whether iron golems hunt monster forms, and mobs you cannot become.
 - lookup.json: cheat mode on or off.
+- atlas.json: the minimap's settings; easier to change in the game.
 # FAQ
 - Cannot find the mods' items in creative? Each mod has a tab of its own: turn to the second page with the arrows at the top right of the inventory. The search tab finds them too.
 - The terminal will not open or shows an error? Look for two controllers, two channel blocks or two chunk loaders on the network, and make sure the cables reach the controller.

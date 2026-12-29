@@ -78,10 +78,10 @@ def killed(*types, any_of=False):
 
 # --- the task list. (id, parent, frame, icon, trigger, exp, rewards, announce, zh title, zh desc, en title, en desc)
 # rewards: list of (item, count) or (item, count, enchantments dict)
-BACKGROUND = {"ch1": "stone", "ch2": "husbandry", "ch3": "adventure", "ch4": "nether", "ch5": "husbandry", "ch6": "end", "ch7": "adventure"}
+BACKGROUND = {"ch1": "stone", "ch2": "husbandry", "ch3": "adventure", "ch4": "nether", "ch5": "husbandry", "ch6": "end", "ch7": "adventure", "ch8": "stone"}
 # The mod each chapter is about. Without it the whole chapter stays out of the game and out of the quest book: its advancements
 # name items only that mod has, and a single unknown item keeps every world from loading.
-CHAPTER_MODS = {"ch2": "alchemy_backpack", "ch3": "mineworld", "ch4": "logistics", "ch5": "shapeshift", "ch6": "combat", "ch7": "cultivation"}
+CHAPTER_MODS = {"ch2": "alchemy_backpack", "ch3": "mineworld", "ch4": "logistics", "ch5": "shapeshift", "ch6": "combat", "ch7": "cultivation", "ch8": "atlas"}
 EIGHT_ORES = [mc("coal"), [mc("copper_ingot"), mc("raw_copper")], [mc("iron_ingot"), mc("raw_iron")], [mc("gold_ingot"), mc("raw_gold")],
               mc("redstone"), mc("lapis_lazuli"), mc("diamond"), mc("emerald")]
 TREASURES = ["cultivation:" + t for t in ("soul_bell", "heaven_seal", "flying_boat", "jade_vase", "plantain_fan", "treasure_basin", "wind_fire_wheels",
@@ -363,10 +363,16 @@ TASKS = [
      "破丹成嬰", "撐過九道天雷，突破到元嬰。", "Nascent Soul", "Survive nine lightning strikes and reach Nascent Soul."),
     ("ch7/deity", "ch7/nascent_soul", "challenge", mc("beacon"), impossible(), 1500, [(mc("diamond_block"), 2)], True,
      "化神", "撐過十八道天雷，突破到化神。", "Deity", "Survive eighteen lightning strikes and reach Deity."),
+    ("ch8/open_map", None, "task", mc("filled_map"), impossible(), 50, [(mc("bread"), 8)], False,
+     "山河在握", "按 ` 打開大地圖（Tab 上面那個鍵）。", "The Land in Hand", "Press ` (the key above Tab) to open the large map."),
+    ("ch8/first_marker", "ch8/open_map", "task", mc("red_banner"), impossible(), 80, [(mc("torch"), 16)], False,
+     "到此一遊", "在地圖上插一個標記：在大地圖點右鍵，或按住 ` 選「標記這裡」。", "I Was Here", "Place a marker: right-click on the large map, or hold ` and choose Mark this place."),
+    ("ch8/death_point", "ch8/first_marker", "task", mc("skeleton_skull"), impossible(), 100, [(mc("cooked_beef"), 16)], False,
+     "失而復得", "跟著骷髏標記，回到自己死掉的地方。", "Lost and Found", "Follow the skull marker back to the place where you died."),
 ]
 
 # A tab only shows once its root is done (or an ancestor within two steps is), and the real first task of
-# chapters 2-7 needs the player to actually do something. So each of those chapters gets a header that
+# chapters 2-8 needs the player to actually do something. So each of those chapters gets a header that
 # completes on the first tick, silently, and the old first task hangs under it.
 HEADERS = {
     "ch2": ("alchemy_backpack:backpack", "第二章：煉金", "煉金背包與物品兌換。", "Chapter 2: Alchemy", "The alchemy backpack and item redemption."),
@@ -375,6 +381,7 @@ HEADERS = {
     "ch5": (mc("zombie_spawn_egg"), "第五章：變身", "收集形態並變身。", "Chapter 5: Shapeshift", "Collect forms and transform."),
     "ch6": ("combat:feather_charm", "第六章：終局", "飾品、鐵砧強化與 Boss。", "Chapter 6: Endgame", "Trinkets, anvil upgrades and bosses."),
     "ch7": (mc("iron_sword"), "第七章：修仙", "修煉、渡劫、劍意、法術、煉丹、煉魂、煉體與入魔。", "Chapter 7: Cultivation", "Training, tribulations, sword intent, spells, alchemy, souls, bare fists and the demonic path."),
+    "ch8": (mc("filled_map"), "第八章：山河圖", "地圖、標記與回家的路。", "Chapter 8: Atlas", "Maps, markers and the way home."),
 }
 HEADER_IDS = {c + "/intro" for c in HEADERS}
 TASKS = [t for c, h in sorted(HEADERS.items()) for t in [(c + "/intro", None, "goal", h[0], tick(), 0, [], False, h[1], h[2], h[3], h[4])]] + [

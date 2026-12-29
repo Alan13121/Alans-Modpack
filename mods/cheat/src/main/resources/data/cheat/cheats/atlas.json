@@ -1,0 +1,10 @@
+{
+  "order": 55,
+  "icon": "minecraft:filled_map",
+  "requires": "atlas",
+  "rows": [
+    {"id": "reveal", "icon": "minecraft:spyglass", "commands": ["atlas reveal"]},
+    {"id": "markers", "icon": "minecraft:red_banner", "commands": ["atlas markers"]},
+    {"id": "clear", "icon": "minecraft:barrier", "commands": ["atlas clear"]}
+  ]
+}
