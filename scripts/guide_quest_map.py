@@ -40,6 +40,7 @@ PAGES = [
     ("atlas", "minecraft:filled_map", None, "山河圖", "Atlas", [
         ("看地圖", "Reading it", ["ch8/open_map"]),
         ("做記號", "Marking", ["ch8/first_marker", "~ch8/death_point"]),
+        ("找地方", "Finding places", ["ch8/five_places", "ch8/monster_city"]),
     ]),
     ("realm", "minecraft:diamond_sword", "cultivation", "境界與劍修", "Realms", [
         ("練氣", "Qi", ["ch7/first_path", "~ch7/sword_qi", "~ch7/native_sword", "~ch7/sword_steering", "~ch7/sword_devour", "~ch7/sword_core"]),
@@ -126,6 +127,7 @@ COUNTERS = {
     "ch7/five_pets": ("收服過", "Tamed"),
     "ch7/full_almanac": ("圖鑑", "Almanac"),
     "ch7/full_tempering": ("最高的淬體", "Best tempering"),
+    "ch8/five_places": ("發現過", "Found"),
 }
 
 # Text of the screen itself: key -> (zh, en).

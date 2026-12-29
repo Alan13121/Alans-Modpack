@@ -20,6 +20,9 @@ public final class MiniMapHud {
     private static final int WEDGES = 32;
     /** The whole mod's switch, for measuring what it costs. Players hide the map in {@link AtlasConfig}. */
     public static boolean enabled = true;
+    /** How large icons are here, compared to the large map. */
+    private static final float LIVE = 0.75f;
+    private static final PlaceLayer PLACES = new PlaceLayer();
     private MiniMapHud() {}
 
     static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
@@ -69,7 +72,14 @@ public final class MiniMapHud {
         g.nextStratum();
         painting(g, MiniMap.texture(config.turning() || perPixel > 1), turn, x, y, half, config.round(), Coords.wrap(middleX), Coords.wrap(middleZ), perUnit);
         g.nextStratum();
+        places(g, session, turn, at, x, y, half, config.round(), perUnit);
+        g.nextStratum();
         if (config.markers()) markers(g, session, turn, at, x, y, half, config.round(), perUnit);
+        g.nextStratum();
+        Icons.live(g, LiveIcons.all(), partial, Icons.CROWD_SMALL * perUnit, LIVE, (wx, wz, far) -> {
+            float sx = turn.screenX(wx - at.x, wz - at.z) / perUnit, sy = turn.screenY(wx - at.x, wz - at.z) / perUnit, out = distance(sx, sy, config.round()) / half;
+            return out <= 1 ? new float[] {x + sx, y + sy} : far ? new float[] {x + sx / out, y + sy / out, 0.8f} : null;
+        });
         g.nextStratum();
         north(mc, g, turn, x, y, half, config.round());
         g.nextStratum();
@@ -122,6 +132,14 @@ public final class MiniMapHud {
             corners[i * 2 + 3] = v + turn.worldZ(shape[i], shape[i + 1]) * perUnit / Coords.REGION;
         }
         Quads.textured(g, texture, corners);
+    }
+
+    /** Places are where they are: those too far away for the map are not on it. */
+    private static void places(GuiGraphicsExtractor g, MapSession session, Turn turn, Vec3 at, float x, float y, float half, boolean round, float perUnit) {
+        for (var cluster : PLACES.clusters(session.world.dimension, Icons.CLOSE * perUnit)) {
+            float sx = turn.screenX(cluster.x() - at.x, cluster.z() - at.z) / perUnit, sy = turn.screenY(cluster.x() - at.x, cluster.z() - at.z) / perUnit;
+            if (distance(sx, sy, round) <= half) Icons.place(g, x + sx, y + sy, LIVE, PLACES, cluster);
+        }
     }
 
     /** What is too far away for the map sticks to its edge, on the side to go to. */

@@ -52,7 +52,7 @@
    "id": "atlas",
    "icon": "minecraft:filled_map",
    "group": "",
-   "stages": 2,
+   "stages": 3,
    "mod": "atlas"
   },
   {
@@ -1024,6 +1024,48 @@
     {
      "item": "minecraft:cooked_beef",
      "count": 16,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch8/five_places",
+   "page": "atlas",
+   "stage": 2,
+   "row": 0,
+   "side": false,
+   "parent": "ch8/open_map",
+   "frame": "task",
+   "icon": "minecraft:compass",
+   "steps": 1,
+   "counted": true,
+   "chapter": 30,
+   "exp": 150,
+   "rewards": [
+    {
+     "item": "minecraft:golden_carrot",
+     "count": 16,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch8/monster_city",
+   "page": "atlas",
+   "stage": 2,
+   "row": 1,
+   "side": false,
+   "parent": "ch8/five_places",
+   "frame": "goal",
+   "icon": "minecraft:lantern",
+   "steps": 1,
+   "counted": false,
+   "chapter": 30,
+   "exp": 200,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 2,
      "label": ""
     }
    ]

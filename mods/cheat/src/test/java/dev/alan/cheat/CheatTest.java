@@ -36,16 +36,16 @@ class CheatTest {
     @Test void everythingHasANameInBothLanguages() throws IOException {
         for (String language : List.of("en_us", "zh_tw")) {
             var known = new JsonObject();
-            for (String mod : List.of("cheat", "cultivation", "mineworld"))
+            for (String mod : List.of("cheat", "cultivation", "mineworld", "atlas"))
                 json(MODS.resolve(mod + "/src/main/resources/assets/" + mod + "/lang/" + language + ".json")).entrySet().forEach(e -> known.add(e.getKey(), e.getValue()));
             tabs().forEach((id, tab) -> {
                 assertTrue(known.has("cheat.tab." + id), id);
                 for (var row : tab.rows()) {
                     assertTrue(known.has("cheat.row." + id + "." + row.id()), id + "/" + row.id());
                     for (var group : row.options()) for (var option : group.choices()) assertTrue(known.has(option.nameKey()), option.nameKey());
-                    // Vanilla names the game modes.
+                    // Vanilla names the game modes and its creatures.
                     for (var choice : row.choices())
-                        if (!choice.nameKey().startsWith("gameMode.")) assertTrue(known.has(choice.nameKey()), choice.nameKey());
+                        if (!choice.nameKey().startsWith("gameMode.") && !choice.nameKey().startsWith("entity.minecraft.")) assertTrue(known.has(choice.nameKey()), choice.nameKey());
                 }
             });
         }

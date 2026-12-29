@@ -390,6 +390,9 @@ public final class AtlasPlayGameTest extends MapTest {
     private void foreignServer() {
         var done = ServerPlayNetworking.unregisterGlobalReceiver(AtlasPayloads.Done.TYPE.id());
         var travel = ServerPlayNetworking.unregisterGlobalReceiver(AtlasPayloads.Travel.TYPE.id());
+        // Nor does it say anything the map could not have asked for.
+        var found = ClientPlayNetworking.unregisterGlobalReceiver(AtlasPayloads.Found.TYPE.id());
+        var company = ClientPlayNetworking.unregisterGlobalReceiver(AtlasPayloads.Company.TYPE.id());
         try (var dedicated = context.worldBuilder().createServer(new Properties()); var connection = dedicated.connect()) {
             connection.waitForChunksRender();
             settle();
@@ -403,15 +406,28 @@ public final class AtlasPlayGameTest extends MapTest {
             press("Save");
             closeScreen();
             check(markers().all().size() == 1, "but there are markers");
+
+            dedicated.runCommand("difficulty normal");
+            dedicated.runCommand("execute as @p at @s run summon minecraft:husk ~4 ~ ~ {NoAI:1b,CustomName:\"husk\"}");
+            context.waitTicks(20);
+            check(context.computeOnClient(mc -> dev.alan.atlas.client.LiveIcons.all().stream().anyMatch(i -> i.name().getString().equals("husk"))), "and enemies in sight");
+            check(context.computeOnClient(mc -> dev.alan.atlas.client.FoundPlaces.in(mc.level.dimension()).isEmpty()), "and no places");
         } finally {
             ServerPlayNetworking.registerGlobalReceiver(AtlasPayloads.Done.TYPE, cast(done));
             ServerPlayNetworking.registerGlobalReceiver(AtlasPayloads.Travel.TYPE, cast(travel));
+            ClientPlayNetworking.registerGlobalReceiver(AtlasPayloads.Found.TYPE, heard(found));
+            ClientPlayNetworking.registerGlobalReceiver(AtlasPayloads.Company.TYPE, heard(company));
         }
         try (var all = Files.walk(FabricLoader.getInstance().getGameDir().resolve("atlas/servers"))) {
             check(all.anyMatch(f -> f.toString().replace('\\', '/').endsWith("minecraft/overworld/r.0.0.atlas")), "which is kept by the server's address");
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends net.minecraft.network.protocol.common.custom.CustomPacketPayload> ClientPlayNetworking.PlayPayloadHandler<T> heard(@Nullable Object handler) {
+        return (ClientPlayNetworking.PlayPayloadHandler<T>) handler;
     }
 
     @SuppressWarnings("unchecked")

@@ -585,6 +585,16 @@ public final class CheatPackGameTest implements FabricClientGameTest {
         run("atlas", "markers");
         context.waitTicks(5);
         check(context.computeOnClient(mc -> dev.alan.atlas.client.MapSession.current().world.markers().all().size()) >= 8, "demo markers");
+        run("atlas", "places");
+        context.waitTicks(5);
+        check(context.computeOnClient(mc -> java.util.Arrays.stream(dev.alan.atlas.map.PlaceKind.values()).allMatch(kind -> dev.alan.atlas.client.FoundPlaces.in(mc.level.dimension()).stream().anyMatch(p -> p.kind() == kind))), "a demo icon of every kind of place");
+        for (String mob : new String[] {"husk", "enderman", "warden"}) {
+            var type = BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(mob));
+            int before = server.computeOnServer(s -> player(s).level().getEntities(type, e -> true).size());
+            run("atlas", "enemies", mob);
+            check(server.computeOnServer(s -> player(s).level().getEntities(type, e -> true).size()) > before, "an enemy: " + mob);
+            server.runCommand("kill @e[type=minecraft:" + mob + "]");
+        }
         run("atlas", "clear");
         context.waitTicks(5);
         check(context.computeOnClient(mc -> dev.alan.atlas.client.MapSession.current().world.markers().all().isEmpty()), "the markers are cleared");
@@ -592,6 +602,21 @@ public final class CheatPackGameTest implements FabricClientGameTest {
         int x = server.computeOnServer(s -> player(s).getBlockX()), z = server.computeOnServer(s -> player(s).getBlockZ());
         for (int i = 0; i < 120 && !mapped(x + 250, z + 250); i++) context.waitTicks(10);
         check(mapped(x + 250, z + 250) && mapped(x - 250, z - 250), "the land around is on the map");
+        // The ten that need no other mod, in the nether and the end too, and back to where the rest of the test goes on.
+        server.runCommand("difficulty peaceful");
+        for (var kind : dev.alan.atlas.map.PlaceKind.values()) if (kind.ordinal() <= dev.alan.atlas.map.PlaceKind.MANSION.ordinal()) {
+            run("atlas", "visit", kind.id());
+            boolean found = false;
+            for (int i = 0; i < 40 && !found; i++) {
+                context.waitTicks(5);
+                found = is(p -> dev.alan.atlas.Explorer.known(p).all().stream().anyMatch(place -> place.kind() == kind));
+            }
+            check(found, "a real one, and it is on the map: " + kind.id());
+        }
+        server.runCommand("execute in minecraft:overworld run tp @p 0 200 0 0 0");
+        server.runCommand("difficulty normal");
+        context.waitTicks(40);
+        check(dimension().equals("minecraft:overworld"), "back on the platform");
     }
 
     private boolean mapped(int x, int z) {

@@ -7,7 +7,7 @@
   "authors": ["Alan"],
   "license": "MIT",
   "environment": "*",
-  "entrypoints": {"main": ["dev.alan.combat.CombatMod"], "client": ["dev.alan.combat.client.CombatClient"]},
+  "entrypoints": {"atlas": ["dev.alan.combat.CombatAtlasPlugin"], "atlas-client": ["dev.alan.combat.client.CombatAtlasClientPlugin"], "main": ["dev.alan.combat.CombatMod"], "client": ["dev.alan.combat.client.CombatClient"]},
   "mixins": ["combat.mixins.json", {"config": "combat.client.mixins.json", "environment": "client"}],
   "depends": {"fabricloader": ">=${loader_version}", "minecraft": "${minecraft_version}", "java": ">=${java_version}", "fabric-api": "*"}
 }

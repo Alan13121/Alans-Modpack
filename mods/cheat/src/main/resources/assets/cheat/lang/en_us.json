@@ -77,5 +77,8 @@
   "cheat.tab.atlas": "Atlas",
   "cheat.row.atlas.reveal": "Draw the 512x512 blocks around you",
   "cheat.row.atlas.markers": "Place demo markers",
-  "cheat.row.atlas.clear": "Clear this world's map and markers"
+  "cheat.row.atlas.places": "Show one icon of every kind of place",
+  "cheat.row.atlas.visit": "Go to the nearest building",
+  "cheat.row.atlas.enemies": "Spawn an enemy 12 blocks ahead",
+  "cheat.row.atlas.clear": "Clear this world's map, markers and places"
 }

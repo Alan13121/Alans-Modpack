@@ -139,6 +139,8 @@ public final class LogisticsMod implements ModInitializer {
         id("coal_generator"), new BlockEntityType<>(CoalGeneratorBlockEntity::new, Set.of(COAL_GENERATOR)));
     public static final BlockEntityType<ChunkLoaderBlockEntity> LOADER_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
         id("chunk_loader"), new BlockEntityType<>(ChunkLoaderBlockEntity::new, Set.of(CHUNK_LOADER)));
+    public static final BlockEntityType<ControllerBlockEntity> CONTROLLER_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+        id("controller"), new BlockEntityType<>(ControllerBlockEntity::new, Set.of(CONTROLLER)));
     public static final BlockEntityType<TeleporterBlockEntity> TELEPORTER_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
         id("teleporter"), new BlockEntityType<>(TeleporterBlockEntity::new, Set.of(TELEPORTER)));
 

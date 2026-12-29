@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Remembers its target and whether it is open. Stepping onto an open pad (when you were not already standing there)
@@ -37,6 +39,8 @@ public final class TeleporterBlockEntity extends BlockEntity implements BeaconBe
     private String targetDim = "";
     private BlockPos target = BlockPos.ZERO;
     private boolean hasTarget;
+    /** Who put it there, for the map. */
+    private @Nullable UUID owner;
     /** Players standing on the pad as of the last check; only those who just stepped on are sent. */
     private final Set<UUID> inside = new HashSet<>();
 
@@ -44,6 +48,12 @@ public final class TeleporterBlockEntity extends BlockEntity implements BeaconBe
 
     public int mode() { return mode; }
     public boolean hasTarget() { return hasTarget; }
+    public @Nullable UUID owner() { return owner; }
+
+    public void setOwner(UUID owner) {
+        this.owner = owner;
+        setChanged();
+    }
 
     public void setTarget(TeleporterDest dest) {
         targetDim = dest.dimension();
@@ -176,6 +186,7 @@ public final class TeleporterBlockEntity extends BlockEntity implements BeaconBe
         output.putBoolean("has_target", hasTarget);
         output.putString("target_dim", targetDim);
         output.store("target", BlockPos.CODEC, target);
+        output.storeNullable("owner", UUIDUtil.CODEC, owner);
     }
 
     @Override protected void loadAdditional(ValueInput input) {
@@ -184,5 +195,6 @@ public final class TeleporterBlockEntity extends BlockEntity implements BeaconBe
         hasTarget = input.getBooleanOr("has_target", false);
         targetDim = input.getStringOr("target_dim", "");
         target = input.read("target", BlockPos.CODEC).orElse(BlockPos.ZERO);
+        owner = input.read("owner", UUIDUtil.CODEC).orElse(null);
     }
 }

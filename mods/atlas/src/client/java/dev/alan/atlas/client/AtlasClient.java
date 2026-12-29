@@ -17,6 +17,8 @@ public final class AtlasClient implements ClientModInitializer {
         MapKey.register();
         ClientPlayNetworking.registerGlobalReceiver(AtlasPayloads.Order.TYPE, (payload, context) -> MapActions.order(context.client(), payload.what()));
         ClientPlayNetworking.registerGlobalReceiver(AtlasPayloads.Reveal.TYPE, (payload, context) -> MapActions.reveal(payload));
+        ClientPlayNetworking.registerGlobalReceiver(AtlasPayloads.Found.TYPE, (payload, context) -> FoundPlaces.take(payload));
+        ClientPlayNetworking.registerGlobalReceiver(AtlasPayloads.Company.TYPE, (payload, context) -> Friends.take(payload));
         ClientChunkEvents.CHUNK_LOAD.register((level, chunk) -> {
             var session = session();
             if (session != null && session.level == level) session.loaded(chunk.getPos().x(), chunk.getPos().z());
@@ -29,7 +31,10 @@ public final class AtlasClient implements ClientModInitializer {
             boolean left = MapSession.current() != null && client.level == null;
             if (left) MapSession.end();
             var session = session();
-            if (session != null && MiniMapHud.enabled) session.tick(client);
+            if (session != null && MiniMapHud.enabled) {
+                session.tick(client);
+                LiveIcons.tick(client);
+            }
             MapKey.tick(client);
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> MapSession.end());

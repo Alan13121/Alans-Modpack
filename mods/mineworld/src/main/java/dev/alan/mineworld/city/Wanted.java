@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
@@ -18,6 +19,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -65,8 +67,9 @@ public final class Wanted {
         }
     }
 
-    /** Marks a wanted mob and its tier (minions carry nothing). */
-    public static final AttachmentType<Tier> TIER = AttachmentRegistry.create(MineWorldMod.id("wanted"), b -> b.persistent(Tier.CODEC));
+    /** Marks a wanted mob and its tier (minions carry nothing). Clients know it too, for the map. */
+    public static final AttachmentType<Tier> TIER = AttachmentRegistry.create(MineWorldMod.id("wanted"), b -> b.persistent(Tier.CODEC)
+        .syncWith(ByteBufCodecs.idMapper(i -> Tier.values()[i], Tier::ordinal), AttachmentSyncPredicate.all()));
 
     /** One roll per player every ROLL_TICKS: 1 in MINE_CHANCE in a mine world, 1 in OVERWORLD_CHANCE in the overworld. */
     public static final int ROLL_TICKS = 600, MINE_CHANCE = 6, OVERWORLD_CHANCE = 20;

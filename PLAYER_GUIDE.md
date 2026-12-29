@@ -275,7 +275,8 @@
 | `/mineworld city`／`ancient_city`／`biome <洞穴>` | 前往怪物城市、古城、指定的洞穴 |
 | `/mineworld wanted <c、b、a>` | 在前方生成通緝犯 |
 | `/logistics demo` | 在面前蓋一座能用的小倉庫 |
-| `/atlas reveal`／`markers`／`clear` | 畫出附近 512×512 格的地圖／插上示範標記／清空這個世界的地圖和標記 |
+| `/atlas reveal`／`markers`／`clear` | 畫出附近 512×512 格的地圖／插上示範標記／清空這個世界的地圖、標記和地點 |
+| `/atlas places`／`visit <地點>` | 在四周放上每一種地點的示範圖示／前往最近的村莊、神殿等建築 |
 | `/cheat clear_monsters` | 清除附近的怪物 |
 | `/emc dump` | 把每個物品的能量值寫到遊戲資料夾的 `emc-dump.txt` |
 

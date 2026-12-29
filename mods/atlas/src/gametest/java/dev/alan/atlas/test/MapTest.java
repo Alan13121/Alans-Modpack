@@ -20,7 +20,7 @@ import net.minecraft.client.input.KeyEvent;
 abstract class MapTest implements FabricClientGameTest {
     protected ClientGameTestContext context;
 
-    /** ATLAS_PART=map, =play, =server, =caves or =widest, and with the other mods =overlays, =worlds or =bench, runs only that part. They can run at the same time. */
+    /** ATLAS_PART=map, =play, =server, =caves, =widest, =sight, =village or =visit, and with the other mods =overlays, =worlds, =places, =city, =company or =bench, runs only that part. They can run at the same time. */
     static boolean wanted(String part, boolean withMods) {
         String only = System.getenv("ATLAS_PART");
         return FabricLoader.getInstance().isModLoaded("cultivation") == withMods && (only == null ? !part.equals("bench") : only.equals(part));
