@@ -388,6 +388,12 @@ TASKS = [
      "書中自有暗室", "把書櫃做成暗格，敲一下打開它。", "Behind the Books", "Make a secret door of a bookshelf and knock to open it."),
     ("ch9/five_at_once", "ch9/first_door", "challenge", "mechanism:hidden_button", impossible(), 300, [(mc("diamond"), 4)], False,
      "牽一髮而動全身", "用一個開關啟動五個機關。", "All at Once", "Set five mechanisms going with a single switch."),
+    ("ch9/first_puppet", "ch9/first_door", "task", "mechanism:puppet_bench", impossible(), 120, [(mc("copper_ingot"), 16)], False,
+     "木人初醒", "在機關台組裝第一具傀儡。", "It Moves!", "Put your first puppet together at an artisan's bench."),
+    ("ch9/puppet_diamond", "ch9/first_puppet", "goal", mc("diamond_ore"), impossible(), 200, [(mc("emerald"), 8)], False,
+     "代勞有道", "讓開山手傀儡替你挖到一顆鑽石。", "Somebody Else's Pickaxe", "Have a puppet dig up a diamond for you."),
+    ("ch9/four_jobs", "ch9/first_puppet", "challenge", "mechanism:warrant", impossible(), 300, [(mc("diamond"), 4)], False,
+     "各司其職", "派出四種工作：開山手、伐木手、採藥手、挑夫手。", "Everyone Has a Job", "Give out all four jobs: digger, feller, gatherer and porter."),
 ]
 
 # A tab only shows once its root is done (or an ancestor within two steps is), and the real first task of

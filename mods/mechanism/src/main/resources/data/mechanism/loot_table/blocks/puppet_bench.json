@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "mechanism:puppet_bench",
+            "state": {
+              "part": "left"
+            }
+          },
+          "name": "mechanism:puppet_bench"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "mechanism:blocks/puppet_bench"
+}

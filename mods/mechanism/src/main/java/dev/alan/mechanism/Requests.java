@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** What players ask for with the ruler and in its screens. Nothing the client says is taken for granted. */
 final class Requests {
@@ -50,8 +51,17 @@ final class Requests {
             sign.set(clean(what.name(), FloorSignBlockEntity.LONGEST_NAME), what.floor());
             Lifts.look(context.player().level(), sign);
         });
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.Assemble.TYPE, (what, context) -> tell(context.player(), Puppets.assemble(context.player(), what.bench(), what.look()), "mechanism.bench.made"));
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.Change.TYPE, (what, context) -> {
+            if (context.player().level().getEntity(what.puppet()) instanceof Puppet puppet) tell(context.player(), Puppets.change(context.player(), puppet, what.look()), "mechanism.bench.changed");
+        });
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.Assign.TYPE, (what, context) -> {
+            if (context.player().level().getEntity(what.puppet()) instanceof Puppet puppet) tell(context.player(), Puppets.assign(context.player(), puppet, what.area(), what.depot(), what.from()), "mechanism.warrant.given");
+        });
         ServerPlayNetworking.registerGlobalReceiver(Payloads.GoTo.TYPE, (what, context) -> Lifts.choose(context.player(), what.lift(), what.at()));
     }
+
+    private static void tell(ServerPlayer player, @Nullable Component problem, String done) { player.sendOverlayMessage(problem == null ? Component.translatable(done) : problem); }
 
     private static String clean(String text, int longest) {
         String clean = StringUtil.filterText(text).strip();

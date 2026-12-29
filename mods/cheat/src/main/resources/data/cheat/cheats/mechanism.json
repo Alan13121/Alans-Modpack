@@ -2,5 +2,18 @@
   "order": 52,
   "icon": "mechanism:ruler",
   "requires": "mechanism",
-  "rows": [{"id": "demo", "icon": "mechanism:hidden_button", "commands": ["mechanism demo"]}]
+  "rows": [
+    {"id": "demo", "icon": "mechanism:hidden_button", "commands": ["mechanism demo"]},
+    {
+      "id": "puppets",
+      "icon": "mechanism:puppet_bench",
+      "commands": ["mechanism puppet ${job} emerald"],
+      "choices": [
+        {"id": "dig", "name": "mechanism.craft.dig", "values": {"job": "dig"}},
+        {"id": "fell", "name": "mechanism.craft.fell", "values": {"job": "fell"}},
+        {"id": "gather", "name": "mechanism.craft.gather", "values": {"job": "gather"}},
+        {"id": "carry", "name": "mechanism.craft.carry", "values": {"job": "carry"}}
+      ]
+    }
+  ]
 }

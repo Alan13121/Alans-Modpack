@@ -38,7 +38,7 @@ public final class Ruler {
     static final double RANGE = 64;
 
     /** A side of the frame that is being pulled. @param at where it was taken hold of */
-    private record Pull(Direction side, Vec3 at, Frame before) {}
+    record Pull(Direction side, Vec3 at, Frame before) {}
 
     private static @Nullable BlockPos first;
     /** What is being made or changed. */
@@ -101,7 +101,7 @@ public final class Ruler {
         if (player != null) player.sendOverlayMessage(Component.translatable(key, more));
     }
 
-    private static @Nullable BlockPos target(LocalPlayer player) {
+    static @Nullable BlockPos target(LocalPlayer player) {
         return player.pick(RANGE, 1, false) instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK ? hit.getBlockPos() : null;
     }
 
@@ -125,7 +125,7 @@ public final class Ruler {
             return;
         }
         if (draft != null) {
-            pull = side(player);
+            pull = side(player, draft.frame());
             pulled = false;
             if (pull == null) say("mechanism.ruler.framed");
             return;
@@ -206,9 +206,9 @@ public final class Ruler {
     static AABB box(Frame frame) { return AABB.encapsulatingFullBlocks(frame.min(), frame.max()); }
 
     /** The side one looks at; from inside, the one at the back. */
-    private static @Nullable Pull side(LocalPlayer player) {
+    static @Nullable Pull side(LocalPlayer player, Frame frame) {
         Vec3 eye = player.getEyePosition(), look = player.getViewVector(1);
-        AABB box = box(draft.frame());
+        AABB box = box(frame);
         double enter = Double.NEGATIVE_INFINITY, leave = Double.POSITIVE_INFINITY;
         Direction in = null, out = null;
         for (var axis : Direction.Axis.VALUES) {
@@ -230,7 +230,7 @@ public final class Ruler {
         }
         if (enter > leave || leave < 0) return null;
         double t = enter >= 0 ? enter : leave;
-        return t > RANGE ? null : new Pull(enter >= 0 ? in : out, eye.add(look.scale(t)), draft.frame());
+        return t > RANGE ? null : new Pull(enter >= 0 ? in : out, eye.add(look.scale(t)), frame);
     }
 
     /** How far along the line through {@code at} one now looks. */
@@ -241,9 +241,9 @@ public final class Ruler {
         return (b * look.dot(w) - way.dot(w)) / rest;
     }
 
-    static Frame pulled(Frame frame, Direction side, int by) {
+    static Frame pulled(Frame frame, Direction side, int by, int most) {
         var axis = side.getAxis();
-        by = Math.clamp(by, 1 - frame.size(axis), Frame.MOST_SIDE - frame.size(axis));
+        by = Math.clamp(by, 1 - frame.size(axis), most - frame.size(axis));
         return side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? frame.resized(frame.min(), frame.max().relative(side, by)) : frame.resized(frame.min().relative(side, by), frame.max());
     }
 
@@ -261,7 +261,7 @@ public final class Ruler {
             int by = (int) Math.round(along(pull.at, pull.side.getUnitVec3(), player.getEyePosition(), player.getViewVector(1)));
             if (by != 0) pulled = true;
             if (button) {
-                var frame = pulled(before, pull.side, by);
+                var frame = pulled(before, pull.side, by, Frame.MOST_SIDE);
                 if (!frame.equals(draft.frame())) {
                     // A door that went exactly as far as it is wide still does.
                     var plan = draft.plan();

@@ -3,6 +3,7 @@
     "mechanism:hidden_button",
     "mechanism:hidden_plate",
     "mechanism:hidden_lever",
-    "mechanism:floor_sign"
+    "mechanism:floor_sign",
+    "mechanism:puppet_bench"
   ]
 }

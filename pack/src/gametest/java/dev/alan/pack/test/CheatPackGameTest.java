@@ -591,6 +591,19 @@ public final class CheatPackGameTest implements FabricClientGameTest {
         context.waitTicks(20);
         context.takeScreenshot("cheat-mechanism");
         check(server.computeOnServer(s -> dev.alan.mechanism.MechanismStore.get(s).all().size()) == 5, "a house with five mechanisms");
+        // On the other side, for each job a place of its own to work.
+        String[] jobs = {"dig", "fell", "gather", "carry"};
+        server.runCommand("fill -10 199 -110 90 199 -70 minecraft:grass_block");
+        for (int i = 0; i < jobs.length; i++) {
+            server.runCommand("tp @p " + i * 22 + " 200 -76 180 0");
+            context.waitTicks(10);
+            run("mechanism", "puppets", jobs[i]);
+            context.waitTicks(5);
+            int count = i + 1;
+            check(server.computeOnServer(s -> player(s).level().getEntities(dev.alan.mechanism.MechanismsMod.PUPPET, e -> true).size()) == count, "a puppet at work: " + jobs[i]);
+        }
+        context.takeScreenshot("cheat-puppets");
+        server.runCommand("execute as @p at @s run mechanism puppet remove");
         server.runCommand("tp @p 0 200 0 0 0");
         context.waitTicks(10);
     }

@@ -12,6 +12,28 @@ fabricApi {
 	}
 }
 
-// MECHANISM_PART=slow、medium、fast、moves、look、safe、walls、doors、triggers、switches、storeys、ruler、demo、tabs、bench 只跑一組；各用自己的執行目錄，才能同時跑。
+// MECHANISM_PART=slow、medium、fast、moves、look、safe、walls、doors、triggers、switches、storeys、ruler、demo、tabs、puppet_dig、puppet_rock、puppet_ledge、puppet_rescue、puppet_reload、puppet_look、puppet_fell、puppet_gather、puppet_carry、puppet_full、puppet_wet、puppet_safe、puppet_half、puppet_command、puppet_parts、puppet_fold、puppet_orders、puppet_kinds、puppet_mods（要加 MECHANISM_WITH_MODS=1）、puppet_bench、bench 只跑一組；各用自己的執行目錄，才能同時跑。
 def testPart = System.getenv('MECHANISM_PART')
 if (testPart) loom { runs.named('clientGameTest') { runDir = "build/run/clientGameTest-$testPart" } }
+
+// MECHANISM_WITH_MODS=1：連同其他模組一起載入，用來測靈草和靈石。平常單獨載入，順便確認沒有它們也能用。
+if (System.getenv('MECHANISM_WITH_MODS')) {
+	def others = rootProject.subprojects.findAll { it.path.startsWith(':mods:') && it != project }
+	others.each { evaluationDependsOn(it.path) }
+	loom {
+		mods {
+			others.each { p ->
+				register(p.mod_id) {
+					sourceSet p.sourceSets.main
+					sourceSet p.sourceSets.client
+				}
+			}
+		}
+	}
+	dependencies {
+		others.each { p ->
+			runtimeOnly p.sourceSets.main.output
+			runtimeOnly p.sourceSets.client.output
+		}
+	}
+}

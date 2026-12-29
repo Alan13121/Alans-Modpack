@@ -50,7 +50,7 @@ def suites():
         if project.name == "mechanism":
             for source in (project / "src" / "gametest").rglob("*.java"):
                 for part in re.findall(r'\bwanted\("(\w+)"\)', source.read_text(encoding="utf-8")):
-                    if part != "bench": found[f"mechanism-{part}"] = (path, {"MECHANISM_PART": part})
+                    if not part.endswith("bench"): found[f"mechanism-{part}"] = (path, {"MECHANISM_PART": part, **({"MECHANISM_WITH_MODS": "1"} if part.endswith("_mods") else {})})
             continue
         for part in dict.fromkeys(parts): found[f"{project.name}-{part}"] = (path, {"CULTIVATION_PART": part})
         if not parts: found[project.name] = (path, {})
@@ -112,7 +112,7 @@ def main():
 
     OUT.mkdir(parents=True, exist_ok=True)
     env = {**os.environ, "JAVA_HOME": java_home()}
-    for name in ("CULTIVATION_PART", "ATLAS_PART", "ATLAS_WITH_MODS", "MECHANISM_PART"): env.pop(name, None)
+    for name in ("CULTIVATION_PART", "ATLAS_PART", "ATLAS_WITH_MODS", "MECHANISM_PART", "MECHANISM_WITH_MODS"): env.pop(name, None)
     # Gradle sets its own limit on the command line, which wins; the game has none and takes this one.
     game = {**env, "JAVA_TOOL_OPTIONS": f"{env.get('JAVA_TOOL_OPTIONS', '')} -Xmx{options.memory}G".strip()}
     begin = time.time()

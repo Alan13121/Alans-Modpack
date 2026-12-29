@@ -42,6 +42,11 @@ abstract class ScrollScreen extends Screen {
     }
 
     @Override public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+        paper(g, left, top, wide, high);
+        g.text(font, title, left + (wide - font.width(title)) / 2, top + 9, INK, false);
+    }
+
+    static void paper(GuiGraphicsExtractor g, int left, int top, int wide, int high) {
         int right = left + wide, bottom = top + high;
         g.fill(left, top + 4, right, bottom - 4, PAPER);
         g.fill(left, top + 4, left + 3, bottom - 4, SHADE);
@@ -52,7 +57,6 @@ abstract class ScrollScreen extends Screen {
             g.fill(left - 5, y + 5, right + 5, y + 6, DARK);
             for (int x : new int[] {left - 8, right + 4}) g.fill(x, y - 1, x + 4, y + 7, BRONZE);
         }
-        g.text(font, title, left + (wide - font.width(title)) / 2, top + 9, INK, false);
     }
 
     @Override public boolean isPauseScreen() { return false; }

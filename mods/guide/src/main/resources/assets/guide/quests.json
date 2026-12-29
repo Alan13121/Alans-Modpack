@@ -59,7 +59,7 @@
    "id": "mechanism",
    "icon": "mechanism:ruler",
    "group": "",
-   "stages": 3,
+   "stages": 4,
    "mod": "mechanism"
   },
   {
@@ -1170,6 +1170,69 @@
    "parent": "ch9/first_door",
    "frame": "challenge",
    "icon": "mechanism:hidden_button",
+   "steps": 1,
+   "counted": false,
+   "chapter": 31,
+   "exp": 300,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 4,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch9/first_puppet",
+   "page": "mechanism",
+   "stage": 3,
+   "row": 0,
+   "side": false,
+   "parent": "ch9/first_door",
+   "frame": "task",
+   "icon": "mechanism:puppet_bench",
+   "steps": 1,
+   "counted": false,
+   "chapter": 31,
+   "exp": 120,
+   "rewards": [
+    {
+     "item": "minecraft:copper_ingot",
+     "count": 16,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch9/puppet_diamond",
+   "page": "mechanism",
+   "stage": 3,
+   "row": 1,
+   "side": false,
+   "parent": "ch9/first_puppet",
+   "frame": "goal",
+   "icon": "minecraft:diamond_ore",
+   "steps": 1,
+   "counted": false,
+   "chapter": 31,
+   "exp": 200,
+   "rewards": [
+    {
+     "item": "minecraft:emerald",
+     "count": 8,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch9/four_jobs",
+   "page": "mechanism",
+   "stage": 3,
+   "row": 2,
+   "side": false,
+   "parent": "ch9/first_puppet",
+   "frame": "challenge",
+   "icon": "mechanism:warrant",
    "steps": 1,
    "counted": false,
    "chapter": 31,

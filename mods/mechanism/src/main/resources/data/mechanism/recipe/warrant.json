@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:stick",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "mechanism:warrant",
+    "count": 1
+  }
+}

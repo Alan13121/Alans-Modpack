@@ -2,6 +2,7 @@ package dev.alan.mechanism;
 
 import io.netty.buffer.ByteBuf;
 import java.util.List;
+import java.util.Optional;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -137,6 +138,45 @@ public final class Payloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    // --- puppets
+
+    /** Show what can be made at a bench. */
+    public record OpenBench(BlockPos pos) implements CustomPacketPayload {
+        public static final Type<OpenBench> TYPE = new Type<>(MechanismsMod.id("open_bench"));
+        public static final StreamCodec<ByteBuf, OpenBench> CODEC = BlockPos.STREAM_CODEC.map(OpenBench::new, OpenBench::pos);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** What a puppet has been told, what it is doing, and why it cannot; to whoever has its screen open. */
+    public record Report(int menu, Order order, Component doing, Component trouble) implements CustomPacketPayload {
+        public static final Type<Report> TYPE = new Type<>(MechanismsMod.id("report"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Report> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Report::menu, Order.STREAM_CODEC, Report::order,
+            ComponentSerialization.STREAM_CODEC, Report::doing, ComponentSerialization.STREAM_CODEC, Report::trouble, Report::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Make a puppet at this bench. */
+    public record Assemble(BlockPos bench, Look look) implements CustomPacketPayload {
+        public static final Type<Assemble> TYPE = new Type<>(MechanismsMod.id("assemble"));
+        public static final StreamCodec<ByteBuf, Assemble> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Assemble::bench, Look.STREAM_CODEC, Assemble::look, Assemble::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Give this puppet other parts. */
+    public record Change(int puppet, Look look) implements CustomPacketPayload {
+        public static final Type<Change> TYPE = new Type<>(MechanismsMod.id("change"));
+        public static final StreamCodec<ByteBuf, Change> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Change::puppet, Look.STREAM_CODEC, Change::look, Change::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Tell this puppet where to work. What is missing stays as it was. */
+    public record Assign(int puppet, Optional<Frame> area, Optional<BlockPos> depot, Optional<BlockPos> from) implements CustomPacketPayload {
+        public static final Type<Assign> TYPE = new Type<>(MechanismsMod.id("assign"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Assign> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Assign::puppet,
+            ByteBufCodecs.optional(ByteBufCodecs.fromCodecWithRegistries(Frame.CODEC)), Assign::area, ByteBufCodecs.optional(BlockPos.STREAM_CODEC), Assign::depot, ByteBufCodecs.optional(BlockPos.STREAM_CODEC), Assign::from, Assign::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     static void register() {
         var toClient = PayloadTypeRegistry.clientboundPlay();
         toClient.registerLarge(Begin.TYPE, Begin.CODEC, 8 << 20);
@@ -146,6 +186,8 @@ public final class Payloads {
         toClient.register(Storeys.TYPE, Storeys.CODEC);
         toClient.register(EditSign.TYPE, EditSign.CODEC);
         toClient.register(Answer.TYPE, Answer.CODEC);
+        toClient.register(OpenBench.TYPE, OpenBench.CODEC);
+        toClient.register(Report.TYPE, Report.CODEC);
         var toServer = PayloadTypeRegistry.serverboundPlay();
         toServer.register(Save.TYPE, Save.CODEC);
         toServer.register(Remove.TYPE, Remove.CODEC);
@@ -154,5 +196,8 @@ public final class Payloads {
         toServer.register(Write.TYPE, Write.CODEC);
         toServer.register(SaveSign.TYPE, SaveSign.CODEC);
         toServer.register(GoTo.TYPE, GoTo.CODEC);
+        toServer.register(Assemble.TYPE, Assemble.CODEC);
+        toServer.register(Change.TYPE, Change.CODEC);
+        toServer.register(Assign.TYPE, Assign.CODEC);
     }
 }

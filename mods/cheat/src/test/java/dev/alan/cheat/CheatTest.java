@@ -36,7 +36,7 @@ class CheatTest {
     @Test void everythingHasANameInBothLanguages() throws IOException {
         for (String language : List.of("en_us", "zh_tw")) {
             var known = new JsonObject();
-            for (String mod : List.of("cheat", "cultivation", "mineworld", "atlas"))
+            for (String mod : List.of("cheat", "cultivation", "mineworld", "atlas", "mechanism"))
                 json(MODS.resolve(mod + "/src/main/resources/assets/" + mod + "/lang/" + language + ".json")).entrySet().forEach(e -> known.add(e.getKey(), e.getValue()));
             tabs().forEach((id, tab) -> {
                 assertTrue(known.has("cheat.tab." + id), id);
