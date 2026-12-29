@@ -44,7 +44,7 @@ public final class Demo {
     }
 
     static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal(MechanismsMod.MOD_ID).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.literal("demo").executes(Demo::run)));
+        dispatcher.register(Commands.literal(MechanismsMod.MOD_ID).requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(Commands.literal("demo").executes(Demo::run)).then(PuppetCommand.build()));
     }
 
     private static int run(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {

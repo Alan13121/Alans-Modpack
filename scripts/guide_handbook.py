@@ -2452,6 +2452,37 @@ Hold ` to open it: mark this place, change the range, hide the minimap, caves, h
 - 拿機關尺蹲下按右鍵點開關，就能排順序，最多 32 步：開、關、切換、等待、送紅石、音效。
 - 可以重複執行，或一直重複到再按一次。
 - 再按一次開關時，可以重頭開始，或倒著跑回去。
+# 傀儡：會幫忙做事的木人
+傀儡不會死、不會餓、不會壞，怪物也不理它。掉進岩漿或虛空會自己回到等待的地方。數量不限。
+- 機關台：工作台 1、任何原木 4、銅錠 2、紅石 1。放下來佔兩格。
+- 右鍵點機關台，選骨架、工具手和玉核，按「組裝」。材料直接從背包扣。
+- 零件隨時可以換：右鍵點傀儡按「零件」，換下來的原樣還給你。
+# 三種零件
+- 骨架決定背包：木 9 格（木板 8）、竹 18 格（竹子 16）、青銅 27 格（銅錠 8）。
+- 開山手：銅錠 3、木棍 2。伐木手：銅錠 3、木棍 2。採藥手：銅錠 2、木棍 2、竹子 4。挑夫手：竹子 4、線 2。
+- 玉核決定工作速度，各 1 個：紅石 1 倍、青金石 1.5 倍、綠寶石 2 倍、鑽石 3 倍、地獄之星 4 倍。走路也會變快，但沒有這麼多。
+- 鑽石以上等於鑽石鎬，挖得動黑曜石；地獄之星還附時運三。其他等於鐵鎬。
+- 下品到仙品靈石也能當玉核，效果和上面五級依序相同。
+# 四種工作
+- 開山手：由上往下挖空範圍，或只挖礦石。遇到水和岩漿會用挖到的石頭堵住；緊貼在範圍外面的水也會堵。
+- 伐木手：砍整棵樹、清掉樹葉，再種回樹苗，樹長大了會再來。只砍自然長成的樹，不會拆原木蓋的房子。整棵樹都要在範圍內；框得矮也會往上看 32 格。
+- 採藥手：收成熟的作物並補種，包括小麥類、地獄疙瘩、可可、甜莓、西瓜、南瓜、甘蔗、仙人掌、竹子和三種靈草。甘蔗這類會留下最底下一格。
+- 挑夫手：從取貨箱搬到交貨箱；或跟著你撿 8 格內的東西，你自己丟的不會撿。
+# 機關令：派工作
+- 合成：紙 1、木棍 1、紅石 1。
+- 右鍵點兩個對角框範圍，每邊最多 64 格；按住右鍵拉框面可以調整。
+- 右鍵點箱子設成交貨箱，蹲下右鍵點箱子設成取貨箱。
+- 對傀儡按右鍵就派給它，可以連續派給好幾具。蹲下按左鍵清除。
+- 沒有交貨箱時，東西會堆在範圍旁邊，不會消失。
+# 傀儡的畫面
+- 空手右鍵點傀儡：看它在做什麼、背包有什麼，也可以停工或換工作方式。
+- 上面那排是清單：拿物品點一下就只做這些，空的就全部做。
+- 按「範圍」會在世界裡標出它的工作範圍 10 秒。
+- 做不了時頭上會浮出一張小符，畫面會寫出原因，例如箱子滿了。解決後它會自己繼續。
+- 蹲下按右鍵把傀儡收成物品，零件、背包和工作都會保留；再放出來就接著做。
+- 走不到的地方，3 秒後會直接出現在旁邊。沒有載入的地方會停工，等你回來再做。
+- 箱子等有內容的方塊和所有機關都不會被挖掉。
+- 有管理員權限時，/mechanism puppet dig（或 fell、gather、carry）會放一具正在工作的傀儡給你看。
 # 要知道的事
 - 箱子的內容會跟著走，火把、按鈕、地毯也不會掉。移動途中打不開箱子，熔爐和漏斗會暫停。
 - 畫和物品展示框不會跟著走，會掉成物品。
@@ -2497,6 +2528,37 @@ Frame a wall and it becomes a door; frame a floor and it becomes a cloud platfor
 - With the ruler, sneak and right-click a switch to write down up to 32 steps: open, close, toggle, wait, redstone, sound.
 - They can be repeated, or go on until the switch is used again.
 - Using the switch again can start anew, or run backwards.
+# Puppets: wooden helpers
+Puppets do not die, eat or wear out, and monsters leave them alone. Out of lava or the void they come back to where they wait. You can have as many as you like.
+- Artisan's bench: 1 crafting table, 4 logs of any kind, 2 copper ingots, 1 redstone. It takes two blocks of room.
+- Right-click the bench, choose a body, tools and a jade, then Assemble. The material comes out of your inventory.
+- Parts can be changed at any time: right-click the puppet, then Parts. You get back exactly what the old ones were made of.
+# Three parts
+- The body is its pack: wood 9 places (8 planks), bamboo 18 (16 bamboo), bronze 27 (8 copper ingots).
+- Digger: 3 copper ingots, 2 sticks. Feller: 3 copper ingots, 2 sticks. Gatherer: 2 copper ingots, 2 sticks, 4 bamboo. Porter: 4 bamboo, 2 string.
+- The jade is how fast it works, one of each: redstone x1, lapis x1.5, emerald x2, diamond x3, nether star x4. It walks faster too, but not by as much.
+- From diamond on it digs like a diamond pickaxe, obsidian too; the nether star adds Fortune III. The others dig like iron.
+- Spirit stones from low grade to immortal are jades as well, the same five steps.
+# Four jobs
+- Digger: clears an area from the top down, or takes only the ores. It stops water and lava with the stones it has dug, also right outside the area.
+- Feller: cuts whole trees, clears the leaves, plants new ones and comes back when they have grown. Only trees that grew, never a house of logs. The whole tree has to be inside; a low area still reaches 32 blocks up.
+- Gatherer: harvests what is ripe and plants it again: wheat and its like, nether wart, cocoa, sweet berries, melons, pumpkins, sugar cane, cactus, bamboo and the three spirit herbs. Cane and the like keep their lowest block.
+- Porter: carries from one chest to another, or follows you and picks up what lies within 8 blocks, except what you threw away yourself.
+# The warrant: giving orders
+- Craft it from 1 paper, 1 stick and 1 redstone.
+- Right-click two opposite corners for an area of at most 64 blocks to a side. Hold the right button on a side to pull it.
+- Right-click a chest to deliver there; sneak and right-click a chest to take things from it.
+- Right-click a puppet to give it all that, and then the next one. Sneak and left-click to forget it.
+- Without a chest things are piled up beside the area. They do not vanish.
+# The sheet of a puppet
+- Right-click a puppet with an empty hand: what it is doing, what it carries, and buttons to rest or work differently.
+- The upper row is a list: click with an item and it only cares for those. Empty means everything.
+- Show marks its area in the world for 10 seconds.
+- When it cannot go on, a slip of paper floats over its head and the sheet says why, for example that the chest is full. It goes on by itself once that is solved.
+- Sneak and right-click to fold it into an item. Parts, pack and order stay; put it down and it goes on.
+- Where it cannot walk it appears after 3 seconds. Where nothing is loaded it waits until you come back.
+- Chests and the like, and all mechanisms, are never dug up.
+- With operator rights, /mechanism puppet dig (or fell, gather, carry) shows you one at work.
 # Good to know
 - What is in chests goes along, and torches, buttons and carpets do not fall off. While they move, chests cannot be opened, and furnaces and hoppers pause.
 - Paintings and item frames do not go along; they drop as items.
@@ -2505,7 +2567,7 @@ Frame a wall and it becomes a door; frame a floor and it becomes a cloud platfor
 - What cannot be moved: bedrock, portals, the controllers and cables of Logistics, array cores, secret realm gates and so on. The buildings of monster cities cannot be made into mechanisms.
 - Mechanisms that are too far away to be loaded remember what to do until you come close.
 - To see it all first: with operator rights, /mechanism demo builds a house ahead of you.""",
-     ["ch9/first_door", "ch9/ride_lift", "ch9/secret", "ch9/five_at_once"]),
+     ["ch9/first_door", "ch9/ride_lift", "ch9/secret", "ch9/five_at_once", "ch9/first_puppet", "ch9/puppet_diamond", "ch9/four_jobs"]),
 
     ("minecraft:spyglass", "查詢", "Lookup",
      """# 物品清單

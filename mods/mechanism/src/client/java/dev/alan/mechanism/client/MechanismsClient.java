@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import org.jspecify.annotations.Nullable;
@@ -17,10 +18,17 @@ import org.jspecify.annotations.Nullable;
 public final class MechanismsClient implements ClientModInitializer {
     @Override public void onInitializeClient() {
         EntityRenderers.register(MechanismsMod.MOVING_BLOCKS, MovingBlocksRenderer::new);
+        PuppetRenderer.register();
         ParticleProviderRegistry.getInstance().register(MechanismsMod.MOTE, Mote.Provider::new);
         Disguise.register();
         BlockEntityRenderers.register(MechanismsMod.SIGN_ENTITY, SignRenderer::new);
         Ruler.register();
+        Warrant.register();
+        MenuScreens.register(MechanismsMod.PUPPET_MENU, PuppetScreen::new);
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenBench.TYPE, (what, context) -> context.client().gui.setScreen(new BenchScreen(what.pos())));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.Report.TYPE, (what, context) -> {
+            if (context.client().gui.screen() instanceof PuppetScreen screen) screen.report(what);
+        });
         LevelRenderEvents.COLLECT_SUBMITS.register(Outlines::submit);
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Storeys.TYPE, (what, context) -> context.client().gui.setScreen(new StoreysScreen(what)));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.EditSign.TYPE, (what, context) -> context.client().gui.setScreen(new SignScreen(what.pos(), what.name(), what.floor())));

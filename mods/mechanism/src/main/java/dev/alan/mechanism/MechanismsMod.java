@@ -10,8 +10,11 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -24,6 +27,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -47,6 +51,9 @@ public final class MechanismsMod implements ModInitializer {
     private static final ResourceKey<EntityType<?>> MOVING_KEY = ResourceKey.create(Registries.ENTITY_TYPE, id("moving_blocks"));
     public static final EntityType<MovingBlocks> MOVING_BLOCKS = Registry.register(BuiltInRegistries.ENTITY_TYPE, MOVING_KEY, EntityType.Builder.<MovingBlocks>of(MovingBlocks::new, MobCategory.MISC)
         .sized(1, 1).clientTrackingRange(16).updateInterval(20).noSave().noSummon().noLootTable().fireImmune().build(MOVING_KEY));
+    private static final ResourceKey<EntityType<?>> PUPPET_KEY = ResourceKey.create(Registries.ENTITY_TYPE, id("puppet"));
+    public static final EntityType<Puppet> PUPPET = Registry.register(BuiltInRegistries.ENTITY_TYPE, PUPPET_KEY, EntityType.Builder.<Puppet>of(Puppet::new, MobCategory.MISC)
+        .sized(0.5f, 1.5f).eyeHeight(1.2f).clientTrackingRange(8).noLootTable().fireImmune().build(PUPPET_KEY));
     /** Buildings that belong to somebody else, such as the monster city. */
     public static final TagKey<Structure> NOT_HERE = TagKey.create(Registries.STRUCTURE, id("not_here"));
 
@@ -65,12 +72,25 @@ public final class MechanismsMod implements ModInitializer {
         return block(type.id(), p -> new SwitchBlock(type, p), BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f, 6).sound(SoundType.BAMBOO_WOOD));
     }
 
+    private static <I extends Item> I item(String name, Function<Item.Properties, I> factory, Item.Properties properties) {
+        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id(name));
+        return Registry.register(BuiltInRegistries.ITEM, key, factory.apply(properties.setId(key)));
+    }
+
+    /** What a folded puppet is and has. */
+    public static final DataComponentType<Packed> PACKED = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id("packed"), DataComponentType.<Packed>builder().persistent(Packed.CODEC).networkSynchronized(Packed.STREAM_CODEC).build());
+    public static final PuppetItem PUPPET_ITEM = item("puppet", PuppetItem::new, new Item.Properties().stacksTo(1).fireResistant().component(PACKED, Packed.PLAIN));
+    /** All it does is done on the client, see Warrant there. */
+    public static final Item WARRANT = item("warrant", Item::new, new Item.Properties().stacksTo(1));
+    public static final MenuType<PuppetMenu> PUPPET_MENU = Registry.register(BuiltInRegistries.MENU, id("puppet"), new ExtendedMenuType<>(PuppetMenu::new, PuppetMenu.Opening.CODEC));
+
     private static final ResourceKey<Item> RULER_KEY = ResourceKey.create(Registries.ITEM, id("ruler"));
     /** All it does is done on the client, see Ruler there. */
     public static final Item RULER = Registry.register(BuiltInRegistries.ITEM, RULER_KEY, new Item(new Item.Properties().setId(RULER_KEY).stacksTo(1)));
     public static final SwitchBlock BUTTON = hidden(SwitchBlock.Type.BUTTON), PLATE = hidden(SwitchBlock.Type.PLATE), LEVER = hidden(SwitchBlock.Type.LEVER);
     public static final FloorSignBlock FLOOR_SIGN = block("floor_sign", FloorSignBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1).sound(SoundType.BAMBOO_WOOD).noOcclusion().noCollision()
         .lightLevel(state -> state.getValue(FloorSignBlock.LIT) ? 9 : 0));
+    public static final BenchBlock BENCH = block("puppet_bench", BenchBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2).sound(SoundType.WOOD).noOcclusion());
     public static final BlockEntityType<SwitchBlockEntity> SWITCH_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("switch"), new BlockEntityType<>(SwitchBlockEntity::new, Set.of(BUTTON, PLATE, LEVER)));
     public static final BlockEntityType<FloorSignBlockEntity> SIGN_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("floor_sign"), new BlockEntityType<>(FloorSignBlockEntity::new, Set.of(FLOOR_SIGN)));
     public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("main"), FabricCreativeModeTab.builder().title(Component.translatable("itemGroup.mechanism"))
@@ -80,6 +100,9 @@ public final class MechanismsMod implements ModInitializer {
             entries.accept(PLATE);
             entries.accept(LEVER);
             entries.accept(FLOOR_SIGN);
+            entries.accept(BENCH);
+            entries.accept(WARRANT);
+            for (Craft craft : Craft.values()) entries.accept(Puppets.item(Packed.fresh(Look.PLAIN.with(craft))));
         }).build());
 
     /** After all entities had their turn, so that whoever is taken along has not moved yet when the next tick begins. */
@@ -93,8 +116,10 @@ public final class MechanismsMod implements ModInitializer {
     }
 
     @Override public void onInitialize() {
+        FabricDefaultAttributeRegistry.register(PUPPET, Puppet.attributes());
         Journal.register();
         Payloads.register();
+        Puppets.register();
         Requests.register();
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             Moves.started(server);
@@ -108,6 +133,8 @@ public final class MechanismsMod implements ModInitializer {
             Lifts.clear();
             Signals.clear();
             Requests.clear();
+            Keep.clear();
+            Scans.clear();
         });
         ServerTickEvents.END_LEVEL_TICK.register(MechanismsMod::tick);
         ServerPlayerEvents.JOIN.register(Moves::join);
