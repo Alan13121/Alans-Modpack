@@ -3,6 +3,7 @@ package dev.alan.pack.test;
 import dev.alan.lookup.client.ItemList;
 import dev.alan.lookup.client.RecipeIndex;
 import dev.alan.lookup.client.RecipeScreen;
+import dev.alan.test.CreativeTabGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -144,7 +145,7 @@ public final class PackClientGameTest implements FabricClientGameTest {
         backpackCard(context);
     }
 
-    /** The side list holds every item once, with those of one mod next to each other, and finds them by name and by mod. */
+    /** The side list holds every item once, with those in one mod's creative tab next to each other, and finds them by name and by mod. */
     private void itemList(ClientGameTestContext context) {
         context.runOnClient(mc -> {
             var ids = net.minecraft.core.registries.BuiltInRegistries.ITEM;
@@ -154,10 +155,11 @@ public final class PackClientGameTest implements FabricClientGameTest {
             check(all.size() == expected.size() && all.stream().map(stack -> stack.getItem()).toList().containsAll(expected), "every item is listed: " + all.size() + " of " + expected.size());
             var mods = expected.stream().map(item -> ids.getKey(item).getNamespace()).filter(mod -> !mod.equals("minecraft")).distinct().sorted().toList();
             check(mods.equals(java.util.List.of("alchemy_backpack", "combat", "cultivation", "guide", "logistics", "mechanism", "mineworld")), "the mods with items: " + mods);
-            var order = all.stream().map(stack -> ids.getKey(stack.getItem()).getNamespace()).toList();
+            var order = all.stream().map(stack -> ids.getKey(stack.getItem())).filter(id -> !CreativeTabGameTest.UNLISTED.containsKey(id.toString())).map(id -> id.getNamespace()).toList();
             for (String mod : mods) {
                 long count = expected.stream().filter(item -> ids.getKey(item).getNamespace().equals(mod)).count();
-                check(order.lastIndexOf(mod) - order.indexOf(mod) + 1 == count, mod + "'s " + count + " items are next to each other");
+                long tabbed = order.stream().filter(mod::equals).count();
+                check(order.lastIndexOf(mod) - order.indexOf(mod) + 1 == tabbed, mod + "'s " + tabbed + " items are next to each other");
                 var found = ItemList.filter(all, "@" + mod);
                 check(found.size() == count && found.stream().allMatch(stack -> ids.getKey(stack.getItem()).getNamespace().equals(mod)), "@" + mod + " finds its items and no others");
             }

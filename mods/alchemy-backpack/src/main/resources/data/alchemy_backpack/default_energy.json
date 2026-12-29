@@ -147,6 +147,8 @@
     "cultivation:insight_tea":  0,
     "cultivation:drunken_tea":  0,
     "guide:handbook":  0,
+    "mechanism:plan_scroll":  0,
+    "mechanism:puppet":  0,
     "logistics:cell_2":  11500,
     "logistics:cell_3":  46000,
     "logistics:cell_4":  184000,

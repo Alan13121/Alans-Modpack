@@ -16,7 +16,7 @@ import java.util.Map;
  */
 final class EnergyConfig {
     /** Raise it whenever default values are added, or files that exist already never get them. */
-    static final int VERSION = 3;
+    static final int VERSION = 4;
     /** From here on files hold no values of crafted items any more. */
     private static final int DERIVED = 2;
     /** What an item that cannot be crafted is worth unless the file lists it. */
