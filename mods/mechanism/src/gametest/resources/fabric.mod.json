@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "mechanism-test",
+  "version": "1.0.0",
+  "name": "Mechanisms client game tests",
+  "environment": "*",
+  "entrypoints": {"fabric-client-gametest": ["dev.alan.mechanism.test.RideGameTest", "dev.alan.mechanism.test.LookGameTest", "dev.alan.mechanism.test.BenchGameTest", "dev.alan.mechanism.test.SafeGameTest", "dev.alan.mechanism.test.DoorsGameTest", "dev.alan.mechanism.test.TriggersGameTest", "dev.alan.mechanism.test.StoreysGameTest", "dev.alan.mechanism.test.RulerGameTest", "dev.alan.mechanism.test.DemoGameTest", "dev.alan.mechanism.test.TabGameTest"]},
+  "depends": {"mechanism": "*"}
+}

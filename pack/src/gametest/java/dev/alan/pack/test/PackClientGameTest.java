@@ -153,7 +153,7 @@ public final class PackClientGameTest implements FabricClientGameTest {
             var expected = ids.stream().filter(item -> item != Items.AIR && item.isEnabled(mc.level.enabledFeatures())).toList();
             check(all.size() == expected.size() && all.stream().map(stack -> stack.getItem()).toList().containsAll(expected), "every item is listed: " + all.size() + " of " + expected.size());
             var mods = expected.stream().map(item -> ids.getKey(item).getNamespace()).filter(mod -> !mod.equals("minecraft")).distinct().sorted().toList();
-            check(mods.equals(java.util.List.of("alchemy_backpack", "combat", "cultivation", "guide", "logistics", "mineworld")), "the mods with items: " + mods);
+            check(mods.equals(java.util.List.of("alchemy_backpack", "combat", "cultivation", "guide", "logistics", "mechanism", "mineworld")), "the mods with items: " + mods);
             var order = all.stream().map(stack -> ids.getKey(stack.getItem()).getNamespace()).toList();
             for (String mod : mods) {
                 long count = expected.stream().filter(item -> ids.getKey(item).getNamespace().equals(mod)).count();

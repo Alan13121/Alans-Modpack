@@ -56,6 +56,13 @@
    "mod": "atlas"
   },
   {
+   "id": "mechanism",
+   "icon": "mechanism:ruler",
+   "group": "",
+   "stages": 3,
+   "mod": "mechanism"
+  },
+  {
    "id": "realm",
    "icon": "minecraft:diamond_sword",
    "group": "cultivation",
@@ -1083,6 +1090,90 @@
    "counted": false,
    "chapter": 30,
    "exp": 500,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 4,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch9/first_door",
+   "page": "mechanism",
+   "stage": 0,
+   "row": 0,
+   "side": false,
+   "parent": "",
+   "frame": "task",
+   "icon": "mechanism:ruler",
+   "steps": 1,
+   "counted": false,
+   "chapter": 31,
+   "exp": 80,
+   "rewards": [
+    {
+     "item": "minecraft:redstone",
+     "count": 16,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch9/ride_lift",
+   "page": "mechanism",
+   "stage": 1,
+   "row": 0,
+   "side": false,
+   "parent": "ch9/first_door",
+   "frame": "task",
+   "icon": "minecraft:bamboo_mosaic",
+   "steps": 1,
+   "counted": false,
+   "chapter": 31,
+   "exp": 120,
+   "rewards": [
+    {
+     "item": "minecraft:golden_carrot",
+     "count": 16,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch9/secret",
+   "page": "mechanism",
+   "stage": 1,
+   "row": 1,
+   "side": false,
+   "parent": "ch9/first_door",
+   "frame": "task",
+   "icon": "minecraft:bookshelf",
+   "steps": 1,
+   "counted": false,
+   "chapter": 31,
+   "exp": 120,
+   "rewards": [
+    {
+     "item": "minecraft:emerald",
+     "count": 4,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch9/five_at_once",
+   "page": "mechanism",
+   "stage": 2,
+   "row": 0,
+   "side": false,
+   "parent": "ch9/first_door",
+   "frame": "challenge",
+   "icon": "mechanism:hidden_button",
+   "steps": 1,
+   "counted": false,
+   "chapter": 31,
+   "exp": 300,
    "rewards": [
     {
      "item": "minecraft:diamond",

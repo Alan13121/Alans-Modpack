@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "mechanism",
+  "version": "${version}",
+  "name": "Mechanisms / 機關術",
+  "description": "",
+  "authors": ["Alan"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {"lookup": ["dev.alan.mechanism.client.MechanismsLookupPlugin"], "main": ["dev.alan.mechanism.MechanismsMod"], "client": ["dev.alan.mechanism.client.MechanismsClient"]},
+  "mixins": ["mechanism.mixins.json", {"config": "mechanism.client.mixins.json", "environment": "client"}],
+  "depends": {"fabricloader": ">=${loader_version}", "minecraft": "${minecraft_version}", "java": ">=${java_version}", "fabric-api": "*"}
+}

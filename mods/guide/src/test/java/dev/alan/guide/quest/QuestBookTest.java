@@ -81,7 +81,7 @@ class QuestBookTest {
         assertEquals(BOOK.quests(), alone.quests(), "the order the progress is sent in does not depend on the mods");
 
         QuestBook two = QuestBook.load(Set.of("combat", "cultivation")::contains);
-        assertEquals(BOOK.pages().stream().filter(p -> !Set.of("alchemy", "mineworld", "logistics", "shapeshift", "atlas").contains(p.id())).toList(), two.pages());
+        assertEquals(BOOK.pages().stream().filter(p -> !Set.of("alchemy", "mineworld", "logistics", "shapeshift", "atlas", "mechanism").contains(p.id())).toList(), two.pages());
         assertEquals(BOOK.groups(), two.groups());
     }
 

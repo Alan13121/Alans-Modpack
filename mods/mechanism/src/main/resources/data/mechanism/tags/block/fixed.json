@@ -1,0 +1,212 @@
+{
+  "values": [
+    "minecraft:bedrock",
+    "minecraft:barrier",
+    "minecraft:light",
+    "minecraft:structure_void",
+    "minecraft:nether_portal",
+    "minecraft:end_portal",
+    "minecraft:end_portal_frame",
+    "minecraft:end_gateway",
+    "minecraft:command_block",
+    "minecraft:chain_command_block",
+    "minecraft:repeating_command_block",
+    "minecraft:structure_block",
+    "minecraft:jigsaw",
+    "minecraft:spawner",
+    "minecraft:trial_spawner",
+    "minecraft:vault",
+    "minecraft:reinforced_deepslate",
+    "minecraft:moving_piston",
+    "minecraft:piston_head",
+    "mechanism:floor_sign",
+    {
+      "id": "logistics:antenna",
+      "required": false
+    },
+    {
+      "id": "logistics:autocrafter",
+      "required": false
+    },
+    {
+      "id": "logistics:cable",
+      "required": false
+    },
+    {
+      "id": "logistics:cell",
+      "required": false
+    },
+    {
+      "id": "logistics:cell_2",
+      "required": false
+    },
+    {
+      "id": "logistics:cell_3",
+      "required": false
+    },
+    {
+      "id": "logistics:cell_4",
+      "required": false
+    },
+    {
+      "id": "logistics:channel",
+      "required": false
+    },
+    {
+      "id": "logistics:chunk_loader",
+      "required": false
+    },
+    {
+      "id": "logistics:coal_generator",
+      "required": false
+    },
+    {
+      "id": "logistics:conduit",
+      "required": false
+    },
+    {
+      "id": "logistics:controller",
+      "required": false
+    },
+    {
+      "id": "logistics:crafting_terminal",
+      "required": false
+    },
+    {
+      "id": "logistics:farm_interface",
+      "required": false
+    },
+    {
+      "id": "logistics:solar_generator",
+      "required": false
+    },
+    {
+      "id": "logistics:storage_interface",
+      "required": false
+    },
+    {
+      "id": "logistics:teleporter",
+      "required": false
+    },
+    {
+      "id": "logistics:terminal",
+      "required": false
+    },
+    {
+      "id": "cultivation:array_plate",
+      "required": false
+    },
+    {
+      "id": "cultivation:gate_core",
+      "required": false
+    },
+    {
+      "id": "cultivation:conjured_stone",
+      "required": false
+    },
+    {
+      "id": "cultivation:vortex",
+      "required": false
+    },
+    {
+      "id": "cultivation:trial_stele",
+      "required": false
+    },
+    {
+      "id": "cultivation:blood_altar",
+      "required": false
+    },
+    {
+      "id": "cultivation:gathering_array_1",
+      "required": false
+    },
+    {
+      "id": "cultivation:gathering_array_2",
+      "required": false
+    },
+    {
+      "id": "cultivation:gathering_array_3",
+      "required": false
+    },
+    {
+      "id": "cultivation:gathering_array_4",
+      "required": false
+    },
+    {
+      "id": "cultivation:gathering_array_5",
+      "required": false
+    },
+    {
+      "id": "cultivation:dusk_osmanthus_root",
+      "required": false
+    },
+    {
+      "id": "cultivation:ember_maple_root",
+      "required": false
+    },
+    {
+      "id": "cultivation:falling_pear_root",
+      "required": false
+    },
+    {
+      "id": "cultivation:firecracker_bamboo_root",
+      "required": false
+    },
+    {
+      "id": "cultivation:firefly_locust_root",
+      "required": false
+    },
+    {
+      "id": "cultivation:ginseng_tree_root",
+      "required": false
+    },
+    {
+      "id": "cultivation:gourd_vine_root",
+      "required": false
+    },
+    {
+      "id": "cultivation:jade_flute_bamboo_root",
+      "required": false
+    },
+    {
+      "id": "cultivation:jianmu_root",
+      "required": false
+    },
+    {
+      "id": "cultivation:listening_bamboo_root",
+      "required": false
+    },
+    {
+      "id": "cultivation:moon_lotus_root",
+      "required": false
+    },
+    {
+      "id": "cultivation:rainbow_bamboo_root",
+      "required": false
+    },
+    {
+      "id": "cultivation:soul_lotus_root",
+      "required": false
+    },
+    {
+      "id": "cultivation:sword_bamboo_root",
+      "required": false
+    },
+    {
+      "id": "cultivation:tea_tree_root",
+      "required": false
+    },
+    {
+      "id": "mineworld:return_block",
+      "required": false
+    },
+    {
+      "id": "mineworld:world_cauldron",
+      "required": false
+    },
+    {
+      "id": "combat:form_altar",
+      "required": false
+    }
+  ]
+}

@@ -29,7 +29,7 @@ class CheatTest {
 
     @Test void everyTabIsSound() throws IOException {
         var tabs = tabs();
-        assertEquals(7, tabs.size());
+        assertEquals(8, tabs.size());
         tabs.forEach((id, tab) -> assertEquals(List.of(), tab.problems(), id));
     }
 
