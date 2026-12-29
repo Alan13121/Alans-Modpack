@@ -11,6 +11,8 @@ import dev.alan.cultivation.garden.JianmuTravel;
 import dev.alan.cultivation.grotto.Grottos;
 import dev.alan.cultivation.pet.PetOrder;
 import dev.alan.cultivation.pet.Pets;
+import dev.alan.cultivation.sense.Foe;
+import dev.alan.cultivation.sense.SpiritSenses;
 import dev.alan.cultivation.soul.SoulArts;
 import dev.alan.cultivation.spell.SoulWalk;
 import dev.alan.cultivation.spell.Spell;
@@ -180,7 +182,32 @@ public final class CultivationPayloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** The key of the spirit sense. @param kinds those of {@link dev.alan.cultivation.sense.SenseKind} that are wanted */
+    public record Sense(int kinds) implements CustomPacketPayload {
+        public static final Type<Sense> TYPE = new Type<>(CultivationMod.id("sense"));
+        static final StreamCodec<ByteBuf, Sense> CODEC = ByteBufCodecs.VAR_INT.map(Sense::new, Sense::kinds);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server to client: send out the wave. @param kinds what it finds @param range in blocks */
+    public record Sensed(int kinds, int range) implements CustomPacketPayload {
+        public static final Type<Sensed> TYPE = new Type<>(CultivationMod.id("sensed"));
+        static final StreamCodec<ByteBuf, Sensed> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Sensed::kinds, ByteBufCodecs.VAR_INT, Sensed::range, Sensed::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server to client: how the enemies are that the sense has reached, twice a second while they are lit. */
+    public record Foes(java.util.List<Foe> all) implements CustomPacketPayload {
+        public static final Type<Foes> TYPE = new Type<>(CultivationMod.id("foes"));
+        static final StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, Foes> CODEC = Foe.CODEC.apply(ByteBufCodecs.list()).map(Foes::new, Foes::all);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     static void register() {
+        PayloadTypeRegistry.clientboundPlay().register(Sensed.TYPE, Sensed.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Foes.TYPE, Foes.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Sense.TYPE, Sense.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Sense.TYPE, (payload, context) -> SpiritSenses.use(context.player(), payload.kinds()));
         PayloadTypeRegistry.clientboundPlay().register(JianmuPlaces.TYPE, JianmuPlaces.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Heard.TYPE, Heard.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(JianmuGo.TYPE, JianmuGo.CODEC);

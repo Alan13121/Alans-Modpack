@@ -5,6 +5,7 @@ import dev.alan.cultivation.client.FlightStance;
 import dev.alan.cultivation.client.GoldenBodyLayer;
 import dev.alan.cultivation.client.BambooHearing;
 import dev.alan.cultivation.client.SoulSight;
+import dev.alan.cultivation.client.SpiritSense;
 import dev.alan.cultivation.client.TalismanPainter;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -29,5 +30,6 @@ abstract class EntityRendererMixin {
         if (entity instanceof LivingEntity) TalismanPainter.mark(state, entity);
         if (state.outlineColor == 0) state.outlineColor = SoulSight.color(entity);
         if (state.outlineColor == 0) state.outlineColor = BambooHearing.color(entity);
+        if (state.outlineColor == 0) state.outlineColor = SpiritSense.color(entity);
     }
 }

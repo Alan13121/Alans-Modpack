@@ -53,7 +53,7 @@ BOOK = [
 - F8：作弊者模式選單，直接進入想玩的玩法（有權限才能用，見「指令與問答」）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 129 個任務。
+- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 132 個任務。
 - 總覽：每個模組一列，寫著目前在哪一階段和下一步，點一下就跳到那一頁。修仙只列出已經開始的路線。
 - 左邊選模組（點「修仙」展開各條路線），右邊是任務節點，由左到右是一個個階段。拖曳或滾輪可以移動。
 - 節點：灰色是還沒輪到，藍框是現在可以做，金框閃爍加「!」是可以領獎，綠色打勾是領過了。標「支線」的任務不影響階段。
@@ -88,7 +88,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - F8: cheat menu that puts you straight into any gameplay (if allowed, see Commands & FAQ).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 129 quests.
+- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 132 quests.
 - Overview: one row per module with the stage you are in and what to do next; click a row to go to its page. Of Cultivation only the paths you have started are listed.
 - Pick a module on the left (click Cultivation to unfold its paths). On the right are its quests as nodes, stage by stage from left to right. Drag or use the wheel to move around.
 - Nodes: grey is not your turn yet, a blue border is ready to do, a flashing gold border with "!" has a reward waiting, green with a tick is claimed. Side quests do not hold a stage back.
@@ -951,6 +951,20 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
 - 第一人稱時，背後的飛劍和靠近自己的光暈不會畫出來，免得擋住視野；按 F5 就看得到。
 - 有本命飛劍時，御劍踩的就是它，手上不用拿劍，還可以一邊飛一邊御物。
 - 有本命飛劍時，萬劍訣和劍域的劍都是它的分身：外形、附魔、內丹和劍意倍率都跟著它，每下是它的一半傷害，手上也不用拿劍。
+# 神識
+- 點一下左 Alt，淡青色的水波從身上散開，1.5 秒掃到最遠處，穿過牆和地面。掃到的東西隔牆發光 10 秒，只有你看得到。有山河圖時也會標在地圖上。
+- 每條路線都能用，沒有冷卻和消耗，再按就重新掃。按住不放只算一次。變身時不能用。
+- 練氣：32 格。敵人（紅）、其他生物（淡藍）、掉落物、寶箱和木桶（金）。隱形的敵人也看得到。
+- 築基：48 格。多了靈石礦、鑽石礦、遠古遺骸（青），靈植和靈草（綠）。
+- 金丹：64 格。還沒打通的洞穴會畫進洞穴地圖，之後一直留著（要有山河圖）。
+- 元嬰：96 格。敵人頭上寫出生命和正在盯著誰，盯著你的是橘色。
+- 化神：128 格。可以遠觀。
+- 丹修看品級：一品算練氣，二、三品築基，四、五品金丹，六、七品元嬰，八、九品化神。煉魂的範圍再加一半。魔修的本尊和分身各看自己的境界。
+- 遠觀（要有山河圖）：在大地圖去過的地方點右鍵選「神識探查」，那裡 5×5 個區塊會更新成現在的樣子，並標出生物，指著圖示可以看名字。大地圖開著就每秒更新，關掉就停。只能看同一個世界，不能看別人的洞天，也不能從外面看秘境。
+- 沒有玩家在附近的地方，時間是停住的，所以遠觀看到的是最後有人在時的樣子。
+- 按 H 點「神識」可以選要掃哪幾類，設定會記住。
+- 煉魂的範圍雖然更大，但 128 格外的怪物、96 格外的掉落物掃不到。視野距離以外的地方也掃不到。
+- 按住 Shift 時點左 Alt，Windows 會切換輸入法。會困擾的話，在選項的按鍵設定換一個鍵。
 # 使用提醒
 - 沒有本命飛劍時，發動御劍、萬劍訣和劍域手上要有劍；飛劍和劍域發動後可以換拿別的東西，例如一邊挖礦一邊讓飛劍打怪。
 - 飛劍和劍域只打怪物和正在攻擊你的生物，不會主動打終界使者、殭屍豬布林、動物、寵物和城市居民。
@@ -1011,12 +1025,26 @@ Each realm's bonus (it replaces the one before) and the cultivation it takes:
 - In first person the sword at your back and the glow close to you are not drawn, so they cannot block the view; press F5 to see them.
 - With a native sword, sword flight uses it and needs nothing in your hand, and you can steer it while you fly.
 - With a native sword, myriad swords and the domain are images of it: they share its look, enchantments, core and intent, each hit does half of its damage, and your hand can be empty.
+# Spirit sense
+- Tap Left Alt and a pale wave spreads from you, through walls and ground, reaching its end in 1.5 seconds. Whatever it touches glows through walls for 10 seconds, for your eyes only. With the atlas it is on the map as well.
+- Every path has it. No cooldown, no cost; press again to look again. Holding the key counts once. It does not work while shapeshifted.
+- Qi Condensation: 32 blocks. Enemies (red), other creatures (pale blue), dropped items, chests and barrels (gold). Invisible enemies too.
+- Foundation: 48 blocks. Also spirit stone ore, diamond ore and ancient debris (cyan), spirit plants and herbs (green).
+- Golden Core: 64 blocks. Caves you have not reached yet are drawn on the cave map and stay there (needs the atlas).
+- Nascent Soul: 96 blocks. Enemies show their health and whom they are after; those after you are orange.
+- Deity: 128 blocks, and far sight.
+- Alchemists go by grade: the first counts as Qi Condensation, 2 and 3 as Foundation, 4 and 5 as Golden Core, 6 and 7 as Nascent Soul, 8 and 9 as Deity. Soul cultivators reach half as far again. A demon and its avatar each go by their own realm.
+- Far sight (needs the atlas): right-click a place you have been to on the large map and choose Look with the spirit sense. The 5x5 chunks there are drawn as they are now, with every creature; point at an icon for its name. It is renewed every second while the large map is open. Only in the same world, never into the grotto of somebody else, and not into a secret realm from outside.
+- Where no player is near, time stands still: far sight shows such a place as it was when somebody was last there.
+- Press H and click Spirit Sense to choose what to look for. This is remembered.
+- Even for soul cultivators, monsters beyond 128 blocks and items beyond 96 are out of reach, and so is everything beyond your render distance.
+- Tapping Left Alt while holding Shift makes Windows switch the keyboard language. If that bothers you, choose another key in the controls.
 # Good to know
 - Without a native sword you need a sword in hand to start sword flight, myriad swords or the domain. Once flying swords or the domain are out you can hold something else, such as a pickaxe, and mine while they fight.
 - They only attack monsters and whatever is attacking you: never endermen, zombified piglins, animals, pets or city residents unprovoked.
 - Sword qi cuts every creature in its way except your pets, so mind your swings in cities and pastures.
 - Arts do not work while shapeshifted, and transforming ends the running ones.""",
-     ["ch7/first_path", "ch7/sword_qi", "ch7/sword_flight", "ch7/sword_domain", "ch7/native_sword", "ch7/sword_steering", "ch7/sword_devour", "ch7/five_in_a_row", "ch7/sword_guard", "ch7/sword_core", "ch7/sword_spirit", "ch7/sword_unity", "ch7/sword_cleave", "ch7/boundless_intent", "ch7/foundation", "ch7/golden_core", "ch7/nascent_soul", "ch7/deity"]),
+     ["ch7/spirit_sense", "ch7/ten_enemies", "ch7/first_path", "ch7/sword_qi", "ch7/sword_flight", "ch7/sword_domain", "ch7/native_sword", "ch7/sword_steering", "ch7/sword_devour", "ch7/five_in_a_row", "ch7/sword_guard", "ch7/sword_core", "ch7/sword_spirit", "ch7/sword_unity", "ch7/sword_cleave", "ch7/boundless_intent", "ch7/foundation", "ch7/golden_core", "ch7/nascent_soul", "ch7/deity"]),
 
     ("minecraft:amethyst_shard", "法修", "Spell Path",
      """# 法修是什麼
@@ -1259,7 +1287,7 @@ Hold Z to pick, press X to use; no cost, no cooldown. Damage (grade 1 to 9) is 4
 - 到了大圓滿，剩下的魂力會留到下個境界。
 - 靈魂越多，魂幡威力越強，沒有上限：100 個 140%、625 個 200%、2500 個 300%。
 # 各境界的能力
-- 練氣・魂視：隔牆看見生物的輪廓，只有自己看得到。紅色是怪物、金色是強敵、藍色是其他。範圍（練氣到化神）16、24、32、48、64 格，可以在魂幡裡關掉。
+- 練氣・魂視：隔牆看見生物的輪廓，只有自己看得到。紅色是怪物、金色是強敵、藍色是其他。範圍（練氣到化神）16、24、32、48、64 格，可以在魂幡裡關掉。有山河圖時也會標在地圖上。
 - 築基・揮幡：按 X 召喚靈魂助戰，再按一次收回。同時 4、6、8、12 個（築基到化神）。
 - 金丹・凝主魂與附魂，見下面。
 - 元嬰・戰魂：按 N，所有主魂融合成 7 格高的戰魂，持續 30 秒，每一擊都是範圍攻擊。再按一次提早解散。
@@ -1293,7 +1321,7 @@ Gather souls, raise a banner and let everything you ever beat fight for you. Sou
 - At the peak of a realm the rest waits for the next one.
 - The more souls, the stronger the banner, without end: 100 souls 140%, 625 souls 200%, 2500 souls 300%.
 # What each realm brings
-- Qi Condensation, soul sight: outlines of living things through walls, for your eyes only. Red for monsters, gold for mighty ones, blue for the rest. Range (Qi Condensation to Deity) 16, 24, 32, 48, 64 blocks; you can switch it off in the banner.
+- Qi Condensation, soul sight: outlines of living things through walls, for your eyes only. Red for monsters, gold for mighty ones, blue for the rest. Range (Qi Condensation to Deity) 16, 24, 32, 48, 64 blocks; you can switch it off in the banner. With the atlas they are on the map as well.
 - Foundation, wave the banner: press X to call souls to your side, again to call them back. 4, 6, 8, 12 at once (Foundation to Deity).
 - Golden Core: main souls and possession, see below.
 - Nascent Soul, war soul: press N to fuse all main souls into a giant 7 blocks tall for 30 seconds; every blow hits an area. Press again to end it early.
@@ -2190,7 +2218,7 @@ Right-click with one in your hand: half the cultivation your current realm needs
 - 葫蘆藤：會爬架子。架子是柵欄、柵欄門、牆、鐵欄杆、鎖鏈、活板門和鷹架，要有一塊在靈根 2 格內，彼此相連，最遠爬 12 格。架子還是你的，藤只長在旁邊的空位。沒有架子就自己長成一叢。
 - 紅葫蘆噴火、藍葫蘆噴水（推開敵人並滅火），按住右鍵使用。用完會慢慢回滿，沒滿時威力較低，照樣能用。不傷自己人，也不會燒掉或沖壞東西。
 - 紫葫蘆收怪：對生物按右鍵收進去，再按右鍵放出來，還是同一隻。不收首領、妖王、妖獸、城市居民和有主人的。
-- 聽風竹：敵人進到 32 格內就響起風鈴，並讓附近的玩家看到牠們發光。
+- 聽風竹：敵人進到 32 格內就響起風鈴，並讓附近的玩家看到牠們發光，地圖上也會出現。
 - 養魂蓮：你在 24 格內時，收回的靈獸恢復速度 ×3，倒下的立刻回來。
 - 其他六種好看好玩，種出來就知道。
 # 五種靈植的本事
@@ -2203,7 +2231,7 @@ Right-click with one in your hand: half the cultivation your current realm needs
 # 五種茶
 悟道茶葉 ×2＋水瓶＋一種配料，合成 3 杯。喝了持續 10 分鐘，一次只有一種茶效，再喝就換成新的。拿著茶對別的玩家按右鍵可以請他喝。
 - 清心茶（月露）：清掉並擋下所有負面效果。
-- 望氣茶（聚靈草）：24 格內的寶箱、靈石礦和妖獸隔牆發光，只有你看得到。
+- 望氣茶（聚靈草）：24 格內的寶箱、靈石礦和妖獸隔牆發光，只有你看得到，地圖上也會標出來。
 - 輕身茶（羽毛）：直接走上 2 格高，還能踩在水面上。蹲下就沉下去。
 - 悟道茶（任何一種靈石）：修為來源全部 ×1.5。
 - 醉仙茶（蜂蜜瓶）：忽大忽小、走路搖晃、腳邊開花。純粹好玩。""",
@@ -2241,7 +2269,7 @@ Sneak and right-click any root with an empty hand. It lists the five plants and 
 - Gourd vine: climbs trellises, which are fences, gates, walls, metal bars, chains, trapdoors and scaffolding. One piece has to be within 2 blocks of the root and the others connected to it, up to 12 blocks away. They stay yours; the vine only takes the free space beside them. Without a trellis it grows into a bush.
 - The red gourd breathes fire, the blue one water, which pushes enemies back and puts out fires: hold right-click. They refill by themselves and are weaker until they are full, but always work. They spare your own side, and burn or wash away nothing.
 - The purple gourd takes in a creature with a right-click and lets the very same one out with another. No bosses, kings, spirit beasts, city folk or anything with an owner.
-- Wind-listening bamboo: chimes when an enemy comes within 32 blocks and makes it glow for the players nearby.
+- Wind-listening bamboo: chimes when an enemy comes within 32 blocks and makes it glow for the players nearby, on the map as well.
 - Soul-nursing lotus: while you are within 24 blocks, spirit pets that are not out recover three times as fast, and the fallen come back at once.
 - The other six are there to be looked at. Grow them and see.
 # What the five do
@@ -2254,7 +2282,7 @@ A young one has three tenths of the effect, a great one six, a towering one all 
 # Five teas
 2 enlightenment tea leaves, a water bottle and one more ingredient make 3 cups. A tea lasts 10 minutes; drinking another replaces it. Right-click another player to serve them.
 - Clear Heart Tea (moon dew): removes and keeps away everything harmful.
-- Aura Sight Tea (spirit grass): chests, spirit stone ore and beasts within 24 blocks show through walls, for you alone.
+- Aura Sight Tea (spirit grass): chests, spirit stone ore and beasts within 24 blocks show through walls, for you alone, and on the map.
 - Light Step Tea (feather): walk up two blocks at once and across water. Sneak to sink.
 - Insight Tea (any spirit stone): all cultivation gained x1.5.
 - Drunken Immortal Tea (honey bottle): now large, now small, never quite straight, flowers in your footsteps. Just for fun.""",
@@ -2315,13 +2343,13 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - 滑鼠指到的地方，底下會寫出座標、高度和生態域。
 - 有管理員權限時（單人世界要開啟作弊），在地圖上點左鍵就會傳送過去。
 # 洞穴
-- 走進洞穴一下子，地圖就會自動換成洞穴，只畫和你站的地方相通的部分，最遠 48 格。出來後換回地表。
+- 走進洞穴一下子，地圖就會自動換成洞穴，只畫和你站的地方相通的部分，最遠 48 格；沒相通的要靠金丹的神識。出來後換回地表。
 - 只畫和你差不多高的地面：越暗表示離你的高度越遠。
 - 地獄和礦世界永遠是洞穴地圖，每個礦世界各有一張。
 - 在大地圖切到「看：洞穴」，拉右邊的滑桿看別的高度，紅線是你的高度。
 - 不想自動切換時，在快速選單把「洞穴」改成一直顯示或不顯示。
 # 標記
-- 在大地圖點右鍵插標記，可以取名、選八種顏色和八種圖示；點標記可以修改、隱藏或刪除。
+- 在大地圖點右鍵插標記（化神會先問要插標記還是神識探查），可以取名、選八種顏色和八種圖示；點標記可以修改、隱藏或刪除。
 - 遊戲裡會有一道光柱，朝它看會寫出名字和距離。
 - 在小地圖範圍外的標記會貼在邊緣，指出方向。
 - 死掉的地方會自動插上骷髏標記，記得最近五次，走到 5 格內就消掉。
@@ -2336,7 +2364,7 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 # 同伴與敵人
 - 圓形圖示是同伴：自己的靈獸，以及同一個世界的其他玩家，走多遠都看得到，太遠時貼在小地圖邊緣。隱形或變身的玩家不會顯示。
 - 魔修會看到留在原地打坐的那個身體。
-- 紅點是敵人：64 格內、沒有被方塊擋住的才會出現，背後的也算。看不到之後 3 秒淡掉，牆後的不會出現。
+- 紅點是敵人：64 格內、沒有被方塊擋住的才會出現，背後的也算。看不到之後 3 秒淡掉，牆後的要靠神識、魂視、望氣茶或聽風竹。
 - 妖獸（獸頭）、妖王（王冠）、通緝犯（準星）、Boss（長角的骷髏）有自己的圖示。終界使者這類中立生物，生氣時才算敵人。
 # 快速選單
 按住 ` 打開：標記這裡、改變範圍、隱藏小地圖、洞穴、隱藏所有標記、更多設定。
@@ -2356,13 +2384,13 @@ The places you walk through are drawn on a map by themselves. Nothing to craft, 
 - The line at the bottom tells the position, height and biome below the mouse.
 - With operator rights (cheats on in single-player), a left click takes you there.
 # Caves
-- A moment after you walk into a cave the map changes to caves, and shows only what is connected with where you stand, up to 48 blocks away. Outside it changes back.
+- A moment after you walk into a cave the map changes to caves, and shows only what is connected with where you stand, up to 48 blocks away; the rest takes the spirit sense of a Golden Core. Outside it changes back.
 - It shows the floors near your own height; the darker, the further above or below.
 - The Nether and mine worlds always have a cave map, and every mine world has its own.
 - On the large map, switch to Caves and pull the slider on the right to look at other heights. The red line is yours.
 - If it should not change by itself, set Caves in the quick menu to always or never.
 # Markers
-- Right-click on the large map to place a marker with a name, one of eight colours and one of eight signs. Click a marker to change, hide or delete it.
+- Right-click on the large map (a Deity is asked first whether to place a marker or to look there) to place a marker with a name, one of eight colours and one of eight signs. Click a marker to change, hide or delete it.
 - A beam of light stands there in the world, and looking at it shows its name and distance.
 - Markers outside the minimap stick to its edge and show the direction.
 - Where you die, a skull marker appears by itself. The last five are kept, and one disappears when you come within 5 blocks.
@@ -2377,14 +2405,14 @@ The places you walk through are drawn on a map by themselves. Nothing to craft, 
 # Companions and enemies
 - Round icons are companions: your pet and the other players in the same world, however far away; those too far for the minimap stick to its edge. Invisible or shapeshifted players are not shown.
 - Demonic cultivators see the body that sits where they left it.
-- Red dots are enemies within 64 blocks that no block hides from you, behind your back as well. They fade 3 seconds after you last saw them; nothing behind a wall is shown.
+- Red dots are enemies within 64 blocks that no block hides from you, behind your back as well. They fade 3 seconds after you last saw them; those behind walls take the spirit sense, soul sight, tea or a listening bamboo.
 - Beasts (a horned head), beast kings (a crown), wanted mobs (a cross-hair) and bosses (a horned skull) have icons of their own. Neutral mobs like endermen count only while they are angry.
 # The quick menu
 Hold ` to open it: mark this place, change the range, hide the minimap, caves, hide all markers, more settings.
 # Good to know
 - The map belongs to the save. Every save, server and world has its own.
 - Your grotto-heaven keeps its map. A secret realm is different every time, so its map lasts for one visit only.""",
-     ["ch8/open_map", "ch8/first_marker", "ch8/death_point", "ch8/five_places", "ch8/monster_city"]),
+     ["ch8/open_map", "ch8/first_marker", "ch8/death_point", "ch8/five_places", "ch8/monster_city", "ch8/far_sight"]),
 
     ("minecraft:spyglass", "查詢", "Lookup",
      """# 物品清單
@@ -2441,7 +2469,7 @@ Hold ` to open it: mark this place, change the range, hide the minimap, caves, h
 # 作弊者模式
 創造模式、單人世界的擁有者或管理員按 F8 打開選單，單人世界不用開啟作弊。
 - 左邊選分頁，右邊點一下就執行，選單會關閉；按住 Shift 點擊可以連續按。再按一次 F8 或 Esc 關閉。
-- 修仙：選路線和境界，修為直接滿、可以馬上渡劫；進出洞天；陣法、煉丹、煉器材料，丹藥、法寶、符、儲物袋；重設成凡人。
+- 修仙：選路線和境界，修為直接滿、可以馬上渡劫；神識（法修的五個境界，按下後點左 Alt）；進出洞天；陣法、煉丹、煉器材料，丹藥、法寶、符、儲物袋；重設成凡人。
 - 修仙的妖獸與秘境：召喚妖獸或妖王；取得靈獸（一到五階或 50 級的妖王型態，得到後按 G 召喚）；內丹每次 16 顆；開啟秘境會用最近的石門，附近沒有就在面前蓋一座，人在秘境裡時不能開；嵌丹套組有煉器台、三件仙品法寶和五種內丹各一顆，只補缺的。
 - 有些列上方有選項（階數、試煉）：先點選項，選中的會亮起，再點按鈕執行。選項在關掉遊戲前都會記住。
 - 礦世界：建立新世界，前往怪物城市、古城或指定的洞穴，在身邊生成通緝犯。
@@ -2484,7 +2512,7 @@ Hold ` to open it: mark this place, change the range, hide the minimap, caves, h
 - alchemy-backpack-energy.json：每種物品的能量值（default 是沒列出物品的預設值，0 代表不能轉化）。
 - shapeshift.json：換形態冷卻、苦力怕爆炸冷卻、爆炸是否破壞方塊、怪物是否忽略怪物形態、鐵魔像是否追打怪物形態、不能變身的生物清單。
 - lookup.json：作弊模式開關。
-- atlas.json：小地圖的設定，在遊戲裡改就好。
+- atlas.json：小地圖的設定，在遊戲裡改就好。cultivation_sense.json：神識不掃的種類，也在遊戲裡改。
 # 常見問題
 - 創造模式裡找不到模組的物品？每個模組有自己的頁簽，按物品欄右上角的箭頭翻到第二頁；用搜尋頁也找得到。
 - 終端機打不開或顯示錯誤？檢查網路上是不是有兩個控制器、兩個頻道方塊或兩個區塊載入器，電纜是不是有接到控制器。
@@ -2500,7 +2528,7 @@ Hold ` to open it: mark this place, change the range, hide the minimap, caves, h
 # Cheat menu
 In creative, as the owner of a single-player world or as an operator, press F8. A single-player world does not need cheats on.
 - Pick a tab on the left and click an entry on the right to run it; the menu closes. Shift-click keeps it open. F8 again or Esc closes it.
-- Cultivation: pick a path and a realm, with full cultivation so that a tribulation can start at once; enter or leave the grotto; supplies for arrays, alchemy and refining; pills, treasures, talismans and storage bags; back to a mortal.
+- Cultivation: pick a path and a realm, with full cultivation so that a tribulation can start at once; the spirit sense of each realm (as a spell cultivator, then tap Left Alt); enter or leave the grotto; supplies for arrays, alchemy and refining; pills, treasures, talismans and storage bags; back to a mortal.
 - Beasts and secret realms, also under Cultivation: summon a spirit beast or a beast king; get a spirit pet (grade 1 to 5, or a king of level 50; then press G to call it); 16 inner cores at a time; opening a secret realm uses the nearest gate, or raises one ahead of you, and does not work from inside a realm; the core inlay kit is a refining forge, three immortal-grade treasures and one core of each element, and only adds what you lack.
 - Spirit garden, also under Cultivation: a towering plant of the kind you choose ahead of you.
 - Some rows have options above their buttons (grade, trial): click an option to light it up, then click a button. Options are remembered until you quit the game.
@@ -2544,7 +2572,7 @@ In the game folder's config/ directory; restart the game after editing.
 - alchemy-backpack-energy.json: every item's energy value ("default" covers unlisted items; 0 means it cannot be converted).
 - shapeshift.json: form change cooldown, creeper blast cooldown, whether blasts break blocks, whether monsters ignore monster forms, whether iron golems hunt monster forms, and mobs you cannot become.
 - lookup.json: cheat mode on or off.
-- atlas.json: the minimap's settings; easier to change in the game.
+- atlas.json: the minimap's settings; easier to change in the game. cultivation_sense.json: what the spirit sense leaves out; the same.
 # FAQ
 - Cannot find the mods' items in creative? Each mod has a tab of its own: turn to the second page with the arrows at the top right of the inventory. The search tab finds them too.
 - The terminal will not open or shows an error? Look for two controllers, two channel blocks or two chunk loaders on the network, and make sure the cables reach the controller.

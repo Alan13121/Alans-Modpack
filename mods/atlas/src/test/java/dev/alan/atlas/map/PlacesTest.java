@@ -96,4 +96,12 @@ class PlacesTest {
         }
         assertEquals(PlaceKind.values().length, Arrays.stream(PlaceKind.values()).map(k -> k.sign).distinct().count());
     }
+
+    @Test void oneIconForEachCreature() {
+        // Seen a while ago, sensed now, and somebody else; two chests that stand for nobody.
+        assertArrayEquals(new int[] {1, 2, 3, 4}, Clusters.unique(new int[] {7, 7, 8, -1, -1}, new float[] {0.5f, 1, 1, 1, 1}));
+        assertArrayEquals(new int[] {0}, Clusters.unique(new int[] {7, 7, 7}, new float[] {1, 1, 1}));
+        assertArrayEquals(new int[] {1}, Clusters.unique(new int[] {7, 7}, new float[] {1, 2}));
+        assertEquals(0, Clusters.unique(new int[0], new float[0]).length);
+    }
 }

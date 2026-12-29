@@ -49,7 +49,7 @@ public final class Friends {
         for (Companion one : all) {
             var near = one.sign() == Sign.BODY ? null : level.getEntity(one.id());
             if (near != null) {
-                out.accept(MapIcon.at(near.getX(), near.getZ(), one.sign(), one.color(), one.name()).from(near.xOld, near.zOld).always());
+                out.accept(MapIcon.at(near.getX(), near.getZ(), one.sign(), one.color(), one.name()).from(near.xOld, near.zOld).always().who(near.getId()));
                 continue;
             }
             var from = before.getOrDefault(key(one), one.at());

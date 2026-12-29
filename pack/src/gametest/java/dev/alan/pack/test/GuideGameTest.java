@@ -40,7 +40,7 @@ public final class GuideGameTest implements FabricClientGameTest {
             }) server.runCommand(command);
             context.waitTicks(10);
 
-            // 1. Everything the book promises loads: 129 tasks, eight tabs, and every reward table exists. The advancements themselves pay nothing.
+            // 1. Everything the book promises loads: 132 tasks, eight tabs, and every reward table exists. The advancements themselves pay nothing.
             check(server.computeOnServer(s -> {
                 var all = s.getAdvancements().getAllAdvancements().stream().filter(h -> h.id().getNamespace().equals("guide")).toList();
                 long roots = all.stream().filter(h -> h.value().parent().isEmpty()).count();
@@ -50,8 +50,8 @@ public final class GuideGameTest implements FabricClientGameTest {
                         Identifier.fromNamespaceAndPath("guide", "rewards/" + quest.id()))) == LootTable.EMPTY) missingTables++;
                 boolean paysByItself = all.stream().anyMatch(h -> h.value().rewards().experience() != 0 || !h.value().rewards().loot().equals(net.minecraft.core.HolderSet.empty()));
                 System.out.println("[guide-test] advancements=" + all.size() + " roots=" + roots + " missingTables=" + missingTables);
-                return all.size() == 136 && dev.alan.guide.quest.QuestBook.get().quests().size() == 129 && roots == 8 && missingTables == 0 && !paysByItself;
-            }), "136 advancements (129 tasks + 7 chapter headers) in 8 chapters, and every reward table exists");
+                return all.size() == 139 && dev.alan.guide.quest.QuestBook.get().quests().size() == 132 && roots == 8 && missingTables == 0 && !paysByItself;
+            }), "139 advancements (132 tasks + 7 chapter headers) in 8 chapters, and every reward table exists");
 
             // 1b. The handbook is no longer handed out: not on join, not by /guidebook (which opens the screen on the client).
             check(books(server) == 0, "the first join hands out no handbook");

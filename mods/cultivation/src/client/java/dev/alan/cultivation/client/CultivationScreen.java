@@ -41,7 +41,7 @@ public final class CultivationScreen extends Screen {
     private static final int WIDTH = 340, HEIGHT = 212, LIST = 100, ROW = 24;
     private static final int WHITE = 0xFFFFFFFF, GREY = 0xFFA0A0A0, BLUE = 0xFF7FD4FF, GOLD = 0xFFE6C66B, GREEN = 0xFF7CFFB2;
     private final Map<Path, Button> paths = new LinkedHashMap<>();
-    private Button tribulation, store, sword;
+    private Button tribulation, store, sword, sense;
     private int left, top;
 
     private final CloseKey closeKey = new CloseKey(CultivationClient.MENU);
@@ -69,6 +69,8 @@ public final class CultivationScreen extends Screen {
             .bounds(left + WIDTH - 98, top + 3, 90, 16).build());
         sword = addRenderableWidget(Button.builder(Component.translatable("cultivation.native_sword"), b -> ClientPlayNetworking.send(new CultivationPayloads.OpenSword()))
             .bounds(left + WIDTH - 98, top + 3, 90, 16).build());
+        sense = addRenderableWidget(Button.builder(Component.translatable("cultivation.sense.title"), b -> minecraft.gui.setScreen(new SenseScreen(this)))
+            .bounds(left + 8, top + HEIGHT - 28, LIST - 16, 20).build());
         tick();
     }
 
@@ -79,6 +81,7 @@ public final class CultivationScreen extends Screen {
         store.visible = ElementStore.nativeCauldron(minecraft.player).bound();
         sword.visible = NativeSwords.opens(minecraft.player);
         sword.setX(left + WIDTH - (store.visible ? 192 : 98));
+        sense.visible = current != null;
         tribulation.visible = current != null && !Cultivations.progress(minecraft.player).atLastRealm(current.realms());
         tribulation.active = tribulation.visible && Cultivations.nextRealm(minecraft.player) >= 0;
     }

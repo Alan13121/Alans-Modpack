@@ -1,32 +1,21 @@
 package dev.alan.atlas.client;
 
+import dev.alan.atlas.map.CaveBlocks;
+import dev.alan.atlas.map.CaveChunk;
 import dev.alan.atlas.map.CaveGrid;
 import dev.alan.atlas.map.CaveSection;
 import dev.alan.atlas.map.Caves;
-import dev.alan.atlas.map.Column;
 import dev.alan.atlas.map.Coords;
 import dev.alan.atlas.map.WorldKind;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
-import net.minecraft.world.level.EmptyBlockGetter;
-import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.FenceGateBlock;
-import net.minecraft.world.level.block.TrapDoorBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.material.MapColor;
 
 /**
  * Finds the caves around the player. The main thread only copies the 16x16x16 sections that are new or have changed; what one can walk
@@ -48,7 +37,6 @@ final class CaveReader {
     private final LongOpenHashSet copied = new LongOpenHashSet();
     /** Only for the background thread. */
     private final CaveGrid grid = new CaveGrid();
-    private final Map<BlockState, Byte> looks = new IdentityHashMap<>();
     private SectionPos middle = SectionPos.of(0, 0, 0);
     private BlockPos flooded = BlockPos.ZERO;
     private boolean fresh, complete;
@@ -102,11 +90,11 @@ final class CaveReader {
             if (!(level.getChunkSource().getChunk(x, z, ChunkStatus.FULL, false) instanceof LevelChunk chunk) || chunk.isEmpty()) continue;
             var section = chunk.getSection(level.getSectionIndexFromSectionY(y));
             var states = section.hasOnlyAir() ? null : section.getStates().copy();
-            int[] sky = session.world.kind == WorldKind.CAVES ? null : sky(chunk);
+            int[] sky = session.world.kind == WorldKind.CAVES ? null : CaveChunk.sky(chunk);
             copied.add(key);
             fresh = true;
             MapWorker.run(() -> {
-                grid.put(x, y, z, states == null ? CaveSection.AIR : reduce(states));
+                grid.put(x, y, z, states == null ? CaveSection.AIR : CaveBlocks.reduce(states));
                 grid.sky(x, z, sky);
             });
             if (System.nanoTime() - start > BUDGET) {
@@ -116,39 +104,6 @@ final class CaveReader {
         }
         complete = true;
         MapCost.reading(System.nanoTime() - start);
-    }
-
-    /** Leaves let the sky through: below trees one is in a wood, not in a cave. */
-    private static int[] sky(LevelChunk chunk) {
-        var sky = new int[256];
-        int left = chunk.getPos().getMinBlockX(), top = chunk.getPos().getMinBlockZ();
-        for (int i = 0; i < 256; i++) sky[i] = chunk.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, left + (i & 15), top + (i >> 4)) + 1;
-        return sky;
-    }
-
-    private static final byte OPEN = -1, WATER = -2;
-
-    private CaveSection reduce(PalettedContainer<BlockState> states) {
-        var section = new CaveSection.Builder();
-        for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
-            int at = CaveSection.index(x, y, z);
-            byte look = looks.computeIfAbsent(states.get(x, y, z), CaveReader::look);
-            if (look == OPEN) section.open(at);
-            else if (look == WATER) section.fluid(at, Column.of(MapColor.WATER.id, 3));
-            else section.solid(at, look);
-        }
-        return section.build();
-    }
-
-    /** What a block is to somebody who walks. Its own colour if there is no getting through it. */
-    private static byte look(BlockState state) {
-        if (state.getFluidState().is(FluidTags.WATER) && state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty()) return WATER;
-        var block = state.getBlock();
-        boolean opens = block instanceof DoorBlock || block instanceof TrapDoorBlock || block instanceof FenceGateBlock || state.is(BlockTags.CLIMBABLE);
-        // Nobody dives through lava: it is a floor like any other, and it glows on the map.
-        if (state.getFluidState().isEmpty() && (opens || state.getCollisionShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).isEmpty())) return OPEN;
-        MapColor color = state.getMapColor(EmptyBlockGetter.INSTANCE, BlockPos.ZERO);
-        return Column.of(color == MapColor.NONE ? MapColor.STONE.id : color.id, 0);
     }
 
     private void flood(BlockPos at) {

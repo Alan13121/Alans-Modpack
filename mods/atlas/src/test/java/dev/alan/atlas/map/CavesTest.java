@@ -155,4 +155,25 @@ class CavesTest {
         assertEquals(Shade.OUTLINE, near[16]);
         assertEquals(Shade.rock(3, 3), near[3 * 16 + 3]);
     }
+
+    @Test void allCavesOfAChunkAreFoundWithoutAWayToThem() {
+        var section = new CaveSection.Builder();
+        for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++) {
+            int at = CaveSection.index(x, y, z);
+            if (x == 3 && z == 4 && (y == 5 || y == 6 || y == 11)) section.open(at);
+            else section.solid(at, ROCK);
+        }
+        var chunk = new CaveChunk(2, -1, 0, new CaveSection[] {section.build()}, null);
+        int[] all = chunk.floors((x, y, z) -> true);
+        assertArrayEquals(new int[] {4, 10}, Arrays.stream(all).map(Caves::y).toArray(), "both caves");
+        assertTrue(Arrays.stream(all).allMatch(f -> Caves.column(f) == ChunkSample.index(3, 4)));
+        assertArrayEquals(new int[] {4}, Arrays.stream(chunk.floors((x, y, z) -> x == 35 && z == -12 && y < 8)).map(Caves::y).toArray(), "only within reach, in blocks of the world");
+        // What was known outside of what was asked for stays, and what is not there any more goes.
+        int[] before = {Caves.floor(ChunkSample.index(3, 4), 7, ROCK), Caves.floor(ChunkSample.index(3, 4), 10, ROCK)};
+        assertArrayEquals(new int[] {4, 10}, Arrays.stream(chunk.over(before, (x, y, z) -> y < 9)).map(Caves::y).sorted().toArray());
+        // Nothing below open sky is a cave.
+        var sky = new int[256];
+        Arrays.fill(sky, 8);
+        assertArrayEquals(new int[] {4}, Arrays.stream(new CaveChunk(2, -1, 0, chunk.sections(), sky).floors((x, y, z) -> true)).map(Caves::y).toArray());
+    }
 }

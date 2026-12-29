@@ -1,6 +1,7 @@
 package dev.alan.atlas.client;
 
 import dev.alan.atlas.AtlasPayloads;
+import dev.alan.atlas.map.CaveChunk;
 import dev.alan.atlas.map.Caves;
 import dev.alan.atlas.map.ChunkSample;
 import dev.alan.atlas.map.Column;
@@ -173,6 +174,25 @@ public final class MapSession {
         if (!underground) return;
         paint(x - 1, z);
         paint(x, z - 1);
+    }
+
+    public boolean shows(ClientLevel in) { return level == in; }
+    /** Whether there is a sky that ends the caves. */
+    public boolean underSky() { return world.kind != WorldKind.CAVES; }
+
+    /** Puts caves on the map that the player need not have a way to. */
+    public void write(CaveChunk.Copy copy, CaveChunk.Within within) {
+        MapWorker.run(() -> {
+            var chunk = copy.reduce();
+            var before = world.store.floors(chunk.x(), chunk.z());
+            var now = chunk.over(before, within);
+            if ((now.length > 0 || before != Caves.NONE) && world.store.apply(chunk.x(), chunk.z(), now)) painted(Coords.key(chunk.x(), chunk.z()), true);
+        });
+    }
+
+    /** All caves of a chunk as the server sees them now. */
+    void take(AtlasPayloads.Floors floors) {
+        MapWorker.run(() -> { if (world.store.apply(floors.x(), floors.z(), floors.floors())) painted(Coords.key(floors.x(), floors.z()), true); });
     }
 
     void center(int chunkX, int chunkZ) { middle = Coords.key(chunkX, chunkZ); }

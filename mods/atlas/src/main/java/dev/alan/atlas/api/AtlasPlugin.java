@@ -3,6 +3,8 @@ package dev.alan.atlas.api;
 import dev.alan.atlas.map.PlaceKind;
 import java.util.function.Consumer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.Vec3;
@@ -22,6 +24,8 @@ public interface AtlasPlugin {
         void companions(Company company);
         /** Where other players are shown, if at all. */
         void players(Whereabouts whereabouts);
+        /** Lets players look at distant places on the large map. Nobody can by themselves. The client has to offer it as well. */
+        void farsight(Farsight sight);
     }
 
     /** What a block is to a player. */
@@ -32,6 +36,16 @@ public interface AtlasPlugin {
 
     /** Asked twice a second. Whoever is in another world than the player is not to be mentioned. */
     @FunctionalInterface interface Company { void list(ServerPlayer player, Consumer<Companion> out); }
+
+    /** Who may look at which places from afar, always in the world they are in. Nothing is loaded or generated for it. */
+    interface Farsight {
+        /** Asked again every second, for every chunk in sight. */
+        boolean may(ServerPlayer player, ChunkPos chunk);
+        /** What somebody there looks like to the player, or null for not at all. They need not be in the world: most are only read from the save, so do no more than look. */
+        @Nullable Companion seen(ServerPlayer player, Entity entity);
+        /** The player has seen the first of it. */
+        default void began(ServerPlayer player) {}
+    }
 
     @FunctionalInterface interface Whereabouts {
         /** @param at where the map would show the player, null for not at all @return the same, or something else */

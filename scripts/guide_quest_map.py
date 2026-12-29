@@ -40,10 +40,10 @@ PAGES = [
     ("atlas", "minecraft:filled_map", None, "山河圖", "Atlas", [
         ("看地圖", "Reading it", ["ch8/open_map"]),
         ("做記號", "Marking", ["ch8/first_marker", "~ch8/death_point"]),
-        ("找地方", "Finding places", ["ch8/five_places", "ch8/monster_city"]),
+        ("找地方", "Finding places", ["ch8/five_places", "ch8/monster_city", "~ch8/far_sight"]),
     ]),
     ("realm", "minecraft:diamond_sword", "cultivation", "境界與劍修", "Realms", [
-        ("練氣", "Qi", ["ch7/first_path", "~ch7/sword_qi", "~ch7/native_sword", "~ch7/sword_steering", "~ch7/sword_devour", "~ch7/sword_core"]),
+        ("練氣", "Qi", ["ch7/first_path", "~ch7/sword_qi", "~ch7/spirit_sense", "~ch7/ten_enemies", "~ch7/native_sword", "~ch7/sword_steering", "~ch7/sword_devour", "~ch7/sword_core"]),
         ("築基", "Foundation", ["ch7/foundation", "~ch7/sword_flight", "~ch7/five_in_a_row"]),
         ("金丹", "Golden Core", ["ch7/golden_core", "~ch7/sword_guard"]),
         ("元嬰以上", "Beyond", ["ch7/nascent_soul", "ch7/deity", "~ch7/sword_spirit", "~ch7/sword_unity", "~ch7/sword_cleave", "~ch7/sword_domain", "~ch7/boundless_intent"]),

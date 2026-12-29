@@ -18,6 +18,18 @@ public final class Clusters {
     private Clusters() {}
 
     /**
+     * Several sources may know of the same one.
+     * @param who    whom each icon stands for; those below 0 stand for nobody and all stay
+     * @param weight the heaviest of several stays, and the first of equals
+     * @return places in the lists that stay, in their order
+     */
+    public static int[] unique(int[] who, float[] weight) {
+        var best = new it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap();
+        for (int i = 0; i < who.length; i++) if (who[i] >= 0 && (!best.containsKey(who[i]) || weight[i] > weight[best.get(who[i])])) best.put(who[i], i);
+        return java.util.stream.IntStream.range(0, who.length).filter(i -> who[i] < 0 || best.get(who[i]) == i).toArray();
+    }
+
+    /**
      * @param groups only icons of the same group are put together
      * @param radius how close to the first of a cluster the others have to be
      * @param least  fewer than this stay apart

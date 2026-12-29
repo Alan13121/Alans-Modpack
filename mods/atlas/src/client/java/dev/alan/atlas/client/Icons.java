@@ -47,7 +47,8 @@ final class Icons {
             xs[i] = icon.x(partial);
             zs[i] = icon.z(partial);
             // Companions stay by themselves, and so do those that fade: they are no longer where they are drawn.
-            groups[i] = icon.far() || icon.alpha() < 1 ? -1 - i : icon.sign().ordinal();
+            // Dots of different colours are different things.
+            groups[i] = icon.far() || icon.alpha() < 1 ? -1 - i : icon.sign() == Sign.DOT ? Sign.values().length + (icon.color() & 0xFFFFFF) : icon.sign().ordinal();
         }
         for (var cluster : Clusters.of(xs, zs, groups, close, CROWDED)) {
             var icon = icons.get(cluster.first());

@@ -1071,6 +1071,27 @@
    ]
   },
   {
+   "id": "ch8/far_sight",
+   "page": "atlas",
+   "stage": 2,
+   "row": 2,
+   "side": true,
+   "parent": "ch8/open_map",
+   "frame": "challenge",
+   "icon": "minecraft:ender_pearl",
+   "steps": 1,
+   "counted": false,
+   "chapter": 30,
+   "exp": 500,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 4,
+     "label": ""
+    }
+   ]
+  },
+  {
    "id": "ch7/first_path",
    "page": "realm",
    "stage": 0,
@@ -1107,10 +1128,52 @@
    ]
   },
   {
-   "id": "ch7/native_sword",
+   "id": "ch7/spirit_sense",
    "page": "realm",
    "stage": 0,
    "row": 2,
+   "side": true,
+   "parent": "ch7/first_path",
+   "frame": "task",
+   "icon": "minecraft:ender_eye",
+   "steps": 1,
+   "counted": false,
+   "chapter": 15,
+   "exp": 100,
+   "rewards": [
+    {
+     "item": "minecraft:golden_carrot",
+     "count": 8,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/ten_enemies",
+   "page": "realm",
+   "stage": 0,
+   "row": 3,
+   "side": true,
+   "parent": "ch7/spirit_sense",
+   "frame": "task",
+   "icon": "minecraft:spyglass",
+   "steps": 1,
+   "counted": false,
+   "chapter": 15,
+   "exp": 200,
+   "rewards": [
+    {
+     "item": "minecraft:emerald",
+     "count": 4,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch7/native_sword",
+   "page": "realm",
+   "stage": 0,
+   "row": 4,
    "side": true,
    "parent": "ch7/first_path",
    "frame": "task",
@@ -1131,7 +1194,7 @@
    "id": "ch7/sword_steering",
    "page": "realm",
    "stage": 0,
-   "row": 3,
+   "row": 5,
    "side": true,
    "parent": "ch7/native_sword",
    "frame": "task",
@@ -1152,7 +1215,7 @@
    "id": "ch7/sword_devour",
    "page": "realm",
    "stage": 0,
-   "row": 4,
+   "row": 6,
    "side": true,
    "parent": "ch7/native_sword",
    "frame": "task",
@@ -1173,7 +1236,7 @@
    "id": "ch7/sword_core",
    "page": "realm",
    "stage": 0,
-   "row": 5,
+   "row": 7,
    "side": true,
    "parent": "ch7/native_sword",
    "frame": "task",

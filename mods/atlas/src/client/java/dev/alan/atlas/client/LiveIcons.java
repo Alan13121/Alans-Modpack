@@ -1,6 +1,7 @@
 package dev.alan.atlas.client;
 
 import dev.alan.atlas.client.api.MapIcon;
+import dev.alan.atlas.map.Clusters;
 import dev.alan.atlas.map.Sign;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,9 +33,24 @@ public final class LiveIcons {
         } else Enemies.clear();
         for (var source : ClientPlugins.get().sources) source.collect(client, next::add);
         if (AtlasConfig.get().companions()) Friends.collect(client.level, next::add);
+        next = unique(next);
         // Dots at the bottom.
         next.sort(java.util.Comparator.comparingInt(i -> i.far() ? 2 : i.sign() == Sign.DOT ? 0 : 1));
         all = next;
+    }
+
+    static ArrayList<MapIcon> unique(List<MapIcon> icons) {
+        int count = icons.size();
+        int[] who = new int[count];
+        float[] weight = new float[count];
+        for (int i = 0; i < count; i++) {
+            who[i] = icons.get(i).who();
+            // Companions keep their picture; otherwise whoever knows best where it is right now.
+            weight[i] = icons.get(i).far() ? 2 : icons.get(i).alpha() + (icons.get(i).note() == null ? 0 : 0.5f);
+        }
+        var out = new ArrayList<MapIcon>(count);
+        for (int i : Clusters.unique(who, weight)) out.add(icons.get(i));
+        return out;
     }
 
     /** In the world the player is in. */

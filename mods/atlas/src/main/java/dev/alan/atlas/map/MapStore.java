@@ -131,6 +131,12 @@ public final class MapStore {
         return floor < 0 ? null : new Spot(Caves.y(floor), "");
     }
 
+    /** Whether somebody has been in a chunk, above or below the ground. */
+    public boolean known(int chunkX, int chunkZ) {
+        Region region = glance(Coords.regionOfChunk(chunkX), Coords.regionOfChunk(chunkZ));
+        return region != null && (region.chunk(chunkX, chunkZ) != null || region.floors(chunkX, chunkZ).length > 0);
+    }
+
     /** Forgets the whole map, in memory and on disk. */
     public void clear() {
         regions.clear();

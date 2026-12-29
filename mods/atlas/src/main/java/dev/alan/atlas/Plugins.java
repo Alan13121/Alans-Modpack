@@ -15,6 +15,7 @@ final class Plugins implements AtlasPlugin.Registry {
     final Map<BlockEntityType<?>, AtlasPlugin.Judge<?>> judges = new HashMap<>();
     final List<AtlasPlugin.Company> companies = new ArrayList<>();
     final List<AtlasPlugin.Whereabouts> whereabouts = new ArrayList<>();
+    final List<AtlasPlugin.Farsight> farsights = new ArrayList<>();
 
     static Plugins get() {
         if (loaded != null) return loaded;
@@ -32,4 +33,5 @@ final class Plugins implements AtlasPlugin.Registry {
     @Override public <T extends BlockEntity> void place(BlockEntityType<T> type, AtlasPlugin.Judge<T> judge) { judges.put(type, judge); }
     @Override public void companions(AtlasPlugin.Company company) { companies.add(company); }
     @Override public void players(AtlasPlugin.Whereabouts where) { whereabouts.add(where); }
+    @Override public void farsight(AtlasPlugin.Farsight sight) { farsights.add(sight); }
 }

@@ -19,6 +19,9 @@ public final class AtlasClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(AtlasPayloads.Reveal.TYPE, (payload, context) -> MapActions.reveal(payload));
         ClientPlayNetworking.registerGlobalReceiver(AtlasPayloads.Found.TYPE, (payload, context) -> FoundPlaces.take(payload));
         ClientPlayNetworking.registerGlobalReceiver(AtlasPayloads.Company.TYPE, (payload, context) -> Friends.take(payload));
+        ClientPlayNetworking.registerGlobalReceiver(AtlasPayloads.Floors.TYPE, (payload, context) -> MapActions.floors(payload));
+        ClientPlayNetworking.registerGlobalReceiver(AtlasPayloads.Seen.TYPE, (payload, context) -> FarView.take(payload));
+        ClientPlayNetworking.registerGlobalReceiver(AtlasPayloads.LookOver.TYPE, (payload, context) -> FarView.over());
         ClientChunkEvents.CHUNK_LOAD.register((level, chunk) -> {
             var session = session();
             if (session != null && session.level == level) session.loaded(chunk.getPos().x(), chunk.getPos().z());
@@ -35,6 +38,7 @@ public final class AtlasClient implements ClientModInitializer {
                 session.tick(client);
                 LiveIcons.tick(client);
             }
+            FarView.tick(client.level);
             MapKey.tick(client);
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> MapSession.end());

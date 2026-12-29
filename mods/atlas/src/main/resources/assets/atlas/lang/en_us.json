@@ -19,6 +19,7 @@
   "atlas.map.height": "Height",
   "atlas.map.spot": "%s, %s, %s",
   "atlas.map.spot_biome": "%s  %s",
+  "atlas.map.mark": "Place a marker",
   "atlas.map.hint": "Drag, wheel to zoom, right-click to mark",
   "atlas.map.hint_travel": "Click to teleport, right-click to mark",
   "atlas.quick.title": "Atlas",

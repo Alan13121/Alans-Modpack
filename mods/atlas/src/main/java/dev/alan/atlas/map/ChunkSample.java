@@ -12,7 +12,7 @@ import java.util.Arrays;
 public record ChunkSample(int x, int z, byte[] columns, short[] heights, String[] biomes) {
     public static int index(int x, int z) { return (z & 15) << 4 | x & 15; }
 
-    boolean same(ChunkSample other) {
+    public boolean same(ChunkSample other) {
         return Arrays.equals(columns, other.columns) && Arrays.equals(heights, other.heights) && Arrays.equals(biomes, other.biomes);
     }
 }

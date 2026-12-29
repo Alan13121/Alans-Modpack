@@ -4,6 +4,6 @@
   "version": "1.0.0",
   "name": "Atlas client game tests",
   "environment": "*",
-  "entrypoints": {"fabric-client-gametest": ["dev.alan.atlas.test.AtlasClientGameTest", "dev.alan.atlas.test.AtlasPlayGameTest", "dev.alan.atlas.test.AtlasFindGameTest", "dev.alan.atlas.test.AtlasWithModsGameTest", "dev.alan.atlas.test.AtlasPlacesGameTest"]},
+  "entrypoints": {"fabric-client-gametest": ["dev.alan.atlas.test.AtlasClientGameTest", "dev.alan.atlas.test.AtlasPlayGameTest", "dev.alan.atlas.test.AtlasFindGameTest", "dev.alan.atlas.test.AtlasWithModsGameTest", "dev.alan.atlas.test.AtlasPlacesGameTest", "dev.alan.atlas.test.AtlasSenseGameTest"]},
   "depends": {"atlas": "*"}
 }
