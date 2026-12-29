@@ -1,10 +1,15 @@
 package dev.alan.atlas;
 
+import dev.alan.atlas.api.Companion;
 import dev.alan.atlas.map.ChunkSample;
+import dev.alan.atlas.map.Place;
+import dev.alan.atlas.map.PlaceKind;
 import io.netty.buffer.ByteBuf;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -42,9 +47,26 @@ public final class AtlasPayloads {
 
     /** Server → client: from the commands. */
     public record Order(int what) implements CustomPacketPayload {
-        public static final int CLEAR = 0, MARKERS = 1;
+        public static final int CLEAR = 0, MARKERS = 1, PLACES = 2;
         public static final Type<Order> TYPE = new Type<>(AtlasMod.id("order"));
         public static final StreamCodec<ByteBuf, Order> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Order::what, Order::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    private static final StreamCodec<ByteBuf, Place> PLACE = StreamCodec.composite(ByteBufCodecs.idMapper(i -> PlaceKind.values()[i], PlaceKind::ordinal), Place::kind,
+        ByteBufCodecs.VAR_INT, Place::x, ByteBufCodecs.VAR_INT, Place::y, ByteBufCodecs.VAR_INT, Place::z, Place::new);
+
+    /** Server → client: all the places the player knows in a world. */
+    public record Found(ResourceKey<Level> dimension, List<Place> places) implements CustomPacketPayload {
+        public static final Type<Found> TYPE = new Type<>(AtlasMod.id("found"));
+        public static final StreamCodec<ByteBuf, Found> CODEC = StreamCodec.composite(DIMENSION, Found::dimension, PLACE.apply(ByteBufCodecs.list()), Found::places, Found::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Server → client: everybody who is always on the player's map, twice a second. */
+    public record Company(ResourceKey<Level> dimension, List<Companion> all) implements CustomPacketPayload {
+        public static final Type<Company> TYPE = new Type<>(AtlasMod.id("company"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Company> CODEC = StreamCodec.composite(DIMENSION, Company::dimension, Companion.CODEC.apply(ByteBufCodecs.list()), Company::all, Company::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 

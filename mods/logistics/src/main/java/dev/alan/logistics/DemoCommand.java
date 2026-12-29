@@ -65,6 +65,7 @@ final class DemoCommand {
         }
         plan.forEach(level::setBlockAndUpdate);
 
+        if (level.getBlockEntity(origin) instanceof ControllerBlockEntity controller) controller.setOwner(player.getUUID());
         int channel = channel(player);
         if (level.getBlockEntity(origin.relative(right, 2)) instanceof ChannelBlockEntity block) {
             block.setChannel(channel);

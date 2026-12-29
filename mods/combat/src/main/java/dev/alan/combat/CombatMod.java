@@ -30,11 +30,13 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.inventory.MenuType;
 import dev.alan.combat.boss.FormAltarBlock;
+import dev.alan.combat.boss.FormAltarBlockEntity;
 import dev.alan.combat.boss.FormKingFights;
 import java.util.function.Function;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.item.Item;
@@ -103,9 +105,12 @@ public final class CombatMod implements ModInitializer {
 
     public static final FormAltarBlock FORM_ALTAR = registerBlock("form_altar", FormAltarBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(5.0F, 1200.0F).sound(SoundType.AMETHYST).lightLevel(s -> 7));
+    public static final BlockEntityType<FormAltarBlockEntity> FORM_ALTAR_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("form_altar"),
+        new BlockEntityType<>(FormAltarBlockEntity::new, java.util.Set.of(FORM_ALTAR)));
 
-    /** Marks the body of a running Form King fight with the key of its altar. Saved, so a leftover body can be found and removed. */
-    public static final AttachmentType<String> BOSS_MARK = AttachmentRegistry.create(id("boss"), b -> b.persistent(com.mojang.serialization.Codec.STRING));
+    /** Marks the body of a running Form King fight with the key of its altar. Saved, so a leftover body can be found and removed; clients know it, for the map. */
+    public static final AttachmentType<String> BOSS_MARK = AttachmentRegistry.create(id("boss"), b -> b.persistent(com.mojang.serialization.Codec.STRING)
+        .syncWith(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.all()));
     /** Marks a projectile the Form King launched; such fireballs never light or break blocks. Not saved. */
     public static final AttachmentType<Boolean> BOSS_SHOT = AttachmentRegistry.create(id("boss_shot"));
 

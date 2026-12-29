@@ -103,6 +103,8 @@ public final class SpiritRootBlockEntity extends BlockEntity {
     /** How large it stands there. */
     public PlantStage shown() { return shown; }
     public boolean blocked() { return blocked; }
+    /** Whether it is a jianmu one can travel by. */
+    public boolean carries() { return plant() == Plant.JIANMU && Jianmu.landing(shown) > 0; }
     /** Whether nothing is left to be built at the moment. */
     public boolean settled() { return settled && work == null && level != null && growth().stage() == shown; }
     public Growth growth() { return level == null ? growth : growth.at(level.getGameTime()); }

@@ -87,6 +87,15 @@ configure(subprojects.findAll { it.path.startsWith(':mods:') && it.path != ':mod
 	}
 }
 
+// 山河圖也一樣：只在編譯時看得到 atlas 的 API（dev.alan.atlas.api、dev.alan.atlas.client.api），執行時由 atlas 自己載入外掛。
+// lookup 與 guide 不看：atlas 自己要用它們的 API，互相看得到會變成循環相依。
+configure(subprojects.findAll { it.path.startsWith(':mods:') && !(it.path in [':mods:atlas', ':mods:lookup', ':mods:guide']) }) {
+	dependencies {
+		compileOnly rootProject.project(':mods:atlas').sourceSets.main.output
+		clientCompileOnly rootProject.project(':mods:atlas').sourceSets.client.output
+	}
+}
+
 // 遊戲內測試用 1% 音量，免得跑測試時太吵。每次啟動前執行目錄會被清空，所以在啟動前一刻才寫設定；只影響測試，不影響平常玩的遊戲。
 subprojects {
 	tasks.matching { it.name == 'runClientGameTest' }.configureEach {

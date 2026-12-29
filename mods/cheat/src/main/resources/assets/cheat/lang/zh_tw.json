@@ -77,5 +77,8 @@
   "cheat.tab.atlas": "山河圖",
   "cheat.row.atlas.reveal": "畫出附近 512×512 格的地圖",
   "cheat.row.atlas.markers": "插上示範標記",
-  "cheat.row.atlas.clear": "清空這個世界的地圖和標記"
+  "cheat.row.atlas.places": "放上每一種地點的示範圖示",
+  "cheat.row.atlas.visit": "前往最近的建築",
+  "cheat.row.atlas.enemies": "在前方 12 格生出敵人",
+  "cheat.row.atlas.clear": "清空這個世界的地圖、標記和地點"
 }

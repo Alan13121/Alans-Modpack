@@ -369,6 +369,10 @@ TASKS = [
      "到此一遊", "在地圖上插一個標記：在大地圖點右鍵，或按住 ` 選「標記這裡」。", "I Was Here", "Place a marker: right-click on the large map, or hold ` and choose Mark this place."),
     ("ch8/death_point", "ch8/first_marker", "task", mc("skeleton_skull"), impossible(), 100, [(mc("cooked_beef"), 16)], False,
      "失而復得", "跟著骷髏標記，回到自己死掉的地方。", "Lost and Found", "Follow the skull marker back to the place where you died."),
+    ("ch8/five_places", "ch8/open_map", "task", mc("compass"), impossible(), 150, [(mc("golden_carrot"), 16)], False,
+     "行萬里路", "讓地圖記下五種不同的地點：走近村莊、神殿、秘境石門之類的地方就會記下。", "Well Travelled", "Have the map note five kinds of places: just come close to a village, a temple, a gate and so on."),
+    ("ch8/monster_city", "ch8/five_places", "goal", mc("lantern"), impossible(), 200, [(mc("diamond"), 2)], False,
+     "別有洞天", "在礦世界發現一座怪物城市。", "A City Down There", "Find a monster city in a mine world."),
 ]
 
 # A tab only shows once its root is done (or an ancestor within two steps is), and the real first task of
@@ -381,7 +385,7 @@ HEADERS = {
     "ch5": (mc("zombie_spawn_egg"), "第五章：變身", "收集形態並變身。", "Chapter 5: Shapeshift", "Collect forms and transform."),
     "ch6": ("combat:feather_charm", "第六章：終局", "飾品、鐵砧強化與 Boss。", "Chapter 6: Endgame", "Trinkets, anvil upgrades and bosses."),
     "ch7": (mc("iron_sword"), "第七章：修仙", "修煉、渡劫、劍意、法術、煉丹、煉魂、煉體與入魔。", "Chapter 7: Cultivation", "Training, tribulations, sword intent, spells, alchemy, souls, bare fists and the demonic path."),
-    "ch8": (mc("filled_map"), "第八章：山河圖", "地圖、標記與回家的路。", "Chapter 8: Atlas", "Maps, markers and the way home."),
+    "ch8": (mc("filled_map"), "第八章：山河圖", "地圖、標記、地點與回家的路。", "Chapter 8: Atlas", "Maps, markers, places and the way home."),
 }
 HEADER_IDS = {c + "/intro" for c in HEADERS}
 TASKS = [t for c, h in sorted(HEADERS.items()) for t in [(c + "/intro", None, "goal", h[0], tick(), 0, [], False, h[1], h[2], h[3], h[4])]] + [

@@ -7,7 +7,7 @@
   "authors": ["Alan"],
   "license": "MIT",
   "environment": "*",
-  "entrypoints": {"main": ["dev.alan.atlas.AtlasMod"], "client": ["dev.alan.atlas.client.AtlasClient"]},
+  "entrypoints": {"guide": ["dev.alan.atlas.AtlasQuestCounters"], "main": ["dev.alan.atlas.AtlasMod"], "client": ["dev.alan.atlas.client.AtlasClient"]},
   "mixins": ["atlas.mixins.json", {"config": "atlas.client.mixins.json", "environment": "client"}],
   "depends": {"fabricloader": ">=${loader_version}", "minecraft": "${minecraft_version}", "java": ">=${java_version}", "fabric-api": "*"}
 }

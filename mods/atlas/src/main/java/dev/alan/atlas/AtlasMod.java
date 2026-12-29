@@ -1,10 +1,14 @@
 package dev.alan.atlas;
 
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import dev.alan.atlas.map.PlaceKind;
 import dev.alan.atlas.map.WorldKind;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -22,6 +26,7 @@ public final class AtlasMod implements ModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger(MOD_ID);
     private static final SimpleCommandExceptionType NO_MAP = new SimpleCommandExceptionType(Component.translatable("atlas.command.no_map"));
     private static final SimpleCommandExceptionType NO_SURFACE = new SimpleCommandExceptionType(Component.translatable("atlas.command.no_surface"));
+    private static final DynamicCommandExceptionType NOT_FOUND = new DynamicCommandExceptionType(kind -> Component.translatable("atlas.command.not_found", kind));
     public static Identifier id(String name) { return Identifier.fromNamespaceAndPath(MOD_ID, name); }
 
     @Override public void onInitialize() {
@@ -29,16 +34,37 @@ public final class AtlasMod implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(AtlasPayloads.Travel.TYPE, AtlasPayloads.Travel.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(AtlasPayloads.Order.TYPE, AtlasPayloads.Order.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(AtlasPayloads.Reveal.TYPE, AtlasPayloads.Reveal.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(AtlasPayloads.Found.TYPE, AtlasPayloads.Found.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(AtlasPayloads.Company.TYPE, AtlasPayloads.Company.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(AtlasPayloads.Done.TYPE, (payload, context) -> {
             var deeds = AtlasPayloads.Deed.values();
             if (payload.deed() >= 0 && payload.deed() < deeds.length) Guide.grant(context.player(), deeds[payload.deed()].quest);
         });
         ServerPlayNetworking.registerGlobalReceiver(AtlasPayloads.Travel.TYPE, (payload, context) -> Travels.go(context.player(), payload));
-        ServerTickEvents.END_SERVER_TICK.register(Reveals::tick);
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> Reveals.clear());
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            Reveals.tick(server);
+            Explorer.tick(server);
+            Company.tick(server);
+        });
+        ServerPlayerEvents.JOIN.register(Explorer::joined);
+        ServerPlayerEvents.LEAVE.register(player -> {
+            Explorer.leaves(player);
+            Company.leaves(player);
+        });
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> Explorer.reloaded());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            Reveals.clear();
+            Explorer.clear();
+            Company.clear();
+        });
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(Commands.literal(MOD_ID)
             .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-            .then(Commands.literal("clear").executes(c -> order(c.getSource(), AtlasPayloads.Order.CLEAR, "atlas.command.cleared")))
+            .then(Commands.literal("clear").executes(c -> {
+                Explorer.forget(player(c.getSource()));
+                return order(c.getSource(), AtlasPayloads.Order.CLEAR, "atlas.command.cleared");
+            }))
+            .then(Commands.literal("places").executes(c -> order(c.getSource(), AtlasPayloads.Order.PLACES, "atlas.command.places")))
+            .then(visits())
             .then(Commands.literal("markers").executes(c -> order(c.getSource(), AtlasPayloads.Order.MARKERS, "atlas.command.markers")))
             .then(Commands.literal("reveal").executes(c -> {
                 var player = player(c.getSource());
@@ -49,6 +75,16 @@ public final class AtlasMod implements ModInitializer {
                 return 1;
             }))));
         LOG.info("Atlas loaded");
+    }
+
+    /** {@code /atlas visit village}: into the nearest one, so that the map notices it. */
+    private static LiteralArgumentBuilder<CommandSourceStack> visits() {
+        var visit = Commands.literal("visit");
+        for (PlaceKind kind : PlaceKind.values()) if (kind.structure()) visit.then(Commands.literal(kind.id()).executes(c -> {
+            if (!Travels.visit(player(c.getSource()), kind)) throw NOT_FOUND.create(Component.translatable(kind.translationKey()));
+            return 1;
+        }));
+        return visit;
     }
 
     /** The map belongs to the client, so its game has to have this mod. */

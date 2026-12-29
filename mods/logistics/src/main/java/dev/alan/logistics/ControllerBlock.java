@@ -1,19 +1,20 @@
 package dev.alan.logistics;
 
 import org.jspecify.annotations.Nullable;
-import net.minecraft.world.level.redstone.Orientation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** The brain of a warehouse network. Exactly one per network; right-click reports the network's state. */
-public final class ControllerBlock extends Block implements NetworkNode {
+public final class ControllerBlock extends NodeEntityBlock {
     public ControllerBlock(Properties properties) { super(properties); }
 
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
@@ -32,20 +33,10 @@ public final class ControllerBlock extends Block implements NetworkNode {
         return InteractionResult.SUCCESS;
     }
 
-    // A change next to (or in) the network makes the cached layout stale.
-    @Override protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
-        super.onPlace(state, level, pos, oldState, movedByPiston);
-        Network.invalidate(level, pos);
-    }
+    @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new ControllerBlockEntity(pos, state); }
 
-    @Override protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
-                                             @Nullable Orientation orientation, boolean movedByPiston) {
-        super.neighborChanged(state, level, pos, block, orientation, movedByPiston);
-        Network.invalidate(level, pos);
-    }
-
-    @Override protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
-        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
-        Network.invalidate(level, pos);
+    @Override public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity by, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, by, stack);
+        if (by instanceof ServerPlayer player && level.getBlockEntity(pos) instanceof ControllerBlockEntity controller) controller.setOwner(player.getUUID());
     }
 }

@@ -5,6 +5,34 @@
   "rows": [
     {"id": "reveal", "icon": "minecraft:spyglass", "commands": ["atlas reveal"]},
     {"id": "markers", "icon": "minecraft:red_banner", "commands": ["atlas markers"]},
+    {"id": "places", "icon": "minecraft:compass", "commands": ["atlas places"]},
+    {
+      "id": "visit",
+      "icon": "minecraft:bell",
+      "commands": ["atlas visit ${place}"],
+      "choices": [
+        {"id": "village", "name": "atlas.place.village", "values": {"place": "village"}},
+        {"id": "temple", "name": "atlas.place.temple", "values": {"place": "temple"}},
+        {"id": "stronghold", "name": "atlas.place.stronghold", "values": {"place": "stronghold"}},
+        {"id": "fortress", "name": "atlas.place.fortress", "values": {"place": "fortress"}},
+        {"id": "bastion", "name": "atlas.place.bastion", "values": {"place": "bastion"}},
+        {"id": "end_city", "name": "atlas.place.end_city", "values": {"place": "end_city"}},
+        {"id": "trial_chambers", "name": "atlas.place.trial_chambers", "values": {"place": "trial_chambers"}},
+        {"id": "ancient_city", "name": "atlas.place.ancient_city", "values": {"place": "ancient_city"}},
+        {"id": "monument", "name": "atlas.place.monument", "values": {"place": "monument"}},
+        {"id": "mansion", "name": "atlas.place.mansion", "values": {"place": "mansion"}}
+      ]
+    },
+    {
+      "id": "enemies",
+      "icon": "minecraft:zombie_spawn_egg",
+      "commands": ["execute rotated ~ 0 run summon ${mob} ^ ^ ^12"],
+      "choices": [
+        {"id": "husk", "name": "entity.minecraft.husk", "values": {"mob": "minecraft:husk"}},
+        {"id": "enderman", "name": "entity.minecraft.enderman", "values": {"mob": "minecraft:enderman"}},
+        {"id": "warden", "name": "entity.minecraft.warden", "values": {"mob": "minecraft:warden"}}
+      ]
+    },
     {"id": "clear", "icon": "minecraft:barrier", "commands": ["atlas clear"]}
   ]
 }

@@ -399,6 +399,8 @@
   "cultivation.screen.refine": "待煉化魂力 %s（%s 打坐煉化）",
   "cultivation.tooltip.soul_banner": "帶在身上擊殺生物就能收魂",
   "cultivation.tooltip.soul_banner_use": "靈魂跟著你，魂幡丟了再做一面就好",
+  "cultivation.atlas.body": "你的本體",
+  "cultivation.atlas.avatar": "你的分身",
   "key.cultivation.swap_body": "切換本體／分身",
   "block.cultivation.blood_altar": "血祭壇",
   "cultivation.realm.demon_seed_1": "魔種一轉",

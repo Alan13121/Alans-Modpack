@@ -77,6 +77,8 @@ public final class MapSession {
     static void end() {
         if (current != null) current.close();
         current = null;
+        FoundPlaces.clear();
+        LiveIcons.clear();
         MapWorker.finish();
     }
 

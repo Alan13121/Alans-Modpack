@@ -52,7 +52,11 @@ final class MapActions {
     static void order(Minecraft client, int what) {
         var session = MapSession.current();
         if (session == null) return;
-        if (what == AtlasPayloads.Order.CLEAR) session.clear(client);
+        if (what == AtlasPayloads.Order.CLEAR) {
+            FoundPlaces.hideDemo(session.world.dimension);
+            session.clear(client);
+        }
+        if (what == AtlasPayloads.Order.PLACES) FoundPlaces.demo(client);
         if (what == AtlasPayloads.Order.MARKERS) demo(client, session.world);
     }
 

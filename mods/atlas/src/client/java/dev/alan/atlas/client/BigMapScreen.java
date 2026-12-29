@@ -3,10 +3,13 @@ package dev.alan.atlas.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.alan.atlas.AtlasPayloads;
 import dev.alan.atlas.map.Caves;
+import dev.alan.atlas.map.Clusters.Cluster;
 import dev.alan.atlas.map.Coords;
 import dev.alan.atlas.map.MapStore;
 import dev.alan.atlas.map.Marker;
+import dev.alan.atlas.map.PlaceKind;
 import dev.alan.atlas.map.Shade;
+import dev.alan.atlas.map.Sign;
 import dev.alan.atlas.map.WorldKind;
 import java.util.List;
 import java.util.OptionalInt;
@@ -14,6 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -30,6 +34,7 @@ public final class BigMapScreen extends Screen {
 
     private final CloseKey close = new CloseKey(MapKey.KEY);
     private final Pages pages = new Pages();
+    private final PlaceLayer places = new PlaceLayer();
     private final List<MapWorld> worlds;
     private MapWorld world;
     private double centerX, centerZ;
@@ -70,7 +75,7 @@ public final class BigMapScreen extends Screen {
         clearWidgets();
         if (!opened) Deeds.done(AtlasPayloads.Deed.OPEN_MAP);
         opened = true;
-        int room = width - 2 * (ROLLER + 4), small = Math.min(76, (room - 12) / 5), first = room - 3 * (small + 4), y = 6;
+        int room = width - 2 * (ROLLER + 4), small = Math.min(76, (room - 16) / 6), first = room - 4 * (small + 4), y = 6;
         first = Math.min(first, 140);
         int x = ROLLER + 4;
         addRenderableWidget(new Plaque(x, y, first, BAR, () -> Component.translatable("atlas.map.world", world.name()), () -> {
@@ -90,6 +95,8 @@ public final class BigMapScreen extends Screen {
             rebuildWidgets();
         }));
         layer.active = world.kind != WorldKind.CAVES;
+        x += small + 4;
+        addRenderableWidget(new Plaque(x, y, small, BAR, "atlas.map.legend", () -> minecraft.gui.setScreen(new LegendScreen(this))));
         addRenderableWidget(new Plaque(x + small + 4, y, small, BAR, "atlas.map.settings", () -> minecraft.gui.setScreen(new SettingsScreen(this))));
         if (caves) addRenderableWidget(new Heights());
         if (!choosing) return;
@@ -148,6 +155,15 @@ public final class BigMapScreen extends Screen {
 
     @Override public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
         Marker pointed = widgetAt(mouseX, mouseY) ? null : markerAt(mouseX, mouseY);
+        Cluster found = pointed != null || widgetAt(mouseX, mouseY) ? null : placeAt(mouseX, mouseY);
+        for (var cluster : clusters()) {
+            float x = screenX(cluster.x()), y = screenY(cluster.z());
+            if (x < -20 || y < -20 || x > width + 20 || y > height + 20) continue;
+            Icons.place(g, x, y, cluster == found ? 1.3f : 1, places, cluster);
+        }
+        g.nextStratum();
+        names(g, found);
+        g.nextStratum();
         if (AtlasConfig.get().markers()) for (Marker marker : world.markers().all()) {
             float x = screenX(marker.x() + 0.5), y = screenY(marker.z() + 0.5);
             if (x < -20 || y < -20 || x > width + 20 || y > height + 20) continue;
@@ -156,6 +172,9 @@ public final class BigMapScreen extends Screen {
             label(g, Seals.name(marker), Math.round(x), Math.round(y) + 8);
         }
         g.nextStratum();
+        if (world == worlds.getFirst()) live(g, mouseX, mouseY, a);
+        g.nextStratum();
+        if (found != null && found.size() > 1) contents(g, found);
         var viewer = minecraft.getCameraEntity();
         if (world == worlds.getFirst() && viewer != null) {
             var at = viewer.getPosition(a);
@@ -171,6 +190,67 @@ public final class BigMapScreen extends Screen {
         foot(g, mouseX, mouseY);
         g.nextStratum();
         super.extractRenderState(g, mouseX, mouseY, a);
+    }
+
+    private List<Cluster> clusters() { return places.clusters(world.dimension, Icons.CLOSE * 1.4 * gui() / scale()); }
+
+    private @Nullable Cluster placeAt(double x, double y) {
+        for (var cluster : clusters().reversed()) if (Math.abs(screenX(cluster.x()) - x) <= Icons.SIZE / 2.0 && Math.abs(screenY(cluster.z()) - y) <= Icons.SIZE / 2.0) return cluster;
+        return null;
+    }
+
+    /** The names of places, as far as there is room: none is written over another one, over an icon or over the name of a marker. */
+    private void names(GuiGraphicsExtractor g, @Nullable Cluster found) {
+        var taken = new java.util.ArrayList<ScreenRectangle>();
+        if (AtlasConfig.get().markers()) for (Marker marker : world.markers().all()) taken.add(room(Seals.name(marker), screenX(marker.x() + 0.5), screenY(marker.z() + 0.5)));
+        for (var cluster : clusters()) taken.add(new ScreenRectangle(Math.round(screenX(cluster.x())) - 5, Math.round(screenY(cluster.z())) - 5, 10, 10));
+        if (found != null) {
+            int x = Math.round(screenX(found.x())), y = Math.round(screenY(found.z()));
+            if (found.size() == 1) label(g, name(found), x, y + 8);
+            taken.add(found.size() == 1 ? room(name(found), x, y) : new ScreenRectangle(x - 60, y + 7, 120, 62));
+        }
+        if (zoom >= 0) for (var cluster : clusters()) {
+            float x = screenX(cluster.x()), y = screenY(cluster.z());
+            if (cluster == found || cluster.size() > 1 || x < -20 || y < -20 || x > width + 20 || y > height + 20) continue;
+            var room = room(name(cluster), x, y);
+            if (taken.stream().anyMatch(room::overlaps)) continue;
+            taken.add(room);
+            label(g, name(cluster), Math.round(x), Math.round(y) + 8);
+        }
+    }
+
+    private Component name(Cluster cluster) { return Component.translatable(places.place(cluster.first()).kind().translationKey()); }
+
+    private ScreenRectangle room(Component text, float x, float y) {
+        int half = font.width(text) / 2 + 2;
+        return new ScreenRectangle(Math.round(x) - half, Math.round(y) + 7, half * 2, 10);
+    }
+
+    /** What a number stands for, the most frequent kinds first. */
+    private void contents(GuiGraphicsExtractor g, Cluster cluster) {
+        var counts = new java.util.EnumMap<PlaceKind, Integer>(PlaceKind.class);
+        for (int i : cluster.members()) counts.merge(places.place(i).kind(), 1, Integer::sum);
+        int x = Math.round(screenX(cluster.x())), y = Math.round(screenY(cluster.z())) + 8;
+        for (var entry : counts.entrySet().stream().sorted(java.util.Map.Entry.<PlaceKind, Integer>comparingByValue().reversed()).limit(6).toList()) {
+            var name = Component.translatable(entry.getKey().translationKey());
+            label(g, entry.getValue() == 1 ? name : Component.translatable("atlas.map.several", name, entry.getValue()), x, y);
+            y += 10;
+        }
+    }
+
+    private void live(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+        var icons = LiveIcons.all();
+        float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        Icons.live(g, icons, partial, Icons.CROWD_LARGE * gui() / scale(), 1, (x, z, far) -> {
+            float sx = screenX(x), sy = screenY(z);
+            return sx < -20 || sy < -20 || sx > width + 20 || sy > height + 20 ? null : new float[] {sx, sy};
+        });
+        g.nextStratum();
+        for (var icon : icons) {
+            float x = screenX(icon.x(partial)), y = screenY(icon.z(partial));
+            if (icon.sign() != Sign.DOT && (icon.far() && zoom >= 0 || Math.abs(x - mouseX) <= Icons.SIZE / 2.0 && Math.abs(y - mouseY) <= Icons.SIZE / 2.0))
+                label(g, icon.name(), Math.round(x), Math.round(y) + 9);
+        }
     }
 
     private void label(GuiGraphicsExtractor g, Component text, int x, int y) {

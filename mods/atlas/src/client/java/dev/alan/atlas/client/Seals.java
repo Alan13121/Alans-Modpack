@@ -20,21 +20,23 @@ final class Seals {
     private static final int CARVED = 0xFFFFF4E0, EDGE = 0xFF2A1A10;
     /** From side to side, with the edge. */
     static final int SIZE = 11;
-    /** One rectangle for every run of dots, around the middle. */
     private static final float[][] SHAPES = new float[SIGNS.length][];
     static {
-        for (int i = 0; i < SIGNS.length; i++) {
-            var corners = new it.unimi.dsi.fastutil.floats.FloatArrayList();
-            String[] rows = SIGNS[i].split("\\|");
-            for (int y = 0; y < 7; y++) for (int x = 0; x < 7; x++) {
-                int from = x;
-                while (x < 7 && rows[y].charAt(x) == '#') x++;
-                if (x > from) for (float corner : new float[] {from, y, from, y + 1, x, y + 1, x, y}) corners.add(corner - 3.5f);
-            }
-            SHAPES[i] = corners.toFloatArray();
-        }
+        for (int i = 0; i < SIGNS.length; i++) SHAPES[i] = shape(SIGNS[i]);
     }
     private Seals() {}
+
+    /** One rectangle for every run of dots, around the middle. */
+    static float[] shape(String dots) {
+        var corners = new it.unimi.dsi.fastutil.floats.FloatArrayList();
+        String[] rows = dots.split("\\|");
+        for (int y = 0; y < rows.length; y++) for (int x = 0; x < 7; x++) {
+            int from = x;
+            while (x < 7 && rows[y].charAt(x) == '#') x++;
+            if (x > from) for (float corner : new float[] {from, y, from, y + 1, x, y + 1, x, y}) corners.add(corner - 3.5f);
+        }
+        return corners.toFloatArray();
+    }
 
     static void draw(GuiGraphicsExtractor g, float x, float y, float scale, Marker marker) { draw(g, x, y, scale, marker.icon(), marker.argb(), marker.hidden() ? 0x70 : 0xFF); }
 

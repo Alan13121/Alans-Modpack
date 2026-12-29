@@ -12,7 +12,7 @@ fabricApi {
 	}
 }
 
-// ATLAS_PART=map、play、server、caves、widest（單獨載入）、overlays、worlds、bench（要加 ATLAS_WITH_MODS=1）只跑一組；各用自己的執行目錄，才能同時跑。
+// ATLAS_PART=map、play、server、caves、widest、sight、village、visit（單獨載入）、overlays、worlds、places、city、company、bench（要加 ATLAS_WITH_MODS=1）只跑一組；各用自己的執行目錄，才能同時跑。
 def testPart = System.getenv('ATLAS_PART')
 if (testPart) loom { runs.named('clientGameTest') { runDir = "build/run/clientGameTest-$testPart" } }
 

@@ -53,7 +53,7 @@ BOOK = [
 - F8：作弊者模式選單，直接進入想玩的玩法（有權限才能用，見「指令與問答」）。
 - 所有按鍵都可以在「選項 → 控制」裡改。注音鍵盤配置下 R 會顯示成「ㄐ」，這是原版的行為。
 # 任務書
-- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 127 個任務。
+- 打開背包，點左上角的「任務書」按鈕；也可以在聊天輸入 /guidebook。共有 129 個任務。
 - 總覽：每個模組一列，寫著目前在哪一階段和下一步，點一下就跳到那一頁。修仙只列出已經開始的路線。
 - 左邊選模組（點「修仙」展開各條路線），右邊是任務節點，由左到右是一個個階段。拖曳或滾輪可以移動。
 - 節點：灰色是還沒輪到，藍框是現在可以做，金框閃爍加「!」是可以領獎，綠色打勾是領過了。標「支線」的任務不影響階段。
@@ -88,7 +88,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - F8: cheat menu that puts you straight into any gameplay (if allowed, see Commands & FAQ).
 - Every key can be changed under Options → Controls.
 # The quest book
-- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 127 quests.
+- Open your inventory and click the Quests button in the top-left corner, or type /guidebook in chat. There are 129 quests.
 - Overview: one row per module with the stage you are in and what to do next; click a row to go to its page. Of Cultivation only the paths you have started are listed.
 - Pick a module on the left (click Cultivation to unfold its paths). On the right are its quests as nodes, stage by stage from left to right. Drag or use the wheel to move around.
 - Nodes: grey is not your turn yet, a blue border is ready to do, a flashing gold border with "!" has a reward waiting, green with a tick is claimed. Side quests do not hold a stage back.
@@ -2325,6 +2325,19 @@ A floating island that belongs to you alone, within reach wherever you are. It i
 - 遊戲裡會有一道光柱，朝它看會寫出名字和距離。
 - 在小地圖範圍外的標記會貼在邊緣，指出方向。
 - 死掉的地方會自動插上骷髏標記，記得最近五次，走到 5 格內就消掉。
+# 自動記下的地點
+- 走近 48 格內，地圖就會自己加上圖示，第一次會跳一行小字。
+- 原版：村莊、神殿、要塞、地獄要塞、堡壘遺蹟、終界城、試煉密室、古城、海底神殿、林地府邸。礦世界：怪物城市、古城、廢棄礦坑。
+- 修仙：秘境石門、傳送陣、建木、自己種的靈植。物流：自己放的控制器和傳送台。戰鬥：召喚形態之王的祭壇。
+- 傳送陣、建木、石門這類方塊被拆掉後，圖示會跟著消失。人在遠處時被拆的，下次走近就會清掉。
+- 每個玩家各記各的。地點圖示和你插的標記分開，互不影響。
+- 圖示擠在一起時會合併成一個數字，在大地圖上指著它會列出內容，放大就會分開。
+- 大地圖的「圖例」列出每一種圖示，點一下就能顯示或隱藏。
+# 同伴與敵人
+- 圓形圖示是同伴：自己的靈獸，以及同一個世界的其他玩家，走多遠都看得到，太遠時貼在小地圖邊緣。隱形或變身的玩家不會顯示。
+- 魔修會看到留在原地打坐的那個身體。
+- 紅點是敵人：64 格內、沒有被方塊擋住的才會出現，背後的也算。看不到之後 3 秒淡掉，牆後的不會出現。
+- 妖獸（獸頭）、妖王（王冠）、通緝犯（準星）、Boss（長角的骷髏）有自己的圖示。終界使者這類中立生物，生氣時才算敵人。
 # 快速選單
 按住 ` 打開：標記這裡、改變範圍、隱藏小地圖、洞穴、隱藏所有標記、更多設定。
 # 要知道的事
@@ -2353,12 +2366,25 @@ The places you walk through are drawn on a map by themselves. Nothing to craft, 
 - A beam of light stands there in the world, and looking at it shows its name and distance.
 - Markers outside the minimap stick to its edge and show the direction.
 - Where you die, a skull marker appears by itself. The last five are kept, and one disappears when you come within 5 blocks.
+# Places it notes by itself
+- Come within 48 blocks and the map adds an icon by itself; the first time, a short line tells you.
+- Vanilla: villages, temples, strongholds, nether fortresses, bastions, end cities, trial chambers, ancient cities, ocean monuments, woodland mansions. Mine worlds: monster cities, ancient cities, abandoned mineshafts.
+- Cultivation: secret realm gates, teleport arrays, jianmus, your own spirit plants. Logistics: your own controllers and teleporters. Combat: the altars that call the Form King.
+- When an array, a jianmu, a gate or any other such block is taken away, its icon goes too. If that happened while you were far away, it goes when you come close again.
+- Every player has their own. These icons are kept apart from the markers you place.
+- Icons that are too close together become a number. On the large map, point at it to see what it stands for, or zoom in.
+- Legend on the large map lists every kind of icon; click one to show or hide it.
+# Companions and enemies
+- Round icons are companions: your pet and the other players in the same world, however far away; those too far for the minimap stick to its edge. Invisible or shapeshifted players are not shown.
+- Demonic cultivators see the body that sits where they left it.
+- Red dots are enemies within 64 blocks that no block hides from you, behind your back as well. They fade 3 seconds after you last saw them; nothing behind a wall is shown.
+- Beasts (a horned head), beast kings (a crown), wanted mobs (a cross-hair) and bosses (a horned skull) have icons of their own. Neutral mobs like endermen count only while they are angry.
 # The quick menu
 Hold ` to open it: mark this place, change the range, hide the minimap, caves, hide all markers, more settings.
 # Good to know
 - The map belongs to the save. Every save, server and world has its own.
 - Your grotto-heaven keeps its map. A secret realm is different every time, so its map lasts for one visit only.""",
-     ["ch8/open_map", "ch8/first_marker", "ch8/death_point"]),
+     ["ch8/open_map", "ch8/first_marker", "ch8/death_point", "ch8/five_places", "ch8/monster_city"]),
 
     ("minecraft:spyglass", "查詢", "Lookup",
      """# 物品清單
@@ -2421,7 +2447,7 @@ Hold ` to open it: mark this place, change the range, hide the minimap, caves, h
 - 礦世界：建立新世界，前往怪物城市、古城或指定的洞穴，在身邊生成通緝犯。
 - 變身：解鎖全部形態。戰鬥：召喚形態之王、全套飾品、滿級強化裝備。
 - 物流：在面前 7×2 格的空地蓋好一座能用的小倉庫。
-- 山河圖：畫出附近 512×512 格的地圖（只有地表）、插上示範標記、清空這個世界的地圖和標記。
+- 山河圖：畫出附近 512×512 格的地圖（只有地表）、插上示範標記、放上每一種地點的示範圖示、前往各種建築、在前方 12 格生出敵人、清空這個世界的地圖。
 - 通用：遊戲模式、無敵、補滿生命和飢餓、時間、天氣、清除附近的怪物。
 - 會直接改掉你的進度，不能還原；從魔修換到別條路線還會清空全部修為。建議在測試用的世界使用。
 # 管理員指令
@@ -2450,7 +2476,8 @@ Hold ` to open it: mark this place, change the range, hide the minimap, caves, h
 - /mineworld new：建立並進入新的礦世界。enter [編號]：進入最新或指定的世界。leave：離開。
 - /mineworld city、ancient_city、biome <洞穴>：前往怪物城市、古城、指定的洞穴。wanted <c、b、a>：生成通緝犯。
 - /logistics demo：在面前蓋一座小倉庫。
-- /atlas reveal：畫出附近 512×512 格的地圖。markers：插上示範標記。clear：清空這個世界的地圖和標記。
+- /atlas reveal：畫出附近 512×512 格的地圖。markers：插上示範標記。clear：清空這個世界的地圖、標記和地點。
+- /atlas places：在四周放上每一種地點的示範圖示（clear 會清掉）。visit <地點>：前往最近的村莊、神殿、要塞等建築。
 - /cheat clear_monsters：清除附近的怪物。
 # 設定檔
 放在遊戲資料夾的 config/ 裡，改完要重新啟動遊戲。
@@ -2480,7 +2507,7 @@ In creative, as the owner of a single-player world or as an operator, press F8. 
 - Mine World: make a new world, go to the monster city, the ancient city or a cave of your choice, spawn a wanted mob beside you.
 - Shapeshift: unlock every form. Combat: summon the Form King, every trinket, fully upgraded gear.
 - Logistics: a small working warehouse on the free 7x2 blocks ahead of you.
-- Atlas: draw the 512x512 blocks around you (the surface only), place demo markers, clear this world's map and markers.
+- Atlas: draw the 512x512 blocks around you (the surface only), place demo markers, show one icon of every kind of place, go to the nearest building of each kind, spawn an enemy 12 blocks ahead, clear this world's map.
 - General: game mode, invulnerability, health and hunger, time, weather, removing nearby monsters.
 - It changes your progress for good, and going from the demonic path to another wipes all cultivation. Best used in a world made for testing.
 # Operator commands
@@ -2509,7 +2536,8 @@ These need operator rights (cheats on in single-player).
 - /mineworld new: make and enter a new mine world. enter [id]: enter the newest or the given one. leave: go back.
 - /mineworld city, ancient_city, biome <cave>: go to the monster city, the ancient city or a cave. wanted <c, b, a>: spawn a wanted mob.
 - /logistics demo: build a small warehouse ahead of you.
-- /atlas reveal: draw the 512x512 blocks around you. markers: place demo markers. clear: clear this world's map and markers.
+- /atlas reveal: draw the 512x512 blocks around you. markers: place demo markers. clear: clear this world's map, markers and places.
+- /atlas places: put one demo icon of every kind of place around you (clear removes them). visit <place>: go to the nearest village, temple, stronghold and so on.
 - /cheat clear_monsters: remove nearby monsters.
 # Config files
 In the game folder's config/ directory; restart the game after editing.

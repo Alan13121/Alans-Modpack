@@ -1,14 +1,17 @@
 package dev.alan.atlas;
 
+import dev.alan.atlas.map.PlaceKind;
 import dev.alan.atlas.map.WorldKind;
 import java.util.OptionalInt;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /** Going where one clicks on the large map. For operators only, and that is decided here, not by the client. */
@@ -39,6 +42,38 @@ final class Travels {
         player.stopRiding();
         player.teleportTo(level, to.x() + 0.5, y.getAsInt(), to.z() + 0.5, Set.of(), player.getYRot(), player.getXRot(), false);
         player.resetFallDistance();
+    }
+
+    /** Into the nearest building of a kind, in the world where there are any. @return whether there is one */
+    static boolean visit(ServerPlayer player, PlaceKind kind) {
+        var level = switch (kind) {
+            case FORTRESS, BASTION -> player.level().getServer().getLevel(Level.NETHER);
+            case END_CITY -> player.level().getServer().getLevel(Level.END);
+            // None of the others is in the nether or the end.
+            default -> player.level().dimension() == Level.NETHER || player.level().dimension() == Level.END ? player.level().getServer().overworld() : player.level();
+        };
+        if (level == null || !player.isAlive()) return false;
+        var wanted = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(Explorer.tag(kind));
+        if (wanted.isEmpty() || wanted.get().size() == 0) return false;
+        BlockPos from = level == player.level() ? player.blockPosition() : BlockPos.ZERO;
+        var found = level.getChunkSource().getGenerator().findNearestMapStructure(level, wanted.get(), from, 100, false);
+        if (found == null) return false;
+        BlockPos at = found.getFirst();
+        var start = level.getChunk(at).getStartForStructure(found.getSecond().value());
+        if (start == null || !start.isValid()) return false;
+        for (var piece : start.getPieces()) {
+            BlockPos middle = piece.getBoundingBox().getCenter();
+            // On the roof of what stands in the open: the floor of a temple may be a trap, and that of a village the bottom of its well.
+            boolean open = kind == PlaceKind.VILLAGE || kind == PlaceKind.TEMPLE || kind == PlaceKind.MANSION;
+            level.getChunk(middle);
+            var y = open ? OptionalInt.of(level.getHeight(Heightmap.Types.MOTION_BLOCKING, middle.getX(), middle.getZ())) : cave(level, middle.getX(), piece.getBoundingBox().minY(), middle.getZ());
+            if (y.isEmpty() || !open && y.getAsInt() > piece.getBoundingBox().maxY() + 2) continue;
+            player.stopRiding();
+            player.teleportTo(level, middle.getX() + 0.5, y.getAsInt(), middle.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot(), false);
+            player.resetFallDistance();
+            return true;
+        }
+        return false;
     }
 
     private static OptionalInt surface(ServerLevel level, int x, int z) {

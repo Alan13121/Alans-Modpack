@@ -399,6 +399,8 @@
   "cultivation.screen.refine": "%s power to refine (%s to meditate)",
   "cultivation.tooltip.soul_banner": "Carry it while slaying creatures to gather souls",
   "cultivation.tooltip.soul_banner_use": "The souls stay with you; a lost banner is easily replaced",
+  "cultivation.atlas.body": "Your true body",
+  "cultivation.atlas.avatar": "Your avatar",
   "key.cultivation.swap_body": "Swap Demon / Avatar",
   "block.cultivation.blood_altar": "Blood Altar",
   "cultivation.realm.demon_seed_1": "Demon Seed, First Turn",
