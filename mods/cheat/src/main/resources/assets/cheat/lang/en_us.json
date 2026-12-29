@@ -73,5 +73,9 @@
   "cheat.choice.clear": "Clear",
   "cheat.choice.rain": "Rain",
   "cheat.choice.thunder": "Thunder",
-  "cheat.row.general.clear_monsters": "Remove nearby monsters"
+  "cheat.row.general.clear_monsters": "Remove nearby monsters",
+  "cheat.tab.atlas": "Atlas",
+  "cheat.row.atlas.reveal": "Draw the 512x512 blocks around you",
+  "cheat.row.atlas.markers": "Place demo markers",
+  "cheat.row.atlas.clear": "Clear this world's map and markers"
 }

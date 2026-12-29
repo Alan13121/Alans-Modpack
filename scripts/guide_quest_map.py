@@ -37,6 +37,10 @@ PAGES = [
         ("原版 Boss", "The two bosses", ["ch6/vanilla_bosses"]),
         ("形態之王", "The Form King", ["ch6/form_king", "ch6/form_seed", "ch6/master_charm"]),
     ]),
+    ("atlas", "minecraft:filled_map", None, "山河圖", "Atlas", [
+        ("看地圖", "Reading it", ["ch8/open_map"]),
+        ("做記號", "Marking", ["ch8/first_marker", "~ch8/death_point"]),
+    ]),
     ("realm", "minecraft:diamond_sword", "cultivation", "境界與劍修", "Realms", [
         ("練氣", "Qi", ["ch7/first_path", "~ch7/sword_qi", "~ch7/native_sword", "~ch7/sword_steering", "~ch7/sword_devour", "~ch7/sword_core"]),
         ("築基", "Foundation", ["ch7/foundation", "~ch7/sword_flight", "~ch7/five_in_a_row"]),

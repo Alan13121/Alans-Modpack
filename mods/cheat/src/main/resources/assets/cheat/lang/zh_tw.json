@@ -73,5 +73,9 @@
   "cheat.choice.clear": "晴天",
   "cheat.choice.rain": "下雨",
   "cheat.choice.thunder": "雷雨",
-  "cheat.row.general.clear_monsters": "清除附近的怪物"
+  "cheat.row.general.clear_monsters": "清除附近的怪物",
+  "cheat.tab.atlas": "山河圖",
+  "cheat.row.atlas.reveal": "畫出附近 512×512 格的地圖",
+  "cheat.row.atlas.markers": "插上示範標記",
+  "cheat.row.atlas.clear": "清空這個世界的地圖和標記"
 }
