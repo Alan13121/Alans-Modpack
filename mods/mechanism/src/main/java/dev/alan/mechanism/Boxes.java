@@ -24,11 +24,17 @@ final class Boxes {
     /** @return what had no room */
     static ItemStack put(Container box, ItemStack stack) { return HopperBlockEntity.addItem(null, box, stack, Direction.UP); }
 
-    /** Takes things out as long as they fit into the pack. @return whether there was anything */
-    static boolean fill(Container box, Puppet puppet, Predicate<ItemStack> which) {
+    /** Takes things out as long as they fit into the pack. @param hands how many share them: it leaves something for the others @return whether there was anything */
+    static boolean fill(Container box, Puppet puppet, Predicate<ItemStack> which, int hands) {
         boolean any = false;
+        int stacks = Integer.MAX_VALUE;
+        if (hands > 1) {
+            stacks = 0;
+            for (int slot = 0; slot < box.getContainerSize(); slot++) if (!box.getItem(slot).isEmpty() && which.test(box.getItem(slot))) stacks++;
+            stacks = (stacks + hands - 1) / hands;
+        }
         int[] slots = box instanceof WorldlyContainer worldly ? worldly.getSlotsForFace(Direction.DOWN) : null;
-        for (int i = 0; i < (slots == null ? box.getContainerSize() : slots.length); i++) {
+        for (int i = 0; i < (slots == null ? box.getContainerSize() : slots.length) && stacks > 0; i++) {
             int slot = slots == null ? i : slots[i];
             ItemStack there = box.getItem(slot);
             if (there.isEmpty() || !which.test(there) || !box.canTakeItem(puppet.pack(), slot, there) || box instanceof WorldlyContainer worldly && !worldly.canTakeItemThroughFace(slot, there, Direction.DOWN)) continue;
@@ -38,6 +44,7 @@ final class Boxes {
             // There was room for it, so this is only for boxes that give more than they were asked for.
             if (!rest.isEmpty()) Puppet.leave((ServerLevel) puppet.level(), puppet.position(), rest);
             any = true;
+            stacks--;
         }
         if (any) box.setChanged();
         return any;

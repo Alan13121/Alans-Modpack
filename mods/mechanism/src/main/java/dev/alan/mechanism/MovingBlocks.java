@@ -93,26 +93,36 @@ public final class MovingBlocks extends Entity {
     boolean done() { return elapsed >= motion.ticks() + HOLD; }
 
     private Vec3 along(double distance) { return new Vec3(direction.getStepX() * distance, direction.getStepY() * distance, direction.getStepZ() * distance); }
-    public AABB bounds() { return cells == null ? getBoundingBox() : cells.bounds.move(along(offset)); }
+    public AABB bounds() { return cells == null ? getBoundingBox() : cells.bounds(direction, offset); }
 
     // --- what is solid
 
     /** All shapes that touch the area while the blocks are that far on their way. */
-    private void shapes(AABB area, double offset, List<VoxelShape> into) {
-        Vec3 by = along(offset);
-        AABB there = area.move(-by.x, -by.y, -by.z);
-        if (cells == null || !there.intersects(cells.bounds.expandTowards(0, 0.5, 0))) return;
+    private void shapes(AABB area, double offset, List<VoxelShape> into) { solids(area, offset, (shape, most) -> into.add(shape)); }
+
+    private interface Solids { void add(VoxelShape shape, int most); }
+
+    private void solids(AABB area, double offset, Solids into) {
+        if (cells == null || !area.intersects(cells.bounds(direction, offset).expandTowards(0, 0.5, 0))) return;
+        // Stairs go up or down, so their columns stay where they are.
+        Vec3 all = cells.stepped() ? Vec3.ZERO : along(offset);
+        AABB flat = area.move(-all.x, 0, -all.z);
         var at = new BlockPos.MutableBlockPos();
         // Fences reach half a block above themselves.
-        for (int x = Mth.floor(there.minX); x <= Mth.floor(there.maxX); x++)
-            for (int z = Mth.floor(there.minZ); z <= Mth.floor(there.maxZ); z++)
-                for (int y = Mth.floor(there.minY) - 1; y <= Mth.floor(there.maxY); y++) {
-                    int i = cells.indexOf(at.set(x, y, z).asLong());
-                    if (i < 0 || shapes[i].isEmpty() || cells.all.get(i).hidden(offset)) continue;
-                    VoxelShape shape = shapes[i].move(x + by.x, y + by.y, z + by.z);
-                    if (shape.bounds().intersects(area)) into.add(shape);
+        for (int x = Mth.floor(flat.minX); x <= Mth.floor(flat.maxX); x++)
+            for (int z = Mth.floor(flat.minZ); z <= Mth.floor(flat.maxZ); z++)
+                for (int most : cells.steps(x, z)) {
+                    Vec3 by = along(reach(offset, most));
+                    for (int y = Mth.floor(area.minY - by.y) - 1; y <= Mth.floor(area.maxY - by.y); y++) {
+                        int i = cells.indexOf(at.set(x, y, z).asLong());
+                        if (i < 0 || shapes[i].isEmpty() || cells.all.get(i).most() != most || cells.all.get(i).hidden(offset)) continue;
+                        VoxelShape shape = shapes[i].move(x + by.x, y + by.y, z + by.z);
+                        if (shape.bounds().intersects(area)) into.add(shape, most);
+                    }
                 }
     }
+
+    private static double reach(double offset, int most) { return most > 0 ? Math.min(offset, most) : offset; }
 
     private List<AABB> boxes(AABB area, double offset) {
         var shapes = new ArrayList<VoxelShape>();
@@ -179,8 +189,8 @@ public final class MovingBlocks extends Entity {
             for (Entity e : around) {
                 if (step == 0) {
                     if (!e.isLocalInstanceAuthoritative()) show(e, next, Vec3.ZERO);
-                } else if (e.isLocalInstanceAuthoritative()) stuck |= take(e, next, along(step), way);
-                else if (level().isClientSide()) show(e, next, along(step));
+                } else if (e.isLocalInstanceAuthoritative()) stuck |= take(e, next, way);
+                else if (level().isClientSide()) show(e, next, step(e, next, 1.3, 1.3));
                 else if (e instanceof ServerPlayer player) stuck |= squeezed(player, next, way);
             }
         } finally {
@@ -199,7 +209,24 @@ public final class MovingBlocks extends Entity {
         return best;
     }
 
-    private boolean take(Entity e, double next, Vec3 step, Direction way) {
+    /** How far whoever stands there is taken along. On stairs the highest step carries them: one that stops holds them, whatever the one next to it does. */
+    private Vec3 step(Entity e, double next, double below, double above) {
+        if (!cells.stepped()) return along(next - offset);
+        AABB body = e.getBoundingBox();
+        double feet = body.minY;
+        double[] top = {Double.NaN, Double.NaN};
+        var area = new AABB(body.minX + TINY, feet - below, body.minZ + TINY, body.maxX - TINY, feet + above, body.maxZ - TINY);
+        solids(area, offset, (shape, most) -> {
+            double now = shape.max(Direction.Axis.Y);
+            if (!shape.bounds().intersects(area) || now > feet + above) return;
+            double then = now + direction.getStepY() * (reach(next, most) - reach(offset, most));
+            if (!(now <= top[0])) top[0] = now;
+            if (!(then <= top[1])) top[1] = then;
+        });
+        return Double.isNaN(top[0]) ? Vec3.ZERO : new Vec3(0, top[1] - top[0], 0);
+    }
+
+    private boolean take(Entity e, double next, Direction way) {
         boolean flying = e instanceof Player player && player.getAbilities().flying || e instanceof LivingEntity living && living.isFallFlying();
         double ground = flying ? Double.NaN : surface(e.getBoundingBox(), offset, 0.02, 0.02);
         // Things that lie on the floor still bounce a little, so their speed alone does not say that they jump.
@@ -208,6 +235,7 @@ public final class MovingBlocks extends Entity {
         boolean rides = stands || !flying && riders.contains(e.getId()) && !Double.isNaN(surface(e.getBoundingBox(), offset, JUMP, 0.02));
         if (rides) {
             riders.add(e.getId());
+            Vec3 step = step(e, next, stands ? 0.02 : JUMP, 0.02);
             Vec3 room = Entity.collideBoundingBox(e, step, e.getBoundingBox(), level(), List.of());
             boolean whole = room.distanceToSqr(step) < 1e-12;
             e.setPos(e.getX() + room.x, stands && whole ? ground + step.y : e.getY() + room.y, e.getZ() + room.z);
@@ -269,7 +297,7 @@ public final class MovingBlocks extends Entity {
         // The client stops at once, the platform goes on for some ticks before the server hears of it.
         double ground = surface(player.getBoundingBox(), offset, LATE, LATE);
         if (Double.isNaN(ground) || player.isSpectator() || player.getAbilities().flying) return;
-        Vec3 rest = along(motion.to() - offset);
+        Vec3 rest = step(player, motion.to(), LATE, LATE);
         player.setPos(player.getX() + rest.x, ground + rest.y, player.getZ() + rest.z);
         player.resetFallDistance();
     }

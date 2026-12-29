@@ -3,15 +3,20 @@ package dev.alan.mechanism;
 import io.netty.buffer.ByteBuf;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 
 /** What the server and the client tell each other. */
 public final class Payloads {
@@ -177,6 +182,67 @@ public final class Payloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    // --- blueprints
+
+    /** Draw what stands in this area. */
+    public record Draw(Frame area, String name) implements CustomPacketPayload {
+        public static final Type<Draw> TYPE = new Type<>(MechanismsMod.id("draw"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Draw> CODEC = StreamCodec.composite(ByteBufCodecs.fromCodecWithRegistries(Frame.CODEC), Draw::area, ByteBufCodecs.STRING_UTF8, Draw::name, Draw::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Write this on the scroll in my hand. */
+    public record Rename(String name) implements CustomPacketPayload {
+        public static final Type<Rename> TYPE = new Type<>(MechanismsMod.id("rename"));
+        public static final StreamCodec<ByteBuf, Rename> CODEC = ByteBufCodecs.STRING_UTF8.map(Rename::new, Rename::name);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Give me another scroll like the one in my hand. */
+    public record Copy() implements CustomPacketPayload {
+        public static final Type<Copy> TYPE = new Type<>(MechanismsMod.id("copy"));
+        public static final StreamCodec<ByteBuf, Copy> CODEC = StreamCodec.unit(new Copy());
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** What does this blueprint look like? */
+    public record AskPlan(UUID plan) implements CustomPacketPayload {
+        public static final Type<AskPlan> TYPE = new Type<>(MechanismsMod.id("ask_plan"));
+        public static final StreamCodec<ByteBuf, AskPlan> CODEC = UUIDUtil.STREAM_CODEC.map(AskPlan::new, AskPlan::plan);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** It looks like this. Nothing if there is no such blueprint. */
+    public record Plan(UUID plan, byte[] blocks) implements CustomPacketPayload {
+        public static final Type<Plan> TYPE = new Type<>(MechanismsMod.id("plan"));
+        public static final StreamCodec<ByteBuf, Plan> CODEC = StreamCodec.composite(UUIDUtil.STREAM_CODEC, Plan::plan, ByteBufCodecs.BYTE_ARRAY, Plan::blocks, Plan::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Let this puppet build what is on the scroll in my hand. */
+    public record Build(int puppet, BlockPos at, int turn) implements CustomPacketPayload {
+        public static final Type<Build> TYPE = new Type<>(MechanismsMod.id("build"));
+        public static final StreamCodec<ByteBuf, Build> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Build::puppet, BlockPos.STREAM_CODEC, Build::at, ByteBufCodecs.VAR_INT, Build::turn, Build::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Something of which there is not enough. */
+    public record Lack(Item item, int count) {
+        static final StreamCodec<RegistryFriendlyByteBuf, Lack> CODEC = StreamCodec.composite(ByteBufCodecs.registry(Registries.ITEM), Lack::item, ByteBufCodecs.VAR_INT, Lack::count, Lack::new);
+    }
+    /** Blocks that cannot be built. */
+    public record Never(Block block, int count) {
+        static final StreamCodec<RegistryFriendlyByteBuf, Never> CODEC = StreamCodec.composite(ByteBufCodecs.registry(Registries.BLOCK), Never::block, ByteBufCodecs.VAR_INT, Never::count, Never::new);
+    }
+
+    /** What is still missing for a house, the most first; to whoever has the screen of a builder open. @param kinds how many things are missing, of which only the first are named @param blocked places where something else stands */
+    public record Lacks(int menu, List<Lack> lacks, int kinds, int blocked, List<Never> never) implements CustomPacketPayload {
+        public static final Type<Lacks> TYPE = new Type<>(MechanismsMod.id("lacks"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Lacks> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Lacks::menu, Lack.CODEC.apply(ByteBufCodecs.list()), Lacks::lacks, ByteBufCodecs.VAR_INT, Lacks::kinds,
+            ByteBufCodecs.VAR_INT, Lacks::blocked, Never.CODEC.apply(ByteBufCodecs.list()), Lacks::never, Lacks::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     static void register() {
         var toClient = PayloadTypeRegistry.clientboundPlay();
         toClient.registerLarge(Begin.TYPE, Begin.CODEC, 8 << 20);
@@ -188,6 +254,8 @@ public final class Payloads {
         toClient.register(Answer.TYPE, Answer.CODEC);
         toClient.register(OpenBench.TYPE, OpenBench.CODEC);
         toClient.register(Report.TYPE, Report.CODEC);
+        toClient.registerLarge(Plan.TYPE, Plan.CODEC, 8 << 20);
+        toClient.register(Lacks.TYPE, Lacks.CODEC);
         var toServer = PayloadTypeRegistry.serverboundPlay();
         toServer.register(Save.TYPE, Save.CODEC);
         toServer.register(Remove.TYPE, Remove.CODEC);
@@ -199,5 +267,10 @@ public final class Payloads {
         toServer.register(Assemble.TYPE, Assemble.CODEC);
         toServer.register(Change.TYPE, Change.CODEC);
         toServer.register(Assign.TYPE, Assign.CODEC);
+        toServer.register(Draw.TYPE, Draw.CODEC);
+        toServer.register(Rename.TYPE, Rename.CODEC);
+        toServer.register(Copy.TYPE, Copy.CODEC);
+        toServer.register(AskPlan.TYPE, AskPlan.CODEC);
+        toServer.register(Build.TYPE, Build.CODEC);
     }
 }

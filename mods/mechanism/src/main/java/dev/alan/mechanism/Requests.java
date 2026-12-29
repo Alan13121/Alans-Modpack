@@ -58,6 +58,13 @@ final class Requests {
         ServerPlayNetworking.registerGlobalReceiver(Payloads.Assign.TYPE, (what, context) -> {
             if (context.player().level().getEntity(what.puppet()) instanceof Puppet puppet) tell(context.player(), Puppets.assign(context.player(), puppet, what.area(), what.depot(), what.from()), "mechanism.warrant.given");
         });
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.Draw.TYPE, (what, context) -> tell(context.player(), Blueprints.draw(context.player(), what.area(), clean(what.name(), Blueprint.LONGEST_NAME)), "mechanism.scroll.drawing"));
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.Rename.TYPE, (what, context) -> Blueprints.rename(context.player(), clean(what.name(), Blueprint.LONGEST_NAME)));
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.Copy.TYPE, (what, context) -> Blueprints.copy(context.player()));
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.AskPlan.TYPE, (what, context) -> Blueprints.ask(context.player(), what.plan()));
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.Build.TYPE, (what, context) -> {
+            if (context.player().level().getEntity(what.puppet()) instanceof Puppet puppet) Puppets.build(context.player(), puppet, what.at(), what.turn(), problem -> tell(context.player(), problem, "mechanism.scroll.given"));
+        });
         ServerPlayNetworking.registerGlobalReceiver(Payloads.GoTo.TYPE, (what, context) -> Lifts.choose(context.player(), what.lift(), what.at()));
     }
 

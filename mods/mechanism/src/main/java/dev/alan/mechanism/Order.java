@@ -26,10 +26,11 @@ import net.minecraft.world.level.Level;
  * @param follow carry what lies about for its owner
  * @param rest do nothing
  * @param only what it is about, nothing for everything
+ * @param site what a builder builds, and where
  */
-public record Order(ResourceKey<Level> dimension, Optional<Frame> area, Optional<BlockPos> depot, Optional<BlockPos> from, boolean ores, boolean follow, boolean rest, List<Item> only) {
+public record Order(ResourceKey<Level> dimension, Optional<Frame> area, Optional<BlockPos> depot, Optional<BlockPos> from, boolean ores, boolean follow, boolean rest, List<Item> only, Optional<Site> site) {
     public static final int MOST_SIDE = 64, MOST_ITEMS = 9;
-    public static final Order NONE = new Order(Level.OVERWORLD, Optional.empty(), Optional.empty(), Optional.empty(), false, false, false, List.of());
+    public static final Order NONE = new Order(Level.OVERWORLD, Optional.empty(), Optional.empty(), Optional.empty(), false, false, false, List.of(), Optional.empty());
 
     public static final Codec<Order> CODEC = RecordCodecBuilder.create(i -> i.group(ResourceKey.codec(Registries.DIMENSION).fieldOf("dimension").forGetter(Order::dimension),
         Frame.CODEC.optionalFieldOf("area").forGetter(Order::area),
@@ -38,7 +39,8 @@ public record Order(ResourceKey<Level> dimension, Optional<Frame> area, Optional
         Codec.BOOL.optionalFieldOf("ores", false).forGetter(Order::ores),
         Codec.BOOL.optionalFieldOf("follow", false).forGetter(Order::follow),
         Codec.BOOL.optionalFieldOf("rest", false).forGetter(Order::rest),
-        BuiltInRegistries.ITEM.byNameCodec().listOf().optionalFieldOf("only", List.of()).forGetter(Order::only)).apply(i, Order::new));
+        BuiltInRegistries.ITEM.byNameCodec().listOf().optionalFieldOf("only", List.of()).forGetter(Order::only),
+        Site.CODEC.optionalFieldOf("site").forGetter(Order::site)).apply(i, Order::new));
     public static final StreamCodec<RegistryFriendlyByteBuf, Order> STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(CODEC);
 
     /** Whether an area may be given to a puppet. */
@@ -50,12 +52,14 @@ public record Order(ResourceKey<Level> dimension, Optional<Frame> area, Optional
     /** With what is new; the rest stays, unless it was meant for another world. */
     public Order with(ResourceKey<Level> dimension, Optional<Frame> area, Optional<BlockPos> depot, Optional<BlockPos> from) {
         boolean same = dimension == this.dimension;
-        return new Order(dimension, area.or(() -> same ? this.area : Optional.empty()), depot.or(() -> same ? this.depot : Optional.empty()), from.or(() -> same ? this.from : Optional.empty()), ores, follow, false, only);
+        return new Order(dimension, area.or(() -> same ? this.area : Optional.empty()), depot.or(() -> same ? this.depot : Optional.empty()), from.or(() -> same ? this.from : Optional.empty()), ores, follow, false, only, same ? site : Optional.empty());
     }
-    public Order withOres(boolean ores) { return new Order(dimension, area, depot, from, ores, follow, rest, only); }
-    public Order withFollow(boolean follow) { return new Order(dimension, area, depot, from, ores, follow, rest, only); }
-    public Order withRest(boolean rest) { return new Order(dimension, area, depot, from, ores, follow, rest, only); }
-    Order withoutDepot() { return new Order(dimension, area, Optional.empty(), from, ores, follow, rest, only); }
+    /** Build this; the chest stays. */
+    public Order withSite(ResourceKey<Level> dimension, Site site) { return new Order(dimension, area, dimension == this.dimension ? depot : Optional.empty(), from, ores, follow, false, only, Optional.of(site)); }
+    public Order withOres(boolean ores) { return new Order(dimension, area, depot, from, ores, follow, rest, only, site); }
+    public Order withFollow(boolean follow) { return new Order(dimension, area, depot, from, ores, follow, rest, only, site); }
+    public Order withRest(boolean rest) { return new Order(dimension, area, depot, from, ores, follow, rest, only, site); }
+    Order withoutDepot() { return new Order(dimension, area, Optional.empty(), from, ores, follow, rest, only, site); }
 
     /** Puts an item into a place of the list, or takes out what is there. */
     public Order with(int place, Item item) {
@@ -66,7 +70,7 @@ public record Order(ResourceKey<Level> dimension, Optional<Frame> area, Optional
             if (there) only.set(place, item);
             else if (only.size() < MOST_ITEMS) only.add(item);
         }
-        return new Order(dimension, area, depot, from, ores, follow, rest, List.copyOf(only));
+        return new Order(dimension, area, depot, from, ores, follow, rest, List.copyOf(only), site);
     }
 
     boolean wants(Item item) { return only.isEmpty() || only.contains(item); }

@@ -4,6 +4,7 @@
   "requires": "mechanism",
   "rows": [
     {"id": "demo", "icon": "mechanism:hidden_button", "commands": ["mechanism demo"]},
+    {"id": "scroll", "icon": "mechanism:plan_scroll", "commands": ["mechanism scroll"]},
     {
       "id": "puppets",
       "icon": "mechanism:puppet_bench",
@@ -12,7 +13,9 @@
         {"id": "dig", "name": "mechanism.craft.dig", "values": {"job": "dig"}},
         {"id": "fell", "name": "mechanism.craft.fell", "values": {"job": "fell"}},
         {"id": "gather", "name": "mechanism.craft.gather", "values": {"job": "gather"}},
-        {"id": "carry", "name": "mechanism.craft.carry", "values": {"job": "carry"}}
+        {"id": "carry", "name": "mechanism.craft.carry", "values": {"job": "carry"}},
+        {"id": "build", "name": "mechanism.craft.build", "values": {"job": "build"}},
+        {"id": "guard", "name": "mechanism.craft.guard", "values": {"job": "guard"}}
       ]
     }
   ]

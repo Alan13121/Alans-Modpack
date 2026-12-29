@@ -1,5 +1,6 @@
 package dev.alan.mechanism;
 
+import java.util.List;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,6 +35,17 @@ final class Porter extends Work {
         });
     }
 
+    @Override Object about() { return order.follow() ? puppet.owner() == null ? puppet.getUUID() : puppet.owner() : List.of(order.from().orElseThrow(), order.depot().orElseThrow()); }
+
+    private boolean fetching() { return doing == Doing.FETCH || doing == Doing.WAIT; }
+
+    /** How many of those that carry the same would like to have some now. */
+    private int hands() {
+        int hands = 0;
+        for (Puppet member : crew().members()) if (member == puppet || member.work() instanceof Porter other && other.fetching()) hands++;
+        return hands;
+    }
+
     private boolean wants(ItemStack stack) { return order.wants(stack.getItem()) && puppet.pack().canPlaceItem(0, stack); }
 
     @Override void tick(ServerLevel level) {
@@ -43,7 +55,7 @@ final class Porter extends Work {
                 var box = open(level, order.from().orElseThrow(), Trouble.NO_FROM);
                 if (box == null) return;
                 trouble(Trouble.NONE);
-                boolean any = Boxes.fill(box, puppet, this::wants);
+                boolean any = Boxes.fill(box, puppet, this::wants, hands());
                 if (any || loaded()) doing = Doing.CARRY;
                 else {
                     doing = Doing.WAIT;
@@ -68,7 +80,10 @@ final class Porter extends Work {
         }
         if (--look > 0) return;
         look = LOOK;
-        if (wanted == null || !wanted.isAlive() || !wants(wanted.getItem()) || puppet.room(wanted.getItem()) == 0) wanted = nearest(level, owner);
+        if (wanted == null || !wanted.isAlive() || !wants(wanted.getItem()) || puppet.room(wanted.getItem()) == 0) {
+            wanted = nearest(level, owner);
+            claim(level, wanted == null ? List.of() : List.of(wanted.getUUID()));
+        }
         if (wanted != null) {
             if (puppet.distanceToSqr(wanted) < TAKES * TAKES) {
                 puppet.swing(level);
@@ -97,7 +112,7 @@ final class Porter extends Work {
         boolean full = false;
         double least = Double.POSITIVE_INFINITY;
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, owner.getBoundingBox().inflate(SEES))) {
-            if (!free(item, owner)) continue;
+            if (!free(item, owner) || taken(level, item.getUUID())) continue;
             if (puppet.room(item.getItem()) == 0) {
                 full = true;
                 continue;

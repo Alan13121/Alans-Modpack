@@ -46,6 +46,22 @@ abstract class PuppetTest extends MechanismTest {
         });
     }
 
+    /** What is in the packs of those that are folded up and lie about. */
+    static Map<String, Integer> folded(TestServerContext server) {
+        return server.computeOnServer(s -> {
+            var all = new HashMap<String, Integer>();
+            for (var entity : s.overworld().getAllEntities()) if (entity instanceof ItemEntity item && item.getItem().get(MechanismsMod.PACKED) != null) inside(item.getItem().get(MechanismsMod.PACKED).data().getListOrEmpty("pack"), all);
+            return all;
+        });
+    }
+
+    private static void inside(net.minecraft.nbt.Tag tag, Map<String, Integer> all) {
+        if (tag instanceof net.minecraft.nbt.ListTag list) for (var each : list) inside(each, all);
+        if (!(tag instanceof net.minecraft.nbt.CompoundTag one)) return;
+        if (one.contains("id") && one.getString("id").isPresent()) all.merge(one.getStringOr("id", "").replace("minecraft:", ""), one.getIntOr("count", 1), Integer::sum);
+        else for (String key : one.keySet()) inside(one.get(key), all);
+    }
+
     /** All blocks around an area, but not in it. */
     static Map<BlockPos, BlockState> around(TestServerContext server, Frame area, int far) {
         return server.computeOnServer(s -> {

@@ -1225,10 +1225,31 @@
    ]
   },
   {
-   "id": "ch9/four_jobs",
+   "id": "ch9/first_plan",
    "page": "mechanism",
    "stage": 3,
    "row": 2,
+   "side": false,
+   "parent": "ch9/first_puppet",
+   "frame": "goal",
+   "icon": "mechanism:plan_scroll",
+   "steps": 1,
+   "counted": false,
+   "chapter": 31,
+   "exp": 300,
+   "rewards": [
+    {
+     "item": "minecraft:emerald",
+     "count": 16,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch9/four_jobs",
+   "page": "mechanism",
+   "stage": 3,
+   "row": 3,
    "side": false,
    "parent": "ch9/first_puppet",
    "frame": "challenge",
@@ -1241,6 +1262,27 @@
     {
      "item": "minecraft:diamond",
      "count": 4,
+     "label": ""
+    }
+   ]
+  },
+  {
+   "id": "ch9/ten_at_once",
+   "page": "mechanism",
+   "stage": 3,
+   "row": 4,
+   "side": false,
+   "parent": "ch9/four_jobs",
+   "frame": "challenge",
+   "icon": "minecraft:carved_pumpkin",
+   "steps": 1,
+   "counted": false,
+   "chapter": 31,
+   "exp": 500,
+   "rewards": [
+    {
+     "item": "minecraft:diamond",
+     "count": 8,
      "label": ""
     }
    ]

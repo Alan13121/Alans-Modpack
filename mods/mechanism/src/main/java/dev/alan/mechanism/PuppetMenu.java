@@ -38,6 +38,10 @@ public final class PuppetMenu extends AbstractContainerMenu {
     private final Container pack;
     private final Player player;
     private Payloads.@Nullable Report last;
+    /** Things that are named on the screen of a builder. */
+    public static final int MOST_LACKS = 10;
+    private Payloads.@Nullable Lacks lacked;
+    private int wait;
 
     PuppetMenu(int id, Inventory inventory, Opening opening) { this(id, inventory, inventory.player.level().getEntity(opening.puppet) instanceof Puppet puppet ? puppet : null, new SimpleContainer(Math.clamp(opening.size, 0, 27))); }
 
@@ -60,10 +64,21 @@ public final class PuppetMenu extends AbstractContainerMenu {
     @Override public void broadcastChanges() {
         super.broadcastChanges();
         if (puppet == null || !(player instanceof ServerPlayer server)) return;
+        lacks(server);
         var report = new Payloads.Report(containerId, puppet.order(), puppet.doing(), puppet.trouble());
         if (report.equals(last)) return;
         last = report;
         ServerPlayNetworking.send(server, report);
+    }
+
+    /** What a builder lacks changes all the time, so it is told twice a second at most. */
+    private void lacks(ServerPlayer server) {
+        if (!(puppet.work() instanceof Builder builder) || builder.building() == null || --wait > 0) return;
+        wait = 10;
+        var lacks = builder.lacks(containerId, MOST_LACKS);
+        if (lacks.equals(lacked)) return;
+        lacked = lacks;
+        ServerPlayNetworking.send(server, lacks);
     }
 
     @Override public boolean clickMenuButton(Player player, int button) {

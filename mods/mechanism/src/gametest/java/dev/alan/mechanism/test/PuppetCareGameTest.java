@@ -315,13 +315,13 @@ public final class PuppetCareGameTest extends PuppetTest {
     private void kinds() {
         run("gamerule send_command_feedback false", "gamemode spectator @p", "fill -7 " + G + " 2 7 " + G + " 12 spruce_planks", "fill -7 " + Y + " 9 7 " + (Y + 4) + " 9 calcite");
         Body[] bodies = Body.values();
-        Jade[] jades = {Jade.REDSTONE, Jade.LAPIS, Jade.EMERALD, Jade.STAR};
+        Jade[] jades = {Jade.REDSTONE, Jade.LAPIS, Jade.EMERALD, Jade.STAR, Jade.DIAMOND, Jade.REDSTONE};
         server.runOnServer(s -> {
-            for (Craft craft : Craft.values()) Puppets.make(s.overworld(), new BlockPos(3 - craft.ordinal() * 2, Y, 6), 180, new Look(bodies[craft.ordinal() % 3], craft, jades[craft.ordinal()]));
+            for (Craft craft : Craft.values()) Puppets.make(s.overworld(), new BlockPos(5 - craft.ordinal() * 2, Y, 6), 180, new Look(bodies[craft.ordinal() % 3], craft, jades[craft.ordinal()]));
         });
-        shot("kinds", 0.5, Y - 0.4, 2.2, 0.5, Y + 0.9, 6.5, 30);
-        shot("kinds-right", 3.2, Y - 0.6, 3.9, 2.6, Y + 0.8, 6.5, 5);
-        shot("kinds-left", -2.2, Y - 0.6, 3.9, -1.6, Y + 0.8, 6.5, 5);
+        shot("kinds", 0.5, Y - 0.4, 0.8, 0.5, Y + 0.9, 6.5, 30);
+        shot("kinds-right", 4.2, Y - 0.6, 3.9, 3.6, Y + 0.8, 6.5, 5);
+        shot("kinds-left", -3.2, Y - 0.6, 3.9, -2.6, Y + 0.8, 6.5, 5);
         run("execute as @e[type=mechanism:puppet] run rotate @s 30 0");
         shot("kinds-back", 0.5, Y - 0.2, 2.8, 0.5, Y + 0.8, 6.5, 20);
     }

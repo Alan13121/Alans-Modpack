@@ -46,7 +46,7 @@ PAGES = [
         ("動起來", "Moving", ["ch9/first_door"]),
         ("機關屋", "The house", ["ch9/ride_lift", "ch9/secret"]),
         ("連動", "Connected", ["ch9/five_at_once"]),
-        ("傀儡", "Puppets", ["ch9/first_puppet", "ch9/puppet_diamond", "ch9/four_jobs"]),
+        ("傀儡", "Puppets", ["ch9/first_puppet", "ch9/puppet_diamond", "ch9/first_plan", "ch9/four_jobs", "ch9/ten_at_once"]),
     ]),
     ("realm", "minecraft:diamond_sword", "cultivation", "境界與劍修", "Realms", [
         ("練氣", "Qi", ["ch7/first_path", "~ch7/sword_qi", "~ch7/spirit_sense", "~ch7/ten_enemies", "~ch7/native_sword", "~ch7/sword_steering", "~ch7/sword_devour", "~ch7/sword_core"]),

@@ -24,10 +24,14 @@ public final class MechanismsClient implements ClientModInitializer {
         BlockEntityRenderers.register(MechanismsMod.SIGN_ENTITY, SignRenderer::new);
         Ruler.register();
         Warrant.register();
+        Drawing.register();
         MenuScreens.register(MechanismsMod.PUPPET_MENU, PuppetScreen::new);
         ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenBench.TYPE, (what, context) -> context.client().gui.setScreen(new BenchScreen(what.pos())));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Report.TYPE, (what, context) -> {
             if (context.client().gui.screen() instanceof PuppetScreen screen) screen.report(what);
+        });
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.Lacks.TYPE, (what, context) -> {
+            if (context.client().gui.screen() instanceof PuppetScreen screen) screen.lacks(what);
         });
         LevelRenderEvents.COLLECT_SUBMITS.register(Outlines::submit);
         ClientPlayNetworking.registerGlobalReceiver(Payloads.Storeys.TYPE, (what, context) -> context.client().gui.setScreen(new StoreysScreen(what)));

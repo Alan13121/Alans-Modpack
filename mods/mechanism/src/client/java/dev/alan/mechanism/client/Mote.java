@@ -37,12 +37,12 @@ final class Mote extends SimpleAnimatedParticle {
         var runes = Look.of(blocks, level).runes;
         if (runes.isEmpty()) return;
         var random = level.getRandom();
-        Vec3 way = blocks.direction().getUnitVec3(), by = way.scale(blocks.offset()), speed = way.scale((blocks.offset() - blocks.previousOffset()) * 0.4);
+        Vec3 way = blocks.direction().getUnitVec3(), speed = way.scale((blocks.offset() - blocks.previousOffset()) * 0.4);
         for (int i = Math.clamp(runes.size() / 16, 1, 8); i > 0; i--) {
             var rune = runes.get(random.nextInt(runes.size()));
             if (rune.cell().hidden(blocks.offset())) continue;
             Vec3 side = rune.side().getUnitVec3(), edge = rune.edge().getUnitVec3();
-            Vec3 at = Vec3.atCenterOf(rune.cell().pos()).add(by).add(side.scale(0.55)).add(edge.scale(0.4)).add(side.cross(edge).scale(random.nextDouble() - 0.5));
+            Vec3 at = Vec3.atCenterOf(rune.cell().pos()).add(way.scale(rune.cell().reach(blocks.offset()))).add(side.scale(0.55)).add(edge.scale(0.4)).add(side.cross(edge).scale(random.nextDouble() - 0.5));
             Vec3 drift = speed.add(side.scale(0.015 + random.nextDouble() * 0.02)).add((random.nextDouble() - 0.5) * 0.02, 0.01, (random.nextDouble() - 0.5) * 0.02);
             level.addParticle(MechanismsMod.MOTE, at.x, at.y, at.z, drift.x, drift.y, drift.z);
         }

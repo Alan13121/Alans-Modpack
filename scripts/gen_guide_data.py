@@ -394,6 +394,10 @@ TASKS = [
      "代勞有道", "讓開山手傀儡替你挖到一顆鑽石。", "Somebody Else's Pickaxe", "Have a puppet dig up a diamond for you."),
     ("ch9/four_jobs", "ch9/first_puppet", "challenge", "mechanism:warrant", impossible(), 300, [(mc("diamond"), 4)], False,
      "各司其職", "派出四種工作：開山手、伐木手、採藥手、挑夫手。", "Everyone Has a Job", "Give out all four jobs: digger, feller, gatherer and porter."),
+    ("ch9/first_plan", "ch9/first_puppet", "goal", "mechanism:plan_scroll", impossible(), 300, [(mc("emerald"), 16)], False,
+     "按圖施工", "讓營造手照營造圖卷蓋完一棟房子。", "According to Plan", "Have a builder finish a house after a building scroll."),
+    ("ch9/ten_at_once", "ch9/four_jobs", "challenge", mc("carved_pumpkin"), impossible(), 500, [(mc("diamond"), 8)], False,
+     "十方齊動", "讓十具傀儡同時工作。", "Ten Pairs of Hands", "Keep ten puppets at work at the same time."),
 ]
 
 # A tab only shows once its root is done (or an ancestor within two steps is), and the real first task of

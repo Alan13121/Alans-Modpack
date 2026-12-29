@@ -2,6 +2,10 @@ package dev.alan.mechanism.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.alan.mechanism.Body;
+import dev.alan.mechanism.Bolt;
+import dev.alan.mechanism.Craft;
+import net.minecraft.client.renderer.entity.ArrowRenderer;
+import net.minecraft.client.renderer.entity.state.ArrowRenderState;
 import dev.alan.mechanism.MechanismsMod;
 import dev.alan.mechanism.Puppet;
 import java.util.Arrays;
@@ -25,15 +29,30 @@ import net.minecraft.util.Mth;
 final class PuppetRenderer extends MobRenderer<Puppet, PuppetModel.State, PuppetModel> {
     private static final ModelLayerLocation LAYER = new ModelLayerLocation(MechanismsMod.id("puppet"), "main");
     private static final Map<Body, Identifier> SKINS = Arrays.stream(Body.values()).collect(Collectors.toMap(Function.identity(), body -> MechanismsMod.id("textures/entity/puppet/" + body.id() + ".png")));
+    private static final ModelLayerLocation GEAR_LAYER = new ModelLayerLocation(MechanismsMod.id("puppet"), "gear");
+    private static final Identifier GEAR = MechanismsMod.id("textures/entity/puppet/gear.png");
     private static final RenderType GLOW = RenderTypes.eyes(MechanismsMod.id("textures/entity/puppet/glow.png"));
 
+    private static final Identifier BOLT = MechanismsMod.id("textures/entity/puppet/bolt.png");
+
     static void register() {
+        EntityRenderers.register(MechanismsMod.BOLT, context -> new ArrowRenderer<Bolt, ArrowRenderState>(context) {
+            @Override protected Identifier getTextureLocation(ArrowRenderState state) { return BOLT; }
+            @Override public ArrowRenderState createRenderState() { return new ArrowRenderState(); }
+        });
         ModelLayerRegistry.registerModelLayer(LAYER, PuppetModel::create);
+        ModelLayerRegistry.registerModelLayer(GEAR_LAYER, PuppetModel::createGear);
         EntityRenderers.register(MechanismsMod.PUPPET, PuppetRenderer::new);
     }
 
     private PuppetRenderer(EntityRendererProvider.Context context) {
         super(context, new PuppetModel(context.bakeLayer(LAYER)), 0.3f);
+        var gear = new PuppetModel(context.bakeLayer(GEAR_LAYER));
+        addLayer(new RenderLayer<>(this) {
+            @Override public void submit(PoseStack pose, SubmitNodeCollector collector, int light, PuppetModel.State state, float yRot, float xRot) {
+                if (!state.isInvisible && (state.craft == Craft.BUILD || state.craft == Craft.GUARD)) collector.order(0).submitModel(gear, state, pose, gear.renderType(GEAR), light, OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor);
+            }
+        });
         addLayer(new RenderLayer<>(this) {
             @Override public void submit(PoseStack pose, SubmitNodeCollector collector, int light, PuppetModel.State state, float yRot, float xRot) {
                 if (state.isInvisible) return;
@@ -50,7 +69,7 @@ final class PuppetRenderer extends MobRenderer<Puppet, PuppetModel.State, Puppet
         super.extractRenderState(puppet, state, partial);
         var look = puppet.look();
         // With a better jade every movement is as much shorter.
-        state.swing = puppet.sinceSwing(partial) * look.jade().speed();
+        state.swing = puppet.sinceSwing(partial) * (look.craft() == Craft.GUARD ? 1 : look.jade().speed());
         state.jade = look.jade().colour;
         state.craft = look.craft();
         state.body = look.body();

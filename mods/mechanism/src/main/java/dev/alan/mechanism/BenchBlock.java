@@ -48,7 +48,7 @@ public final class BenchBlock extends HorizontalDirectionalBlock {
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) { return SHAPE; }
 
     /** Which way the other half is. */
-    private static Direction toOther(BlockState state) { return state.getValue(PART) == Part.LEFT ? state.getValue(FACING).getCounterClockWise() : state.getValue(FACING).getClockWise(); }
+    static Direction toOther(BlockState state) { return state.getValue(PART) == Part.LEFT ? state.getValue(FACING).getCounterClockWise() : state.getValue(FACING).getClockWise(); }
 
     @Override public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState state = defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());

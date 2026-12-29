@@ -78,6 +78,8 @@ public final class Puppet extends PathfinderMob {
     private @Nullable BlockPos goal;
     private double nearest;
     private int stuck, reroute;
+    /** Ticks until a guard can be pushed again. */
+    private int pushed;
 
     /** When it swung last. Client only. */
     private int swung = -1000;
@@ -116,6 +118,7 @@ public final class Puppet extends PathfinderMob {
     }
     public void settle(BlockPos home) { this.home = home.immutable(); }
     public BlockPos home() { return home == null ? blockPosition() : home; }
+    @Nullable Work work() { return work; }
     /** Whether it knows what to do. */
     boolean busy() { return work != null; }
     /** Whether it has nothing more to do. */
@@ -131,6 +134,7 @@ public final class Puppet extends PathfinderMob {
         this.parts = parts;
         look(parts.look());
         getAttribute(Attributes.MOVEMENT_SPEED).addOrReplacePermanentModifier(new AttributeModifier(PACE, parts.look().jade().pace() - 1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(parts.look().craft() == Craft.GUARD ? 0 : 1);
         var over = new ArrayList<ItemStack>();
         if (pack.getContainerSize() != parts.look().body().pack) {
             var old = pack;
@@ -154,7 +158,11 @@ public final class Puppet extends PathfinderMob {
         if (work != null && level() instanceof ServerLevel level) work.stop(level);
         goal = null;
         navigation.stop();
-        boolean enough = parts.look().craft() == Craft.CARRY ? order.follow() || order.from().isPresent() && order.depot().isPresent() : order.area().isPresent();
+        boolean enough = switch (parts.look().craft()) {
+            case CARRY -> order.follow() || order.from().isPresent() && order.depot().isPresent();
+            case BUILD -> order.site().isPresent() && order.depot().isPresent();
+            default -> order.area().isPresent();
+        };
         Work old = work;
         work = enough ? Work.of(this) : null;
         if (work != null && old != null) work.inherit(old);
@@ -165,7 +173,11 @@ public final class Puppet extends PathfinderMob {
     public Component doing() {
         if (order.rest()) return Component.translatable("mechanism.doing.rest");
         if (work != null) return work.doing();
-        return Component.translatable(parts.look().craft() == Craft.CARRY ? "mechanism.doing.no_chests" : "mechanism.doing.no_area");
+        return Component.translatable(switch (parts.look().craft()) {
+            case CARRY -> "mechanism.doing.no_chests";
+            case BUILD -> order.site().isEmpty() ? "mechanism.doing.no_site" : "mechanism.doing.no_material";
+            default -> "mechanism.doing.no_area";
+        });
     }
 
     private boolean elsewhere() { return work != null && !order.follow() && order.dimension() != level().dimension(); }
@@ -179,13 +191,24 @@ public final class Puppet extends PathfinderMob {
 
     // --- nothing happens to it
 
-    @Override public boolean hurtServer(ServerLevel level, DamageSource source, float damage) { return false; }
+    @Override public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        // A guard holds its shield up: it is pushed back, and that is all.
+        Vec3 from = source.getSourcePosition();
+        if (guards() && from != null && !(source.getEntity() instanceof Player) && !(source.getEntity() instanceof Puppet) && pushed == 0) {
+            pushed = 10;
+            knockback(0.4, from.x - getX(), from.z - getZ(), source, 0);
+            level.playSound(null, blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.NEUTRAL, 0.6f, 0.9f + random.nextFloat() * 0.2f);
+        }
+        return false;
+    }
+    private boolean guards() { return look().craft() == Craft.GUARD; }
     /** Only a command does this; what it carries is not lost. */
     @Override public void kill(ServerLevel level) {
         dismiss(level);
     }
     @Override protected void onBelowWorld() { if (level() instanceof ServerLevel level) rescue(level); }
-    @Override public boolean canBeSeenAsEnemy() { return false; }
+    /** Monsters turn on a guard that shoots at them, and leave alone whom it guards. */
+    @Override public boolean canBeSeenAsEnemy() { return guards() && work != null && !order.rest(); }
     @Override public boolean isPushable() { return false; }
     @Override protected void pushEntities() {}
     @Override public boolean skipAttackInteraction(Entity source) { return true; }
@@ -354,11 +377,12 @@ public final class Puppet extends PathfinderMob {
     @Override protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         if (home == null) settle(blockPosition());
+        if (pushed > 0) pushed--;
         if (isInLava()) {
             rescue(level);
             return;
         }
-        if (work != null && !order.rest() && !elsewhere()) work.tick(level);
+        if (work != null && !order.rest() && !elsewhere()) work.run(level);
         entityData.set(STUCK, !order.rest() && work != null && (elsewhere() || work.trouble() != Trouble.NONE));
     }
 

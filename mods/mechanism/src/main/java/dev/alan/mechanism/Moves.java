@@ -149,7 +149,8 @@ public final class Moves {
         boolean frame() {
             var own = new ArrayList<BlockPos>();
             for (BlockPos home : from == 0 || mechanism.lift() ? mechanism.frame().all() : mechanism.state().out()) {
-                BlockPos at = home.relative(mechanism.way(home), from);
+                if (mechanism.stays(home)) continue;
+                BlockPos at = home.relative(mechanism.way(home), mechanism.reach(home, from));
                 if (!level.isLoaded(at)) return fail("unloaded", at);
                 BlockState state = level.getBlockState(at);
                 if (state.isAir() || state.getBlock() instanceof LiquidBlock) continue;
@@ -167,13 +168,13 @@ public final class Moves {
                 Integer ahead = limits.get(home.relative(way, sign).asLong());
                 int limit;
                 if (ahead == null) limit = way(home, way);
-                else limit = ahead == 0 || ahead + 1 > to ? 0 : ahead + 1;
+                else limit = ahead == 0 || ahead + 1 > mechanism.reach(home, to) ? 0 : ahead + 1;
                 if (limit < 0) return false;
                 limits.put(home.asLong(), limit);
             }
             for (BlockPos home : own) {
                 Direction way = mechanism.way(home);
-                cells.computeIfAbsent(way, key -> new ArrayList<>()).add(Cells.Cell.take(level, home, home.relative(way, from), limits.get(home.asLong())));
+                cells.computeIfAbsent(way, key -> new ArrayList<>()).add(Cells.Cell.take(level, home, home.relative(way, mechanism.reach(home, from)), limits.get(home.asLong()), mechanism.step(home)));
             }
             return true;
         }
@@ -189,6 +190,7 @@ public final class Moves {
             int edge = !bridge ? 0 : 1 + (way.getAxisDirection() == Direction.AxisDirection.POSITIVE ? mechanism.frame().max().get(way.getAxis()) - home.get(way.getAxis()) : home.get(way.getAxis()) - mechanism.frame().min().get(way.getAxis()));
             var at = new BlockPos.MutableBlockPos();
             boolean touches = true;
+            int from = mechanism.reach(home, this.from), to = mechanism.reach(home, this.to);
             for (int i = from + sign; i != to + sign; i += sign) {
                 at.setWithOffset(home, way.getStepX() * i, way.getStepY() * i, way.getStepZ() * i);
                 // A bridge goes into the wall wherever its frame ends, whatever is behind it.
@@ -197,7 +199,10 @@ public final class Moves {
                     touches = leaving.contains(at.asLong());
                     continue;
                 }
-                if (opening && mechanism.plan().into() && touches) return i;
+                // A lantern below a floor or a carpet on it goes along.
+                if (opening && i == from + sign && level.isLoaded(at) && Swap.holds(level, home, at)) continue;
+                // Stairs go down through a room and end in its floor.
+                if (opening && mechanism.plan().into() && (touches || mechanism.stairs())) return i;
                 fail(level.isInWorldBounds(at) && level.isLoaded(at) ? "blocked" : "unloaded", at);
                 return -1;
             }
@@ -207,7 +212,7 @@ public final class Moves {
         /** Those inside walls come out again, if there is room. */
         boolean kept(List<Group> kept) {
             for (Group group : kept) for (Cells.Cell cell : group.cells().all) {
-                for (int i = Math.min(from, cell.limit() - 1); i >= to; i--) {
+                for (int i = Math.min((int) cell.reach(from), cell.limit() - 1); i >= to; i--) {
                     BlockPos at = cell.pos().relative(group.way(), i);
                     if (!free(at)) return fail(level.isLoaded(at) ? "blocked" : "unloaded", at);
                 }
@@ -228,7 +233,7 @@ public final class Moves {
             var queue = new ArrayDeque<Hold>();
             cells.forEach((way, all) -> {
                 for (Cells.Cell cell : all) {
-                    BlockPos at = cell.pos().relative(way, from);
+                    BlockPos at = cell.at(way, from);
                     if (cell.hidden(from)) continue;
                     remove(cell, at);
                     queue.add(new Hold(at, cell, way));
@@ -241,13 +246,13 @@ public final class Moves {
                     if (leaving.contains(at.asLong()) || !level.isLoaded(at)) continue;
                     BlockState state = level.getBlockState(at);
                     if (state.isAir() || !(other(hold.cell.state(), side, state) || !state.isCollisionShapeFullBlock(level, at) && !state.canSurvive(level, at))) continue;
-                    BlockPos home = at.relative(hold.way, -from);
+                    BlockPos home = at.relative(hold.way, -(int) hold.cell.reach(from));
                     // What was left out on purpose stays, and so does what belongs to somebody else.
                     if (mechanism.frame().inside(home) || homes.contains(home.asLong()) || Mechanisms.at(level, at, mechanism.id()) != null) continue;
                     if (fixed(level, at, state)) return fail("fixed", at);
-                    int limit = along(home, hold.way, hold.cell.limit());
+                    int limit = along(home, hold.way, hold.cell);
                     if (limit < 0) return false;
-                    var cell = Cells.Cell.take(level, home, at, limit);
+                    var cell = Cells.Cell.take(level, home, at, limit, hold.cell.most());
                     leaving.add(at.asLong());
                     homes.add(home.asLong());
                     cells.get(hold.way).add(cell);
@@ -255,11 +260,22 @@ public final class Moves {
                     queue.add(new Hold(at.immutable(), cell, hold.way));
                 }
             }
+            return !mechanism.stairs() || apart();
+        }
+
+        /** What hangs on one step may get to where another step goes. */
+        private boolean apart() {
+            var ends = new LongOpenHashSet();
+            for (var all : cells.entrySet()) for (Cells.Cell cell : all.getValue()) {
+                BlockPos end = cell.at(all.getKey(), to);
+                if (!cell.hidden(to) && !ends.add(end.asLong())) return fail("blocked", end);
+            }
             return true;
         }
 
         /** What hangs on a door goes into the first wall it meets, at the latest together with the door. @return as for {@link #way(BlockPos, Direction)} */
-        private int along(BlockPos home, Direction way, int limit) {
+        private int along(BlockPos home, Direction way, Cells.Cell hold) {
+            int from = (int) hold.reach(this.from), to = (int) hold.reach(this.to), limit = hold.limit();
             for (int i = from + sign; i != to + sign && i != limit; i += sign) {
                 BlockPos at = home.relative(way, i);
                 if (free(at)) continue;
@@ -321,7 +337,7 @@ public final class Moves {
         time = System.nanoTime();
         if (mechanism.state().kept()) journal.keep(mechanism.id(), List.of());
         journal.departed(level, id, groups, from);
-        for (Group group : Group.hidden(groups, from, false)) Swap.neighbours(level, group.cells(), group.shift(from));
+        for (Group group : Group.hidden(groups, from, false)) Swap.neighbours(level, group, from);
         remove = since(time);
         var all = new ArrayList<MovingBlocks>();
         for (Group group : groups) {
@@ -350,6 +366,7 @@ public final class Moves {
             for (MovingBlocks blocks : move.blocks) {
                 stuck |= blocks.advance();
                 done &= blocks.done();
+                if (move.mechanism.stairs()) steps(level, blocks);
             }
             if (stuck && move.to != move.from) turnBack(move);
             else if (done) finish(move);
@@ -376,8 +393,8 @@ public final class Moves {
         }
         long time = System.nanoTime();
         var there = Group.hidden(move.groups, move.to, false);
-        for (Group group : there) for (Cells.Cell cell : group.cells().all) Swap.place(move.level, cell, cell.pos().relative(group.way(), move.to));
-        for (Group group : there) Swap.neighbours(move.level, group.cells(), group.shift(move.to));
+        for (Group group : there) for (Cells.Cell cell : group.cells().all) Swap.place(move.level, cell, cell.at(group.way(), move.to));
+        for (Group group : there) Swap.neighbours(move.level, group, move.to);
         journal.keep(move.mechanism.id(), Group.hidden(move.groups, move.to, true));
         journal.arrived(move.level, move.id, move.groups, move.to);
         place = since(time);
@@ -397,6 +414,13 @@ public final class Moves {
     static void hurry(int mechanism) { for (Move move : List.copyOf(MOVES)) if (move.mechanism.id() == mechanism) finish(move); }
 
     private static void tell(MovingBlocks blocks, CustomPacketPayload what) { for (ServerPlayer player : PlayerLookup.tracking(blocks)) ServerPlayNetworking.send(player, what); }
+
+    /** Step after step finds its place. */
+    private static void steps(ServerLevel level, MovingBlocks blocks) {
+        if ((int) Math.ceil(blocks.offset()) == (int) Math.ceil(blocks.previousOffset())) return;
+        Vec3 at = blocks.bounds().getCenter();
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.BAMBOO_WOOD_PLACE, SoundSource.BLOCKS, 0.6f, 0.7f + 0.05f * (float) blocks.offset());
+    }
 
     /** Wood on wood and a ring of jade; no engine. */
     private static void sound(ServerLevel level, MovingBlocks blocks, boolean start) {

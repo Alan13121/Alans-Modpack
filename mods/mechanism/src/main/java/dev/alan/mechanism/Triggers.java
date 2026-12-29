@@ -24,7 +24,7 @@ public record Triggers(int near, Who who, int knock, Optional<BlockPos> knockAt,
         return switch (kind) {
             case SLIDE, SPLIT, SINK -> PLAIN.withNear(3);
             case SECRET -> PLAIN.withKnock(1);
-            case LIFT, BRIDGE -> PLAIN;
+            case LIFT, BRIDGE, STAIRS -> PLAIN;
         };
     }
 

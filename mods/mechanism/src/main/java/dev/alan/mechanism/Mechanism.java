@@ -21,8 +21,9 @@ public record Mechanism(int id, UUID owner, ResourceKey<Level> dimension, Frame 
      * @param into whether it may go into solid blocks that touch it
      * @param close seconds until it closes by itself, or 0
      * @param steer whether a lift obeys jumping and sneaking
+     * @param turn where stairs begin, see {@link Steps}
      */
-    public record Plan(String name, Kind kind, Direction way, int distance, Speed speed, boolean into, int close, boolean steer) {
+    public record Plan(String name, Kind kind, Direction way, int distance, Speed speed, boolean into, int close, boolean steer, int turn) {
         public static final int MOST_DISTANCE = 32, MOST_CLOSE = 60, LONGEST_NAME = 24;
         static final Codec<Plan> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.string(0, LONGEST_NAME).optionalFieldOf("name", "").forGetter(Plan::name),
@@ -32,16 +33,20 @@ public record Mechanism(int id, UUID owner, ResourceKey<Level> dimension, Frame 
             Speed.CODEC.fieldOf("speed").forGetter(Plan::speed),
             Codec.BOOL.optionalFieldOf("into", true).forGetter(Plan::into),
             Codec.intRange(0, MOST_CLOSE).optionalFieldOf("close", 0).forGetter(Plan::close),
-            Codec.BOOL.optionalFieldOf("steer", true).forGetter(Plan::steer)
+            Codec.BOOL.optionalFieldOf("steer", true).forGetter(Plan::steer),
+            Codec.intRange(0, Steps.TURNS - 1).optionalFieldOf("turn", 0).forGetter(Plan::turn)
         ).apply(i, Plan::new));
 
-        public Plan withName(String name) { return new Plan(name, kind, way, distance, speed, into, close, steer); }
-        public Plan withWay(Direction way) { return new Plan(name, kind, way, distance, speed, into, close, steer); }
-        public Plan withDistance(int distance) { return new Plan(name, kind, way, distance, speed, into, close, steer); }
-        public Plan withSpeed(Speed speed) { return new Plan(name, kind, way, distance, speed, into, close, steer); }
-        public Plan withInto(boolean into) { return new Plan(name, kind, way, distance, speed, into, close, steer); }
-        public Plan withClose(int close) { return new Plan(name, kind, way, distance, speed, into, close, steer); }
-        public Plan withSteer(boolean steer) { return new Plan(name, kind, way, distance, speed, into, close, steer); }
+        public Plan(String name, Kind kind, Direction way, int distance, Speed speed, boolean into, int close, boolean steer) { this(name, kind, way, distance, speed, into, close, steer, 0); }
+
+        public Plan withName(String name) { return new Plan(name, kind, way, distance, speed, into, close, steer, turn); }
+        public Plan withWay(Direction way) { return new Plan(name, kind, way, distance, speed, into, close, steer, turn); }
+        public Plan withDistance(int distance) { return new Plan(name, kind, way, distance, speed, into, close, steer, turn); }
+        public Plan withSpeed(Speed speed) { return new Plan(name, kind, way, distance, speed, into, close, steer, turn); }
+        public Plan withInto(boolean into) { return new Plan(name, kind, way, distance, speed, into, close, steer, turn); }
+        public Plan withClose(int close) { return new Plan(name, kind, way, distance, speed, into, close, steer, turn); }
+        public Plan withSteer(boolean steer) { return new Plan(name, kind, way, distance, speed, into, close, steer, turn); }
+        public Plan withTurn(int turn) { return new Plan(name, kind, way, distance, speed, into, close, steer, turn); }
 
         /** What a kind usually looks like in such a frame. */
         public static Plan usual(String name, Kind kind, Frame frame) {
@@ -49,7 +54,7 @@ public record Mechanism(int id, UUID owner, ResourceKey<Level> dimension, Frame 
             Direction side = Direction.fromAxisAndDirection(wide, Direction.AxisDirection.POSITIVE);
             Direction way = switch (kind) {
                 case LIFT -> Direction.UP;
-                case SINK -> Direction.DOWN;
+                case SINK, STAIRS -> Direction.DOWN;
                 default -> side;
             };
             return new Plan(name, kind, way, full(kind, way, frame), kind == Kind.LIFT ? Speed.FAST : Speed.MEDIUM, kind != Kind.LIFT, kind.door() ? 3 : 0, true);
@@ -57,6 +62,7 @@ public record Mechanism(int id, UUID owner, ResourceKey<Level> dimension, Frame 
 
         /** How far it has to go to be out of the way. */
         public static int full(Kind kind, Direction way, Frame frame) {
+            if (kind == Kind.STAIRS) return Steps.usual(frame);
             int size = frame.size(way.getAxis());
             return kind == Kind.LIFT ? 1 : Math.max(1, kind == Kind.SPLIT ? (size + 1) / 2 : size);
         }
@@ -98,6 +104,7 @@ public record Mechanism(int id, UUID owner, ResourceKey<Level> dimension, Frame 
     Mechanism brief() { return state.out.isEmpty() ? this : with(new State(state.at, state.wish, state.held, List.of(), state.kept)); }
 
     public boolean lift() { return plan.kind == Kind.LIFT; }
+    public boolean stairs() { return plan.kind == Kind.STAIRS; }
     /** A bridge is open when it lies there, everything else when it is gone. */
     public boolean open() { return open(state.at); }
     private boolean open(int at) { return plan.kind == Kind.BRIDGE ? at == 0 : at != 0; }
@@ -112,7 +119,14 @@ public record Mechanism(int id, UUID owner, ResourceKey<Level> dimension, Frame 
         return Direction.fromAxisAndDirection(axis, far ? Direction.AxisDirection.POSITIVE : Direction.AxisDirection.NEGATIVE);
     }
 
-    /** Where it is now; for a double door, both halves. */
+    /** Where a block of stairs stops; 0 for blocks that go all the way, and for the pillar. */
+    int step(BlockPos home) { return stairs() ? Steps.of(frame, plan.distance, plan.turn, home) : 0; }
+    /** Whether a block stays where it is whatever happens. */
+    public boolean stays(BlockPos home) { return stairs() && step(home) == 0; }
+    /** How far a block is from home when the whole is this far. */
+    public int reach(BlockPos home, int at) { return stairs() ? Math.min(step(home), at) : at; }
+
+    /** Where it is now; for a double door, both halves, and for stairs everything from the first step to the last. */
     public Frame now() { return shifted(state.at); }
     public Frame shifted(int at) {
         if (at == 0 || frame.min().equals(frame.max()) && plan.kind == Kind.SPLIT) return frame;
@@ -120,6 +134,7 @@ public record Mechanism(int id, UUID owner, ResourceKey<Level> dimension, Frame 
             var way = Direction.fromAxisAndDirection(plan.way.getAxis(), Direction.AxisDirection.POSITIVE);
             return Frame.of(frame.min().relative(way, -at), frame.max().relative(way, at));
         }
+        if (stairs()) return Frame.of(BlockPos.min(frame.min(), frame.min().relative(plan.way, at)), BlockPos.max(frame.max(), frame.max().relative(plan.way, at)));
         return new Frame(frame.min().relative(plan.way, at), frame.max().relative(plan.way, at), frame.skipped());
     }
 

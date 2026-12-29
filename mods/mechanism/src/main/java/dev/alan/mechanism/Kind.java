@@ -18,7 +18,9 @@ public enum Kind implements StringRepresentable {
     /** Framed the way it lies when it is out; it rests there and goes into the wall. */
     BRIDGE,
     /** A small door that opens when it is knocked on. */
-    SECRET;
+    SECRET,
+    /** A floor whose blocks go down one after the other, or up, and become stairs. */
+    STAIRS;
 
     public static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
 
@@ -29,11 +31,11 @@ public enum Kind implements StringRepresentable {
     public boolean allows(Direction way) {
         return switch (this) {
             case LIFT -> way == Direction.UP;
-            case SINK -> way.getAxis() == Direction.Axis.Y;
+            case SINK, STAIRS -> way.getAxis() == Direction.Axis.Y;
             case BRIDGE -> way.getAxis() != Direction.Axis.Y;
             default -> true;
         };
     }
 
-    public boolean door() { return this != LIFT && this != BRIDGE; }
+    public boolean door() { return this != LIFT && this != BRIDGE && this != STAIRS; }
 }

@@ -139,14 +139,16 @@ public final class PuppetWorkGameTest extends PuppetTest {
             home(server);
             as(server, "mechanism puppet " + craft.id() + " star bronze");
             context.waitTicks(5);
-            check(server.computeOnServer(s -> puppets(s).size() == 1 && puppet(s).look().equals(new Look(Body.BRONZE, craft, Jade.STAR)) && trouble(s).isEmpty()), "a " + craft.id() + " at work");
+            check(server.computeOnServer(s -> puppets(s).size() == 1 && puppet(s).look().equals(new Look(Body.BRONZE, craft, Jade.STAR)) && trouble(s).isEmpty()), "a " + craft.id() + " at work: " + state(server));
             context.waitTicks(craft == Craft.FELL ? 30 : 60);
             context.takeScreenshot("command-" + craft.id());
-            until(server, 1500, "it does something", s -> !puppet(s).pack().isEmpty() || puppet(s).done() || doing(s).startsWith("mechanism.doing.wait"));
+            if (craft == Craft.GUARD) until(server, 1500, "it has beaten all of them", s -> s.overworld().getEntities(net.minecraft.world.entity.EntityTypes.HUSK, husk -> husk.isAlive()).isEmpty());
+            else until(server, 1500, "it does something", s -> !puppet(s).pack().isEmpty() || puppet(s).done() || doing(s).startsWith("mechanism.doing.wait"));
             as(server, "mechanism puppet remove");
             context.waitTicks(3);
             check(server.computeOnServer(s -> puppets(s).isEmpty()) && things(server).getOrDefault("puppet", 0) == 1, "it is an item now");
-            run("kill @e[type=item]", "clear @p");
+            // Chests with something in them are never cleared away for the next one.
+            run("fill -8 " + (GROUND + 1) + " 1 8 " + (GROUND + 12) + " 16 air strict", "kill @e[type=item]", "kill @e[type=husk]", "clear @p");
             context.waitTicks(2);
         }
         for (String name : List.of("puppet_bench", "warrant")) check(server.computeOnServer(s -> s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, MechanismsMod.id(name))).isPresent()), "a recipe for the " + name);
@@ -364,10 +366,11 @@ public final class PuppetWorkGameTest extends PuppetTest {
         until(server, 2000, "the herbs are harvested", s -> doing(s).equals("mechanism.doing.wait_ripe"));
         check(blocks(server, frame(-4, G + 1, 4, 4, G + 1, 8), state -> state.getBlock() instanceof CropBlock crop && crop.getAge(state) == 0) == known.size() * 3, "and planted again; " + things(server));
         context.takeScreenshot("puppet-herbs");
-        // Seven parts, ten jades, and how to make a bench.
+        // Nine parts, ten jades, and how to make a bench.
         context.runOnClient(mc -> RecipeIndex.refreshPluginsForTest());
         long cards = context.computeOnClient(mc -> RecipeIndex.producing(MechanismsMod.PUPPET_ITEM).stream().filter(view -> view.categoryKey().equals("mechanism:puppet")).count());
-        check(cards == 17, "cards in Lookup: " + cards);
+        check(cards == 19, "cards in Lookup: " + cards);
+        check(context.computeOnClient(mc -> RecipeIndex.producing(MechanismsMod.SCROLL_ITEM).size()) == 1, "and one for building scrolls");
         check(context.computeOnClient(mc -> !RecipeIndex.producing(MechanismsMod.BENCH.asItem()).isEmpty() && !RecipeIndex.producing(MechanismsMod.WARRANT).isEmpty()), "and the bench and the warrant");
     }
 }

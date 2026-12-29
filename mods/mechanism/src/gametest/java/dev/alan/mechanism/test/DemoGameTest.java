@@ -21,7 +21,7 @@ public final class DemoGameTest extends MechanismTest {
             for (int i = 0; i < 2; i++) {
                 as(server, "mechanism demo");
                 context.waitTicks(10);
-                check(server.computeOnServer(s -> MechanismStore.get(s).all().size()) == 5, "five mechanisms");
+                check(server.computeOnServer(s -> MechanismStore.get(s).all().size()) == 6, "six mechanisms");
             }
             world.getConnection().waitForChunksRender();
             server.runCommand("tp @p 0.5 " + (GROUND + 1) + " -4.5 0 0");
@@ -43,7 +43,7 @@ public final class DemoGameTest extends MechanismTest {
             context.waitTicks(95);
             check(of(Kind.SINK).open(), "the sequence sinks the door in the side wall");
             check(of(Kind.SECRET).wantsOpen() || of(Kind.SECRET).open(), "moves the shelves");
-            context.waitTicks(60);
+            context.waitTicks(80);
             check(!of(Kind.BRIDGE).open(), "and draws in the bridge");
             // Up with the platform.
             server.runCommand("tp @p -4.5 " + (GROUND + 1) + " 15.5 -90 10");
@@ -55,6 +55,10 @@ public final class DemoGameTest extends MechanismTest {
             server.runCommand("tp @p -5.5 " + (GROUND + 7) + " 12.5 120 25");
             context.waitTicks(10);
             context.takeScreenshot("demo-upstairs");
+            // The floor that is stairs by now.
+            check(of(Kind.STAIRS).state().at() == 5, "the floor upstairs has become stairs");
+            look(server, 2.5, GROUND + 7, 9.5, 5.5, GROUND + 4, 12.5);
+            context.takeScreenshot("demo-stairs");
         }
     }
 

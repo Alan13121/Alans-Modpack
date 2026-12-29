@@ -4,6 +4,8 @@ import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.BlockPos;
@@ -15,6 +17,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -24,6 +27,8 @@ public final class Puppets {
     static final double REACH = 8;
     /** How far apart one looks whether an area is somebody's building. */
     private static final int STEP = 8;
+    /** How far away a building may be when one gives the order for it. */
+    private static final double FAR = 96;
     /** The jobs that a player has given so far, one bit for each. */
     private static final AttachmentType<Integer> GIVEN = AttachmentRegistry.create(MechanismsMod.id("jobs_given"), b -> b.persistent(Codec.INT).copyOnDeath());
 
@@ -121,6 +126,57 @@ public final class Puppets {
 
     static boolean near(ServerPlayer player, Puppet puppet) { return !puppet.isRemoved() && !player.isSpectator() && player.mayBuild() && puppet.level() == player.level() && puppet.distanceToSqr(player) < REACH * REACH; }
 
+    /** Why somebody may not have work done there: it is too large, or not theirs. */
+    private static @Nullable Component forbidden(ServerPlayer player, Frame frame) {
+        ServerLevel level = player.level();
+        if (!Order.fits(frame)) return Component.translatable("mechanism.warrant.too_large", Order.MOST_SIDE);
+        if (level.isOutsideBuildHeight(frame.min()) || level.isOutsideBuildHeight(frame.max())) return Component.translatable("mechanism.demo.height");
+        for (int x = frame.min().getX(); ; x = Math.min(x + STEP, frame.max().getX())) {
+            for (int z = frame.min().getZ(); ; z = Math.min(z + STEP, frame.max().getZ())) {
+                if (!level.mayInteract(player, new BlockPos(x, frame.min().getY(), z))) return Component.translatable("mechanism.problem.not_allowed");
+                for (int y = frame.min().getY(); ; y = Math.min(y + STEP, frame.max().getY())) {
+                    BlockPos pos = new BlockPos(x, y, z);
+                    if (level.isLoaded(pos) && level.structureManager().getStructureWithPieceAt(pos, MechanismsMod.NOT_HERE).isValid()) return Component.translatable("mechanism.warrant.not_here");
+                    if (y == frame.max().getY()) break;
+                }
+                if (z == frame.max().getZ()) break;
+            }
+            if (x == frame.max().getX()) break;
+        }
+        return null;
+    }
+
+    /** Whether something may be built here, asked for every block. An owner who is not there has been asked when they gave the order. */
+    static boolean allowed(ServerLevel level, Puppet puppet, BlockPos pos) {
+        if (level.structureManager().getStructureWithPieceAt(pos, MechanismsMod.NOT_HERE).isValid()) return false;
+        return !(puppet.owner() != null && level.getServer().getPlayerList().getPlayer(puppet.owner()) instanceof ServerPlayer player) || player.level() != level || level.mayInteract(player, pos);
+    }
+
+    /** Lets a puppet build what is on the scroll that a player has in the hand. @param answer is told why not, or null once it has begun */
+    static void build(ServerPlayer player, Puppet puppet, BlockPos at, int turn, Consumer<@Nullable Component> answer) {
+        var scroll = player.getMainHandItem().get(MechanismsMod.SCROLL);
+        if (!near(player, puppet)) answer.accept(Component.translatable("mechanism.problem.too_far"));
+        else if (scroll == null) answer.accept(Component.translatable("mechanism.problem.not_allowed"));
+        else if (puppet.look().craft() != Craft.BUILD) answer.accept(Component.translatable("mechanism.scroll.not_builder"));
+        else Blueprints.find(player.level().getServer(), scroll.plan()).thenAcceptAsync(plan -> answer.accept(build(player, puppet, scroll.plan(), plan, at, turn)), player.level().getServer());
+    }
+
+    static @Nullable Component build(ServerPlayer player, Puppet puppet, UUID id, @Nullable Blueprint plan, BlockPos at, int turn) {
+        if (plan == null) return Component.translatable("mechanism.trouble.no_plan", 0);
+        if (!near(player, puppet)) return Component.translatable("mechanism.problem.too_far");
+        ServerLevel level = player.level();
+        // The size is that of the blueprint, whatever the scroll or the client says.
+        var site = new Site(id, at, turn, plan.size);
+        Frame frame = site.frame();
+        if (AABB.encapsulatingFullBlocks(frame.min(), frame.max()).distanceToSqr(player.position()) > FAR * FAR) return Component.translatable("mechanism.problem.too_far");
+        if (!Blueprints.loaded(level, frame)) return Component.translatable("mechanism.trouble.unloaded", 0);
+        Component problem = forbidden(player, frame);
+        if (problem != null) return problem;
+        puppet.owner(player);
+        puppet.order(puppet.order().withSite(level.dimension(), site));
+        return null;
+    }
+
     /** Tells a puppet where to work. What is not said stays as it was. */
     public static @Nullable Component assign(ServerPlayer player, Puppet puppet, Optional<Frame> area, Optional<BlockPos> depot, Optional<BlockPos> from) {
         if (!near(player, puppet)) return Component.translatable("mechanism.problem.too_far");
@@ -128,20 +184,8 @@ public final class Puppets {
         if (area.isPresent()) {
             // Only its corners count.
             Frame frame = Frame.of(area.get().min(), area.get().max());
-            if (!Order.fits(frame)) return Component.translatable("mechanism.warrant.too_large", Order.MOST_SIDE);
-            if (level.isOutsideBuildHeight(frame.min()) || level.isOutsideBuildHeight(frame.max())) return Component.translatable("mechanism.demo.height");
-            for (int x = frame.min().getX(); ; x = Math.min(x + STEP, frame.max().getX())) {
-                for (int z = frame.min().getZ(); ; z = Math.min(z + STEP, frame.max().getZ())) {
-                    if (!level.mayInteract(player, new BlockPos(x, frame.min().getY(), z))) return Component.translatable("mechanism.problem.not_allowed");
-                    for (int y = frame.min().getY(); ; y = Math.min(y + STEP, frame.max().getY())) {
-                        BlockPos pos = new BlockPos(x, y, z);
-                        if (level.isLoaded(pos) && level.structureManager().getStructureWithPieceAt(pos, MechanismsMod.NOT_HERE).isValid()) return Component.translatable("mechanism.warrant.not_here");
-                        if (y == frame.max().getY()) break;
-                    }
-                    if (z == frame.max().getZ()) break;
-                }
-                if (x == frame.max().getX()) break;
-            }
+            Component problem = forbidden(player, frame);
+            if (problem != null) return problem;
             area = Optional.of(frame);
         }
         for (var chest : List.of(depot, from)) {
@@ -161,9 +205,9 @@ public final class Puppets {
 
     /** Counts the kinds of jobs a player has given. */
     static void given(ServerPlayer player, Puppet puppet) {
-        if (!puppet.busy()) return;
+        if (!puppet.busy() || puppet.look().craft().ordinal() >= Craft.FIRST) return;
         int given = player.getAttachedOrElse(GIVEN, 0) | 1 << puppet.look().craft().ordinal();
         player.setAttached(GIVEN, given);
-        if (Integer.bitCount(given) == Craft.values().length) Guide.grant(player, "ch9/four_jobs");
+        if (Integer.bitCount(given) == Craft.FIRST) Guide.grant(player, "ch9/four_jobs");
     }
 }

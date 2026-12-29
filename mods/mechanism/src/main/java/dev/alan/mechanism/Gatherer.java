@@ -35,7 +35,8 @@ final class Gatherer extends Work {
         area = order.area().orElseThrow();
     }
 
-    @Override void stop(ServerLevel level) { leaveOff(level, target); }
+    @Override void drop(ServerLevel level) { leaveOff(level, target); }
+    @Override Object about() { return area; }
 
     @Override Component doing() { return Component.translatable(doing == Doing.CARRY ? "mechanism.doing.carry" : doing == Doing.PAUSE ? "mechanism.doing.wait_ripe" : "mechanism.doing.gather"); }
     @Override int keep(ItemStack stack) { return puppet.seeds(stack.getItem()); }
@@ -77,22 +78,25 @@ final class Gatherer extends Work {
     }
 
     private void choose(ServerLevel level) {
+        claim(level, List.of());
         planting = puppet.planting(level);
         target = planting != null ? planting.spots().getFirst() : null;
         if (target == null) {
             // The nearest one; those that are no good are sorted out when it is their turn.
+            var shares = new Shares(area, crew().size());
+            int seat = crew().seat(puppet);
             for (int tries = 0; tries < 8 && !found.isEmpty(); tries++) {
                 int best = 0;
                 double least = Double.POSITIVE_INFINITY;
                 for (int i = 0; i < found.size(); i++) {
-                    double far = found.get(i).distToCenterSqr(puppet.position());
+                    double far = found.get(i).distToCenterSqr(puppet.position()) + (shares.count() < 2 || shares.of(found.get(i)) == seat ? 0 : 1 << 20);
                     if (far >= least) continue;
                     least = far;
                     best = i;
                 }
                 BlockPos pos = found.set(best, found.getLast());
                 found.removeLast();
-                if (!wanted(level, pos)) continue;
+                if (taken(level, pos) || !wanted(level, pos)) continue;
                 target = pos;
                 break;
             }
@@ -115,6 +119,7 @@ final class Gatherer extends Work {
             missed = true;
             return;
         }
+        claim(level, List.of(target));
         doing = Doing.GO;
     }
 
@@ -137,7 +142,7 @@ final class Gatherer extends Work {
         BlockState state = level.getBlockState(target), picked = Crops.picked(state), fresh = Crops.fresh(state);
         if (picked == null && fresh == null) {
             // It grows back from its foot or its stem.
-            if (take(level, target, area::has) == null) carry();
+            if (take(level, target, area::has) == null) carry(level);
             else {
                 // What was below it is the top now.
                 if (Crops.harvest(level, target.below(), level.getBlockState(target.below())) && area.has(target.below())) found.add(target.below());
@@ -147,7 +152,7 @@ final class Gatherer extends Work {
         }
         var drops = new ArrayList<>(drops(level, target, state, tool(state)));
         if (!room(drops)) {
-            carry();
+            carry(level);
             return;
         }
         level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, target, Block.getId(state));
@@ -167,8 +172,9 @@ final class Gatherer extends Work {
         doing = Doing.CHOOSE;
     }
 
-    private void carry() {
+    private void carry(ServerLevel level) {
         found.add(target);
+        claim(level, List.of());
         doing = Doing.CARRY;
     }
 }

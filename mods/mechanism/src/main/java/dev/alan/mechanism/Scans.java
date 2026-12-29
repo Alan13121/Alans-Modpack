@@ -120,6 +120,14 @@ final class Scans {
         return scan;
     }
 
+    /** Lets somebody look at a few blocks on its own. @return how many it may look at in this tick */
+    static int spend(ServerLevel level, int most) {
+        var desk = desk(level);
+        int cells = Math.clamp(desk.cells, 0, most);
+        desk.cells -= cells;
+        return cells;
+    }
+
     /** Whether there may be one more search for a place to stand in this tick; they cost the most. */
     static boolean maySearch(ServerLevel level) { return desk(level).searches-- > 0; }
 

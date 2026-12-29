@@ -131,6 +131,8 @@ public final class CultivationMod implements ModInitializer {
     }
 
     @Override public void onInitialize() {
+        // For other mods that have to tell friend from enemy, such as the guards of Mechanisms.
+        net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("cultivation:serves", (java.util.function.Predicate<Entity>) who -> who instanceof dev.alan.cultivation.pet.SpiritPet || who instanceof dev.alan.cultivation.soul.SoulEntity || who instanceof TreeSpirit || dev.alan.cultivation.talisman.Charms.charmed(who));
         CultivationPayloads.register();
         TribulationDefense.register(id("sword_parry"), new SwordParry());
         TribulationDefense.register(id("wall_shelter"), new WallShelter());
