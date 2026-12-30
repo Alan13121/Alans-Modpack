@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "minecraft:block/diorite",
+        "weight": 1
+      },
+      {
+        "model": "minecraft:block/diorite_alan1",
+        "weight": 1
+      },
+      {
+        "model": "minecraft:block/diorite_alan2",
+        "weight": 1
+      }
+    ]
+  }
+}

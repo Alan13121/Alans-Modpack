@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "old_town",
+  "version": "${version}",
+  "name": "Old Town Textures / 古鎮材質",
+  "description": "A resource pack in the muted style of an old Chinese town. On by default; switch it off under Options > Resource Packs.",
+  "authors": ["Alan"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {"client": ["dev.alan.oldtown.client.OldTownClient"]},
+  "depends": {"fabricloader": ">=${loader_version}", "minecraft": "${minecraft_version}", "java": ">=${java_version}", "fabric-api": "*"}
+}

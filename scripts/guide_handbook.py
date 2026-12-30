@@ -69,6 +69,10 @@ BOOK = [
 - 變身：一路上擊殺生物，收集形態。
 - 終局：飾品、鐵砧強化，最後挑戰形態之王。
 - 修仙：有一把劍或一雙拳頭就能開始，隨時可以穿插著練。
+# 古鎮材質
+- 模組包附一個 64×64 的資源包「古鎮材質」，預設開啟：大部分原版方塊、七種劍、戰鬥飾品和修仙的劍光會換成素雅舊色的樣子。
+- 還沒重畫的方塊維持原版的樣子。
+- 想看原本的樣子：選項 → 資源包，把「古鎮材質」移到左邊。
 # 怎麼打開說明書
 - 在任務書右下角點「說明書」，或在任務上點「看說明」；關掉會回到任務書。
 - 舊版發的手冊物品右鍵會打開任務書，但新的世界不會再發書。""",
@@ -104,6 +108,10 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - Shapeshift: collect forms by killing mobs along the way.
 - Endgame: trinkets, anvil upgrades and finally the Form King.
 - Cultivation: all it takes is a sword, so train whenever you like.
+# Old Town Textures
+- The modpack comes with a 64x64 resource pack, Old Town Textures, on by default: most vanilla blocks, the seven swords, the combat trinkets and the sword light of Cultivation get a plain, weathered look.
+- Blocks that have not been redrawn yet keep their vanilla look.
+- To go back to the original look: Options > Resource Packs, then move Old Town Textures to the left.
 # Opening the handbook
 - Click Handbook in the bottom-right corner of the quest book, or Read more on a quest; closing it returns to the quest book.
 - Handbook items from older versions open the quest book on right-click, but new worlds no longer hand out a book.""",

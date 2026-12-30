@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "old-town-test",
+  "version": "1.0.0",
+  "name": "Old Town client game tests",
+  "environment": "*",
+  "entrypoints": {"fabric-client-gametest": ["dev.alan.oldtown.test.OldTownGameTest"]},
+  "depends": {"old_town": "*"}
+}

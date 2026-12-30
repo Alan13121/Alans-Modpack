@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "minecraft:block/oak_planks",
+        "weight": 1
+      },
+      {
+        "model": "minecraft:block/oak_planks_alan1",
+        "weight": 1
+      }
+    ]
+  }
+}
