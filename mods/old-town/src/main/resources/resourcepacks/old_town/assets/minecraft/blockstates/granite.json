@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "minecraft:block/granite",
+        "weight": 1
+      },
+      {
+        "model": "minecraft:block/granite_alan1",
+        "weight": 1
+      },
+      {
+        "model": "minecraft:block/granite_alan2",
+        "weight": 1
+      }
+    ]
+  }
+}

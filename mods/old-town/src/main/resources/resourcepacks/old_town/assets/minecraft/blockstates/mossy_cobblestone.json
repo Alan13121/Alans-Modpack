@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "minecraft:block/mossy_cobblestone",
+        "weight": 1
+      },
+      {
+        "model": "minecraft:block/mossy_cobblestone_alan1",
+        "weight": 1
+      },
+      {
+        "model": "minecraft:block/mossy_cobblestone_alan2",
+        "weight": 1
+      }
+    ]
+  }
+}

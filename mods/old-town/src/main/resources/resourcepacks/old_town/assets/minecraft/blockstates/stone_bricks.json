@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "minecraft:block/stone_bricks",
+        "weight": 6
+      },
+      {
+        "model": "minecraft:block/stone_bricks_alan1",
+        "weight": 6
+      },
+      {
+        "model": "minecraft:block/stone_bricks_alan2",
+        "weight": 5
+      },
+      {
+        "model": "minecraft:block/stone_bricks_alan3",
+        "weight": 1
+      }
+    ]
+  }
+}

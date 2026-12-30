@@ -1,0 +1,18 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "minecraft:block/andesite",
+        "weight": 1
+      },
+      {
+        "model": "minecraft:block/andesite_alan1",
+        "weight": 1
+      },
+      {
+        "model": "minecraft:block/andesite_alan2",
+        "weight": 1
+      }
+    ]
+  }
+}
