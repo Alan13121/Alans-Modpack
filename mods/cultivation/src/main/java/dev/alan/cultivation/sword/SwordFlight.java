@@ -146,6 +146,15 @@ public final class SwordFlight {
         return null;
     }
 
+    /** Whether the sword under these feet is the native one. */
+    static boolean bound(SwordEntity mount) {
+        for (var entry : FLIGHTS.entrySet()) if (entry.getValue().mount == mount) {
+            var player = mount.level().getServer().getPlayerList().getPlayer(entry.getKey());
+            return player != null && NativeSwords.usable(player) && ItemStack.isSameItemSameComponents(entry.getValue().weapon, NativeSwords.sword(player));
+        }
+        return false;
+    }
+
     private static void abilities(ServerPlayer player) {
         var abilities = player.getAbilities();
         abilities.mayfly = true;

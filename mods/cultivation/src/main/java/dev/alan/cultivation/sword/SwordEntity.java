@@ -39,6 +39,8 @@ public final class SwordEntity extends Entity {
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(SwordEntity.class, EntityDataSerializers.FLOAT);
     /** What the spirit of the native sword is up to: 0 while it sleeps, 1 when all is quiet, else the id of whoever is after its owner plus 2. */
     private static final EntityDataAccessor<Integer> SPIRIT = SynchedEntityData.defineId(SwordEntity.class, EntityDataSerializers.INT);
+    /** An image of the native sword, which has shapes of its own, rather than of any other. */
+    private static final EntityDataAccessor<Boolean> BOUND = SynchedEntityData.defineId(SwordEntity.class, EntityDataSerializers.BOOLEAN);
     private static final double SPEED = 1.1;
     /** Ticks a sword flies on after a hit before it turns around. */
     private static final int OVERSHOOT = 5;
@@ -59,6 +61,7 @@ public final class SwordEntity extends Entity {
         var sword = new SwordEntity(CultivationMod.FLYING_SWORD, owner.level());
         sword.entityData.set(ITEM, weapon.copyWithCount(1));
         sword.entityData.set(OWNER, owner.getId());
+        sword.entityData.set(BOUND, role == Role.NATIVE);
         sword.entityData.set(PLACE, role.ordinal() | index << 8 | count << 16);
         Vec3 home = sword.home(owner);
         sword.snapTo(home.x, home.y, home.z, owner.getYRot(), owner.getXRot());
@@ -70,10 +73,12 @@ public final class SwordEntity extends Entity {
     void follow(Entity owner) { if (entityData.get(OWNER) != owner.getId()) entityData.set(OWNER, owner.getId()); }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder data) {
-        data.define(ITEM, ItemStack.EMPTY).define(OWNER, 0).define(PLACE, 0).define(STRIKING, false).define(SIZE, 1f).define(SPIRIT, 0);
+        data.define(ITEM, ItemStack.EMPTY).define(OWNER, 0).define(PLACE, 0).define(STRIKING, false).define(SIZE, 1f).define(SPIRIT, 0).define(BOUND, false);
     }
 
     public ItemStack item() { return entityData.get(ITEM); }
+    /** Whether it is the native sword, or an image of it. */
+    public boolean bound() { return entityData.get(BOUND); }
     public Role role() { return Role.values()[entityData.get(PLACE) & 0xFF]; }
     public int index() { return entityData.get(PLACE) >> 8 & 0xFF; }
     public int count() { return entityData.get(PLACE) >> 16 & 0xFF; }
@@ -111,6 +116,7 @@ public final class SwordEntity extends Entity {
             if (rider == null || ridden == null) discard();
             else {
                 show(ridden);
+                entityData.set(BOUND, SwordFlight.bound(this));
                 setPos(home(rider));
             }
             return;
@@ -125,6 +131,7 @@ public final class SwordEntity extends Entity {
             return;
         }
         show(SwordArts.look(owner));
+        entityData.set(BOUND, NativeSwords.usable(owner));
         if (role() == Role.HUNTER) hunt(level, owner);
         else setPos(home(owner));
     }
