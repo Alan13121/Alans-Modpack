@@ -150,11 +150,12 @@ public final class SwordSpirit {
     static Quaternionf aim(Vec3 way) { return new Quaternionf().rotateY((float) Math.atan2(way.x, way.z)).rotateX((float) -Math.atan2(way.y, way.horizontalDistance())); }
 
     /** Across the back, the hilt over the right shoulder. */
-    static Quaternionf sheathed(float body) { return new Quaternionf().rotateY((float) Math.toRadians(-body)).rotateZ((float) Math.toRadians(-50)).rotateY((float) Math.toRadians(90)); }
+    public static Quaternionf sheathed(float body) { return new Quaternionf().rotateY((float) Math.toRadians(-body)).rotateZ((float) Math.toRadians(-50)).rotateY((float) Math.toRadians(90)); }
 
     // --- what is drawn
 
-    private float share(float partial) {
+    /** How far it is away from the back, 0 to 1. */
+    public float share(float partial) {
         float share = Mth.lerp(partial, outO, out);
         return share * share * (3 - 2 * share);
     }

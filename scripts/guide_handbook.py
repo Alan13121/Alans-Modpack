@@ -947,7 +947,8 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
 - 每下傷害是（劍的攻擊力＋境界攻擊力）× 劍意倍率，再算附魔。劍意 0 是 ×1、200 是 ×1.25、1000 是 ×1.5、4000 是 ×2、12000 是 ×3，之後每多 12000 再 +0.5，沒有上限，中間照比例算。手上的劍和劍氣不吃這個倍率。
 - 飛劍打死的敵人會套用飛劍上的搶奪，不看手上拿什麼。
 - 吞劍：在飛劍畫面放進另一把劍，按「吞劍」。沒有的附魔學起來，等級較高的取高的，同級就升一級，最高到原版上限；鋒利、不死剋星、節肢剋星可以同時擁有，詛咒不會學。吞到攻擊力更高的劍，材質和外觀也跟著換。
-- 吞過 3、10、25、50 把時，飛劍的外形會越來越華麗。
+- 飛劍有五種外形，看吞過幾把：凡鐵（0）、開鋒（3）、生紋（10）、通靈（25）、仙劍（50）。劍身的顏色跟著材質，光暈、拖尾和環繞的小劍影也一階一階加上去。
+- 飛劍在背後時收在劍鞘裡，露出一小截劍身；飛出去或踩在腳下時，空劍鞘留在背上。收在背上時會縮小一些，免得擋住人。背包裡的圖示還是原本那把劍。
 - 第一人稱時，背後的飛劍和靠近自己的光暈不會畫出來，免得擋住視野；按 F5 就看得到。
 - 有本命飛劍時，御劍踩的就是它，手上不用拿劍，還可以一邊飛一邊御物。
 - 有本命飛劍時，萬劍訣和劍域的劍都是它的分身：外形、附魔、內丹和劍意倍率都跟著它，每下是它的一半傷害，手上也不用拿劍。
@@ -1021,7 +1022,8 @@ Each realm's bonus (it replaces the one before) and the cultivation it takes:
 - Each hit does (sword attack + realm attack) x intent, then enchantments. Intent 0 gives x1, 200 x1.25, 1000 x1.5, 4000 x2, 12000 x3 and every further 12000 another 0.5 without limit, evenly in between. The sword in your hand and sword qi do not get this.
 - Looting on the native sword counts for what it kills, whatever you hold.
 - Devouring: put another sword into its screen and press Devour. New enchantments are learned, higher levels taken over, and equal levels go up by one to the usual limit. Sharpness, Smite and Bane of Arthropods can go together; curses are not learned. A stronger sword also passes on its material and look.
-- After 3, 10, 25 and 50 swords it looks finer and finer.
+- It has five shapes, by the swords it has devoured: Mortal Iron (0), Edged (3), Patterned (10), Awakened (25) and Immortal (50). The blade keeps the colour of its material, and glow, tail and small circling swords are added step by step.
+- At your back it rests in a scabbard with a hand of the blade showing. While it flies or carries you the empty scabbard stays on your back. There it is a little smaller, so that it does not hide you. In the inventory it still looks like the sword it was.
 - In first person the sword at your back and the glow close to you are not drawn, so they cannot block the view; press F5 to see them.
 - With a native sword, sword flight uses it and needs nothing in your hand, and you can steer it while you fly.
 - With a native sword, myriad swords and the domain are images of it: they share its look, enchantments, core and intent, each hit does half of its damage, and your hand can be empty.

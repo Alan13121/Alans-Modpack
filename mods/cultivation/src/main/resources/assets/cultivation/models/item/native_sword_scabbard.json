@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "cultivation:item/native_sword_scabbard_metal",
+    "layer1": "cultivation:item/native_sword_scabbard"
+  }
+}

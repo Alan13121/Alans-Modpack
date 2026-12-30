@@ -759,7 +759,7 @@ final class FlyingTests {
         tap(CultivationClient.ARTS[0]);
         context.waitTicks(10);
         check(server.computeOnServer(s -> SwordFlight.active(player(s))) && count(SwordEntity.Role.MOUNT) == 1 && count() == 0, "it carries its owner, with empty hands, and is not at the back as well");
-        check(server.computeOnServer(s -> swords(s, SwordEntity.Role.MOUNT).getFirst().item().is(Items.DIAMOND_SWORD)), "and it is the native sword");
+        check(server.computeOnServer(s -> swords(s, SwordEntity.Role.MOUNT).getFirst().item().is(Items.DIAMOND_SWORD) && swords(s, SwordEntity.Role.MOUNT).getFirst().bound()), "and it is the native sword");
         context.takeScreenshot("cultivation-native-sword-ridden");
         context.getInput().lookAt(180, 0);
         press(true);
@@ -983,7 +983,7 @@ final class FlyingTests {
             tap(CultivationClient.ARTS[slot]);
             context.waitTicks(10);
             check(running(slot) && count(role) == (domain ? 12 : 10), "with empty hands " + role + " come out, as many as ever (" + count(role) + ")");
-            check(server.computeOnServer(s -> swords(s, role).stream().allMatch(e -> ItemStack.isSameItemSameComponents(e.item(), kept(s)))), "and look like the native sword");
+            check(server.computeOnServer(s -> swords(s, role).stream().allMatch(e -> e.bound() && ItemStack.isSameItemSameComponents(e.item(), kept(s)))), "and look like the native sword");
             context.takeScreenshot("cultivation-native-sword-images-" + role);
             target("n1", 0.5, -6);
             target("far", 0.5, domain ? -10 : -30);
@@ -1037,7 +1037,7 @@ final class FlyingTests {
         commands("give @p minecraft:iron_sword[cultivation:native_sword=25,cultivation:inlay={element:\"fire\",grade:5}]");
         tap(CultivationClient.ARTS[1]);
         context.waitTicks(5);
-        check(running(1) && server.computeOnServer(s -> swords(s, SwordEntity.Role.HUNTER).stream().allMatch(e -> e.item().is(Items.IRON_SWORD) && NativeSwords.devoured(e.item()) == 0 && Inlay.of(e.item()) == null)), "with one in the hand it is as it was before");
+        check(running(1) && server.computeOnServer(s -> swords(s, SwordEntity.Role.HUNTER).stream().allMatch(e -> !e.bound() && e.item().is(Items.IRON_SWORD) && NativeSwords.devoured(e.item()) == 0 && Inlay.of(e.item()) == null)), "with one in the hand it is as it was before");
         target("n1", 0.5, -6);
         double each = server.computeOnServer(s -> 0.5 * player(s).getAttributeValue(Attributes.ATTACK_DAMAGE));
         context.waitTicks(20);

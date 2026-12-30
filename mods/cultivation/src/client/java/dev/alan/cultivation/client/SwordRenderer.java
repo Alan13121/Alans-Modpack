@@ -4,11 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.alan.cultivation.CultivationMod;
-import dev.alan.cultivation.client.mixin.ItemStackRenderStateAccessor;
 import dev.alan.cultivation.sword.Formation;
 import dev.alan.cultivation.sword.Growth;
 import dev.alan.cultivation.sword.NativeSwords;
 import dev.alan.cultivation.sword.SwordEntity;
+import dev.alan.cultivation.sword.SwordSpirit;
 import dev.alan.cultivation.treasure.Inlay;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -33,7 +33,12 @@ import org.jspecify.annotations.Nullable;
 /** Draws flying swords. Those that keep formation follow the owner's own smooth position, so they never lag behind. */
 final class SwordRenderer extends EntityRenderer<SwordEntity, SwordRenderer.State> {
     static final class State extends EntityRenderState {
-        final ItemStackRenderState item = new ItemStackRenderState();
+        final ItemStackRenderState item = new ItemStackRenderState(), scabbard = new ItemStackRenderState();
+        /** Of the scabbard, as seen from the sword. */
+        Vec3 back = Vec3.ZERO;
+        Quaternionf hung = new Quaternionf();
+        /** How far the blade is in its scabbard, 0 to 1. */
+        float sheathed;
         SwordEntity.Role role = SwordEntity.Role.HUNTER;
         boolean striking;
         float yaw, pitch, fan;
@@ -59,6 +64,10 @@ final class SwordRenderer extends EntityRenderer<SwordEntity, SwordRenderer.Stat
     private static final int[] AURA_ALPHA = {0, 110, 140, 160, 225};
     /** Small images of itself that circle the blade. */
     private static final int SHADOWS = 4;
+    /** How much of the blade shows above the scabbard. */
+    private static final float SHOWN = 0.14f;
+    /** No larger than this at the back, however much it has grown. */
+    private static final float WORN = 1.15f;
 
     private final ItemModelResolver items;
 
@@ -74,27 +83,39 @@ final class SwordRenderer extends EntityRenderer<SwordEntity, SwordRenderer.Stat
 
     @Override public void extractRenderState(SwordEntity sword, State state, float partialTicks) {
         super.extractRenderState(sword, state, partialTicks);
-        // NONE keeps the plain sprite: hilt at the lower left, tip at the upper right.
-        items.updateForNonLiving(state.item, sword.item(), ItemDisplayContext.NONE, sword);
         state.role = sword.role();
+        state.stage = Growth.stage(NativeSwords.devoured(sword.item()));
         Inlay inlay = Inlay.of(sword.item());
         state.color = inlay == null ? WHITE : inlay.element().color;
-        if (inlay != null) dye(state.item, ARGB.srgbLerp(0.65f, 0xFFFFFFFF, 0xFF000000 | state.color));
+        int core = inlay == null ? 0xFFFFFFFF : ARGB.srgbLerp(0.65f, 0xFFFFFFFF, 0xFF000000 | state.color);
+        if (!sword.bound() || !SwordLook.shape(items, state.item, sword.item(), state.stage, core, sword)) {
+            // NONE keeps the plain sprite: hilt at the lower left, tip at the upper right.
+            items.updateForNonLiving(state.item, sword.item(), ItemDisplayContext.NONE, sword);
+            if (inlay != null) SwordLook.tint(state.item, core, core);
+        }
+        state.scabbard.clear();
+        state.sheathed = 0;
         state.turn = null;
         state.striking = sword.striking();
         state.yaw = sword.getYRot(partialTicks);
         state.pitch = sword.getXRot(partialTicks);
         state.time = sword.level().getGameTime() + partialTicks;
-        state.stage = Growth.stage(NativeSwords.devoured(sword.item()));
         state.size = sword.size(partialTicks);
         state.roll = sword.roll(partialTicks);
         state.own = !state.striking && state.role != SwordEntity.Role.DOMAIN && ownEyes(sword);
         // At one's back it is out of sight, but a large one would reach past the head and into the picture.
         if (state.own && (state.role == SwordEntity.Role.HUNTER || state.role == SwordEntity.Role.NATIVE && !sword.spirit().out())) state.item.clear();
         state.gliding = state.striking && sword.position().distanceToSqr(sword.xo, sword.yo, sword.zo) > 0.04;
-        if (state.striking || !(sword.owner() instanceof LivingEntity owner)) return;
-        Vec3 at = owner.getPosition(partialTicks);
+        if (!(sword.owner() instanceof LivingEntity owner)) return;
+        Vec3 at = owner.getPosition(partialTicks), slung = null;
         float body = Mth.rotLerp(partialTicks, owner.yBodyRotO, owner.yBodyRot);
+        // It stays at the back when the sword leaves it. Its owner's own eyes never see it.
+        if (sword.bound() && (state.role == SwordEntity.Role.NATIVE || state.role == SwordEntity.Role.MOUNT) && !owner.isInvisible() && !ownEyes(sword) && SwordLook.scabbard(items, state.scabbard, sword.item(), sword)) {
+            slung = slung(at, body, owner.isCrouching());
+            state.hung = SwordSpirit.sheathed(body);
+            state.back = slung.subtract(state.x, state.y, state.z);
+        }
+        if (state.striking) return;
         double time = state.time;
         state.pitch = 0;
         switch (state.role) {
@@ -114,12 +135,20 @@ final class SwordRenderer extends EntityRenderer<SwordEntity, SwordRenderer.Stat
             }
             case NATIVE -> {
                 state.turn = sword.spirit().turn(body, partialTicks);
-                at = sword.spirit().place(at, Formation.sheathed(at, body, time), partialTicks);
+                if (slung != null) state.sheathed = 1 - sword.spirit().share(partialTicks);
+                at = sword.spirit().place(at, slung != null ? slung : Formation.sheathed(at, body, time), partialTicks);
             }
         }
         state.x = at.x;
         state.y = at.y;
         state.z = at.z;
+        if (slung != null) state.back = slung.subtract(at);
+    }
+
+    /** Where the scabbard hangs: close to the back, and with it the sword inside. */
+    private static Vec3 slung(Vec3 owner, float body, boolean crouching) {
+        double yaw = Math.toRadians(body), behind = crouching ? 0.45 : 0.3;
+        return owner.add(Math.sin(yaw) * behind, crouching ? 1 : 1.2, -Math.cos(yaw) * behind);
     }
 
     private static boolean ownEyes(SwordEntity sword) {
@@ -127,23 +156,15 @@ final class SwordRenderer extends EntityRenderer<SwordEntity, SwordRenderer.Stat
         return client.options.getCameraType().isFirstPerson() && client.getCameraEntity() != null && sword.owner() == client.getCameraEntity();
     }
 
-    private static void dye(ItemStackRenderState item, int color) {
-        var layers = (ItemStackRenderStateAccessor) item;
-        for (int i = 0; i < layers.cultivation$count(); i++) {
-            var tints = layers.cultivation$layers()[i].tintLayers();
-            // Pictures of items ask for the colour with the number of their layer.
-            while (tints.size() < 2) tints.add(color);
-        }
-    }
-
     /** Light around the blade, which points along z here, a tail behind it, and small swords around it. */
     private static void splendour(State state, PoseStack pose, SubmitNodeCollector collector) {
         float beat = 1 + 0.08f * (float) Math.sin(state.time * 0.15);
         boolean dyed = state.color != WHITE;
         // A core shines through a plain blade as well.
-        int light = Math.max(state.stage, 1), aura = AURA_ALPHA[light] << 24 | state.color;
+        int light = Math.max(state.stage, 1), aura = (int) (AURA_ALPHA[light] * (1 - 0.55f * state.sheathed)) << 24 | state.color;
+        float width = AURA_WIDTH[light] * (1 - 0.45f * state.sheathed) * beat;
         collector.submitCustomGeometry(pose, dyed ? PALE_AURA : AURA, (matrix, buffer) -> {
-            for (int side = 0; side < 2; side++) strip(matrix, buffer, side == 0, -0.95f * beat, 0.95f * beat, AURA_WIDTH[light] * beat, aura);
+            for (int side = 0; side < 2; side++) strip(matrix, buffer, side == 0, -0.95f * beat, 0.95f * beat, width, aura);
         });
         float length = TAIL_LENGTH[state.stage];
         if (state.gliding && length > 0 && state.size <= 1.01f) collector.submitCustomGeometry(pose, dyed ? PALE_TAIL : TAIL, (matrix, buffer) -> {
@@ -179,6 +200,18 @@ final class SwordRenderer extends EntityRenderer<SwordEntity, SwordRenderer.Stat
     }
 
     @Override public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (!state.scabbard.isEmpty()) {
+            pose.pushPose();
+            pose.translate(state.back.x, state.back.y, state.back.z);
+            pose.rotate(state.hung);
+            float size = Math.min(WORN, SIZE[state.stage]);
+            // Thick enough for the blade to vanish in it.
+            pose.scale(size * 1.8f, size * 0.84f, size);
+            pose.rotateDegrees(Axis.YP, -90);
+            pose.rotateDegrees(Axis.ZP, -45);
+            state.scabbard.submit(pose, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+            pose.popPose();
+        }
         if (!state.item.isEmpty()) {
             pose.pushPose();
             // First the blade points along z, on edge.
@@ -195,7 +228,10 @@ final class SwordRenderer extends EntityRenderer<SwordEntity, SwordRenderer.Stat
                 pose.rotateDegrees(Axis.ZP, state.roll);
             }
             float size = Math.max(state.size, SIZE[state.stage]) * (state.role == SwordEntity.Role.MOUNT ? 1.7f : waiting ? 0.9f : 1);
+            size = Mth.lerp(state.sheathed, size, Math.min(WORN, size));
             pose.scale(size, size, size);
+            // Not pushed in all the way, so that a hand of the blade shows.
+            pose.translate(0, 0, -SHOWN * state.sheathed);
             // Its light is wider than the way to its owner's eyes.
             if (!state.own && (state.stage > 0 || state.color != WHITE)) splendour(state, pose, collector);
             // The ridden sword lies flat.
