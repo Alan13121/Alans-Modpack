@@ -70,7 +70,7 @@ BOOK = [
 - 終局：飾品、鐵砧強化，最後挑戰形態之王。
 - 修仙：有一把劍或一雙拳頭就能開始，隨時可以穿插著練。
 # 古鎮材質
-- 模組包附一個 64×64 的資源包「古鎮材質」，預設開啟：幾乎所有原版方塊都換成厚重的古神殿風格（大石磚、厚木樑、木格窗、琉璃瓦），花草、珊瑚、作物、床、箱子、燈籠、銅、鐵軌和紅石機器，連水、岩漿和火都有新樣子；七種劍、修仙的方塊、物品、妖獸、陣法、法術與劍光，還有物流機器、機關術、礦世界的怪物與返回方塊、形態祭壇與形態材料、飾品袋、煉金背包和任務書也有新樣子。
+- 模組包附一個 64×64 的資源包「古鎮材質」，預設開啟：幾乎所有原版方塊都換成厚重的古神殿風格（大石磚、厚木樑、木格窗、琉璃瓦），花草、珊瑚、作物、床、箱子、燈籠、銅、鐵軌和紅石機器，連水、岩漿和火都有新樣子；七種劍、修仙的方塊、物品、妖獸、陣法、法術與劍光，還有物流機器、機關術、礦世界的怪物與返回方塊、形態祭壇與形態材料、十三種飾品、飾品袋、煉金背包和任務書也有新樣子。
 - 十三種丹爐各有紋章：赤銅爐是銅錢、玄鐵爐是雙錘、金紋爐是金花、黑曜爐是四片碎晶、金剛爐是寶石、焚天爐是火焰、玄冰爐是雪花、震魂爐是鐘、養靈爐是骷髏、虛空爐是漩渦、乾坤爐是太極、九龍爐是盤龍、造化爐是樹苗。
 - 蓋屋頂用的瓦片：海磷石磚（青）、暗海磷石（綠）、深板岩瓦（黑）、青色陶瓦（藍灰，沒有樓梯和半磚）。朱漆金箍柱是剝皮紅樹林原木。
 - 物流機器是青銅包邊的石殼。儲存單元看寶石：幾顆就是第幾級。導管的箭頭：青色朝內是輸入，橘色朝外是輸出。
@@ -117,7 +117,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - Endgame: trinkets, anvil upgrades and finally the Form King.
 - Cultivation: all it takes is a sword, so train whenever you like.
 # Old Town Textures
-- The modpack comes with a 64x64 resource pack, Old Town Textures, on by default: nearly every vanilla block looks like part of an ancient temple (large stone blocks, thick beams, lattice windows, glazed tiles); flowers, corals, crops, beds, chests, lanterns, copper, rails and redstone machines, even water, lava and fire, the seven swords, the blocks, items, spirit beasts, arrays, spells and sword light of Cultivation, the machines of Logistics, the Mechanism mod, the creatures and return block of the Mine World, the form altar and form materials, the trinket bag, the alchemy backpack and the handbook have a new look too.
+- The modpack comes with a 64x64 resource pack, Old Town Textures, on by default: nearly every vanilla block looks like part of an ancient temple (large stone blocks, thick beams, lattice windows, glazed tiles); flowers, corals, crops, beds, chests, lanterns, copper, rails and redstone machines, even water, lava and fire, the seven swords, the blocks, items, spirit beasts, arrays, spells and sword light of Cultivation, the machines of Logistics, the Mechanism mod, the creatures and return block of the Mine World, the form altar and form materials, the thirteen trinkets, the trinket bag, the alchemy backpack and the handbook have a new look too.
 - Each of the thirteen cauldrons has its own emblem: a coin (copper), two hammers (iron), a golden flower (Gilded), four shards (obsidian), a gem (diamond), a flame (Heaven Burning), a snowflake (Dark Ice), a bell (Soul Shaking), a skull (Spirit Raising), a whirl (Void), yin and yang (Cosmos), a coiled dragon (Nine Dragons) and a sprout (Creation).
 - Roof tiles: prismarine bricks (teal), dark prismarine (green), deepslate tiles (black) and cyan terracotta (blue gray, no stairs or slabs). The red pillar with gold bands is the stripped mangrove log.
 - Logistics machines are stone casings with bronze edges. The gems on a storage cell show its tier: one to four. Arrows on conduits: cyan pointing in is input, amber pointing out is output.
