@@ -70,10 +70,11 @@ BOOK = [
 - 終局：飾品、鐵砧強化，最後挑戰形態之王。
 - 修仙：有一把劍或一雙拳頭就能開始，隨時可以穿插著練。
 # 古鎮材質
-- 模組包附一個 64×64 的資源包「古鎮材質」，預設開啟：164 種常用的原版方塊會換成厚重的古神殿風格（大石磚、厚木樑、木格窗、琉璃瓦），七種劍、修仙的方塊與物品和劍光也有新樣子。
+- 模組包附一個 64×64 的資源包「古鎮材質」，預設開啟：大部分常見的原版方塊會換成厚重的古神殿風格（大石磚、厚木樑、木格窗、琉璃瓦），花草、作物、床、箱子、燈籠、銅和紅石機器也有新樣子；七種劍、修仙的方塊與物品和劍光也有新樣子。
 - 十三種丹爐各有紋章：赤銅爐是銅錢、玄鐵爐是雙錘、金紋爐是金花、黑曜爐是四片碎晶、金剛爐是寶石、焚天爐是火焰、玄冰爐是雪花、震魂爐是鐘、養靈爐是骷髏、虛空爐是漩渦、乾坤爐是太極、九龍爐是盤龍、造化爐是樹苗。
 - 蓋屋頂用的瓦片：海磷石磚（青）、暗海磷石（綠）、深板岩瓦（黑）、青色陶瓦（藍灰，沒有樓梯和半磚）。朱漆金箍柱是剝皮紅樹林原木。
-- 還沒重畫的方塊維持原版的樣子。
+- 釉陶、羊毛、混凝土、床和彩色玻璃都看得出是哪一色；彩色玻璃是木框的窗，看得到外面。
+- 還沒重畫的方塊維持原版的樣子，例如珊瑚、蠟燭、界伏盒、鐵軌、告示牌、水和岩漿。
 - 想看原本的樣子：選項 → 資源包，把「古鎮材質」移到左邊。
 # 怎麼打開說明書
 - 在任務書右下角點「說明書」，或在任務上點「看說明」；關掉會回到任務書。
@@ -111,10 +112,11 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - Endgame: trinkets, anvil upgrades and finally the Form King.
 - Cultivation: all it takes is a sword, so train whenever you like.
 # Old Town Textures
-- The modpack comes with a 64x64 resource pack, Old Town Textures, on by default: 164 common vanilla blocks look like parts of an ancient temple (large stone blocks, thick beams, lattice windows, glazed tiles), and the seven swords, the blocks and items of Cultivation and its sword light have a new look too.
+- The modpack comes with a 64x64 resource pack, Old Town Textures, on by default: most common vanilla blocks look like parts of an ancient temple (large stone blocks, thick beams, lattice windows, glazed tiles); flowers, crops, beds, chests, lanterns, copper and redstone machines, the seven swords, the blocks and items of Cultivation and its sword light have a new look too.
 - Each of the thirteen cauldrons has its own emblem: a coin (copper), two hammers (iron), a golden flower (Gilded), four shards (obsidian), a gem (diamond), a flame (Heaven Burning), a snowflake (Dark Ice), a bell (Soul Shaking), a skull (Spirit Raising), a whirl (Void), yin and yang (Cosmos), a coiled dragon (Nine Dragons) and a sprout (Creation).
 - Roof tiles: prismarine bricks (teal), dark prismarine (green), deepslate tiles (black) and cyan terracotta (blue gray, no stairs or slabs). The red pillar with gold bands is the stripped mangrove log.
-- Blocks that have not been redrawn yet keep their vanilla look.
+- Glazed terracotta, wool, concrete, beds and stained glass clearly show their color; stained glass is a window in a wooden frame that you can see through.
+- Blocks that have not been redrawn yet keep their vanilla look, such as coral, candles, shulker boxes, rails, signs, water and lava.
 - To go back to the original look: Options > Resource Packs, then move Old Town Textures to the left.
 # Opening the handbook
 - Click Handbook in the bottom-right corner of the quest book, or Read more on a quest; closing it returns to the quest book.
