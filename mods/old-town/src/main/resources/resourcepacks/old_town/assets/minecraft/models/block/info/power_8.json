@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"textures":{"n":"minecraft:block/info/power_8","particle":"minecraft:block/redstone_dust_dot"},"elements":[{"from":[0,0.4,0],"to":[16,0.4,16],"shade_direction_override":"up","faces":{"up":{"uv":[0,0,16,16],"texture":"#n"}}}]}
