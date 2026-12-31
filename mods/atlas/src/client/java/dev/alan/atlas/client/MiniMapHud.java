@@ -4,6 +4,8 @@ import dev.alan.atlas.map.Caves;
 import dev.alan.atlas.map.Coords;
 import dev.alan.atlas.map.Marker;
 import dev.alan.atlas.map.Scale;
+import java.util.function.IntSupplier;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -23,11 +25,16 @@ public final class MiniMapHud {
     /** How large icons are here, compared to the large map. */
     private static final float LIVE = 0.75f;
     private static final PlaceLayer PLACES = new PlaceLayer();
+    /** How much of the bottom left the map takes up, measured from the bottom edge, for other mods' lines there. */
+    private static int taken;
     private MiniMapHud() {}
+
+    static void register() { FabricLoader.getInstance().getObjectShare().put("atlas:minimap", (IntSupplier) () -> taken); }
 
     static void extract(GuiGraphicsExtractor g, DeltaTracker delta) {
         var mc = Minecraft.getInstance();
         var session = MapSession.current();
+        taken = 0;
         if (!enabled || !AtlasConfig.get().map() || session == null || session.level != mc.level || mc.debugEntries.isOverlayVisible()) return;
         long start = System.nanoTime();
         draw(mc, g, session, delta);
@@ -57,6 +64,7 @@ public final class MiniMapHud {
         int lines = config.text() ? 3 * LINE + 2 : 0;
         int left = config.corner().left() ? MARGIN : g.guiWidth() - size - MARGIN;
         int top = config.corner().top() ? MARGIN + (config.corner().left() ? 0 : effects(mc)) : g.guiHeight() - size - MARGIN;
+        if (config.corner() == AtlasConfig.Corner.BOTTOM_LEFT) taken = g.guiHeight() - top + 3 + (lines > 0 ? lines + 3 : 0);
         double perPixel = Scale.blocksPerPixel(size * mc.getWindow().getGuiScale(), config.blocks(), 2 * MiniMap.VISIBLE / Math.sqrt(2));
         float perUnit = (float) (perPixel * mc.getWindow().getGuiScale()), half = size / 2f, x = left + half, y = top + half;
         var turn = Turn.of(config.turning() ? yaw : 180);

@@ -116,14 +116,19 @@ public final class CultivationClient implements ClientModInitializer {
         EntityRenderers.register(TreasureContent.BOAT_ENTITY, context -> new ModelRenderer<>(context, "flying_boat_vessel", boat -> 1f));
         EntityRenderers.register(TreasureContent.RING_ENTITY, context -> new ModelRenderer<>(context, "cosmos_ring_thrown", ring -> 1f, RingEntity::core));
         HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, CultivationMod.id("realm"), CultivationHud::extract);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, CultivationMod.id("art_name"), CultivationHud::name);
         HudElementRegistry.addLast(CultivationMod.id("soul"), CultivationHud::soul);
+        ArtPlaque.register();
         HeldKey menu = new HeldKey(MENU), tribulation = new HeldKey(TRIBULATION), meditate = new HeldKey(MEDITATE), swap = new HeldKey(SWAP), bag = new HeldKey(BAG), grotto = new HeldKey(GROTTO), sense = new HeldKey(SENSE);
         HeldKey[] arts = Arrays.stream(ARTS).map(HeldKey::new).toArray(HeldKey[]::new);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Every key does its work once per press, however long it is held.
             if (menu.pressed(client)) client.gui.setScreen(new CultivationScreen());
             if (tribulation.pressed(client)) ClientPlayNetworking.send(new CultivationPayloads.StartTribulation());
-            if (meditate.pressed(client)) ClientPlayNetworking.send(new CultivationPayloads.Meditate());
+            if (meditate.pressed(client)) {
+                ClientPlayNetworking.send(new CultivationPayloads.Meditate());
+                ArtPlaque.pressed(MEDITATE);
+            }
             if (swap.pressed(client)) ClientPlayNetworking.send(new CultivationPayloads.SwapBody());
             if (bag.pressed(client)) ClientPlayNetworking.send(new CultivationPayloads.OpenBag());
             if (grotto.pressed(client)) ClientPlayNetworking.send(new CultivationPayloads.ToggleGrotto());
@@ -143,6 +148,7 @@ public final class CultivationClient implements ClientModInitializer {
     private static void art(Minecraft client, int slot, HeldKey.Change change, HeldKey key) {
         var path = Cultivations.path(client.player);
         boolean pressed = change == HeldKey.Change.BEGAN || change == HeldKey.Change.TAPPED;
+        if (pressed) ArtPlaque.pressed(ARTS[slot]);
         if (path == CultivationMod.SWORD && slot == NativeSwords.KEY) {
             // Held, not pressed.
             if (change == HeldKey.Change.BEGAN || change == HeldKey.Change.ENDED) ClientPlayNetworking.send(new CultivationPayloads.HoldSword(change == HeldKey.Change.BEGAN));

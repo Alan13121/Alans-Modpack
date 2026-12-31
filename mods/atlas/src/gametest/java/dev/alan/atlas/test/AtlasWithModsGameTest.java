@@ -1,5 +1,6 @@
 package dev.alan.atlas.test;
 
+import dev.alan.atlas.client.AtlasConfig;
 import dev.alan.atlas.client.BigMapScreen;
 import dev.alan.atlas.client.MapCost;
 import dev.alan.atlas.client.MiniMapHud;
@@ -59,6 +60,12 @@ public final class AtlasWithModsGameTest extends MapTest {
                     context.takeScreenshot("atlas-overlays-" + language + "-" + window[0] + "-" + window[2]);
                 }
             }
+            // The map in the corner of cultivation's plaque: that one moves up, and the form's lines with it.
+            context.getInput().resizeWindow(1920, 1080);
+            config(c -> c.withCorner(AtlasConfig.Corner.BOTTOM_LEFT));
+            context.waitTicks(5);
+            context.takeScreenshot("atlas-overlays-corner");
+            config(c -> AtlasConfig.DEFAULT);
             context.getInput().resizeWindow(854, 480);
             context.runOnClient(mc -> {
                 mc.options.guiScale().set(0);

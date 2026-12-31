@@ -70,7 +70,7 @@ BOOK = [
 - 終局：飾品、鐵砧強化，最後挑戰形態之王。
 - 修仙：有一把劍或一雙拳頭就能開始，隨時可以穿插著練。
 # 古鎮材質
-- 模組包附一個 64×64 的資源包「古鎮材質」，預設開啟：大部分常見的原版方塊會換成厚重的古神殿風格（大石磚、厚木樑、木格窗、琉璃瓦），花草、作物、床、箱子、燈籠、銅和紅石機器也有新樣子；七種劍、修仙的方塊與物品和劍光，還有物流機器與機關術也有新樣子。
+- 模組包附一個 64×64 的資源包「古鎮材質」，預設開啟：大部分常見的原版方塊會換成厚重的古神殿風格（大石磚、厚木樑、木格窗、琉璃瓦），花草、作物、床、箱子、燈籠、銅和紅石機器也有新樣子；七種劍、修仙的方塊、物品、妖獸、陣法、法術與劍光，還有物流機器、機關術、礦世界的怪物與返回方塊、形態祭壇與形態材料、飾品袋、煉金背包和任務書也有新樣子。
 - 十三種丹爐各有紋章：赤銅爐是銅錢、玄鐵爐是雙錘、金紋爐是金花、黑曜爐是四片碎晶、金剛爐是寶石、焚天爐是火焰、玄冰爐是雪花、震魂爐是鐘、養靈爐是骷髏、虛空爐是漩渦、乾坤爐是太極、九龍爐是盤龍、造化爐是樹苗。
 - 蓋屋頂用的瓦片：海磷石磚（青）、暗海磷石（綠）、深板岩瓦（黑）、青色陶瓦（藍灰，沒有樓梯和半磚）。朱漆金箍柱是剝皮紅樹林原木。
 - 物流機器是青銅包邊的石殼。儲存單元看寶石：幾顆就是第幾級。導管的箭頭：青色朝內是輸入，橘色朝外是輸出。
@@ -114,7 +114,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - Endgame: trinkets, anvil upgrades and finally the Form King.
 - Cultivation: all it takes is a sword, so train whenever you like.
 # Old Town Textures
-- The modpack comes with a 64x64 resource pack, Old Town Textures, on by default: most common vanilla blocks look like parts of an ancient temple (large stone blocks, thick beams, lattice windows, glazed tiles); flowers, crops, beds, chests, lanterns, copper and redstone machines, the seven swords, the blocks and items of Cultivation and its sword light, the machines of Logistics and the Mechanism mod have a new look too.
+- The modpack comes with a 64x64 resource pack, Old Town Textures, on by default: most common vanilla blocks look like parts of an ancient temple (large stone blocks, thick beams, lattice windows, glazed tiles); flowers, crops, beds, chests, lanterns, copper and redstone machines, the seven swords, the blocks, items, spirit beasts, arrays, spells and sword light of Cultivation, the machines of Logistics, the Mechanism mod, the creatures and return block of the Mine World, the form altar and form materials, the trinket bag, the alchemy backpack and the handbook have a new look too.
 - Each of the thirteen cauldrons has its own emblem: a coin (copper), two hammers (iron), a golden flower (Gilded), four shards (obsidian), a gem (diamond), a flame (Heaven Burning), a snowflake (Dark Ice), a bell (Soul Shaking), a skull (Spirit Raising), a whirl (Void), yin and yang (Cosmos), a coiled dragon (Nine Dragons) and a sprout (Creation).
 - Roof tiles: prismarine bricks (teal), dark prismarine (green), deepslate tiles (black) and cyan terracotta (blue gray, no stairs or slabs). The red pillar with gold bands is the stripped mangrove log.
 - Logistics machines are stone casings with bronze edges. The gems on a storage cell show its tier: one to four. Arrows on conduits: cyan pointing in is input, amber pointing out is output.
@@ -919,7 +919,8 @@ The modpack's final boss: it cycles through forms and attacks with each form's s
 # 開始
 - 按 H 打開修仙介面，左邊選一條路線。目前開放法修、劍修、丹修、煉魂和體修，隨時可以轉修。魔修要靠血祭壇入魔，不能回頭。法修、丹修、煉魂、體修和魔修的玩法見後面五章。
 - 每條路線的境界分開保存。
-- 畫面右下角會顯示目前的境界、修為條和已學會的招式。
+- 畫面左下角的木牌顯示目前的境界、修為條和已學會的招式，每格一個圖示，右下角是按鍵。開啟中的招式亮青光，輪盤選定的那招有金框。按下招式時，名稱會在木牌上方出現 2 秒。
+- H 畫面的「招式」頁列出這條路線的全部招式：滑鼠指著圖示就能看怎麼用、效果和學會條件，還沒學會的是暗的。
 # 練劍
 - 拿著劍打中生物：修為和劍意各加 3＋對方最大生命÷5，越強的敵人漲越多。殭屍 7，鐵巨人 23。
 - 對空揮劍也會各漲 1，在家就能練。對空揮要等攻擊蓄滿，連點沒有用。
@@ -994,7 +995,8 @@ Shapeshifting turns you into something else; cultivation makes you stronger your
 # Getting started
 - Press H to open the cultivation screen and pick a path on the left. Spell, Sword, Alchemy, Soul and Body are open now and you can switch at any time. The demonic path starts at a blood altar and has no way back. The next five chapters cover the spell, alchemy, soul, body and demonic paths.
 - Every path keeps its own realm.
-- The bottom right of the screen shows your realm, a progress bar and the arts you have learned.
+- The wooden plaque at the bottom left shows your realm, a progress bar and the arts you have learned, one sign each with its key in the corner. An art that is on glows cyan, and the one picked on the wheel has a golden frame. Press an art and its name shows above the plaque for 2 seconds.
+- The Arts page of the H screen lists every art of your path: point at a sign to read how to use it, what it does and what it takes to learn it. Arts you have not learned yet are dark.
 # Training
 - Hitting a creature with a sword gives cultivation and sword intent: 3 + its max health / 5 each, so stronger enemies teach more. A zombie gives 7, an iron golem 23.
 - Swinging at air gives 1 of each, so you can train at home. Air swings only count once the attack is charged; mashing does nothing.
@@ -1398,7 +1400,7 @@ Gather souls, raise a banner and let everything you ever beat fight for you. Sou
 - 100% 就是一般空手一拳的傷害，五個境界是 6、10、15、25、43，盔甲強化和飾品另外加。
 # 收力（M）
 - 不想一拳打死東西時用。開啟後普通空手攻擊不加鐵拳和境界攻擊力，也不出崩拳；修為照漲。
-- 主動招式不受影響。右下角會顯示目前的狀態，登出和死亡後都保留。
+- 主動招式不受影響。收力時左下角木牌的那一格亮青光，登出和死亡後都保留。
 # 使用提醒
 - 招式只打怪物和正在攻擊你的生物，不會波及動物、寵物和城市居民；普通拳頭打誰就是誰。
 - 變身時不能用招式，也沒有鐵拳，境界加成保留。""",
@@ -1437,7 +1439,7 @@ Moves cost nothing and have no cooldown, but need an empty main hand. One at a t
 - 100% is one plain punch: 6, 10, 15, 25, 43 by realm, plus armour upgrades and trinkets.
 # Holding back (M)
 - For when you do not want to kill with one punch. Plain punches lose the iron fist, the realm's attack and the bursting fist; they still give cultivation.
-- Moves are not affected. The bottom right shows the current state; it survives logging out and dying.
+- Moves are not affected. While you hold back, its sign on the plaque at the bottom left glows cyan; the choice survives logging out and dying.
 # Good to know
 - Moves only hit monsters and whatever is attacking you, never animals, pets or city residents. A plain punch hits whoever you aim at.
 - While shapeshifted there are no moves and no iron fist; the realm's bonuses stay.""",

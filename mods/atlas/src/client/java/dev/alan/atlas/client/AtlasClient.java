@@ -44,6 +44,7 @@ public final class AtlasClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> MapSession.end());
         // Below the boss bars and everything else that comes and goes. Spectators have it too: the soul flies ahead without its body.
         HudElementRegistry.attachElementBefore(VanillaHudElements.BOSS_BAR, AtlasMod.id("minimap"), MiniMapHud::extract);
+        MiniMapHud.register();
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, AtlasMod.id("marker"), Beams::label);
         LevelRenderEvents.COLLECT_SUBMITS.register(Beams::submit);
     }
