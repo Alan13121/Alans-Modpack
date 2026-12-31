@@ -184,10 +184,15 @@ for g in range(1, 10): tex("item", f"grade_{g}", badge(g))
 for name, color in PILLS.items():
     name += "_pill"
     tex("item", name, pill(color))
+    flat(name, name)
     for g in range(1, 10): flat(f"{name}_{g}", name, f"grade_{g}")
-    write(f"{ASSETS}/items/{name}.json", {"model": {"type": "minecraft:select", "property": "minecraft:component", "component": "cultivation:grade",
+    graded = {"type": "minecraft:select", "property": "minecraft:component", "component": "cultivation:grade",
         "cases": [{"when": g, "model": {"type": "minecraft:model", "model": f"cultivation:item/{name}_{g}"}} for g in range(1, 10)],
-        "fallback": {"type": "minecraft:model", "model": f"cultivation:item/{name}_1"}}})
+        "fallback": {"type": "minecraft:model", "model": f"cultivation:item/{name}_1"}}
+    # In the hand the number would be a big black block in front of the pills, so it only shows in slots, frames and on the ground.
+    write(f"{ASSETS}/items/{name}.json", {"model": {"type": "minecraft:select", "property": "minecraft:display_context",
+        "cases": [{"when": [f"{v}person_{h}hand" for v in ("first", "third") for h in ("right", "left")], "model": {"type": "minecraft:model", "model": f"cultivation:item/{name}"}}],
+        "fallback": graded}})
 
 def ding():
     px, bronze = empty(), (150, 112, 62)
