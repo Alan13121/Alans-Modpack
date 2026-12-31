@@ -261,6 +261,7 @@ public final class CultivationGameTest implements FabricClientGameTest {
         if (part == null || part.equals("grotto")) grotto();
         if (part == null || part.equals("realm")) new RealmTests(context, FAILURES).run();
         if (part == null || part.startsWith("garden")) new GardenTests(context, FAILURES).run(part);
+        if (part == null || part.equals("arts")) new ArtTests(context, FAILURES).run();
         if (part == null || part.equals("sense")) new SenseTests(context, FAILURES).found();
         if (part == null || part.equals("sense_use")) new SenseTests(context, FAILURES).use();
         if (part == null || part.startsWith("flying")) new FlyingTests(context, FAILURES).run(part);
