@@ -83,6 +83,7 @@ BOOK = [
 - 工具和武器看顏色分材質：石是灰、銅帶綠鏽、鐵是銀白配紅繩、金配紅柄、鑽石是青玉配白柄、獄髓是黑鐵紅刃。
 - 靈石是透光的晶體，品階越高晶體越多，仙品旁邊有光點；丹藥是三顆丹丸放在白色方紙上，看顏色分種類，左上角的數字是品級（拿在手上時不顯示）。
 - 盔甲每種材質是一套時裝，物品圖和穿在身上的樣子一致：皮革是斗笠布衣（可染色）、鎖鏈是夜行衣、銅是青銅武士、鐵是銀甲將軍、金是帝王袍與垂珠冠冕、鑽石是白青仙衣與花冠、獄髓是帶角魔將。盔甲紋飾照常顯示。
+- 鞘翅是白色羽毛的天使翅膀，穿在背上和展開滑翔都一樣，壞掉時圖示會變灰、缺羽毛；風彈是有風眼的颱風；蜂巢是半圓形的野蜂巢，蜜會流下來；獄髓碎片是一片黑色火山玻璃；原礦裡混著石頭；線是繞在木棒上的一綑線。
 - 食物、皮革、束口袋、船、告示牌等其他物品，以及飾紋陶罐、旗幟、生怪蛋和幼年生物穿的盔甲維持原本的樣子。
 - 想看原本的樣子：選項 → 資源包，把「古鎮材質」移到左邊。
 # 怎麼打開說明書
@@ -134,6 +135,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - Tools and weapons show their material by color: stone is gray, copper has green patina, iron is silver with a red cord, gold has a red handle, diamond is cyan jade with a white handle, netherite is black iron with a red edge.
 - Spirit stones are clear crystals, more of them with every grade, with sparks around the immortal ones; pills are three balls on a square of white paper, the color tells the kind and the number at the upper left the grade (not shown while held).
 - Each armor material is one complete costume, and the icons match what you see when it is worn: leather is a wanderer's robe with a bamboo hat (can be dyed), chainmail a night outfit, copper a bronze warrior, iron a general in silver, gold an emperor's robe with a beaded crown, diamond a white and cyan immortal's robe with a flower crown, netherite a horned demon lord. Armor trims still show.
+- Elytra are white feathered angel wings, in the slot, on your back and in flight; once broken, the icon turns grey and loses feathers. Wind charges are a typhoon with an eye, honeycomb is a half-round wild comb dripping with honey, netherite scrap a flake of black volcanic glass, raw ores have stone in them, and string is wound on a stick.
 - Food, leather, bundles, boats, signs and other items, and decorated pots, banners, spawn eggs and armor worn by baby mobs keep their original look.
 - To go back to the original look: Options > Resource Packs, then move Old Town Textures to the left.
 # Opening the handbook
