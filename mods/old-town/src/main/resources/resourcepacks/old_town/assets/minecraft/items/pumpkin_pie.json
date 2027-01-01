@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/pumpkin_pie"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/pumpkin_pie_back"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/pumpkin_pie_front"
+      }
+    ]
+  }
+}

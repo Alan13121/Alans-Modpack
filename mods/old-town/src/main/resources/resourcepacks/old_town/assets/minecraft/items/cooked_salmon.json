@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/cooked_salmon"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/cooked_salmon_back"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/cooked_salmon_front"
+      }
+    ]
+  }
+}

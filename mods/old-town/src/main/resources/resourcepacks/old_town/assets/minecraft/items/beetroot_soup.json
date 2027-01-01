@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/beetroot_soup"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/beetroot_soup_back"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/beetroot_soup_front"
+      }
+    ]
+  }
+}

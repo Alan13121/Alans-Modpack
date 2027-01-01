@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/mushroom_stew"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/mushroom_stew_back"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/mushroom_stew_front"
+      }
+    ]
+  }
+}

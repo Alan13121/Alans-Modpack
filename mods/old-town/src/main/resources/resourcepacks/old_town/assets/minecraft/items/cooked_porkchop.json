@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/cooked_porkchop"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/cooked_porkchop_back"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/cooked_porkchop_front"
+      }
+    ]
+  }
+}

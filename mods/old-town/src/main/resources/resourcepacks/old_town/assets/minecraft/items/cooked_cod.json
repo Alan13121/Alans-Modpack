@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/cooked_cod"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/cooked_cod_back"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/cooked_cod_front"
+      }
+    ]
+  }
+}

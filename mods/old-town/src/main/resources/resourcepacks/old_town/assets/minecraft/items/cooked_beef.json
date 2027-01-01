@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/cooked_beef"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/cooked_beef_back"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/cooked_beef_front"
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/steam/back",
+  "textures": {
+    "particle": "minecraft:item/bread",
+    "steam": "minecraft:item/steam/bread"
+  }
+}

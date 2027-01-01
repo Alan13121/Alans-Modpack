@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/steam/front",
+  "textures": {
+    "particle": "minecraft:item/beetroot_soup",
+    "steam": "minecraft:item/steam/beetroot_soup"
+  }
+}
