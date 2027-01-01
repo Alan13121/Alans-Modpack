@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/cooked_rabbit"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/cooked_rabbit_back"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/cooked_rabbit_front"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/suspicious_stew"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/suspicious_stew_back"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/suspicious_stew_front"
+      }
+    ]
+  }
+}

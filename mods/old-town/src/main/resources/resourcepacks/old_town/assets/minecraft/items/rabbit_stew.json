@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/rabbit_stew"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/rabbit_stew_back"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/rabbit_stew_front"
+      }
+    ]
+  }
+}

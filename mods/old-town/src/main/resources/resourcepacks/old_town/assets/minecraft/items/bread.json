@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/bread"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/bread_back"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/bread_front"
+      }
+    ]
+  }
+}

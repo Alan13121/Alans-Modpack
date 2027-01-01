@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/cooked_chicken"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/cooked_chicken_back"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/cooked_chicken_front"
+      }
+    ]
+  }
+}

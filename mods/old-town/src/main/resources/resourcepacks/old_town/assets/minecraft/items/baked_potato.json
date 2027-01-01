@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/baked_potato"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/baked_potato_back"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/baked_potato_front"
+      }
+    ]
+  }
+}

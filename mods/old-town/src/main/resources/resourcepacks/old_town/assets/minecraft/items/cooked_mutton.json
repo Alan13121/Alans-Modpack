@@ -1,0 +1,19 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/cooked_mutton"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/cooked_mutton_back"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "minecraft:item/steam/cooked_mutton_front"
+      }
+    ]
+  }
+}
