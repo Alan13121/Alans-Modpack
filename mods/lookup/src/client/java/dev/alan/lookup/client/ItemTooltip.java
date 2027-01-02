@@ -14,9 +14,14 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Vector2i;
+import org.joml.Vector2ic;
 
 /** The item tooltip of the lists and recipe pages: the vanilla lines plus the name of the mod that owns the item. */
 final class ItemTooltip {
+    /** Room for the frame above the first line. */
+    private static final int TOP = 4;
+
     private ItemTooltip() {}
 
     static List<Component> lines(Minecraft mc, ItemStack stack, List<Component> extra) {
@@ -31,9 +36,15 @@ final class ItemTooltip {
         return FabricLoader.getInstance().getModContainer(namespace).map(mod -> mod.getMetadata().getName()).orElse(namespace);
     }
 
+    /** Like the vanilla place beside the mouse, which keeps a tooltip inside the right and lower edges but not the upper one. */
+    private static Vector2ic place(int screenWidth, int screenHeight, int x, int y, int width, int height) {
+        Vector2ic at = DefaultTooltipPositioner.INSTANCE.positionTooltip(screenWidth, screenHeight, x, y, width, height);
+        return new Vector2i(at.x(), Math.max(at.y(), TOP));
+    }
+
     static void drawText(GuiGraphicsExtractor g, Font font, Component text, int mouseX, int mouseY) {
         g.nextStratum();
-        g.tooltip(font, List.of(ClientTooltipComponent.create(text.getVisualOrderText())), mouseX, mouseY, DefaultTooltipPositioner.INSTANCE, null, false);
+        g.tooltip(font, List.of(ClientTooltipComponent.create(text.getVisualOrderText())), mouseX, mouseY, ItemTooltip::place, null, false);
     }
 
     /**
