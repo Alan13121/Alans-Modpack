@@ -85,7 +85,9 @@ BOOK = [
 - 盔甲每種材質是一套時裝，物品圖和穿在身上的樣子一致：皮革是斗笠布衣（可染色）、鎖鏈是夜行衣、銅是青銅武士、鐵是銀甲將軍、金是帝王袍與垂珠冠冕、鑽石是白青仙衣與花冠、獄髓是帶角魔將。盔甲紋飾照常顯示。
 - 鞘翅是白色羽毛的天使翅膀，穿在背上和展開滑翔都一樣，壞掉時圖示會變灰、缺羽毛；風彈是有風眼的颱風；蜂巢是半圓形的野蜂巢，蜜會流下來；獄髓碎片是一片黑色火山玻璃；原礦裡混著石頭；線是繞在木棒上的一綑線。
 - 食物照現實的樣子畫：熟食（肉、魚、麵包、烤馬鈴薯、南瓜派和四種湯）會冒熱氣，生食是鮮紅帶油花的生肉和整條的魚。
-- 皮革、束口袋、船、告示牌等其他物品，以及飾紋陶罐、旗幟、生怪蛋和幼年生物穿的盔甲維持原本的樣子。
+- 文具和器物是古代的樣子：書是竹簡（附魔書綁紫繩），紙是竹片，地圖是羊皮卷，畫是水墨掛軸，命名牌是長命鎖，打火石是火摺子，蛋糕拿在手上是圓的。
+- 羅盤是司南，勺柄指向目的地；時鐘是太極盤，金色尖角指向時辰：午是正午，酉是日落，子是午夜，卯是日出。
+- 束口袋、橡木以外的船和告示牌等其他物品，以及飾紋陶罐、旗幟、生怪蛋和幼年生物穿的盔甲維持原本的樣子。
 - 想看原本的樣子：選項 → 資源包，把「古鎮材質」移到左邊。
 # 怎麼打開說明書
 - 在任務書右下角點「說明書」，或在任務上點「看說明」；關掉會回到任務書。
@@ -138,7 +140,9 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - Each armor material is one complete costume, and the icons match what you see when it is worn: leather is a wanderer's robe with a bamboo hat (can be dyed), chainmail a night outfit, copper a bronze warrior, iron a general in silver, gold an emperor's robe with a beaded crown, diamond a white and cyan immortal's robe with a flower crown, netherite a horned demon lord. Armor trims still show.
 - Elytra are white feathered angel wings, in the slot, on your back and in flight; once broken, the icon turns grey and loses feathers. Wind charges are a typhoon with an eye, honeycomb is a half-round wild comb dripping with honey, netherite scrap a flake of black volcanic glass, raw ores have stone in them, and string is wound on a stick.
 - Food looks like the real thing: cooked food (meat, fish, bread, baked potatoes, pumpkin pie and the four soups) steams, raw meat is red and marbled, and fish are whole fish.
-- Leather, bundles, boats, signs and other items, and decorated pots, banners, spawn eggs and armor worn by baby mobs keep their original look.
+- Writing and everyday things look ancient: books are bamboo slips (enchanted ones tied with purple cord), paper is strips of bamboo, maps are parchment scrolls, paintings are ink scrolls, name tags are silver lock charms, flint and steel is a fire tube, and the cake is round in the hand.
+- The compass is a spoon on a board: its handle points the way. The clock is a yin-yang dial whose gold tip points to the hour: top is noon, right is sunset, bottom is midnight, left is sunrise.
+- Bundles, boats and signs other than oak, and other items, and decorated pots, banners, spawn eggs and armor worn by baby mobs keep their original look.
 - To go back to the original look: Options > Resource Packs, then move Old Town Textures to the left.
 # Opening the handbook
 - Click Handbook in the bottom-right corner of the quest book, or Read more on a quest; closing it returns to the quest book.
