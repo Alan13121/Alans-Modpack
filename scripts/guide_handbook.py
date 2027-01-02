@@ -91,7 +91,8 @@ BOOK = [
 - 束口袋是綁金繩的錦緞袋，坐墊是方形的繡花蒲團，鞍具是流蘇鞍毯，十六種顏色都分得出來；坐墊放在地上、鞍具穿在快樂幽靈身上也是同樣的樣子。
 - 飾紋陶罐是紅陶罐，四面畫著你放進去的陶片圖案。終界水晶是銀框裡的紫色晶體；三叉戟是青銅叉頭、柄上纏紅繩，拿在手上和丟出去都一樣。
 - 陶器碎片保留原本的圖案，鍛造模板是發青光的石刻牌，旗幟圖案是布卷，每種探險地圖畫著自己要去的地標。不死圖騰是戴金冠的玉雕像，望遠鏡是黃銅千里鏡，試煉鑰匙是鬼面銅鑰匙（不祥的是紅眼睛）。
-- 展示框、馬和狼等動物的盔甲、旗幟、生怪蛋和幼年生物穿的盔甲維持原本的樣子。
+- 盾牌是朱漆木盾，旗幟是朱漆旗桿的布旗，染上的圖案和旗幟圖案物品一致。動物背上的鞍、羊駝的毯子、狼和鸚鵡螺的盔甲，還有幼年生物穿的盔甲，也都換了新樣子。
+- 展示框、馬鎧、釣竿的浮標和生怪蛋維持原本的樣子。
 - 想看原本的樣子：選項 → 資源包，把「古鎮材質」移到左邊。
 # 怎麼打開說明書
 - 在任務書右下角點「說明書」，或在任務上點「看說明」；關掉會回到任務書。
@@ -150,7 +151,8 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - Bundles are brocade pouches tied with gold cord, cushions are square embroidered mats and harnesses are blankets with tassels; all sixteen colors are easy to tell apart. They look the same placed in the world or worn by a happy ghast.
 - Decorated pots are red clay jars painted with the motifs of the sherds you used. An end crystal is a violet gem in a silver frame, and a trident has a bronze head and a red cord on its shaft, both in the hand and when thrown.
 - Pottery sherds keep their motifs, smithing templates are carved stone tablets with a cyan glow, banner patterns are rolls of cloth, and every explorer map shows the landmark it leads to. The totem of undying is a jade figure with a gold crown, the spyglass is brass, and trial keys are bronze keys with a demon face (red eyes on the ominous one).
-- Item frames, armor for horses, wolves and other animals, banners, spawn eggs and armor worn by baby mobs keep their original look.
+- Shields are red lacquered wood, and banners are cloth on a red lacquered pole, with the same motifs as the banner pattern items. Saddles, llama carpets, wolf and nautilus armor, and the armor worn by baby mobs have a new look too.
+- Item frames, horse armor, the fishing float and spawn eggs keep their vanilla look.
 - To go back to the original look: Options > Resource Packs, then move Old Town Textures to the left.
 # Opening the handbook
 - Click Handbook in the bottom-right corner of the quest book, or Read more on a quest; closing it returns to the quest book.
