@@ -317,6 +317,25 @@ public final class CityClientGameTest implements FabricClientGameTest {
         });
         System.out.println("MINEWORLD TRADE LOCK " + reopened);
         check(reopened.equals("same=true offers=11 afterUnlock=0"), "lock persists across visits: " + reopened);
+
+        // An ordinary villager earns real xp: no lock button and no stars on its screen.
+        server.runCommand("execute as @p at @s run summon minecraft:villager ~ ~ ~1 {NoAI:1b,Xp:4,Tags:[\"plain_trader\"],VillagerData:{profession:\"minecraft:farmer\",level:1,type:\"minecraft:plains\"}}");
+        server.runOnServer(s -> {
+            var player = s.getPlayerList().getPlayers().get(0);
+            level(s, worldId).getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class, player.getBoundingBox().inflate(4), v -> v.entityTags().contains("plain_trader"))
+                .getFirst().mobInteract(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+        });
+        connection.waitForClientboundPackets();
+        context.waitTicks(10);
+        context.takeScreenshot("city-07-villager-trades");
+        String plain = context.computeOnClient(mc -> {
+            if (!(mc.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.MerchantScreen screen)) return "no screen";
+            boolean button = screen.children().stream().anyMatch(c -> c instanceof net.minecraft.client.gui.components.Button b && b.visible
+                && b.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().startsWith("mineworld.trade."));
+            return "xp=" + screen.getMenu().getTraderXp() + " lockButton=" + button;
+        });
+        check(plain.equals("xp=4 lockButton=false"), "an ordinary villager has nothing to lock: " + plain);
+        server.runCommand("kill @e[tag=plain_trader]");
     }
 
     private static ServerLevel level(net.minecraft.server.MinecraftServer s, String worldId) {
