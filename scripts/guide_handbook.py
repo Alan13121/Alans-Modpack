@@ -92,6 +92,7 @@ BOOK = [
 - 飾紋陶罐是紅陶罐，四面畫著你放進去的陶片圖案。終界水晶是銀框裡的紫色晶體；三叉戟是青銅叉頭、柄上纏紅繩，拿在手上和丟出去都一樣。
 - 陶器碎片保留原本的圖案，鍛造模板是發青光的石刻牌，旗幟圖案是布卷，每種探險地圖畫著自己要去的地標。不死圖騰是戴金冠的玉雕像，望遠鏡是黃銅千里鏡，試煉鑰匙是鬼面銅鑰匙（不祥的是紅眼睛）。
 - 盾牌是朱漆木盾，旗幟是朱漆旗桿的布旗，染上的圖案和旗幟圖案物品一致。動物背上的鞍、羊駝的毯子、狼和鸚鵡螺的盔甲，還有幼年生物穿的盔甲，也都換了新樣子。
+- 掛在牆上的 51 幅畫都換成古絹水墨與工筆畫，大小和原本一樣，題材大多也保留，例如喝茶的骷髏書生、火焰骷髏和抱小豬的女子。
 - 展示框、馬鎧、釣竿的浮標和生怪蛋維持原本的樣子。
 - 想看原本的樣子：選項 → 資源包，把「古鎮材質」移到左邊。
 # 怎麼打開說明書
@@ -152,6 +153,7 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - Decorated pots are red clay jars painted with the motifs of the sherds you used. An end crystal is a violet gem in a silver frame, and a trident has a bronze head and a red cord on its shaft, both in the hand and when thrown.
 - Pottery sherds keep their motifs, smithing templates are carved stone tablets with a cyan glow, banner patterns are rolls of cloth, and every explorer map shows the landmark it leads to. The totem of undying is a jade figure with a gold crown, the spyglass is brass, and trial keys are bronze keys with a demon face (red eyes on the ominous one).
 - Shields are red lacquered wood, and banners are cloth on a red lacquered pole, with the same motifs as the banner pattern items. Saddles, llama carpets, wolf and nautilus armor, and the armor worn by baby mobs have a new look too.
+- All 51 paintings are now ink and fine-brush pictures on old silk. Each keeps its size, and most keep their subject, such as a skeleton scholar drinking tea, a burning skull, and a lady hugging a piglet.
 - Item frames, horse armor, the fishing float and spawn eggs keep their vanilla look.
 - To go back to the original look: Options > Resource Packs, then move Old Town Textures to the left.
 # Opening the handbook
