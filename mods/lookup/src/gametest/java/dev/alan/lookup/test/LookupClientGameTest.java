@@ -196,6 +196,14 @@ public final class LookupClientGameTest implements FabricClientGameTest {
                 return new double[] {(gui - 4 - cols * 18 + 6) * w.getGuiScale(), 7 * w.getGuiScale()};
             });
             context.getInput().setCursorPos(label[0], label[1]);
+            context.runOnClient(mc -> mc.gui.toastManager().clear());
+            context.waitTicks(3);
+            // The label sits at the upper edge: its tooltip must come down far enough to show the whole line.
+            int scale = context.computeOnClient(mc -> mc.getWindow().getGuiScale());
+            var tip = context.takeScreenshot("10b-cheat-tooltip");
+            int tipLeft = (int) label[0] - 100 * scale;
+            check(bright(tip, tipLeft, 0, 80 * scale, 4 * scale) == 0, "the cheat tooltip is cut off at the top");
+            check(bright(tip, tipLeft, 4 * scale, 80 * scale, 9 * scale) > 50, "the cheat tooltip shows its text");
             context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(2);
             check(!context.computeOnClient(mc -> LookupConfig.cheatMode()), "clicking the label turns cheat mode off");
@@ -225,6 +233,16 @@ public final class LookupClientGameTest implements FabricClientGameTest {
                 int c = image.getRGB(x, y);
                 check(Math.max(c >> 16 & 255, Math.max(c >> 8 & 255, c & 255)) < 56, "the item list covers the tooltip at " + x + "," + y);
             }
+        } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
+    }
+
+    /** How many pixels of the area are as bright as text. */
+    private static int bright(java.nio.file.Path picture, int left, int top, int width, int height) {
+        try {
+            var image = javax.imageio.ImageIO.read(picture.toFile());
+            int n = 0;
+            for (int y = top; y < top + height; y++) for (int x = left; x < left + width; x++) if ((image.getRGB(x, y) >> 8 & 255) > 200) n++;
+            return n;
         } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
     }
 
