@@ -37,8 +37,8 @@ final class ItemTooltip {
     }
 
     /**
-     * Draws right away instead of deferring: a screen's after-render hook runs once the deferred
-     * tooltip has already been flushed, so a deferred one would be lost.
+     * Draws right away instead of deferring: the recipe pages and the list decide themselves what
+     * lies under it, and the one deferred tooltip stays free for the container screen.
      */
     static void draw(GuiGraphicsExtractor g, Minecraft mc, Font font, ItemStack stack, List<Component> extra, int mouseX, int mouseY) {
         List<ClientTooltipComponent> parts = new ArrayList<>();

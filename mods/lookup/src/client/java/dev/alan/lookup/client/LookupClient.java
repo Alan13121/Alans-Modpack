@@ -15,7 +15,10 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import org.jspecify.annotations.Nullable;
 
 public final class LookupClient implements ClientModInitializer {
     public static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(LookupMod.id("main"));
@@ -28,6 +31,17 @@ public final class LookupClient implements ClientModInitializer {
         new KeyMapping("key.lookup.bookmark", InputConstants.Type.KEYBOARD, InputConstants.KEY_A, CATEGORY));
     public static final KeyMapping TOGGLE_CHEAT = KeyMappingHelper.registerKeyMapping(
         new KeyMapping("key.lookup.cheat", InputConstants.Type.KEYBOARD, InputConstants.KEY_F9, CATEGORY));
+
+    /** The list beside the open container screen, if there is one. */
+    private static @Nullable Screen listOwner;
+    private static @Nullable ItemListOverlay list;
+
+    /** Called by the screen mixin once the screen is drawn but before its tooltip, so the tooltip stays on top of the list. */
+    public static void extractList(Screen screen, GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        if (list == null || listOwner != screen) return;
+        g.nextStratum();
+        list.extract(g, mouseX, mouseY);
+    }
 
     /** Works from the world (via the key mapping) and from inventory screens (via the overlay). */
     static void toggleCheat(net.minecraft.client.Minecraft client) {
@@ -56,7 +70,13 @@ public final class LookupClient implements ClientModInitializer {
         ScreenEvents.AFTER_INIT.register((mc, screen, width, height) -> {
             if (!(screen instanceof AbstractContainerScreen<?> container)) return;
             var overlay = new ItemListOverlay(mc, container, width, height);
-            ScreenEvents.afterExtract(screen).register((s, g, mouseX, mouseY, a) -> overlay.extract(g, mouseX, mouseY));
+            listOwner = screen;
+            list = overlay;
+            ScreenEvents.remove(screen).register(s -> {
+                if (listOwner != s) return;
+                listOwner = null;
+                list = null;
+            });
             ScreenMouseEvents.allowMouseClick(screen).register((s, event) -> !overlay.mouseClicked(event));
             ScreenMouseEvents.allowMouseScroll(screen).register((s, x, y, scrollX, scrollY) -> !overlay.mouseScrolled(x, y, scrollY));
             ScreenKeyboardEvents.allowKeyPress(screen).register((s, event) -> {

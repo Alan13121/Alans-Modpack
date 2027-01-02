@@ -38,6 +38,18 @@ public final class LookupClientGameTest implements FabricClientGameTest {
             context.waitTicks(3);
             context.takeScreenshot("01b-list-tooltip");
 
+            // The tooltip of a slot that reaches over the list stays on top of it: the gap between A and B must be plain.
+            world.getServer().runCommand("item replace entity @p hotbar.8 with minecraft:stone[custom_name=\"A" + " ".repeat(24) + "B\"]");
+            context.waitTicks(5);
+            int[] slot = context.computeOnClient(mc -> {
+                var w = mc.getWindow();
+                return new int[] {(w.getGuiScaledWidth() - 176) / 2 + 8 + 8 * 18 + 8, (w.getGuiScaledHeight() - 166) / 2 + 150, w.getGuiScale()};
+            });
+            context.getInput().setCursorPos(slot[0] * slot[2], slot[1] * slot[2]);
+            context.waitTicks(3);
+            checkPlain(context.takeScreenshot("01c-tooltip-over-list"), (slot[0] + 36) * slot[2], (slot[1] - 11) * slot[2], 60 * slot[2], 7 * slot[2]);
+            world.getServer().runCommand("item replace entity @p hotbar.8 with minecraft:air");
+
             check(count(context, false) > 0, "sticks have a crafting recipe");
             context.runOnClient(mc -> RecipeScreen.show(mc, mc.gui.screen(), Items.STICK, false));
             context.waitTicks(5);
@@ -203,6 +215,17 @@ public final class LookupClientGameTest implements FabricClientGameTest {
 
     private static int count(ClientGameTestContext context, boolean uses) {
         return context.computeOnClient(mc -> uses ? RecipeIndex.using(Items.STICK).size() : RecipeIndex.producing(Items.STICK).size());
+    }
+
+    /** Every pixel of the area is as dark as an empty tooltip; an item icon of the list would be brighter. */
+    private static void checkPlain(java.nio.file.Path picture, int left, int top, int width, int height) {
+        try {
+            var image = javax.imageio.ImageIO.read(picture.toFile());
+            for (int y = top; y < top + height; y++) for (int x = left; x < left + width; x++) {
+                int c = image.getRGB(x, y);
+                check(Math.max(c >> 16 & 255, Math.max(c >> 8 & 255, c & 255)) < 56, "the item list covers the tooltip at " + x + "," + y);
+            }
+        } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
     }
 
     private static void check(boolean condition, String message) {
