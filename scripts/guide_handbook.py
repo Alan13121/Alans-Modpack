@@ -88,7 +88,10 @@ BOOK = [
 - 文具和器物是古代的樣子：書是竹簡（附魔書綁紫繩），紙是竹片，地圖是羊皮卷，畫是水墨掛軸，命名牌是長命鎖，打火石是火摺子，蛋糕拿在手上是圓的。
 - 羅盤是司南，勺柄指向目的地；時鐘是太極盤，金色尖角指向時辰：午是正午，酉是日落，子是午夜，卯是日出。
 - 每種木頭的船都是舢舨（竹子是竹筏），運輸船和運輸礦車載的是包銅角的深色木箱，跟箱子方塊一樣；放到世界裡的船、竹筏和礦車也換了新樣子。告示牌的圖示有飛簷，懸掛告示牌用鐵鍊吊著；立起來後是同一種木頭的厚木板，編輯文字的畫面也一樣。
-- 束口袋等其他物品，以及飾紋陶罐、旗幟、生怪蛋和幼年生物穿的盔甲維持原本的樣子。
+- 束口袋是綁金繩的錦緞袋，坐墊是方形的繡花蒲團，鞍具是流蘇鞍毯，十六種顏色都分得出來；坐墊放在地上、鞍具穿在快樂幽靈身上也是同樣的樣子。
+- 飾紋陶罐是紅陶罐，四面畫著你放進去的陶片圖案。終界水晶是銀框裡的紫色晶體；三叉戟是青銅叉頭、柄上纏紅繩，拿在手上和丟出去都一樣。
+- 陶器碎片保留原本的圖案，鍛造模板是發青光的石刻牌，旗幟圖案是布卷，每種探險地圖畫著自己要去的地標。不死圖騰是戴金冠的玉雕像，望遠鏡是黃銅千里鏡，試煉鑰匙是鬼面銅鑰匙（不祥的是紅眼睛）。
+- 展示框、馬和狼等動物的盔甲、旗幟、生怪蛋和幼年生物穿的盔甲維持原本的樣子。
 - 想看原本的樣子：選項 → 資源包，把「古鎮材質」移到左邊。
 # 怎麼打開說明書
 - 在任務書右下角點「說明書」，或在任務上點「看說明」；關掉會回到任務書。
@@ -144,7 +147,10 @@ This handbook is the manual for the modpack: each chapter covers one topic, from
 - Writing and everyday things look ancient: books are bamboo slips (enchanted ones tied with purple cord), paper is strips of bamboo, maps are parchment scrolls, paintings are ink scrolls, name tags are silver lock charms, flint and steel is a fire tube, and the cake is round in the hand.
 - The compass is a spoon on a board: its handle points the way. The clock is a yin-yang dial whose gold tip points to the hour: top is noon, right is sunset, bottom is midnight, left is sunrise.
 - Boats of every wood are sampans (bamboo is a lashed raft) and chest boats and chest minecarts carry a dark chest with bronze corners, like the chest block; boats, rafts and minecarts look new in the world too. Sign icons have curved eaves, and hanging signs hang from iron chains; a placed sign is a heavy board of the same wood, and so is the screen where you edit its text.
-- Bundles and other items, and decorated pots, banners, spawn eggs and armor worn by baby mobs keep their original look.
+- Bundles are brocade pouches tied with gold cord, cushions are square embroidered mats and harnesses are blankets with tassels; all sixteen colors are easy to tell apart. They look the same placed in the world or worn by a happy ghast.
+- Decorated pots are red clay jars painted with the motifs of the sherds you used. An end crystal is a violet gem in a silver frame, and a trident has a bronze head and a red cord on its shaft, both in the hand and when thrown.
+- Pottery sherds keep their motifs, smithing templates are carved stone tablets with a cyan glow, banner patterns are rolls of cloth, and every explorer map shows the landmark it leads to. The totem of undying is a jade figure with a gold crown, the spyglass is brass, and trial keys are bronze keys with a demon face (red eyes on the ominous one).
+- Item frames, armor for horses, wolves and other animals, banners, spawn eggs and armor worn by baby mobs keep their original look.
 - To go back to the original look: Options > Resource Packs, then move Old Town Textures to the left.
 # Opening the handbook
 - Click Handbook in the bottom-right corner of the quest book, or Read more on a quest; closing it returns to the quest book.
